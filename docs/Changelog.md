@@ -27,6 +27,10 @@ Each release has its own section, listing only what changed in that release.
    1. The [compilation database plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/compile-commands-json-db/) gets no entry from a plain test build for a module that tests reach only through a Partial. A `gcov:` or release build adds one.
    2. A warning in a function a Partial leaves out appears in no build. Only the original holds that function, a plain test build never compiles the original, and a coverage build compiles it with its warnings off. Build a test whose Partial carries the function to see warnings.
 
+## 🌟 Added
+
+- A released gem now carries a [build record](https://docs.throwtheswitch.org/Ceedling/1.2.0/development/build-record/), `build_info.yml`, naming the tag and commit it was built from, its plugins, and the Rubies and platforms it supports. `ceedling version` reads the version and commit from it. A product that packages Ceedling in its own gem can add itself to the record, and `ceedling version` then lists that product and Ceedling separately.
+
 # [1.2.3] — 2026-11-20
 
 ## 💪 Fixed

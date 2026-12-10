@@ -290,6 +290,8 @@ Displays version information for Ceedling and its components. Version output for
 
 If the short SHA information is unavailable such as in local development, the SHA is omitted. The source for this string is generated and captured in the Gem at the time of Ceedling’s automated build in CI.
 
+Another product can package Ceedling within its own gem. `version` then welcomes you to that product and lists it ahead of Ceedling, each with its own version and SHA.
+
 `version` reads your project file when one is available. When your project selects another Ceedling installation through [_Which Ceedling_](../configuration/which-ceedling.md), `version` reports the `ceedling` command you ran and the selected installation separately, each with its own version:
 
 ```

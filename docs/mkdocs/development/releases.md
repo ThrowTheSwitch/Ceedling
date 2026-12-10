@@ -97,6 +97,9 @@ The publishing workflow stamps both constants before it builds. It derives the
 release version from the Git tag and writes it into `BASE`, then empties `DEV`.
 Neither line is ever hand-edited to match a release tag.
 
+The workflow then generates the gem’s [build record](build-record.md), which
+names the tag and commit the release was built from.
+
 Bump `BASE` in `lib/version.rb` to the next cycle's target version after a 
 release, then commit and continue development.
 

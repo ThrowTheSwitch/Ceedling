@@ -92,6 +92,53 @@ describe Versionator do
     end
   end
 
+  describe 'products' do
+    def write_record(root, revision: '1')
+      File.write( File.join( root, BuildInfo::FILENAME ), <<~YAML )
+        format_revision: "#{revision}"
+        products:
+          - { name: "Outer", version: "2.0.0", commit: "0123456789abcdef" }
+          - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210" }
+      YAML
+    end
+
+    around(:each) do |example|
+      Dir.mktmpdir do |root|
+        @root = root
+        write_version( root, '2.0.0' )
+        File.write( File.join( root, GIT_COMMIT_SHA_FILENAME ), "abc1234\n" )
+        example.run
+      end
+    end
+
+    it 'is Ceedling alone, at its build string, with no build record' do
+      versionator = described_class.new( @root )
+
+      expect(versionator.products).to eq( [['Ceedling', '2.0.0-abc1234']] )
+      expect(versionator.product_name).to eq( 'Ceedling' )
+      expect(versionator.build_info_problem).to be_nil
+    end
+
+    it 'comes from the build record, installed product first' do
+      write_record( @root )
+
+      versionator = described_class.new( @root )
+
+      expect(versionator.products).to eq( [['Outer', '2.0.0-01234567'], ['Ceedling', '1.2.0-fedcba98']] )
+      expect(versionator.product_name).to eq( 'Outer' )
+      expect(versionator.ceedling_build).to eq( '2.0.0-abc1234' )
+    end
+
+    it 'falls back to Ceedling alone, with a reason, for a record it cannot read' do
+      write_record( @root, revision: '2' )
+
+      versionator = described_class.new( @root )
+
+      expect(versionator.products).to eq( [['Ceedling', '2.0.0-abc1234']] )
+      expect(versionator.build_info_problem).to include( File.join( @root, BuildInfo::FILENAME ), "revision '2'" )
+    end
+  end
+
   describe 'framework version gathering' do
     it 'skips framework tags entirely when no vendor path is given' do
       Dir.mktmpdir do |root|

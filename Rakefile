@@ -468,6 +468,28 @@ task 'sbom:build' do
   written.each { |path| puts "  #{File.basename( path )}" }
 end
 
+##
+## Build record task
+##
+## A released gem carries build_info.yml, which names the commit it was built from. The
+## release workflow generates it after stamping the version. A build that repackages
+## Ceedling runs this same task on its checkout and ingests the result, so Ceedling's own
+## facts have one author. See docs/mkdocs/development/build-record.md.
+##
+
+desc "Generate build_info.yml for the checked-out commit, built from a named tag or branch"
+task 'build_info:write', [:ref] do |_t, args|
+  repo_only!( 'build_info:write' )
+  require_relative 'tools/build_info/generator'
+
+  # Not read from Git. A checkout made by commit does not know the name it was asked for.
+  # Rake splits a task's arguments at commas, which Git allows in a name, so rejoin them.
+  ref = [args[:ref], *args.extras].join( ',' )
+  raise "Name the tag or branch being built, as in: rake \"build_info:write[v1.2.0]\"" if ref.empty?
+
+  puts "Generated #{File.basename( BuildInfoGenerator.new( __dir__, ref: ref ).write )}"
+end
+
 # Advisory, and deliberately not part of sbom:build. It reads gems installed on this
 # machine, so its result depends on the environment in a way a generated document must
 # not. What it catches is the one drift the structural checks cannot: a gem relicensing
@@ -544,6 +566,12 @@ desc "Run the coverage report tooling's own specs"
 task 'coverage:specs' do
   repo_only!( 'coverage:specs' )
   sh 'bundle exec rspec tools/coverage/spec --format documentation'
+end
+
+desc "Run the build record generator's own specs"
+task 'build_info:specs' do
+  repo_only!( 'build_info:specs' )
+  sh 'bundle exec rspec tools/build_info/spec --format documentation'
 end
 
 desc "Run the SBOM generator's own specs"

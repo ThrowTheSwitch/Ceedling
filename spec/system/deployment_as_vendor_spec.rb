@@ -52,6 +52,7 @@ ceedling_system_tests do
       test_case :contains_a_vendor_directory
       test_case :contains_vendored_licenses
       test_case :contains_documentation
+      test_case :vendored_copy_carries_build_record
     end
 
     describe "Basic test execution" do

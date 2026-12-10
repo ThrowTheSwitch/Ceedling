@@ -115,6 +115,12 @@ jobs:
         shell: bash
         run: echo "${{ env.sha_short }}" > "$GITHUB_WORKSPACE/GIT_COMMIT_SHA"
 
+      # Create build_info.yml in the repo root, packaged into the gem beside GIT_COMMIT_SHA.
+      # `ceedling version` reports from it, and falls back to GIT_COMMIT_SHA without it.
+      # Runs after version stamping, since the record carries the version as published.
+      - name: Generate Build Record
+        run: bundle exec rake "build_info:write[${GITHUB_REF_NAME}]"
+
       # Extract the changelog section matching this release version for use as the
       # release body. The script exits 0 (found) or 1 (not found / file missing).
       # Shell vars don't persist across steps; version is re-derived from the tag.

@@ -207,8 +207,9 @@ ceedling_system_tests do
       @c.with_context do
         output = @c.ceedling_appcmd_exec("-v")
 
+        # An installed release names itself here, which need not be as `Ceedling`
         expect(@c.last_exit_status).to eq(0)
-        expect(output).to match(/Welcome to Ceedling!/)
+        expect(output).to match(/Welcome to .+!/)
         expect(output).to match(/Ceedling => \d\.\d\.\d/)
       end
     end
@@ -218,7 +219,7 @@ ceedling_system_tests do
         output = @c.ceedling_appcmd_exec("--version")
 
         expect(@c.last_exit_status).to eq(0)
-        expect(output).to match(/Welcome to Ceedling!/)
+        expect(output).to match(/Welcome to .+!/)
       end
     end
 

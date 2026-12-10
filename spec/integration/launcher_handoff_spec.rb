@@ -13,7 +13,7 @@
 # project, and the copy gains the assets and examples a vendored copy leaves out, so
 # it can also run `new` and `examples`. Two markers make it distinguishable from the
 # launcher:
-#  - Its lib/version.rb reports 9.9.9.
+#  - Its lib/version.rb reports 9.9.9.dev.
 #  - Its bin/ceedling reports, on exit, how many of the launcher's own files its
 #    process loaded. A whole hand-off loads none.
 #
@@ -26,10 +26,15 @@ require 'open3'
 require 'rbconfig'
 require 'yaml'
 require 'ceedling/installation'
+require_relative '../../bin/build_info'
 
 describe 'Launcher hand-off' do
   REPO_ROOT = File.expand_path( '../..', __dir__ )
   LAUNCHER_VERSION = Installation.new( REPO_ROOT ).version
+
+  # Not always Ceedling. These specs ship in the gem, and a gem that packages Ceedling
+  # inside another product goes by that product's name.
+  LAUNCHER_NAME = BuildInfo.product_name( REPO_ROOT )
 
   # Registered as the copy's launcher starts, so it reports on every exit, failures
   # included. It prints to stderr, so `dumpconfig --stdout` output stays pure YAML.
@@ -62,8 +67,16 @@ describe 'Launcher hand-off' do
     @project = File.join( @tmp, 'proj' )
     @copy = File.join( @project, 'vendor', 'ceedling' )
 
+    # A released gem has a build record, which vendoring copies. `version` prefers it to
+    # lib/version.rb, so it would hide the version written below.
+    FileUtils.rm_f( File.join( @copy, BuildInfo::FILENAME ) )
+
+    # Both parts of the version are written because a release empties the second
     version_rb = File.join( @copy, 'lib', 'version.rb' )
-    File.write( version_rb, File.read( version_rb ).sub( /BASE = '[^']+'/, "BASE = '9.9.9'" ) )
+    File.write(
+      version_rb,
+      File.read( version_rb ).sub( /BASE = '[^']*'/, "BASE = '9.9.9'" ).sub( /DEV = '[^']*'/, "DEV = '.dev'" )
+    )
     marker = format( MARKER, lib: File.join( REPO_ROOT, 'lib', 'ceedling' ), bin: File.join( REPO_ROOT, 'bin' ) )
     launcher = File.join( @copy, 'bin', 'ceedling' )
     shebang, rest = File.read( launcher ).split( "\n", 2 )
@@ -88,7 +101,7 @@ describe 'Launcher hand-off' do
       stdout, _, status = ceedling( 'version' )
 
       expect(status.exitstatus).to eq( 0 )
-      expect(stdout).to include( "Ceedling Launcher => #{LAUNCHER_VERSION}" )
+      expect(stdout).to include( "#{LAUNCHER_NAME} Launcher => #{LAUNCHER_VERSION}" )
       expect(stdout).to include( "Ceedling App => #{@copy_version}" )
     end
 

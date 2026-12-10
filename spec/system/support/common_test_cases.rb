@@ -18,16 +18,43 @@ module CommonSystemTestCases
     YamlWrapper.new({ file_wrapper: file_wrapper })
   end
 
-  # The `(\.dev)?` is not optional decoration. lib/version.rb appends that marker
-  # to every build the release pipeline did not produce, and these specs deploy
-  # the in-tree gem, so the suite normally sees it. A release build clears the
-  # marker, and the assertion has to hold either way.
+  # A gem holding a product of another name ahead of Ceedling
+  BUILD_RECORD = <<~YAML
+    format_revision: "1"
+    products:
+      - { name: "Outer Product", version: "2.0.0", commit: "0123456789abcdef" }
+      - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210" }
+  YAML
+
+  # Runs the block with this build record in the root of the Ceedling under test, or with
+  # none for nil, then puts back what was there. These specs also run from an installed
+  # release, whose own record must neither sway them nor be lost to them.
+  def with_build_record(content)
+    filepath = File.join( SystemContext::REPO_ROOT, 'build_info.yml' )
+    original = File.exist?( filepath ) ? File.binread( filepath ) : nil
+
+    FileUtils.rm_f( filepath )
+    File.binwrite( filepath, content ) unless content.nil?
+    yield
+  ensure
+    FileUtils.rm_f( filepath )
+    File.binwrite( filepath, original ) unless original.nil?
+  end
+
+  # VERSION_SUFFIX is not optional decoration. lib/version.rb appends `.dev` to every
+  # build the release pipeline did not produce, and these specs deploy the in-tree gem, so
+  # the suite normally sees it. The suite also runs from installed gems, where a release
+  # has no suffix and a prerelease has one such as `.pre.1`.
+  VERSION_SUFFIX = /(\.[0-9a-z]+)*/
+
   def can_report_version_no_git_commit_sha
-    @c.with_context do
-      # Version without Git commit short SHA file in project
-      output = @c.ceedling_appcmd_exec("version")
-      expect(@c.last_exit_status).to eq(0)
-      expect(output).to match(/Ceedling => \d+\.\d+\.\d+(\.dev)?\n/)
+    with_build_record( nil ) do
+      @c.with_context do
+        # Version without Git commit short SHA file in project
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to match(/Ceedling => \d+\.\d+\.\d+#{VERSION_SUFFIX}\n/)
+      end
     end
   end
 
@@ -38,10 +65,57 @@ module CommonSystemTestCases
       f << '---{-@'
     end
 
-    @c.with_context do
-      output = @c.ceedling_appcmd_exec("version")
-      expect(@c.last_exit_status).to eq(0)
-      expect(output).to match(/Ceedling => \d+\.\d+\.\d+(\.dev)?----{-@\n/)
+    with_build_record( nil ) do
+      @c.with_context do
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to match(/Ceedling => \d+\.\d+\.\d+#{VERSION_SUFFIX}----{-@\n/)
+      end
+    end
+  end
+
+  def can_report_version_from_build_record
+    with_build_record( BUILD_RECORD ) do
+      @c.with_context do
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to include("Welcome to Outer Product!")
+        expect(output).to match(/Outer Product => 2\.0\.0-01234567\n\s+Ceedling => 1\.2\.0-fedcba98\n/)
+
+        output = @c.ceedling_appcmd_exec("help")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to include("Outer Product application")
+        expect(output).to include("Outer Product Packet User Manual")
+      end
+    end
+  end
+
+  def can_report_version_despite_unknown_build_record
+    with_build_record( BUILD_RECORD.sub( '"1"', '"999"' ) ) do
+      @c.with_context do
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to include("Welcome to Ceedling!")
+        expect(output).to match(/build_info\.yml' out of this report\. It uses format revision '999'/)
+      end
+    end
+  end
+
+  # A vendored copy stands in for the release it came from, so it carries the same record
+  def vendored_copy_carries_build_record
+    with_build_record( BUILD_RECORD ) do
+      @c.with_context do
+        @c.ceedling_appcmd_exec("new --local #{@proj_name}_record")
+        expect(@c.last_exit_status).to eq(0)
+
+        Dir.chdir "#{@proj_name}_record" do
+          expect(File.read("vendor/ceedling/build_info.yml")).to eq(BUILD_RECORD)
+
+          output = @c.ceedling_appcmd_exec("version")
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to match(/Outer Product App => 2\.0\.0-01234567\n\s+Ceedling => 1\.2\.0-fedcba98\n/)
+        end
+      end
     end
   end
 
