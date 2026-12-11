@@ -7,6 +7,7 @@
 
 require 'spec_system_helper'
 require 'tmpdir'
+require 'json'
 
 ##
 ## Path Handling Through Real Builds (GH #1370 and the audit around it)
@@ -177,20 +178,62 @@ ceedling_system_tests do
     end
   end
 
-  it "reports coverage of a source in a sibling directory outside the project" do
-    in_app do |parent|
+  # #1476 -- gcovr reports only files beneath its --root. gcovr 8.8 silently left a source
+  # beside the project out of the report, and 8.9 stops on it, so the report itself is read
+  # here, not the console.
+  context "coverage of a source in a sibling directory outside the project" do
+    include_context "requires gcovr", [7, 0]
+
+    def write_sibling_source_project(parent, gcovr = {})
       write( File.join( parent, 'shared', 'src', 'calc.c' ), "#include \"calc.h\"\nint calc(int a) { return a + 1; }\n" )
       write( File.join( parent, 'shared', 'src', 'calc.h' ), "int calc(int a);\n" )
       write( 'test/test_calc.c', PROBE_TEST_PREAMBLE + "#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
       @c.merge_project_yml_for_test( {
         :plugins => { :enabled => ['gcov'] },
-        :paths   => { :source => ['../shared/src/**'], :include => ['../shared/src/**'] }
+        :paths   => { :source => ['../shared/src/**'], :include => ['../shared/src/**'] },
+        :gcov    => { :reports => ['JSON'], :gcovr => gcovr }
       } )
+    end
 
-      output = @c.ceedling_build_exec( "gcov:all" )
+    def covered_lines_by_file
+      report = JSON.parse( File.read( 'build/artifacts/gcov/gcovr/GcovCoverage.json' ) )
+      return report['files'].to_h { |file| [file['file'].tr( '\\', '/' ), file['lines'].count { |line| line['count'] > 0 }] }
+    end
 
-      expect(@c.last_exit_status).to eq(0), output
-      expect(output).to match(/calc\.c/)
+    it "reports it from a root that holds it, by default" do
+      in_app do |parent|
+        write_sibling_source_project( parent )
+
+        output = @c.ceedling_build_exec( "gcov:all" )
+
+        expect(@c.last_exit_status).to eq(0), output
+        expect(output).to match( /:report_root\s*\S*\s*\S*:auto\S* chose '\.\.'/ )
+        expect(covered_lines_by_file).to include( 'shared/src/calc.c' => be > 0 ), output
+      end
+    end
+
+    it "reports it from an explicit root that holds it" do
+      in_app do |parent|
+        write_sibling_source_project( parent, { :report_root => '..' } )
+
+        output = @c.ceedling_build_exec( "gcov:all" )
+
+        expect(@c.last_exit_status).to eq(0), output
+        expect(covered_lines_by_file).to include( 'shared/src/calc.c' => be > 0 ), output
+      end
+    end
+
+    it "stops before gcovr runs when an explicit root leaves it out" do
+      in_app do |parent|
+        write_sibling_source_project( parent, { :report_root => '.' } )
+
+        output = @c.ceedling_build_exec( "gcov:all" )
+
+        expect(@c.last_exit_status).to_not eq(0)
+        expect(output).to match( /:report_root\s*\S*\s*'\.' leaves source directories outside it.*'\.\.\/shared\/src'/m )
+        expect(output).to_not match( /not in the subpath/ )
+        expect(File.exist?( 'build/artifacts/gcov/gcovr/GcovCoverage.json' )).to be( false )
+      end
     end
   end
 end

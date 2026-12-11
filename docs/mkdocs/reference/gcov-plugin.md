@@ -175,10 +175,14 @@ All options below live under `:gcov:` ↳ `:gcovr:`. Reports are written to
 
 ### `:report_root`
 
-Root directory of your source files; file names in reports are relative to
-this path.
+The directory `gcovr` reports from (`gcovr --root`). File names in reports are
+relative to it, and `gcovr` reports only files beneath it. `:auto` uses the
+nearest directory holding the project’s working directory and every
+`:paths` ↳ `:source` directory, which is `.` unless sources lie outside the
+project. An explicit path must hold every source directory, or the build stops
+before `gcovr` runs.
 
-**Default:** `"."` (current directory)
+**Default:** `:auto`
 
 ---
 
