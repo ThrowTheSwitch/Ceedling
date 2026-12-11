@@ -168,17 +168,49 @@ Gcov plugin configuration.
 
 ### `:report_root`
 
-The root directory of your source files. File names are reported relative to
-this root. Ceedling does not derive a default `:report_include` from it —
-`gcovr` itself only searches beneath `--root` when no `--filter` is given.
+The directory `gcovr` reports from (`gcovr --root`). File names in reports are
+relative to it. Ceedling does not derive a default `:report_include` from it.
+
+`gcovr` reports only files beneath its root. `gcovr` 8.8 and earlier silently
+leave any other source out of every report. `gcovr` 8.9 stops with an error
+such as `ValueError: '…/shared/src' is not in the subpath of '…/app'`. So every
+source directory must lie within the root.
+
+* **`:auto`** (the default). Ceedling uses the nearest directory holding both
+  the project’s working directory and every [`:paths` ↳ `:source`][paths-source]
+  directory. For a project whose sources all lie within it, that is `.`, and
+  nothing changes. A project with sources beside it, such as
+  `../shared/src/**`, reports from `..`. Ceedling says so in its output, and
+  file names in reports then begin with the project’s own directory name (for
+  example `app/src/main.c` and `shared/src/calc.c`).
+* **A path.** Ceedling uses it as written, provided it holds every source
+  directory. If any source directory lies outside it, the build stops before
+  `gcovr` runs. The message names those directories and a root that would hold
+  them all.
+
+The root changes only the names in reports, not which files Ceedling’s filters
+match. `gcovr` matches relative [`:report_include`](#report_include) and
+[`:report_exclude`](#report_exclude) patterns against paths relative to the
+working directory, not the root. A source beside the project is matched as
+`../shared/src/calc.c` whatever the root.
+
+!!! note "Reports from a project with sources beside it"
+    With `:auto`, a project that lists sources outside its own directory now
+    reports from the directory that holds them all. Before, `gcovr` reported
+    from `.` and left those sources out. Report file names change for such
+    projects only. To keep the old names, give an explicit `:report_root` that
+    holds every source directory. A source directory that is no longer meant to
+    be reported can be left out with `:report_exclude`.
 
 !!! warning "`gcovr` accepts only one reporting root path"
-    `gcovr` accepts only a single path for `:report_root`. In unusual project
-    layouts, you may need to specify as root a parent folder that includes 
-    _all_ source files and selectively exclude paths or files from coverage 
-    reporting (see `:report_exclude` and `:exclude_directories`).
+    `gcovr` accepts only a single path for `:report_root`. When sources lie on
+    different drives (Windows), no single root holds them all and the build
+    stops with a message saying so. Arrange those sources beneath one
+    directory.
 
-**Default:** `"."` (the current directory)
+**Default:** `:auto`
+
+[paths-source]: ../../configuration/reference/paths.md#paths-source
 
 ---
 
