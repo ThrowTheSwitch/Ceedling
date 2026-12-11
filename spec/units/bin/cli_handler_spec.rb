@@ -157,6 +157,24 @@ describe CliHandler do
       ] )
     end
 
+    # The launcher runs `version`, and the project's builds use the application
+    it 'gives only the application\'s licenses when the launcher is another installation' do
+      launcher = BuildInfo.new( {
+        'format_revision' => '1',
+        'products'        => [{ 'name' => 'Launcher Product', 'version' => '1.0.0', 'license' => { 'id' => '', 'summary' => 'Launcher license' } }]
+      } )
+      allow(BuildInfo).to receive(:find).and_return( launcher )
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( '/somewhere/else', licenses: [['Ceedling', 'MIT License']] )
+      )
+
+      output = version_output().first
+
+      expect(output).to include( 'Launcher Product Launcher => 1.0.0' )
+      expect(output).to include( "  Licenses\n  ----------------------\n  Ceedling => MIT License\n" )
+      expect(output).not_to include( 'Launcher license' )
+    end
+
     it 'ends with the build frameworks when the installation states no license' do
       allow(@helper).to receive(:manufacture_app_version).and_return( fake_application_version( @app_cfg[:ceedling_root_path] ) )
 

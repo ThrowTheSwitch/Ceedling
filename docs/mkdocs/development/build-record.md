@@ -148,7 +148,7 @@ Every field is required in every entry. One that does not apply is blank, `""` f
 | `products[].ref` | The tag or branch built |
 | `products[].commit` | The full commit built |
 | `products[].license.id` | The license’s SPDX identifier or expression. One that is not on the SPDX list starts with `LicenseRef-`. Blank while a license has no identifier |
-| `products[].license.summary` | The license in one line, as `ceedling version` prints it. Never blank |
+| `products[].license.summary` | The license in one line of text, as `ceedling version` prints it. Never blank |
 | `products[].supported.ruby` | Supported Ruby series, such as `3.4` |
 | `products[].supported.platforms` | Supported platforms, as an OS (`linux`) or an OS and CPU (`linux-arm64`) |
 | `products[].plugins` | Plugins this product contributes to the gem |

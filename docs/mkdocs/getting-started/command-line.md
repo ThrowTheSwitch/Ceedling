@@ -318,9 +318,15 @@ Another product can package Ceedling within its own gem. `version` then welcomes
        CMock => #.#.#
        Unity => #.#.#
   CException => #.#.#
+
+  Licenses
+  ----------------------
+  Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
 ```
 
-The build frameworks are always those of the Ceedling application.
+The build frameworks and licenses are always those of the Ceedling application.
 
 | Flag | Alias | Description | Default |
 |---|---|---|---|

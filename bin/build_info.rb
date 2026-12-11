@@ -42,14 +42,15 @@ class BuildInfo
   module Schema
 
     # A nested Hash is a mapping, an Array holds the shape of each list item, and :text is
-    # a string. Every field is required. One that does not apply is blank.
+    # a string. Every field is required. One that does not apply is blank, unless it is a
+    # :line, which is always printed and so must be one line with something on it.
     PRODUCT = {
       'name'       => :text,
       'version'    => :text,
       'repository' => :text,
       'ref'        => :text,
       'commit'     => :text,
-      'license'    => { 'id' => :text, 'summary' => :text },
+      'license'    => { 'id' => :text, 'summary' => :line },
       'supported'  => { 'ruby' => [:text], 'platforms' => [:text] },
       'plugins'    => [{ 'name' => :text, 'version' => :text, 'source' => :text, 'commit' => :text }]
     }.freeze
@@ -65,11 +66,20 @@ class BuildInfo
       }
     }.freeze
 
+    # These classes leave out control characters and Unicode's own line breaks, any of which
+    # would garble the report the line is printed in
+    LINE = /\A[[:print:]]*[[:graph:]][[:print:]]*\z/
+
+    def self.line?(value)
+      return value.is_a?( String ) && value.match?( LINE )
+    end
+
     # Every departure of a value from a shape, each naming its place in the record
     def self.problems(value, shape=RECORD, path=nil)
       case shape
       when Hash  then mapping_problems( value, shape, path )
       when Array then list_problems( value, shape.first, path )
+      when :line then line?( value ) ? [] : ["`#{path}` is not one line of text"]
       else value.is_a?( String ) ? [] : ["`#{path}` is not text"]
       end
     end
@@ -162,12 +172,12 @@ class BuildInfo
     end
   end
 
-  # [[name, license summary], ...] in record order. An older record may hold no licenses,
-  # and a product without one is left out.
+  # [[name, license summary], ...] in record order. Another Ceedling's record may hold no
+  # licenses, and a product without a printable one is left out.
   def product_licenses
     return products.filter_map do |product|
-      summary = product['license'].is_a?( Hash ) ? product['license']['summary'].to_s.strip : ''
-      [product['name'], summary] unless summary.empty?
+      summary = product['license']['summary'] if product['license'].is_a?( Hash )
+      [product['name'], summary.strip] if Schema.line?( summary )
     end
   end
 
@@ -175,8 +185,8 @@ class BuildInfo
   def problems
     shape = Schema.problems( @to_h )
 
-    # These look inside values, so the values must first be known to have the right shape
-    return shape.empty? ? license_problems() + supported_problems() : shape
+    # A supported list can only be compared once it is known to be a list
+    return shape.empty? ? supported_problems() : shape
   end
 
   def validate!
@@ -191,16 +201,6 @@ class BuildInfo
   def named_products?
     return false unless products.is_a?( Array ) && !products.empty?
     return products.all? { |product| product.is_a?( Hash ) && product['name'].is_a?( String ) && !product['name'].empty? }
-  end
-
-  # `ceedling version` prints the summary, on a line of its own. The identifier may be blank,
-  # since a license can be in use before it has one.
-  def license_problems
-    return products.each_with_index.filter_map do |product, i|
-      summary = product['license']['summary']
-      next "`products[#{i}].license.summary` is blank" if summary.strip.empty?
-      next "`products[#{i}].license.summary` is more than one line" if summary.strip.include?( "\n" )
-    end
   end
 
   # A product supports no more than the component it is built around does

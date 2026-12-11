@@ -10,6 +10,10 @@ require 'tmpdir'
 require 'build_info'
 
 describe BuildInfo do
+  # Not text, nothing to see (a no-break space is not trimmed as a space is), or more than
+  # one line. A lone carriage return overwrites the line it is printed on.
+  UNPRINTABLE_SUMMARIES = [['a', 'b'], { 'en' => 'a' }, '', ' ', "\u00A0", "a\nb", "a\rb", "a\u0085b", "a\u2028b"].freeze
+
   def plugin(name, version)
     return { 'name' => name, 'version' => version, 'source' => '', 'commit' => '' }
   end
@@ -143,10 +147,24 @@ describe BuildInfo do
     end
 
     # The command line reads whatever record an installation holds, validated or not
-    it 'leaves out a product whose license is missing, blank, or not a mapping' do
-      [nil, 'MIT', {}, { 'id' => 'MIT', 'summary' => ' ' }].each do |license|
+    it 'leaves out a product whose license is missing or not a mapping' do
+      [nil, 'MIT', {}].each do |license|
         expect( described_class.new( two_products( { license: license } ) ).product_licenses ).to eq( [['Ceedling', 'MIT License']] )
       end
+    end
+
+    it 'leaves out a summary that is not one line of text' do
+      UNPRINTABLE_SUMMARIES.each do |summary|
+        content = two_products( { license: { 'id' => 'MIT', 'summary' => summary } } )
+
+        expect( described_class.new( content ).product_licenses ).to eq( [['Ceedling', 'MIT License']] ), summary.inspect
+      end
+    end
+
+    it 'keeps a summary that is not ASCII' do
+      content = two_products( { license: { 'id' => '', 'summary' => 'Licence © Société' } } )
+
+      expect( described_class.new( content ).product_licenses.first ).to eq( ['Outer', 'Licence © Société'] )
     end
   end
 
@@ -193,13 +211,18 @@ describe BuildInfo do
       expect( problems( two_products( { license: { 'id' => '', 'summary' => 'Commercial license' } } ) ) ).to be_empty
     end
 
-    it 'rejects a license summary that is blank or longer than a line' do
-      content = two_products( { license: { 'id' => 'MIT', 'summary' => ' ' } }, { license: { 'id' => 'MIT', 'summary' => "MIT\nLicense" } } )
+    it 'rejects a license with the identifier missing rather than blank' do
+      content = two_products( { license: { 'summary' => 'Commercial license' } } )
 
-      expect( problems( content ) ).to eq( [
-        '`products[0].license.summary` is blank',
-        '`products[1].license.summary` is more than one line'
-      ] )
+      expect( problems( content ) ).to eq( ['`products[0].license.id` is missing'] )
+    end
+
+    it 'rejects a license summary that is not one line of text' do
+      UNPRINTABLE_SUMMARIES.each do |summary|
+        content = two_products( {}, { license: { 'id' => 'MIT', 'summary' => summary } } )
+
+        expect( problems( content ) ).to eq( ['`products[1].license.summary` is not one line of text'] ), summary.inspect
+      end
     end
 
     it 'accepts a product supporting less than the one it is built around' do
