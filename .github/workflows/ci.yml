@@ -340,8 +340,7 @@ jobs:
       # (PEP 668 prevents pip from installing to the system Python environment without explicit opt-in)
       - name: "Install GCovr for Tests of Ceedling Plugin: Gcov"
         run: |
-          # gcovr 8.9 rejects sources outside --root; pinned until #1476 is fixed
-          pip install --break-system-packages "gcovr<8.9"
+          pip install --break-system-packages gcovr
 
       # Install ReportGenerator for Gcov plugin
       # Fix PATH before tool installation
@@ -492,8 +491,7 @@ jobs:
       # Install GCovr for Gcov plugin test
       - name: "Install GCovr for Tests of Ceedling Plugin: Gcov"
         run: |
-          # gcovr 8.9 rejects sources outside --root; pinned until #1476 is fixed
-          pip install "gcovr<8.9"
+          pip install gcovr
 
       # Install ReportGenerator for Gcov plugin test
       - name: "Install ReportGenerator for Tests of Ceedling Plugin: Gcov"
@@ -638,8 +636,7 @@ jobs:
       # to the system Python environment without explicit opt-in, same as Ubuntu 24.04+)
       - name: "Install GCovr for Tests of Ceedling Plugin: Gcov"
         run: |
-          # gcovr 8.9 rejects sources outside --root; pinned until #1476 is fixed
-          pip install --break-system-packages "gcovr<8.9"
+          pip install --break-system-packages gcovr
 
       # Install ReportGenerator for Gcov plugin
       # Fix PATH before tool installation
