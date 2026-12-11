@@ -83,7 +83,7 @@ class CliHandler
 
     version = @helper.manufacture_app_version( app_cfg )
 
-    @helper.help_footer( version.ceedling_tag )
+    @helper.help_footer( version.ceedling_tag, version.product_name )
   end
 
 
@@ -265,13 +265,14 @@ class CliHandler
     )
 
     @loginator.lazy( Verbosity::OBNOXIOUS, LogLabels::CONSTRUCT ) do 
-      <<~VERSION
-      \nApplication & Build Frameworks
-         Ceedling => #{_version.ceedling_build}
-            CMock => #{_version.cmock_tag}
-            Unity => #{_version.unity_tag}
-       CException => #{_version.cexception_tag}
-      VERSION
+      versions = _version.products + [
+        ['CMock',      _version.cmock_tag],
+        ['Unity',      _version.unity_tag],
+        ['CException', _version.cexception_tag]
+      ]
+
+      "\nApplication & Build Frameworks\n" +
+        version_lines( versions ).map { |line| " #{line}\n" }.join
     end
   
     # If no build tasks are to be invoked, then quiet down logging during configuration processing.
@@ -534,10 +535,13 @@ class CliHandler
     # Blank Ceedling version block to be built out conditionally below
     ceedling = nil
 
+    # Each block names every product the installation holds, which is Ceedling alone unless
+    # a build record says otherwise
+
     # A simple Ceedling version block because launcher and application are the same
     if Installation.new( launcher.ceedling_install_path ) == Installation.new( application.ceedling_install_path )
       ceedling = <<~CEEDLING
-      Ceedling => #{application.ceedling_build}
+      #{version_lines( application.products ).join( "\n" )}
       ----------------------
       #{application.ceedling_install_path + '/'}
       CEEDLING
@@ -545,11 +549,11 @@ class CliHandler
     # Full Ceedling version block because launcher and application are not the same
     else
       ceedling = <<~CEEDLING
-      Ceedling Launcher => #{launcher.ceedling_build}
+      #{version_lines( launcher.products, 'Launcher' ).join( "\n" )}
       ----------------------
       #{launcher.ceedling_install_path + '/'}
 
-      Ceedling App => #{application.ceedling_build}
+      #{version_lines( application.products, 'App' ).join( "\n" )}
       ----------------------
       #{application.ceedling_install_path + '/'}
       CEEDLING
@@ -564,21 +568,49 @@ class CliHandler
     BUILD_FRAMEWORKS
 
     # Assemble version details
-    version = ceedling + "\n" + build_frameworks
+    version = [ceedling, build_frameworks, license_footer( application.licenses )].compact.join( "\n" )
 
     # Add some indent
     version = version.split( "\n" ).map {|line| '  ' + line}.join( "\n" )
 
     # Add a header
-    version = "Welcome to Ceedling!\n\n" + version
+    version = "Welcome to #{application.product_name}!\n\n" + version
 
     @loginator.console( version, LogLabels::TITLE )
+
+    [launcher, application].filter_map( &:build_info_problem ).uniq.each do |problem|
+      @loginator.console( problem, LogLabels::NOTICE )
+    end
   end
 
 
   ### Private ###
 
   private
+
+  # "<name> => <detail>" for each pair, with the names right aligned. A role, such as
+  # 'Launcher', labels the first, which stands for the whole installation.
+  def version_lines(details, role=nil)
+    names = details.map( &:first )
+    names[0] = "#{names[0]} #{role}" unless role.nil?
+    width = names.map( &:length ).max
+
+    return names.zip( details.map( &:last ) ).map { |name, detail| "#{name.rjust( width )} => #{detail}" }
+  end
+
+  # Each product's license in brief, or nil when the installation states none. The text is
+  # the build record's own, so a product that packages Ceedling words its own license.
+  def license_footer(licenses)
+    return nil if licenses.empty?
+
+    return <<~LICENSES
+    Licenses
+    ----------------------
+    #{version_lines( licenses ).join( "\n" )}
+
+    The SBOM for this release is the definitive license record.
+    LICENSES
+  end
 
   # The project configuration `version` resolves which Ceedling from. A --project or
   # --mixin the user names must load. The default project file is read only when it

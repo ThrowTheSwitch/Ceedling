@@ -144,7 +144,15 @@ build identifier and Ceedling’s path of origin.
        CMock => #.#.#
        Unity => #.#.#
   CException => #.#.#
+
+  Licenses
+  ----------------------
+  Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
 ```
+
+The license section appears only for a released Ceedling.
 
 !!! note
     For a project configuration that selects another Ceedling installation

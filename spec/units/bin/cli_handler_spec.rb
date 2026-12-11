@@ -87,12 +87,18 @@ describe CliHandler do
       # No project file unless an example says otherwise
       allow(@projectinator).to receive(:config_available?).and_return( false )
       allow(@path_validator).to receive(:standardize_paths) { |*paths| paths }
+      # The launcher is the Ceedling running this spec. Installed from a release, it has a
+      # build record of its own, which these examples must not depend on.
+      allow(BuildInfo).to receive(:find).and_return( nil )
     end
 
-    def fake_application_version(install_path)
+    def fake_application_version(install_path, products: [['Ceedling', '1.2.0']], licenses: [], problem: nil)
       double('application_versionator',
         :ceedling_install_path => install_path,
-        :ceedling_build        => '1.2.0',
+        :products              => products,
+        :product_name          => products.first.first,
+        :licenses              => licenses,
+        :build_info_problem    => problem,
         :cmock_tag             => '2.7.0',
         :unity_tag             => '2.7.1',
         :cexception_tag        => '1.3.4',
@@ -123,6 +129,90 @@ describe CliHandler do
         expect(message).to include( "Ceedling Launcher => #{Ceedling::Version::GEM}" )
         expect(message).to include( 'Ceedling App => 1.2.0' )
       end
+
+      @cli_handler.version( {}, @app_cfg )
+    end
+
+    def version_output
+      output = []
+      allow(@loginator).to receive(:console) { |message, _label| output << message }
+      @cli_handler.version( {}, @app_cfg )
+      return output
+    end
+
+    it 'ends with each product\'s license in order, and where the full record is' do
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( @app_cfg[:ceedling_root_path], licenses: [['Outer Product', 'Commercial license'], ['Ceedling', 'MIT License']] )
+      )
+
+      expect(version_output().first.lines.map( &:rstrip ).last( 8 )).to eq( [
+        '  CException => 1.3.4',
+        '',
+        '  Licenses',
+        '  ----------------------',
+        '  Outer Product => Commercial license',
+        '       Ceedling => MIT License',
+        '',
+        '  The SBOM for this release is the definitive license record.'
+      ] )
+    end
+
+    # The launcher runs `version`, and the project's builds use the application
+    it 'gives only the application\'s licenses when the launcher is another installation' do
+      launcher = BuildInfo.new( {
+        'format_revision' => '1',
+        'products'        => [{ 'name' => 'Launcher Product', 'version' => '1.0.0', 'license' => { 'id' => '', 'summary' => 'Launcher license' } }]
+      } )
+      allow(BuildInfo).to receive(:find).and_return( launcher )
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( '/somewhere/else', licenses: [['Ceedling', 'MIT License']] )
+      )
+
+      output = version_output().first
+
+      expect(output).to include( 'Launcher Product Launcher => 1.0.0' )
+      expect(output).to include( "  Licenses\n  ----------------------\n  Ceedling => MIT License\n" )
+      expect(output).not_to include( 'Launcher license' )
+    end
+
+    it 'ends with the build frameworks when the installation states no license' do
+      allow(@helper).to receive(:manufacture_app_version).and_return( fake_application_version( @app_cfg[:ceedling_root_path] ) )
+
+      expect(version_output().first).to end_with( 'CException => 1.3.4' )
+    end
+
+    context 'with several products in the installation' do
+      before(:each) do
+        @products = [['Outer Product', '2.0.0-01234567'], ['Ceedling', '1.2.0-fedcba98']]
+      end
+
+      it 'welcomes with the installed product and lists every product in order' do
+        allow(@helper).to receive(:manufacture_app_version).and_return(
+          fake_application_version( @app_cfg[:ceedling_root_path], products: @products )
+        )
+
+        output = version_output().first
+
+        expect(output).to start_with( "Welcome to Outer Product!\n" )
+        expect(output).to include( "  Outer Product => 2.0.0-01234567\n       Ceedling => 1.2.0-fedcba98\n  -----" )
+      end
+
+      it 'labels only the installed product with its role when launcher and application differ' do
+        allow(@helper).to receive(:manufacture_app_version).and_return(
+          fake_application_version( '/somewhere/else', products: @products )
+        )
+
+        expect(version_output().first).to include( "  Outer Product App => 2.0.0-01234567\n           Ceedling => 1.2.0-fedcba98\n" )
+      end
+    end
+
+    it 'follows the report with the reason a build record went unused' do
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( @app_cfg[:ceedling_root_path], problem: 'Left it out.' )
+      )
+
+      expect(@loginator).to receive(:console).with( /Ceedling => 1\.2\.0/, LogLabels::TITLE ).ordered
+      expect(@loginator).to receive(:console).with( 'Left it out.', LogLabels::NOTICE ).ordered
 
       @cli_handler.version( {}, @app_cfg )
     end

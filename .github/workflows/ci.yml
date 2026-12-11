@@ -274,6 +274,11 @@ jobs:
         timeout-minutes: 15  # It has needed 2 min at most
         run: rake sbom:specs
 
+      # The build record generator's own specs, which live in tools/ for the same reason
+      - name: Run Build Record Specs
+        timeout-minutes: 15
+        run: rake build_info:specs
+
       # The CI summary's own specs, which live in tools/ for the same reason
       - name: Run CI Summary Specs
         timeout-minutes: 15  # It has needed 2 min at most

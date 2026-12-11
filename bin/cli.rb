@@ -7,6 +7,7 @@
 
 require 'thor'
 require 'ceedling/constants' # From Ceedling application
+require 'build_info'
 require 'cli_options_transform'
 
 ##
@@ -170,7 +171,8 @@ module CeedlingTasks
       @loginator = options[:objects][:loginator]
 
       # Set the name for labelling CLI interactions
-      CLI::package_name( @loginator.decorate( 'Ceedling application', LogLabels::TITLE ) )
+      product_name = BuildInfo.product_name( @app_cfg[:ceedling_root_path] )
+      CLI::package_name( @loginator.decorate( "#{product_name} application", LogLabels::TITLE ) )
     end
 
 

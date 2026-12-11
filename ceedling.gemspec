@@ -110,6 +110,9 @@ Ceedling projects start with a YAML configuration file. A variety of conventions
   #   site-web  Hosted/versioned docs site -- not needed offline
   #   specout   Retained system test artifacts and run logs
   #   tools     Dev tooling the Rakefile above shells out to
+  #
+  # The walk is also what packages the two files a release build generates in the root,
+  # GIT_COMMIT_SHA and build_info.yml. `ceedling version` reads both at runtime.
   unpackaged = %w[build site-web specout tools]
   s.files += Dir['*'].reject { |entry| unpackaged.include?( entry ) }.flat_map { |entry| [entry, *Dir["#{entry}/**/*"]] }
 

@@ -154,7 +154,7 @@ The required status check. It runs last, even after failures, and fails the run 
 **Build and Publish Ceedling Gem** (`contents: write`, `id-token: write`, `attestations: write`):
 
 1. Set up Ruby 3.3 and stamp the gem version from the tag with `stamp_gem_version.sh`.
-2. Record the short commit SHA in `GIT_COMMIT_SHA`.
+2. Record the short commit SHA in `GIT_COMMIT_SHA`, and generate `build_info.yml` with `rake build_info:write`.
 3. Extract the version’s Changelog section with `extract_changelog.sh` for the release notes.
 4. Build the gem with the documentation bundle, then generate and schema-validate both SBOMs.
 5. Attest both SBOMs against the gem.
@@ -185,11 +185,12 @@ The required status check. It runs last, even after failures, and fails the run 
 | `specs:units`, `specs:integration` | Test jobs | Run the shipped unit and integration suites |
 | `specs:system:debug` | `run-system-tests` | Run system specs, keeping only failing projects |
 | `spec:system:debug:<name>` | Locale and encoding stress jobs | Run one system spec file the same way |
-| `sbom:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
+| `sbom:specs`, `build_info:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
 | `coverage:report` | Linux Ruby 3.3 | Merge coverage into reports, each named for its suites, and summary data |
 | `lint` | Lint Ruby Source | Run RuboCop |
 | `docs:build:local` | `_generate-docs.yml` | Build the documentation bundle the gem ships |
 | `sbom:build` | Gem build and publish | Generate the SBOMs and enforce the license list |
+| `build_info:write[<tag>]` | Gem publish | Generate the gem’s [build record](../docs/mkdocs/development/build-record.md) |
 | `ci:summary` | CI Summary | Render the summary and, on a push, the baseline |
 
 With `CI_RESULTS_DIR` set, as every test leg sets it, the spec suites also write RSpec JSON results and `coverage:report` writes the summary’s coverage data. The test legs upload that directory as `ci-results-<os>-ruby-<version>`.

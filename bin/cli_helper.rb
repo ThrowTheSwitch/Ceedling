@@ -14,6 +14,7 @@ require 'ceedling/rake_app/rakefile_component_resolver'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/config/build_root_policy'
 require 'versionator' # Outside DIY context
+require 'build_info'
 
 class CliHelper
 
@@ -58,11 +59,11 @@ class CliHelper
   end
 
 
-  def help_footer(ceedling_tag='master')
+  def help_footer(ceedling_tag='master', product_name=BuildInfo::DEFAULT_PRODUCT_NAME)
     @loginator.console() # Blank line for spacing
 
     # Documentation incorporating Ceedling version tag in URL
-    msg = "Ceedling Packet User Manual (v#{ceedling_tag})\n" +
+    msg = "#{product_name} Packet User Manual (v#{ceedling_tag})\n" +
           "https://docs.throwtheswitch.org/Ceedling/#{ceedling_tag}/\n\n"
     @loginator.console( msg, LogLabels::DOCUMENTATION )
 
@@ -591,11 +592,14 @@ class CliHelper
       @actions.copy_file( src, dest, force: true)
     end
 
-    # Silently copy Git SHA file for version #.#.#-build lookups if it exists
-    if @file_wrapper.exist?( File.join( ceedling_root, GIT_COMMIT_SHA_FILENAME) )
+    # Silently copy the files a release identifies itself by, whichever exist, so the
+    # vendored copy reports the same version as its source
+    [GIT_COMMIT_SHA_FILENAME, BuildInfo::FILENAME].each do |filename|
+      next unless @file_wrapper.exist?( File.join( ceedling_root, filename ) )
+
       @actions.copy_file(
-        GIT_COMMIT_SHA_FILENAME,
-        File.join( vendor_path, GIT_COMMIT_SHA_FILENAME ),
+        filename,
+        File.join( vendor_path, filename ),
         force: true, verbose: false
       )
     end
