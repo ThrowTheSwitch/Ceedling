@@ -117,16 +117,30 @@ release, then commit and continue development.
 
 ## Documentation deployment
 
-Documentation versions are deployed by hand, separately from the gem. These tasks
-take a bare version number rather than a tag.
+The documentation site keeps one version per minor release, at `<major>.<minor>.0`.
+Every 1.2.x release publishes to `1.2.0`, and `ceedling help` links each installation
+to the version for its minor.
+
+Release and pre-release tags publish it automatically, once the gem is published.
+`.github/workflows/docs_deployment.sh` decides where:
+
+| Tag | Publishes to | Becomes `latest` |
+|---|---|---|
+| A release, `v1.3.2` | `1.3.0` | Unless a newer minor is released |
+| An x.y.0 pre-release of an unreleased minor, `v1.3.0-pre.1` | `1.3.0`, with the pre-release banner | No |
+| Any other pre-release, `v1.2.4-pre.1` | Nothing, so a released minor keeps the release’s documentation | No |
+
+Deploy by hand to publish a documentation-only change between releases, or to redo
+a deployment that failed. These tasks take a bare version number rather than a tag.
 
 ```shell
- > rake docs:deploy:prerelease[1.2.0]
+ > rake docs:deploy:prerelease[1.3.0]
  > rake docs:deploy:release:latest[1.2.0]
 ```
 
 The full task list is in the [documentation section][docs-tasks] of the development
-workflow guide.
+workflow guide. The workflows don’t move `docs-` tags, which stay with repository
+administrators.
 
 ### Revising an earlier version’s documentation
 

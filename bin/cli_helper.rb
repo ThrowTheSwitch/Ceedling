@@ -15,11 +15,15 @@ require 'ceedling/filesystem/project_paths'
 require 'ceedling/config/build_root_policy'
 require 'versionator' # Outside DIY context
 require 'build_info'
+require 'docs_reference'
 
 class CliHelper
 
   # Where a documentation export writes the HTML bundle, within a project's docs/
   DOCS_BUNDLE_DIR = 'ceedling'
+
+  # The documentation's Markdown source, which only a repository checkout holds
+  DOCS_SOURCE_PATH = File.join( 'docs', 'mkdocs' )
 
   # Directories a documentation export writes into a project's docs/, beside Ceedling's license
   EXPORTED_DOCS_DIRS = [DOCS_BUNDLE_DIR, 'unity', 'cmock', 'c_exception'].freeze
@@ -59,13 +63,14 @@ class CliHelper
   end
 
 
-  def help_footer(ceedling_tag='master', product_name=BuildInfo::DEFAULT_PRODUCT_NAME)
+  # The documentation is Ceedling's, so it is named Ceedling's in any product packaging it
+  def help_footer(docs)
     @loginator.console() # Blank line for spacing
 
-    # Documentation incorporating Ceedling version tag in URL
-    msg = "#{product_name} Packet User Manual (v#{ceedling_tag})\n" +
-          "https://docs.throwtheswitch.org/Ceedling/#{ceedling_tag}/\n\n"
-    @loginator.console( msg, LogLabels::DOCUMENTATION )
+    @loginator.console( "Ceedling Packet (#{docs.label}) ➡️ #{docs.url}", LogLabels::DOCUMENTATION )
+    offline = docs.offline
+    @loginator.console( offline, LogLabels::NOTICE ) unless offline.nil?
+    @loginator.console() # Blank line for spacing
 
     # Ceedling Suite
     msg = "Ceedling Suite can help you do more ➡️ https://www.thingamabyte.com/ceedling\n\n"
@@ -500,6 +505,19 @@ class CliHelper
     
     dest_abs = File.absolute_path( dest )
     @loginator.console( " > All other documentation available at #{dest_abs}/\n" )
+  end
+
+
+  # Where the running installation's documentation is, online and on this machine
+  def docs_reference(app_cfg)
+    root = app_cfg[:ceedling_root_path]
+    source_path = File.join( root, DOCS_SOURCE_PATH )
+
+    return DocsReference.new(
+      version: manufacture_app_version( app_cfg ).ceedling_version,
+      bundle: docs_bundle?( root ),
+      source_path: @file_wrapper.directory?( source_path ) ? File.join( File.absolute_path( source_path ), '' ) : nil
+    )
   end
 
 

@@ -116,6 +116,7 @@ describe Versionator do
 
       expect(versionator.products).to eq( [['Ceedling', '2.0.0-abc1234']] )
       expect(versionator.product_name).to eq( 'Ceedling' )
+      expect(versionator.ceedling_version).to eq( '2.0.0' )
       expect(versionator.build_info_problem).to be_nil
     end
 
@@ -130,6 +131,27 @@ describe Versionator do
       expect(versionator.ceedling_build).to eq( '2.0.0-abc1234' )
     end
 
+    # A product that packages Ceedling stamps its own version into lib/version.rb
+    it 'takes Ceedling\'s own version from the record\'s last product' do
+      write_record( @root )
+
+      versionator = described_class.new( @root )
+
+      expect(versionator.ceedling_tag).to eq( '2.0.0' )
+      expect(versionator.ceedling_version).to eq( '1.2.0' )
+    end
+
+    it 'falls back to the tag for a Ceedling version that is not one line of text' do
+      File.write( File.join( @root, BuildInfo::FILENAME ), <<~YAML )
+        format_revision: "1"
+        products:
+          - { name: "Outer", version: "2.0.0" }
+          - { name: "Ceedling", version: "1.2.0\\e[2J" }
+      YAML
+
+      expect(described_class.new( @root ).ceedling_version).to eq( '2.0.0' )
+    end
+
     it 'falls back to Ceedling alone, with a reason, for a record it cannot read' do
       write_record( @root, revision: '2' )
 
@@ -137,6 +159,7 @@ describe Versionator do
 
       expect(versionator.products).to eq( [['Ceedling', '2.0.0-abc1234']] )
       expect(versionator.licenses).to be_empty
+      expect(versionator.ceedling_version).to eq( '2.0.0' )
       expect(versionator.build_info_problem).to include( File.join( @root, BuildInfo::FILENAME ), "revision '2'" )
     end
   end

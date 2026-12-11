@@ -138,6 +138,63 @@ describe CliHelper do
     end
   end
 
+  describe '#help_footer' do
+    def footer(offline)
+      lines = []
+      allow(@loginator).to receive(:console) { |message = "\n", label = nil| lines << [message, label] }
+      docs = double( 'docs', label: 'v1.2.x', url: 'https://docs.throwtheswitch.org/Ceedling/1.2.0/', offline: offline )
+
+      @cli_helper.help_footer( docs )
+      return lines
+    end
+
+    it 'links the online manual, then the offline one on the next line' do
+      lines = footer( 'Offline manual: `ceedling docs [DEST]`' )
+
+      expect( lines[1] ).to eq( ['Ceedling Packet (v1.2.x) ➡️ https://docs.throwtheswitch.org/Ceedling/1.2.0/', LogLabels::DOCUMENTATION] )
+      expect( lines[2] ).to eq( ['Offline manual: `ceedling docs [DEST]`', LogLabels::NOTICE] )
+    end
+
+    it 'leaves the offline line out when there is none' do
+      lines = footer( nil )
+
+      expect( lines.map( &:last ) ).to_not include( LogLabels::NOTICE )
+    end
+  end
+
+  describe '#docs_reference' do
+    around(:each) do |example|
+      Dir.mktmpdir do |root|
+        @root = root
+        FileUtils.mkdir_p( File.join( root, 'lib' ) )
+        File.write( File.join( root, 'lib', 'version.rb' ), "module Ceedling; module Version; TAG = '1.3.0.dev'; end; end\n" )
+        example.run
+      end
+    end
+
+    def reference
+      allow(@file_wrapper).to receive(:directory?) { |path| File.directory?( path ) }
+      return @cli_helper.docs_reference( { :ceedling_root_path => @root } )
+    end
+
+    it 'gives a checkout\'s Markdown source as its offline manual' do
+      FileUtils.mkdir_p( File.join( @root, 'docs', 'mkdocs' ) )
+
+      expect( reference.offline ).to eq( "[1.3.0.dev] Offline manual: '#{File.join( File.absolute_path( @root ), 'docs', 'mkdocs', '' )}' (Markdown source)" )
+    end
+
+    it 'offers the export command for an installation with a bundle' do
+      FileUtils.mkdir_p( File.join( @root, DOCS_SITE_LOCAL_PATH ) )
+
+      expect( reference.offline ).to eq( '[1.3.0.dev] Offline manual: `ceedling docs [DEST]` (may differ from the online manual)' )
+    end
+
+    it 'offers nothing for an installation with neither, as for a --local copy' do
+      expect( reference.offline ).to be_nil
+      expect( reference.url ).to eq( 'https://docs.throwtheswitch.org/Ceedling/latest/' )
+    end
+  end
+
   # GH #1371: `upgrade` detected exported documentation by a file exports stopped writing in
   # 1.1.0, and refreshed it by deleting all of docs/, the project's own files included
   describe 'exported documentation' do
