@@ -207,7 +207,7 @@ ceedling_system_tests do
         output = @c.ceedling_build_exec( "gcov:all" )
 
         expect(@c.last_exit_status).to eq(0), output
-        expect(output).to match( /:report_root\s*\S*\s*Sources lie outside.*'\.\.'/ )
+        expect(output).to match( /:report_root\s*\S*\s*\S*:auto\S* chose '\.\.'/ )
         expect(covered_lines_by_file).to include( 'shared/src/calc.c' => be > 0 ), output
       end
     end
@@ -230,7 +230,7 @@ ceedling_system_tests do
         output = @c.ceedling_build_exec( "gcov:all" )
 
         expect(@c.last_exit_status).to_not eq(0)
-        expect(output).to match( /:report_root\s*\S*\s*'\.' does not hold every source directory.*'\.\.\/shared\/src'/m )
+        expect(output).to match( /:report_root\s*\S*\s*'\.' leaves source directories outside it.*'\.\.\/shared\/src'/m )
         expect(output).to_not match( /not in the subpath/ )
         expect(File.exist?( 'build/artifacts/gcov/gcovr/GcovCoverage.json' )).to be( false )
       end

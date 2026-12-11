@@ -746,12 +746,12 @@ describe GcovrReportinator do
       end
 
       it 'says where gcovr reports from when it climbs' do
-        expect(loginator).to receive(:log).with(/:report_root ➡️ .*'\.\.'/, Verbosity::NORMAL)
+        expect(loginator).to receive(:log).with(/:report_root ➡️ `:auto` chose '\.\.'.*relative to '\.\.'/, Verbosity::COMPLAIN, LogLabels::NOTICE)
         resolve.(:auto, ['../shared/src'])
       end
 
       it 'says nothing when it keeps `.`' do
-        expect(loginator).to_not receive(:log).with(/:report_root/, anything)
+        expect(loginator).to_not receive(:log).with(/:report_root/, any_args)
         resolve.(:auto, ['src'])
       end
     end
@@ -778,13 +778,19 @@ describe GcovrReportinator do
       it 'stops the build when a source lies outside it, naming the source and a root that holds it' do
         expect {
           resolve.('.', ['src', '../shared/src'])
-        }.to raise_error(CeedlingException, /:report_root ➡️ '\.' does not hold.*'\.\.\/shared\/src'.*Set it to '\.\.'/)
+        }.to raise_error(CeedlingException, /:report_root ➡️ '\.' leaves source directories outside it.*SOURCE DIRECTORIES OUTSIDE IT.*'\.\.\/shared\/src'.*:report_root to '\.\.', which holds every source directory/m)
       end
 
       it 'does not list sources the root holds' do
         expect {
           resolve.('.', ['src', '../shared/src'])
         }.to raise_error(CeedlingException) { |e| expect(e.message).to_not include("'src'") }
+      end
+
+      it 'offers removing the setting as a second option' do
+        expect {
+          resolve.('.', ['../shared/src'])
+        }.to raise_error(CeedlingException, /OPTIONS:\n1\. Set .*\n2\. Remove :gcov ↳ :gcovr ↳ :report_root/)
       end
 
       it 'compares whole directories, so a sibling sharing a prefix lies outside' do

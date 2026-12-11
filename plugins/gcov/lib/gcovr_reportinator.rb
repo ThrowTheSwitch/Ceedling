@@ -533,9 +533,9 @@ class GcovrReportinator < GcovReportinator
       root = ProjectPaths.relative( ancestor )
       if root != '.'
         @loginator.log(
-          ":gcov ↳ :gcovr ↳ :report_root ➡️ Sources lie outside the project directory, so gcovr " \
-          "reports from '#{root}' (file names in reports are relative to it)",
-          Verbosity::NORMAL
+          ":gcov ↳ :gcovr ↳ :report_root ➡️ `:auto` chose '#{root}', since source directories lie outside the " \
+          "project. File names in coverage reports are relative to '#{root}'.",
+          Verbosity::COMPLAIN, LogLabels::NOTICE
         )
       end
       return root
@@ -545,19 +545,37 @@ class GcovrReportinator < GcovReportinator
     outside = source_paths.reject { |path| ProjectPaths.contains?( root, path ) }
     return root if outside.empty?
 
-    suggestion = ancestor.nil? ? '' : " Set it to '#{ProjectPaths.relative( ancestor )}' or remove it to let Ceedling choose."
-    raise CeedlingException.new(
-      ":gcov ↳ :gcovr ↳ :report_root ➡️ '#{root}' does not hold every source directory, and gcovr " \
-      "reports only files beneath its root (gcovr 8.9+ stops outright). Outside it: " \
-      "#{outside.map { |path| "'#{path}'" }.join( ', ' )}.#{suggestion}"
+    raise CeedlingException.new( report_root_excludes_message( root, outside, ancestor ) )
+  end
+
+
+  # An explicit :report_root leaves source directories outside it
+  def report_root_excludes_message(root, outside, ancestor)
+    options = []
+    options << "Set :gcov ↳ :gcovr ↳ :report_root to '#{ProjectPaths.relative( ancestor )}', which holds every source directory." unless ancestor.nil?
+    options << 'Remove :gcov ↳ :gcovr ↳ :report_root so Ceedling chooses a root that holds every source directory.'
+
+    return Reportinator.generate_guidance(
+      lead:     ":gcov ↳ :gcovr ↳ :report_root ➡️ '#{root}' leaves source directories outside it, and gcovr reports only files beneath its root.",
+      causes:   'gcovr 8.9 and later stop on a source outside the root. Earlier versions leave it out of coverage reports.',
+      notes:    outside.map { |path| "'#{path}'" },
+      options:  options,
+      closing:  'See the Gcov plugin docs on :report_root.',
+      headings: { notes: 'SOURCE DIRECTORIES OUTSIDE IT' }
     )
   end
 
 
+  # No one directory holds the project and every source directory (another drive, a share)
   def report_root_unreachable_message(source_paths)
-    return ":gcov ↳ :gcovr ↳ :report_root ➡️ No single directory holds the project and every source directory " \
-           "(#{source_paths.map { |path| "'#{path}'" }.join( ', ' )}), as with sources on another drive. " \
-           "gcovr reports only files beneath its root."
+    return Reportinator.generate_guidance(
+      lead:     ':gcov ↳ :gcovr ↳ :report_root ➡️ No single directory holds the project and every source directory, ' \
+                'and gcovr reports only files beneath its root.',
+      notes:    source_paths.map { |path| "'#{path}'" },
+      options:  'Arrange the source directories beneath one directory, such as on one drive.',
+      closing:  'See the Gcov plugin docs on :report_root.',
+      headings: { notes: 'SOURCE DIRECTORIES' }
+    )
   end
 
 
