@@ -14,9 +14,9 @@ describe BuildInfo do
     return { 'name' => name, 'version' => version, 'source' => '', 'commit' => '' }
   end
 
-  def product(name, version, commit: '', ruby: ['3.3', '3.4'], platforms: ['linux'])
+  def product(name, version, commit: '', license: { 'id' => 'MIT', 'summary' => 'MIT License' }, ruby: ['3.3', '3.4'], platforms: ['linux'])
     return {
-      'name' => name, 'version' => version, 'repository' => '', 'ref' => '', 'commit' => commit,
+      'name' => name, 'version' => version, 'repository' => '', 'ref' => '', 'commit' => commit, 'license' => license,
       'supported' => { 'ruby' => ruby, 'platforms' => platforms },
       'plugins' => [plugin( 'beep', version )]
     }
@@ -135,6 +135,21 @@ describe BuildInfo do
     end
   end
 
+  describe '#product_licenses' do
+    it 'pairs each product with its license summary, in record order' do
+      outer = { license: { 'id' => '', 'summary' => 'Commercial license' } }
+
+      expect( described_class.new( two_products( outer ) ).product_licenses ).to eq( [['Outer', 'Commercial license'], ['Ceedling', 'MIT License']] )
+    end
+
+    # The command line reads whatever record an installation holds, validated or not
+    it 'leaves out a product whose license is missing, blank, or not a mapping' do
+      [nil, 'MIT', {}, { 'id' => 'MIT', 'summary' => ' ' }].each do |license|
+        expect( described_class.new( two_products( { license: license } ) ).product_licenses ).to eq( [['Ceedling', 'MIT License']] )
+      end
+    end
+  end
+
   describe '#validate!' do
     def problems(content)
       return described_class.new( content ).problems
@@ -172,6 +187,19 @@ describe BuildInfo do
       content.delete( 'build' )
 
       expect { described_class.new( content ).validate! }.to raise_error( described_class::Error, /`build` is missing/ )
+    end
+
+    it 'accepts a license with no identifier' do
+      expect( problems( two_products( { license: { 'id' => '', 'summary' => 'Commercial license' } } ) ) ).to be_empty
+    end
+
+    it 'rejects a license summary that is blank or longer than a line' do
+      content = two_products( { license: { 'id' => 'MIT', 'summary' => ' ' } }, { license: { 'id' => 'MIT', 'summary' => "MIT\nLicense" } } )
+
+      expect( problems( content ) ).to eq( [
+        '`products[0].license.summary` is blank',
+        '`products[1].license.summary` is more than one line'
+      ] )
     end
 
     it 'accepts a product supporting less than the one it is built around' do

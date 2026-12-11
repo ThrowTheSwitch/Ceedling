@@ -26,6 +26,10 @@ class BuildInfoGenerator
   NAME = 'Ceedling'
   REPOSITORY = 'https://github.com/ThrowTheSwitch/Ceedling'
 
+  # Ceedling's license in brief, which covers the plugins it ships. The SBOM is the full
+  # record, down to each vendored project and gem. A spec holds the identifier to the gemspec.
+  LICENSE = { 'id' => 'MIT', 'summary' => 'MIT License' }.freeze
+
   # What Ceedling is tested on, which is the claim the record makes. CI covers every Ruby and
   # every platform here, though not every pairing of the two. A spec holds the Ruby list to the
   # test matrices in .github/workflows/ci.yml.
@@ -73,6 +77,7 @@ class BuildInfoGenerator
       'repository' => REPOSITORY,
       'ref'        => @ref,
       'commit'     => git( 'rev-parse', 'HEAD' ).strip,
+      'license'    => LICENSE,
       'supported'  => SUPPORTED,
       'plugins'    => plugins
     }

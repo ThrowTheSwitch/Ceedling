@@ -22,8 +22,8 @@ module CommonSystemTestCases
   BUILD_RECORD = <<~YAML
     format_revision: "1"
     products:
-      - { name: "Outer Product", version: "2.0.0", commit: "0123456789abcdef" }
-      - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210" }
+      - { name: "Outer Product", version: "2.0.0", commit: "0123456789abcdef", license: { id: "", summary: "Commercial license" } }
+      - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210", license: { id: "MIT", summary: "MIT License" } }
   YAML
 
   # Runs the block with this build record in the root of the Ceedling under test, or with
@@ -54,6 +54,7 @@ module CommonSystemTestCases
         output = @c.ceedling_appcmd_exec("version")
         expect(@c.last_exit_status).to eq(0)
         expect(output).to match(/Ceedling => \d+\.\d+\.\d+#{VERSION_SUFFIX}\n/)
+        expect(output).not_to include("Licenses")
       end
     end
   end
@@ -81,6 +82,7 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(0)
         expect(output).to include("Welcome to Outer Product!")
         expect(output).to match(/Outer Product => 2\.0\.0-01234567\n\s+Ceedling => 1\.2\.0-fedcba98\n/)
+        expect(output).to match(/Outer Product => Commercial license\n\s+Ceedling => MIT License\n\s+The SBOM for this release/)
 
         output = @c.ceedling_appcmd_exec("help")
         expect(@c.last_exit_status).to eq(0)

@@ -92,6 +92,13 @@ describe BuildInfoGenerator do
     expect { generator.record }.to raise_error( described_class::Error, /git .* failed/ )
   end
 
+  # RubyGems shows the gemspec's license and `ceedling version` the record's
+  it 'states the license the gemspec does' do
+    gemspec = Gem::Specification.load( File.join( root, 'ceedling.gemspec' ) )
+
+    expect( [generator.record['products'].first['license']['id']] ).to eq( gemspec.licenses )
+  end
+
   # The record claims support for what CI tests, and this is all that connects the two
   it 'claims support for exactly the Rubies in the CI test matrices' do
     jobs = YAML.load_file( File.join( root, '.github', 'workflows', 'ci.yml' ) )['jobs']

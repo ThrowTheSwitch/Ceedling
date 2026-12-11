@@ -568,7 +568,7 @@ class CliHandler
     BUILD_FRAMEWORKS
 
     # Assemble version details
-    version = ceedling + "\n" + build_frameworks
+    version = [ceedling, build_frameworks, license_footer( application.licenses )].compact.join( "\n" )
 
     # Add some indent
     version = version.split( "\n" ).map {|line| '  ' + line}.join( "\n" )
@@ -588,14 +588,28 @@ class CliHandler
 
   private
 
-  # "<name> => <version>" for each pair, with the names right aligned. A role, such as
+  # "<name> => <detail>" for each pair, with the names right aligned. A role, such as
   # 'Launcher', labels the first, which stands for the whole installation.
-  def version_lines(versions, role=nil)
-    names = versions.map( &:first )
+  def version_lines(details, role=nil)
+    names = details.map( &:first )
     names[0] = "#{names[0]} #{role}" unless role.nil?
     width = names.map( &:length ).max
 
-    return names.zip( versions.map( &:last ) ).map { |name, version| "#{name.rjust( width )} => #{version}" }
+    return names.zip( details.map( &:last ) ).map { |name, detail| "#{name.rjust( width )} => #{detail}" }
+  end
+
+  # Each product's license in brief, or nil when the installation states none. The text is
+  # the build record's own, so a product that packages Ceedling words its own license.
+  def license_footer(licenses)
+    return nil if licenses.empty?
+
+    return <<~LICENSES
+    Licenses
+    ----------------------
+    #{version_lines( licenses ).join( "\n" )}
+
+    The SBOM for this release is the definitive license record.
+    LICENSES
   end
 
   # The project configuration `version` resolves which Ceedling from. A --project or

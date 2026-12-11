@@ -8,8 +8,8 @@
 require 'yaml'
 
 # The build record a released gem carries in its root: which products the gem holds, the
-# commit each was built from, and how the gem was assembled. The schema is documented in
-# docs/mkdocs/development/build-record.md.
+# commit each was built from, its license in brief, and how the gem was assembled. The
+# schema is documented in docs/mkdocs/development/build-record.md.
 #
 # Ceedling may be repackaged inside another product's gem, with more than Ceedling in it.
 # The record is what lets that gem name itself and Ceedling both, while Ceedling knows
@@ -49,6 +49,7 @@ class BuildInfo
       'repository' => :text,
       'ref'        => :text,
       'commit'     => :text,
+      'license'    => { 'id' => :text, 'summary' => :text },
       'supported'  => { 'ruby' => [:text], 'platforms' => [:text] },
       'plugins'    => [{ 'name' => :text, 'version' => :text, 'source' => :text, 'commit' => :text }]
     }.freeze
@@ -161,12 +162,21 @@ class BuildInfo
     end
   end
 
+  # [[name, license summary], ...] in record order. An older record may hold no licenses,
+  # and a product without one is left out.
+  def product_licenses
+    return products.filter_map do |product|
+      summary = product['license'].is_a?( Hash ) ? product['license']['summary'].to_s.strip : ''
+      [product['name'], summary] unless summary.empty?
+    end
+  end
+
   # Every way the record departs from the schema, in words
   def problems
     shape = Schema.problems( @to_h )
 
-    # A supported list can only be compared once it is known to be a list
-    return shape.empty? ? supported_problems() : shape
+    # These look inside values, so the values must first be known to have the right shape
+    return shape.empty? ? license_problems() + supported_problems() : shape
   end
 
   def validate!
@@ -181,6 +191,16 @@ class BuildInfo
   def named_products?
     return false unless products.is_a?( Array ) && !products.empty?
     return products.all? { |product| product.is_a?( Hash ) && product['name'].is_a?( String ) && !product['name'].empty? }
+  end
+
+  # `ceedling version` prints the summary, on a line of its own. The identifier may be blank,
+  # since a license can be in use before it has one.
+  def license_problems
+    return products.each_with_index.filter_map do |product, i|
+      summary = product['license']['summary']
+      next "`products[#{i}].license.summary` is blank" if summary.strip.empty?
+      next "`products[#{i}].license.summary` is more than one line" if summary.strip.include?( "\n" )
+    end
   end
 
   # A product supports no more than the component it is built around does

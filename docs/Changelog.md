@@ -29,7 +29,7 @@ Each release has its own section, listing only what changed in that release.
 
 ## 🌟 Added
 
-- A released gem now carries a [build record](https://docs.throwtheswitch.org/Ceedling/1.2.0/development/build-record/), `build_info.yml`, naming the tag and commit it was built from, its plugins, and the Rubies and platforms it supports. `ceedling version` reads the version and commit from it. A product that packages Ceedling in its own gem can add itself to the record, and `ceedling version` then lists that product and Ceedling separately.
+- A released gem now carries a [build record](https://docs.throwtheswitch.org/Ceedling/1.2.0/development/build-record/), `build_info.yml`, naming the tag and commit it was built from, its license, its plugins, and the Rubies and platforms it supports. `ceedling version` reads the version and commit from it, and ends with the license. The release’s SBOM remains the definitive license record. A product that packages Ceedling in its own gem can add itself to the record, and `ceedling version` then lists that product and Ceedling separately.
 
 # [1.2.3] — 2026-11-20
 

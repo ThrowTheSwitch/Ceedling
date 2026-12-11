@@ -92,11 +92,12 @@ describe CliHandler do
       allow(BuildInfo).to receive(:find).and_return( nil )
     end
 
-    def fake_application_version(install_path, products: [['Ceedling', '1.2.0']], problem: nil)
+    def fake_application_version(install_path, products: [['Ceedling', '1.2.0']], licenses: [], problem: nil)
       double('application_versionator',
         :ceedling_install_path => install_path,
         :products              => products,
         :product_name          => products.first.first,
+        :licenses              => licenses,
         :build_info_problem    => problem,
         :cmock_tag             => '2.7.0',
         :unity_tag             => '2.7.1',
@@ -132,16 +133,39 @@ describe CliHandler do
       @cli_handler.version( {}, @app_cfg )
     end
 
+    def version_output
+      output = []
+      allow(@loginator).to receive(:console) { |message, _label| output << message }
+      @cli_handler.version( {}, @app_cfg )
+      return output
+    end
+
+    it 'ends with each product\'s license in order, and where the full record is' do
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( @app_cfg[:ceedling_root_path], licenses: [['Outer Product', 'Commercial license'], ['Ceedling', 'MIT License']] )
+      )
+
+      expect(version_output().first.lines.map( &:rstrip ).last( 8 )).to eq( [
+        '  CException => 1.3.4',
+        '',
+        '  Licenses',
+        '  ----------------------',
+        '  Outer Product => Commercial license',
+        '       Ceedling => MIT License',
+        '',
+        '  The SBOM for this release is the definitive license record.'
+      ] )
+    end
+
+    it 'ends with the build frameworks when the installation states no license' do
+      allow(@helper).to receive(:manufacture_app_version).and_return( fake_application_version( @app_cfg[:ceedling_root_path] ) )
+
+      expect(version_output().first).to end_with( 'CException => 1.3.4' )
+    end
+
     context 'with several products in the installation' do
       before(:each) do
         @products = [['Outer Product', '2.0.0-01234567'], ['Ceedling', '1.2.0-fedcba98']]
-      end
-
-      def version_output
-        output = []
-        allow(@loginator).to receive(:console) { |message, _label| output << message }
-        @cli_handler.version( {}, @app_cfg )
-        return output
       end
 
       it 'welcomes with the installed product and lists every product in order' do

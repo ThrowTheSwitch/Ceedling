@@ -1,6 +1,6 @@
 # The build record
 
-Every released Ceedling gem carries a `build_info.yml` in its root. It names the products in the gem, the commit each was built from, and how the gem was assembled. `ceedling version` reports from it. A build that packages Ceedling inside another product’s gem adds its own entry to the record, so one installation can account for both.
+Every released Ceedling gem carries a `build_info.yml` in its root. It names the products in the gem, the commit each was built from, each one’s license in brief, and how the gem was assembled. `ceedling version` reports from it. A build that packages Ceedling inside another product’s gem adds its own entry to the record, so one installation can account for both.
 
 - [What the record is for](#what-the-record-is-for): the problem it solves, and who reads and writes it
 - [How `ceedling version` uses it](#how-ceedling-version-uses-it): what is reported with, without, and despite a record
@@ -28,9 +28,24 @@ Welcome to Outer Product!
        Ceedling => 1.2.4-082a272a
   ----------------------
   /path/to/installation/
+
+  Build Frameworks
+  ----------------------
+       CMock => 2.7.2
+       Unity => 2.7.2
+  CException => 1.3.5
+
+  Licenses
+  ----------------------
+  Outer Product => Commercial license
+       Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
 ```
 
-A missing or unreadable record never stops the command. The report falls back to Ceedling’s name, its version, and the commit in `GIT_COMMIT_SHA`. A record that exists but cannot be read also adds a line saying why.
+The report ends with each product’s license in brief. The wording comes from the record, so each product supplies its own. When a project selects another installation, the licenses are those of the selected one.
+
+A missing or unreadable record never stops the command. The report falls back to Ceedling’s name, its version, and the commit in `GIT_COMMIT_SHA`. Without a usable record there is no license section either, because nothing else states one. A record that exists but cannot be read also adds a line saying why.
 
 ```mermaid
 flowchart TD
@@ -56,6 +71,7 @@ Nearly everything else comes from the checkout, so nobody edits a record by hand
 
 - **Version** comes from `lib/version.rb`. It is the release version once the release workflow has stamped that file, and a `.dev` version otherwise.
 - **Commit** and **plugins** come from Git. Only committed plugins count, so a plugin another build adds to `plugins/` is never listed as Ceedling’s.
+- **License** is a constant in `tools/build_info/generator.rb`. A spec fails when its identifier differs from the one in `ceedling.gemspec`.
 - **Supported Rubies and platforms** are constants in `tools/build_info/generator.rb`. A spec fails when the Rubies differ from the test matrices in `ci.yml`.
 
 Delete `build_info.yml` after generating one locally. Otherwise your checkout goes on reporting the commit it was generated from.
@@ -85,6 +101,9 @@ products:
     repository: ""
     ref: "v2.0.0"
     commit: "0123456789abcdef0123456789abcdef01234567"
+    license:
+      id: ""
+      summary: "Commercial license"
     supported:
       ruby: ["3.3", "3.4"]
       platforms: ["linux-x64", "macos-arm64"]
@@ -96,6 +115,9 @@ products:
     repository: "https://github.com/ThrowTheSwitch/Ceedling"
     ref: "v1.2.4"
     commit: "082a272a2a6086787c165b00e9a95cd0c88fb64e"
+    license:
+      id: "MIT"
+      summary: "MIT License"
     supported:
       ruby: ["3.0", "3.1", "3.2", "3.3", "3.4", "3.5"]
       platforms: ["linux", "macos", "windows"]
@@ -125,6 +147,8 @@ Every field is required in every entry. One that does not apply is blank, `""` f
 | `products[].repository` | Where the source is. Blank when it is not public |
 | `products[].ref` | The tag or branch built |
 | `products[].commit` | The full commit built |
+| `products[].license.id` | The license’s SPDX identifier or expression. One that is not on the SPDX list starts with `LicenseRef-`. Blank while a license has no identifier |
+| `products[].license.summary` | The license in one line, as `ceedling version` prints it. Never blank |
 | `products[].supported.ruby` | Supported Ruby series, such as `3.4` |
 | `products[].supported.platforms` | Supported platforms, as an OS (`linux`) or an OS and CPU (`linux-arm64`) |
 | `products[].plugins` | Plugins this product contributes to the gem |
@@ -140,6 +164,10 @@ Every field is required in every entry. One that does not apply is blank, `""` f
 List order carries meaning. The first product is the one the user installed, and each later product is a component of the one before it.
 
 A product supports no more than the product after it. The first product’s supported lists are therefore the ones that apply to the installation. An OS and CPU pair counts as within its OS, so `linux-arm64` is within `linux`. Ruby series must match exactly. A blank list makes no claim, so a product’s list can be blank only when the next product’s is.
+
+A product’s license covers what that product adds to the gem, its listed plugins included. It says nothing about the products after it, so a license on an enclosing product never replaces Ceedling’s.
+
+The record’s licenses are a summary. They leave out the gems Ceedling depends on and the projects vendored inside it, such as Unity and CMock. The SBOM published with a release covers those, and it is the definitive license record.
 
 Facts about one product belong in its entry. Anything about the gem as a whole belongs in a top-level section beside `products`, as `build` does.
 

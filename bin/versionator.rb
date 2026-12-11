@@ -27,14 +27,23 @@ class Versionator
   attr_reader :ceedling_tag, :ceedling_build, :ceedling_install_path
   attr_reader :unity_tag, :cmock_tag, :cexception_tag
 
-  # [[name, build], ...], and why a build record the installation carries went unused, if one did
-  attr_reader :products, :build_info_problem
+  # [[name, build], ...] and [[name, license summary], ...]. Only a build record states a
+  # license, so the second is empty without one.
+  attr_reader :products, :licenses
+
+  # Why a build record the installation carries went unused, if one did
+  attr_reader :build_info_problem
 
   def initialize(ceedling_root_path, ceedling_vendor_path=nil)
     @ceedling_install_path = ceedling_root_path.clone()
     @ceedling_tag = read_tag( ceedling_root_path )
     @ceedling_build = read_build( ceedling_root_path )
-    @products = read_products( ceedling_root_path )
+
+    # A release carries a build record naming its products. Anything else, a checkout
+    # included, is Ceedling alone.
+    record = read_record( ceedling_root_path )
+    @products = record.nil? ? [[BuildInfo::DEFAULT_PRODUCT_NAME, @ceedling_build]] : record.product_builds
+    @licenses = record.nil? ? [] : record.product_licenses
 
     # Framework versions are gathered only when asked for
     read_framework_tags( ceedling_vendor_path ) unless ceedling_vendor_path.nil?
@@ -64,17 +73,13 @@ class Versionator
     return "#{@ceedling_tag}-#{File.read( sha_filepath ).strip()}"
   end
 
-  # A release carries a build record naming its products. Anything else, a checkout
-  # included, is Ceedling alone. Reporting a version must never fail over the record, so
-  # one that cannot be read leaves the same answer as none, and a reason for the caller.
-  def read_products(root_path)
-    record = BuildInfo.find( root_path )
-    return record.product_builds unless record.nil?
-
-    return [[BuildInfo::DEFAULT_PRODUCT_NAME, @ceedling_build]]
+  # Reporting a version must never fail over the build record, so one that cannot be read
+  # leaves the same answer as none, and a reason for the caller
+  def read_record(root_path)
+    return BuildInfo.find( root_path )
   rescue BuildInfo::Error => e
     @build_info_problem = "Left the build details in '#{File.join( root_path, BuildInfo::FILENAME )}' out of this report. #{e.message}."
-    return [[BuildInfo::DEFAULT_PRODUCT_NAME, @ceedling_build]]
+    return nil
   end
 
   # Sets @unity_tag, @cmock_tag and @cexception_tag from each header's version macros

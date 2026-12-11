@@ -97,8 +97,8 @@ describe Versionator do
       File.write( File.join( root, BuildInfo::FILENAME ), <<~YAML )
         format_revision: "#{revision}"
         products:
-          - { name: "Outer", version: "2.0.0", commit: "0123456789abcdef" }
-          - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210" }
+          - { name: "Outer", version: "2.0.0", commit: "0123456789abcdef", license: { id: "", summary: "Commercial license" } }
+          - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210", license: { id: "MIT", summary: "MIT License" } }
       YAML
     end
 
@@ -125,6 +125,7 @@ describe Versionator do
       versionator = described_class.new( @root )
 
       expect(versionator.products).to eq( [['Outer', '2.0.0-01234567'], ['Ceedling', '1.2.0-fedcba98']] )
+      expect(versionator.licenses).to eq( [['Outer', 'Commercial license'], ['Ceedling', 'MIT License']] )
       expect(versionator.product_name).to eq( 'Outer' )
       expect(versionator.ceedling_build).to eq( '2.0.0-abc1234' )
     end
@@ -135,6 +136,7 @@ describe Versionator do
       versionator = described_class.new( @root )
 
       expect(versionator.products).to eq( [['Ceedling', '2.0.0-abc1234']] )
+      expect(versionator.licenses).to be_empty
       expect(versionator.build_info_problem).to include( File.join( @root, BuildInfo::FILENAME ), "revision '2'" )
     end
   end
