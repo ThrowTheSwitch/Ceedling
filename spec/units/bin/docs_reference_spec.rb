@@ -47,12 +47,12 @@ describe DocsReference do
       expect( docs( '1.2.3' ).offline ).to eq( export )
     end
 
-    it 'leads with the version for a pre-release of an unreleased minor' do
-      expect( docs( '1.3.0.pre.1' ).offline ).to eq( "[1.3.0.pre.1] #{export}" )
+    it 'names no version for a pre-release of an unreleased minor, which its label names' do
+      expect( docs( '1.3.0.pre.1' ).offline ).to eq( export )
     end
 
     it 'notes that a pre-release of a released minor is newer than its online manual' do
-      expect( docs( '1.2.4.pre.1' ).offline ).to eq( "[1.2.4.pre.1] #{export} (newer than the online manual)" )
+      expect( docs( '1.2.4.pre.1' ).offline ).to eq( "#{export} (newer than the online manual)" )
     end
 
     it 'notes that a development build may differ from its online manual' do

@@ -59,7 +59,8 @@ class DocsReference
 
   # The line pointing to documentation on this machine, or nil when there is none
   def offline
-    version = @kind == :release ? nil : "[#{@version}]"
+    # A release or pre-release names its version in the link's label. Any other build does not.
+    version = @kind == :other ? "[#{@version}]" : nil
 
     # A checkout's source is always current. A bundle built in one may not be.
     return line( version, "Offline manual: '#{@source_path}'", '(Markdown source)' ) unless @source_path.nil?
