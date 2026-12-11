@@ -165,6 +165,31 @@ class FilePathUtils
     return outermost( pairs ).map { |original, _| original }
   end
 
+  # The nearest directory holding every one of `paths`, as an absolute path, or nil when
+  # `paths` is empty or no directory holds them all (another drive, a Windows share).
+  #
+  # Examples, from a working directory of /w/app:
+  #   ['.', 'src']             =>  '/w/app'
+  #   ['.', '../shared/src']   =>  '/w'
+  #   ['../a/x', '../a/y']     =>  '/w/a'
+  #
+  # Paths compare as the directories they name (ProjectPaths.contains?), so `../shared-src`
+  # does not lie in `../shared`.
+  def self.common_ancestor(paths)
+    absolutes = Array( paths ).map { |path| ProjectPaths.absolute( path ) }
+    return nil if absolutes.empty?
+
+    return absolutes.drop( 1 ).reduce( absolutes.first ) do |ancestor, path|
+      until ProjectPaths.contains?( ancestor, path )
+        parent = File.dirname( ancestor )
+        # The filesystem root, or a drive's or share's top, holds nothing further up
+        return nil if parent == ancestor
+        ancestor = parent
+      end
+      ancestor
+    end
+  end
+
   # The [original, absolute] pairs no earlier pair's directory holds
   def self.outermost(pairs)
     return pairs.each_with_object( [] ) do |pair, kept|

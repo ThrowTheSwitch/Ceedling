@@ -8,6 +8,7 @@
 require 'ceedling/exceptions'
 require 'ceedling/constants'
 require 'ceedling/filename_extension'
+require 'ceedling/filesystem/file_path_utils'
 require 'gcov_types'
 require 'gcov_reportinator'
 require 'gcovr_thresholds'
@@ -495,7 +496,68 @@ class GcovrReportinator < GcovReportinator
     _opts[:gcov_reports] = opts[:gcov_reports]
     _opts[:gcov_html_report_type] = opts[:gcov_html_report_type]
 
+    # #1476 -- resolved even with a :config_file in use, since --root is always passed
+    _opts[:report_root] = resolve_report_root( _opts[:report_root], opts[:collection_paths_source] )
+
     return _opts
+  end
+
+
+  # :report_root values that ask Ceedling to find the root itself. nil is read the same way,
+  # so a project that blanks the setting gets the default rather than a bare `--root ""`.
+  REPORT_ROOT_AUTO = [:auto, 'auto', nil].freeze
+
+  # #1476 -- The directory handed to gcovr's --root.
+  #
+  # gcovr reports only files beneath its root. Before 8.9 it silently left out any other
+  # source. From 8.9, a source outside the root stops gcovr altogether with a ValueError.
+  # Every source directory must lie in the root, then.
+  #
+  # :auto finds the nearest directory holding the working directory and every source
+  # directory. A project whose sources all lie within it keeps `.`, and with it every
+  # report's file names. An explicit root is used as written, provided it holds every
+  # source directory. Otherwise the build stops before gcovr runs, naming the directories
+  # left out and a root that would hold them all.
+  #
+  # gcovr reads relative --filter and --exclude patterns against the working directory,
+  # not --root, so a wider root leaves :report_include, :report_exclude and Ceedling's own
+  # exclusions matching what they matched before.
+  def resolve_report_root(configured, source_paths)
+    source_paths = Array( source_paths )
+    ancestor     = FilePathUtils.common_ancestor( ['.'] + source_paths )
+    auto         = REPORT_ROOT_AUTO.include?( configured.is_a?( String ) ? configured.strip.downcase : configured )
+
+    if auto
+      raise CeedlingException.new( report_root_unreachable_message( source_paths ) ) if ancestor.nil?
+
+      root = ProjectPaths.relative( ancestor )
+      if root != '.'
+        @loginator.log(
+          ":gcov ↳ :gcovr ↳ :report_root ➡️ Sources lie outside the project directory, so gcovr " \
+          "reports from '#{root}' (file names in reports are relative to it)",
+          Verbosity::NORMAL
+        )
+      end
+      return root
+    end
+
+    root    = configured.to_s
+    outside = source_paths.reject { |path| ProjectPaths.contains?( root, path ) }
+    return root if outside.empty?
+
+    suggestion = ancestor.nil? ? '' : " Set it to '#{ProjectPaths.relative( ancestor )}' or remove it to let Ceedling choose."
+    raise CeedlingException.new(
+      ":gcov ↳ :gcovr ↳ :report_root ➡️ '#{root}' does not hold every source directory, and gcovr " \
+      "reports only files beneath its root (gcovr 8.9+ stops outright). Outside it: " \
+      "#{outside.map { |path| "'#{path}'" }.join( ', ' )}.#{suggestion}"
+    )
+  end
+
+
+  def report_root_unreachable_message(source_paths)
+    return ":gcov ↳ :gcovr ↳ :report_root ➡️ No single directory holds the project and every source directory " \
+           "(#{source_paths.map { |path| "'#{path}'" }.join( ', ' )}), as with sources on another drive. " \
+           "gcovr reports only files beneath its root."
   end
 
 

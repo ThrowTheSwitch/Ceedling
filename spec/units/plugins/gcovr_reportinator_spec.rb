@@ -321,6 +321,68 @@ describe GcovrReportinator do
       end
     end
 
+    # #1476 -- With sources beside the project, gcovr's root climbs above it, and gcovr matches
+    # these patterns against paths relative to the working directory, so they begin with `../`.
+    context 'paths outside the project directory' do
+      # gcovr applies each --exclude with Python's re.match, which anchors at the start of
+      # the path, so these match the same way rather than anywhere within it.
+      def gcovr_excludes(reportinator)
+        return Regexp.union( reportinator.send(:build_report_exclusions).map { |p| Regexp.new( "\\A(?:#{p})" ) } )
+      end
+
+      it 'excludes test files under a test path beside the project' do
+        allow(configurator).to receive(:collection_paths_test).and_return(['../shared/test'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('../shared/test/test_x.c').to match(regex)
+        expect('../shared/test/sub/test_x.c').to match(regex)
+      end
+
+      it 'reads the dots of a `..` test path literally, not as any character' do
+        allow(configurator).to receive(:collection_paths_test).and_return(['../shared/test'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('xy/shared/test/test_x.c').to_not match(regex)
+      end
+
+      it 'keeps a source beside the project whose path merely contains a test path name' do
+        allow(configurator).to receive(:collection_paths_test).and_return(['test'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('../latest/src/test_x.c').to_not match(regex)
+        expect('../shared/src/calc.c').to_not match(regex)
+      end
+
+      it 'excludes test files in a project test path as seen from a sibling working directory' do
+        allow(configurator).to receive(:collection_paths_test).and_return(['test'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('../app/test/test_x.c').to match(regex)
+      end
+
+      it 'excludes support files under a support path beside the project' do
+        allow(configurator).to receive(:collection_paths_support).and_return(['../shared/support'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('../shared/support/helper.c').to match(regex)
+        expect('../shared/supportive/helper.c').to_not match(regex)
+      end
+
+      it 'reads the dots of a `..` support path literally, not as any character' do
+        allow(configurator).to receive(:collection_paths_support).and_return(['../shared/support'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('xy/shared/support/helper.c').to_not match(regex)
+      end
+
+      it 'excludes support files in a project support path as seen from a sibling working directory' do
+        allow(configurator).to receive(:collection_paths_support).and_return(['test/support'])
+        reportinator = build_reportinator({})
+        regex = gcovr_excludes(reportinator)
+        expect('../app/test/support/helper.c').to match(regex)
+      end
+    end
+
     it 'alternates every configured source extension, not just the first' do
       allow(configurator).to receive(:extension_source).and_return(['.c', '.cpp'])
       allow(configurator).to receive(:collection_paths_support).and_return(['support'])
@@ -656,6 +718,128 @@ describe GcovrReportinator do
       )
       expect(result[:gcov_reports]).to eq(['html'])
       expect(result[:gcov_html_report_type]).to eq('detailed')
+    end
+  end
+
+  # #1476 -- gcovr reports only files beneath --root, and from 8.9 stops outright on one outside it
+  describe '#resolve_report_root' do
+    let(:reportinator) { build_reportinator({}) }
+    let(:resolve) { ->(root, sources) { reportinator.send(:resolve_report_root, root, sources) } }
+
+    context 'with :auto' do
+      it 'keeps `.` when every source lies within the project' do
+        expect(resolve.(:auto, ['src', 'lib/core'])).to eq('.')
+      end
+
+      it 'keeps `.` when there are no sources' do
+        expect(resolve.(:auto, [])).to eq('.')
+        expect(resolve.(:auto, nil)).to eq('.')
+      end
+
+      it 'climbs to the directory holding a source beside the project' do
+        expect(resolve.(:auto, ['src', '../shared/src'])).to eq('..')
+      end
+
+      it 'climbs as far as the farthest source and no farther' do
+        expect(resolve.(:auto, ['src', '../../far/src'])).to eq('../..')
+        expect(resolve.(:auto, ['../shared/a', '../shared/b'])).to eq('..')
+      end
+
+      it 'says where gcovr reports from when it climbs' do
+        expect(loginator).to receive(:log).with(/:report_root ➡️ .*'\.\.'/, Verbosity::NORMAL)
+        resolve.(:auto, ['../shared/src'])
+      end
+
+      it 'says nothing when it keeps `.`' do
+        expect(loginator).to_not receive(:log).with(/:report_root/, anything)
+        resolve.(:auto, ['src'])
+      end
+    end
+
+    it 'reads the string "auto", in any case and with surrounding space, as :auto' do
+      expect(resolve.('auto', ['../shared/src'])).to eq('..')
+      expect(resolve.(' AUTO ', ['../shared/src'])).to eq('..')
+    end
+
+    it 'reads a missing setting as :auto' do
+      expect(resolve.(nil, ['../shared/src'])).to eq('..')
+    end
+
+    context 'with an explicit root' do
+      it 'passes `.` through when it holds every source' do
+        expect(resolve.('.', ['src', 'lib'])).to eq('.')
+      end
+
+      it 'passes a wider root through as written, rather than narrowing it' do
+        expect(resolve.('../..', ['src'])).to eq('../..')
+        expect(resolve.('..', ['src', '../shared/src'])).to eq('..')
+      end
+
+      it 'stops the build when a source lies outside it, naming the source and a root that holds it' do
+        expect {
+          resolve.('.', ['src', '../shared/src'])
+        }.to raise_error(CeedlingException, /:report_root ➡️ '\.' does not hold.*'\.\.\/shared\/src'.*Set it to '\.\.'/)
+      end
+
+      it 'does not list sources the root holds' do
+        expect {
+          resolve.('.', ['src', '../shared/src'])
+        }.to raise_error(CeedlingException) { |e| expect(e.message).to_not include("'src'") }
+      end
+
+      it 'compares whole directories, so a sibling sharing a prefix lies outside' do
+        expect {
+          resolve.('../shared', ['../shared-src'])
+        }.to raise_error(CeedlingException, /'\.\.\/shared-src'/)
+      end
+
+      it 'treats a Symbol other than :auto as a path' do
+        expect(resolve.(:src, ['src/a'])).to eq('src')
+      end
+    end
+  end
+
+  describe '#collect_gcovr_opts report root' do
+    let(:reportinator) { build_reportinator({}) }
+
+    it 'resolves :auto from the project source paths' do
+      result = reportinator.send(:collect_gcovr_opts, { gcov_gcovr: { report_root: :auto }, collection_paths_source: ['src', '../shared/src'] })
+      expect(result[:report_root]).to eq('..')
+    end
+
+    it 'resolves the root even when a gcovr config file is in use, since --root is always passed' do
+      result = reportinator.send(:collect_gcovr_opts, { gcov_gcovr: { report_root: :auto, config_file: 'gcovr.cfg' }, collection_paths_source: ['../shared/src'] })
+      expect(result[:report_root]).to eq('..')
+    end
+
+    it 'checks an explicit root even when a gcovr config file is in use' do
+      expect {
+        reportinator.send(:collect_gcovr_opts, { gcov_gcovr: { report_root: '.', config_file: 'gcovr.cfg' }, collection_paths_source: ['../shared/src'] })
+      }.to raise_error(CeedlingException, /:report_root/)
+    end
+
+    it 'leaves the caller\'s :gcov_gcovr hash holding :auto' do
+      gcovr = { report_root: :auto }
+      reportinator.send(:collect_gcovr_opts, { gcov_gcovr: gcovr, collection_paths_source: ['../shared/src'] })
+      expect(gcovr[:report_root]).to eq(:auto)
+    end
+  end
+
+  describe '#generate_reports report root' do
+    it 'hands gcovr the resolved root as its --root argument' do
+      reportinator = build_reportinator({}, gcovr_version: ToolVersion.new(8, 9))
+      expect(tool_executor).to receive(:build_command_line)
+        .with(TOOLS_GCOV_GCOVR_REPORT, [], '..', anything, anything).and_return({})
+      allow(tool_executor).to receive(:exec).and_return({ exit_code: 0, time: 0.1, stdout: '', stderr: '' })
+      reportinator.generate_reports({ gcov_gcovr: { report_root: :auto }, gcov_reports: ['JSON'], collection_paths_source: ['../shared/src'] })
+    end
+
+    it 'never runs gcovr when an explicit root leaves a source outside' do
+      reportinator = build_reportinator({}, gcovr_version: ToolVersion.new(8, 9))
+      expect(tool_executor).to_not receive(:exec)
+      expect {
+        reportinator.generate_reports({ gcov_gcovr: { report_root: '.' }, gcov_reports: ['JSON'], collection_paths_source: ['../shared/src'] })
+      }.to raise_error(CeedlingException, /:report_root/)
     end
   end
 
