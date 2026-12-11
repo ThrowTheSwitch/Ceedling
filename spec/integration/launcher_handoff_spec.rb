@@ -151,10 +151,13 @@ describe 'Launcher hand-off' do
       end
     end
 
-    it '`help` shows the copy\'s version in its footer' do
+    # The launcher is a checkout, which would offer its Markdown source. The copy has none.
+    it '`help` describes the copy\'s documentation in its footer' do
       stdout, _, _ = ceedling( 'help' )
 
-      expect(stdout).to include( "Ceedling Packet User Manual (v#{@copy_version})" )
+      # Without a terminal the arrow is plain text, or gone
+      expect(stdout).to match( %r{Ceedling Packet \(latest release\)\W+https://docs\.throwtheswitch\.org/Ceedling/latest/} )
+      expect(stdout).to_not include( 'Offline manual' )
     end
 
     it '`dumpconfig --stdout` runs in the copy and writes nothing but YAML to stdout' do

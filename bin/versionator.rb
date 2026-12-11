@@ -34,6 +34,10 @@ class Versionator
   # Why a build record the installation carries went unused, if one did
   attr_reader :build_info_problem
 
+  # Ceedling's own version. The tag is the installed product's, which differs when another
+  # product packages Ceedling and stamps its own version.
+  attr_reader :ceedling_version
+
   def initialize(ceedling_root_path, ceedling_vendor_path=nil)
     @ceedling_install_path = ceedling_root_path.clone()
     @ceedling_tag = read_tag( ceedling_root_path )
@@ -44,6 +48,7 @@ class Versionator
     record = read_record( ceedling_root_path )
     @products = record.nil? ? [[BuildInfo::DEFAULT_PRODUCT_NAME, @ceedling_build]] : record.product_builds
     @licenses = record.nil? ? [] : record.product_licenses
+    @ceedling_version = read_ceedling_version( record )
 
     # Framework versions are gathered only when asked for
     read_framework_tags( ceedling_vendor_path ) unless ceedling_vendor_path.nil?
@@ -71,6 +76,13 @@ class Versionator
     return @ceedling_tag unless File.exist?( sha_filepath )
 
     return "#{@ceedling_tag}-#{File.read( sha_filepath ).strip()}"
+  end
+
+  # Ceedling's entry is always the record's last, since each entry is built around the one
+  # after it and Ceedling around nothing. Without a usable one, the tag is Ceedling's own.
+  def read_ceedling_version(record)
+    version = BuildInfo::Schema.printable( record.products.last['version'] ) unless record.nil?
+    return version || @ceedling_tag
   end
 
   # Reporting a version must never fail over the build record, so one that cannot be read

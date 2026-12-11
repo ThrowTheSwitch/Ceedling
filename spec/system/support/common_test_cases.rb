@@ -87,7 +87,9 @@ module CommonSystemTestCases
         output = @c.ceedling_appcmd_exec("help")
         expect(@c.last_exit_status).to eq(0)
         expect(output).to include("Outer Product application")
-        expect(output).to include("Outer Product Packet User Manual")
+        # Linked by Ceedling's own version, never the packaging product's
+        # Without a terminal the arrow is plain text, or gone
+        expect(output).to match(%r{Ceedling Packet \(v1\.2\.x\)\W+https://docs\.throwtheswitch\.org/Ceedling/1\.2\.0/})
       end
     end
   end

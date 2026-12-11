@@ -81,9 +81,7 @@ class CliHandler
       @loginator.console( msg, LogLabels::NOTICE )
     end
 
-    version = @helper.manufacture_app_version( app_cfg )
-
-    @helper.help_footer( version.ceedling_tag, version.product_name )
+    @helper.help_footer( @helper.docs_reference( app_cfg ) )
   end
 
 

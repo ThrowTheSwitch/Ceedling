@@ -211,6 +211,11 @@ configuration (if available) and lists all build tasks from it.
 `COMMAND` is optional and produces detailed help for a specific 
 application command.
 
+Summary help ends with a link to the online documentation for your 
+installation’s version. When the installation can export its own 
+copy, the next line says so: `ceedling docs [DEST]` writes it to 
+your filesystem, matching your version exactly.
+
 | Flag | Alias | Description | Default |
 |---|---|---|---|
 | `--project` | `-p` | Loads the filepath as your base project configuration | none |

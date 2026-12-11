@@ -19,7 +19,7 @@ A development checkout has no record. `build_info.yml` is generated during a rel
 
 ## How `ceedling version` uses it
 
-`ceedling version` lists every product in the record, in order, with its version and abbreviated commit. The first product is the one the user installed. Its name also heads the version report, the list of commands in `ceedling help`, and the help footer.
+`ceedling version` lists every product in the record, in order, with its version and abbreviated commit. The first product is the one the user installed. Its name also heads the version report and the list of commands in `ceedling help`. The documentation link at the end of `ceedling help` follows the last product’s version, which is Ceedling’s own.
 
 ```text
 Welcome to Outer Product!
