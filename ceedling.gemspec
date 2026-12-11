@@ -70,6 +70,26 @@ Ceedling projects start with a YAML configuration file. A variety of conventions
   s.add_dependency "unicode-display_width", "~> 3.1"
   s.add_dependency "parallel", "~> 1.26"
 
+  # Self-test gems: what the Ceedling, CMock, and Unity suites that ship in this gem
+  # need to run. `gem install ceedling` never installs a development dependency, so an
+  # ordinary user gets only the runtime gems above.
+  #
+  # This list is the category's one machine-readable definition. Tooling that runs the
+  # packaged suites reads it here and takes exact versions from Gemfile.lock.
+  #
+  #   - Only self-test gems belong here. A gem used solely for development, such as
+  #     simplecov, goes in the Gemfile alone.
+  #   - Never add a gem the Gemfile gates with `install_if:`. A development dependency
+  #     has no equivalent gate.
+  #   - Each entry is mirrored in the Gemfile with the same constraint, which
+  #     spec/units/gem_dependencies_spec.rb enforces. The Gemfile says what needs each.
+  s.add_development_dependency "rspec", "~> 3.8"
+  s.add_development_dependency "require_all"
+  s.add_development_dependency "rexml", ">= 3.2"
+  s.add_development_dependency "diff-lcs", "~> 1.5"
+  s.add_development_dependency "minitest", "~> 5.0"
+  s.add_development_dependency "ostruct", ">= 0.5"
+
   # Files needed from submodules
   s.files         = []
   s.files        += Dir['vendor/**/docs/**/*.pdf', 'docs/**/*.pdf', 'vendor/**/docs/**/*.md', 'docs/**/*.md']

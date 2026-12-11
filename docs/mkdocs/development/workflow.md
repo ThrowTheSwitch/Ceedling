@@ -114,7 +114,8 @@ Two files declare Ceedling’s Ruby dependencies.
 - **`ceedling.gemspec`** is part of the Ceedling gem publication process —
   it declares the runtime dependencies that ship with every published
   `ceedling` gem, installed via `gem install ceedling` regardless of
-  Bundler.
+  Bundler. It also names the [self-test gems](#the-self-test-gems) as
+  development dependencies, which `gem install ceedling` does not install.
 - **`Gemfile`** declares dependencies for the development/contributor
   environment — running the self-test suite, generating docs, and so on.
   It duplicates `ceedling.gemspec`’s runtime dependencies by hand rather
@@ -122,7 +123,30 @@ Two files declare Ceedling’s Ruby dependencies.
   tools that real users never need.
 
 Because `Gemfile` duplicates rather than references `ceedling.gemspec`,
-keeping the two in sync for any shared runtime dependency is a manual step.
+keeping the two in sync for any shared dependency is a manual step.
+`spec/units/gem_dependencies_spec.rb` fails when they disagree.
+
+### The self-test gems
+
+The self-test gems are the ones the packaged test suites need in order to run.
+The released gem carries Ceedling’s own specs along with the Unity and CMock
+suites, so that external tooling can validate an installation. Those suites
+cannot run with the runtime dependencies alone.
+
+`ceedling.gemspec` lists these gems with `add_development_dependency`. That list
+is the one place tooling can read them by machine. Exact versions come from
+`Gemfile.lock`, so a validated installation can use the versions CI tested.
+
+Where a gem belongs depends on who needs it.
+
+| A gem needed by… | `ceedling.gemspec` | `Gemfile` |
+|---|---|---|
+| Ceedling users | `add_dependency` | Yes |
+| The packaged test suites | `add_development_dependency` | Yes |
+| Contributors only, such as coverage, linting, and profiling | No | Yes |
+
+A gem the `Gemfile` gates with `install_if:` can never be a self-test gem. A
+development dependency has no equivalent gate, so the gate would be lost.
 
 ### When to change `Gemfile`
 
@@ -132,16 +156,21 @@ keeping the two in sync for any shared runtime dependency is a manual step.
   2. Mirror the same entry into `Gemfile`’s `# Ceedling dependencies` section
      so the development/contributor Bundler environment matches what real
      users get.
-- **Adding, removing, or updating a development/test-only tool** (e.g. an
-  RSpec helper) — change only `Gemfile`, under `# Testing tools`. These have
-  no bearing on the published gem’s dependencies and don’t belong in
-  `ceedling.gemspec`.
+- **Adding or changing a self-test gem** — a gem the packaged suites need:
+  1. Add or update it in `ceedling.gemspec` with `add_development_dependency`.
+  2. Mirror the same entry into `Gemfile` under `# Testing tools`, with a comment
+     saying which suite needs it.
+  3. Check that the version `Gemfile.lock` records installs on every Ruby
+     Ceedling supports. Bundler checks only the Ruby you run it with.
+- **Adding, removing, or updating a development-only tool** (e.g. a
+  profiler) — change only `Gemfile`. These have no bearing on the published
+  gem or its test suites and don’t belong in `ceedling.gemspec`.
 
 ### Choosing version constraints
 
 !!! note
-    Runtime dependency constraints declared in `ceedling.gemspec` and their
-    mirrored `Gemfile` entries should always match exactly.
+    Dependency constraints declared in `ceedling.gemspec` and their
+    mirrored `Gemfile` entries must always match exactly.
 
 This repository favors conservative version constraints.
 
