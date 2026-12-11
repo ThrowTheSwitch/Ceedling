@@ -28,10 +28,7 @@ Each release has its own section, listing only what changed in that release.
 - A plain test build using Partials no longer compiles a Test Partial’s original source ([#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429)). Only a coverage build compiles it.
    1. The [compilation database plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/compile-commands-json-db/) gets no entry from a plain test build for a module that tests reach only through a Partial. A `gcov:` or release build adds one.
    2. A warning in a function a Partial leaves out appears in no build. Only the original holds that function, a plain test build never compiles the original, and a coverage build compiles it with its warnings off. Build a test whose Partial carries the function to see warnings.
-
-## 🌟 Added
-
-- A released gem now carries a [build record](https://docs.throwtheswitch.org/Ceedling/1.2.0/development/build-record/), `build_info.yml`, naming the tag and commit it was built from, its license, its plugins, and the Rubies and platforms it supports. `ceedling version` reads the version and commit from it, and ends with the license. The release’s SBOM remains the definitive license record. A product that packages Ceedling in its own gem can add itself to the record, and `ceedling version` then lists that product and Ceedling separately.
+- [`ceedling version`](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/command-line/#ceedling-version) for a released Ceedling now ends with its license, `MIT License`, and a statement that the SBOM published with each release is the definitive license record.
 
 # [1.2.3] — 2026-11-20
 

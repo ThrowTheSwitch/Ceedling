@@ -136,14 +136,14 @@ build:
 
 ### Fields
 
-Every field is required in every entry. One that does not apply is blank, `""` for text and `[]` for a list, so a reader never has to ask whether a field exists.
+Every field is required in every entry. One that does not apply is blank, `""` for text and `[]` for a list, so a reader never has to ask whether a field exists. The fields `ceedling version` prints as names and versions are never blank, and must each fit on one line.
 
 | Field | Meaning |
 |---|---|
 | `format_revision` | The revision of this format |
 | `products` | Every product in the gem, in order |
-| `products[].name` | The product’s name, as users should see it |
-| `products[].version` | The product’s version, as published |
+| `products[].name` | The product’s name, as users should see it, in one line of text. Never blank. A record with a product lacking one cannot be read |
+| `products[].version` | The product’s version, as published, in one line of text. Never blank |
 | `products[].repository` | Where the source is. Blank when it is not public |
 | `products[].ref` | The tag or branch built |
 | `products[].commit` | The full commit built |

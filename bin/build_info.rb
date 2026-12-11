@@ -45,8 +45,8 @@ class BuildInfo
     # a string. Every field is required. One that does not apply is blank, unless it is a
     # :line, which is always printed and so must be one line with something on it.
     PRODUCT = {
-      'name'       => :text,
-      'version'    => :text,
+      'name'       => :line,
+      'version'    => :line,
       'repository' => :text,
       'ref'        => :text,
       'commit'     => :text,
@@ -72,6 +72,12 @@ class BuildInfo
 
     def self.line?(value)
       return value.is_a?( String ) && value.match?( LINE )
+    end
+
+    # The value as it should be printed, or nil if it cannot be. A reader that prints from a
+    # record it has not validated uses this for every value it prints.
+    def self.printable(value)
+      return line?( value ) ? value.strip : nil
     end
 
     # Every departure of a value from a shape, each naming its place in the record
@@ -147,11 +153,14 @@ class BuildInfo
 
     revision = content['format_revision']
     unless revision == FORMAT_REVISION
-      raise Error, "It uses format revision '#{revision}', and this Ceedling reads revision '#{FORMAT_REVISION}'"
+      # The message is printed, so a revision is quoted only if it can be
+      shown = Schema.printable( revision )
+      shown = shown.nil? ? 'an unknown format revision' : "format revision '#{shown}'"
+      raise Error, "It uses #{shown}, and this Ceedling reads revision '#{FORMAT_REVISION}'"
     end
 
     @to_h = content
-    raise Error, 'It names no product' unless named_products?
+    check_names!
   end
 
   # Every product in the gem. The first is the one the user installed, and each later one
@@ -161,14 +170,15 @@ class BuildInfo
   end
 
   def product_name
-    return products.first['name']
+    return Schema.printable( products.first['name'] )
   end
 
-  # [[name, "<version>-<commit>"], ...] in record order
+  # [[name, "<version>-<commit>"], ...] in record order. A version or commit that cannot be
+  # printed is left out, which leaves the text blank if neither can be.
   def product_builds
     return products.map do |product|
-      commit = product['commit'].to_s[0, SHORT_COMMIT_LENGTH].to_s
-      [product['name'], [product['version'], commit].reject { |part| part.to_s.empty? }.join( '-' )]
+      commit = Schema.printable( product['commit'] )&.slice( 0, SHORT_COMMIT_LENGTH )
+      [Schema.printable( product['name'] ), [Schema.printable( product['version'] ), commit].compact.join( '-' )]
     end
   end
 
@@ -176,8 +186,8 @@ class BuildInfo
   # licenses, and a product without a printable one is left out.
   def product_licenses
     return products.filter_map do |product|
-      summary = product['license']['summary'] if product['license'].is_a?( Hash )
-      [product['name'], summary.strip] if Schema.line?( summary )
+      summary = Schema.printable( product['license']['summary'] ) if product['license'].is_a?( Hash )
+      [Schema.printable( product['name'] ), summary] unless summary.nil?
     end
   end
 
@@ -198,9 +208,15 @@ class BuildInfo
 
   private
 
-  def named_products?
-    return false unless products.is_a?( Array ) && !products.empty?
-    return products.all? { |product| product.is_a?( Hash ) && product['name'].is_a?( String ) && !product['name'].empty? }
+  # Every product's name is printed, so a record is refused unless each can be
+  def check_names!
+    raise Error, 'It names no product' unless products.is_a?( Array ) && !products.empty?
+
+    products.each_with_index do |product, index|
+      next if product.is_a?( Hash ) && Schema.line?( product['name'] )
+
+      raise Error, "Its product #{index + 1} has no name of one line of text"
+    end
   end
 
   # A product supports no more than the component it is built around does

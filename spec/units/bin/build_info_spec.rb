@@ -64,6 +64,13 @@ describe BuildInfo do
       expect { described_class.find( @root ) }.to raise_error( described_class::Error, /could not be read/ )
     end
 
+    it 'reads text that is not ASCII as UTF-8' do
+      content = two_products( { license: { 'id' => '', 'summary' => 'Licence © Société' } } )
+      File.binwrite( File.join( @root, described_class::FILENAME ), YAML.dump( content ).encode( 'UTF-8' ) )
+
+      expect( described_class.find( @root ).product_licenses.first ).to eq( ['Outer', 'Licence © Société'] )
+    end
+
     it 'refuses an empty file' do
       write( '' )
 
@@ -91,12 +98,45 @@ describe BuildInfo do
       expect { described_class.new( content ) }.to raise_error( described_class::Error, /revision '2'.*revision '1'/ )
     end
 
+    it 'refuses a revision that only begins with the one it reads' do
+      ['10', '1.1', ' 1'].each do |revision|
+        content = two_products.merge( 'format_revision' => revision )
+
+        expect { described_class.new( content ) }.to raise_error( described_class::Error, /this Ceedling reads revision '1'/ ), revision.inspect
+      end
+    end
+
+    it 'refuses a revision it cannot print without quoting it' do
+      content = two_products.merge( 'format_revision' => "2\e[2J" )
+
+      expect { described_class.new( content ) }.to raise_error( described_class::Error ) { |error|
+        expect( error.message ).to eq( "It uses an unknown format revision, and this Ceedling reads revision '1'" )
+      }
+    end
+
     it 'refuses a record with no products' do
       expect { described_class.new( record ) }.to raise_error( described_class::Error, /names no product/ )
     end
 
     it 'refuses a product with no name' do
-      expect { described_class.new( record( product( '', '1.0.0' ) ) ) }.to raise_error( described_class::Error, /names no product/ )
+      expect { described_class.new( record( product( '', '1.0.0' ) ) ) }.to raise_error( described_class::Error, /product 1 has no name/ )
+    end
+
+    # Every product's name is printed, the later ones by `ceedling version`
+    it 'refuses any product whose name is not one line of text, naming its place' do
+      UNPRINTABLE_SUMMARIES.each do |name|
+        content = two_products
+        content['products'][1]['name'] = name
+
+        expect { described_class.new( content ) }.to raise_error( described_class::Error, /product 2 has no name of one line of text/ ), name.inspect
+      end
+    end
+
+    it 'refuses a product that is not a mapping' do
+      content = two_products
+      content['products'][1] = 'Ceedling'
+
+      expect { described_class.new( content ) }.to raise_error( described_class::Error, /product 2 has no name/ )
     end
 
     # The command line reads other installations, some newer or older than itself
@@ -109,9 +149,11 @@ describe BuildInfo do
   end
 
   describe '.product_name' do
-    it 'is the first product\'s name' do
+    it 'is the first product\'s name, without surrounding space' do
       Dir.mktmpdir do |root|
-        File.write( File.join( root, described_class::FILENAME ), YAML.dump( two_products ) )
+        content = two_products
+        content['products'][0]['name'] = ' Outer '
+        File.write( File.join( root, described_class::FILENAME ), YAML.dump( content ) )
 
         expect( described_class.product_name( root ) ).to eq( 'Outer' )
       end
@@ -137,6 +179,21 @@ describe BuildInfo do
     it 'leaves out a blank commit' do
       expect( described_class.new( two_products ).product_builds ).to eq( [['Outer', '2.0.0'], ['Ceedling', '1.2.4']] )
     end
+
+    it 'leaves out a version or commit that is not one line of text' do
+      content = two_products( { commit: "0123\n4567" }, { commit: 'fedcba9876543210' } )
+      content['products'][1]['version'] = "1.2.4\e[2J"
+
+      expect( described_class.new( content ).product_builds ).to eq( [['Outer', '2.0.0'], ['Ceedling', 'fedcba98']] )
+    end
+
+    it 'prints names, versions and commits without surrounding space' do
+      content = two_products( { commit: ' 0123456789abcdef ' } )
+      content['products'][0]['name'] = ' Outer '
+      content['products'][0]['version'] = ' 2.0.0 '
+
+      expect( described_class.new( content ).product_builds.first ).to eq( ['Outer', '2.0.0-01234567'] )
+    end
   end
 
   describe '#product_licenses' do
@@ -161,6 +218,13 @@ describe BuildInfo do
       end
     end
 
+    it 'prints names and summaries without surrounding space' do
+      content = two_products( { license: { 'id' => '', 'summary' => ' Commercial license ' } } )
+      content['products'][0]['name'] = ' Outer '
+
+      expect( described_class.new( content ).product_licenses.first ).to eq( ['Outer', 'Commercial license'] )
+    end
+
     it 'keeps a summary that is not ASCII' do
       content = two_products( { license: { 'id' => '', 'summary' => 'Licence © Société' } } )
 
@@ -171,6 +235,15 @@ describe BuildInfo do
   describe '#validate!' do
     def problems(content)
       return described_class.new( content ).problems
+    end
+
+    it 'rejects a version that is not one line of text' do
+      UNPRINTABLE_SUMMARIES.each do |version|
+        content = two_products
+        content['products'][0]['version'] = version
+
+        expect( problems( content ) ).to eq( ['`products[0].version` is not one line of text'] ), version.inspect
+      end
     end
 
     it 'accepts a complete record' do
@@ -190,6 +263,46 @@ describe BuildInfo do
         '`products[1].ref` is missing',
         '`build.ruby` is missing'
       ] )
+    end
+
+    # Each field of a complete record, as the path a problem names it by
+    def fields(value, path=nil)
+      case value
+      when Hash  then value.flat_map { |key, inner| [[path, key].compact.join( '.' )] + fields( inner, [path, key].compact.join( '.' ) ) }
+      when Array then value.each_with_index.flat_map { |inner, index| fields( inner, "#{path}[#{index}]" ) }
+      else []
+      end
+    end
+
+    # The reader itself refuses a record without these, before it can be validated
+    REFUSED_WITHOUT = /\A(format_revision|products|products\[\d+\]\.name)\z/
+
+    it 'requires every field the schema names' do
+      fields( two_products ).each do |field|
+        content = two_products
+        *parents, key = field.split( /\.|(?=\[)/ ).map { |part| part.start_with?( '[' ) ? part[1..-2].to_i : part }
+        (parents.empty? ? content : content.dig( *parents )).delete( key )
+
+        if field.match?( REFUSED_WITHOUT )
+          expect { described_class.new( content ) }.to raise_error( described_class::Error ), field
+        else
+          expect( problems( content ) ).to eq( ["`#{field}` is missing"] ), field
+        end
+      end
+    end
+
+    it 'reports a section that is not a mapping' do
+      content = two_products.merge( 'build' => 'yesterday' )
+      content['products'][0]['license'] = 'MIT'
+
+      expect( problems( content ) ).to eq( ['`products[0].license` is not a mapping', '`build` is not a mapping'] )
+    end
+
+    it 'holds every product name to one line of text' do
+      content = two_products
+      content['products'][1]['name'] = "Ceedling\n"
+
+      expect( described_class::Schema.problems( content ) ).to eq( ['`products[1].name` is not one line of text'] )
     end
 
     it 'reports a value of the wrong kind' do
