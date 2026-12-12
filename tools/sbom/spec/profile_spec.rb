@@ -26,11 +26,6 @@ describe Sbom::Profile do
       expect( profile.output ).to eq('ceedling')
     end
 
-    it 'includes runtime gems only' do
-      expect( profile.categories ).to eq(['runtime'])
-      expect( profile.include?( 'selftest' ) ).to be(false)
-    end
-
     it 'changes no statement' do
       expect( profile.properties ).to eq({})
     end
@@ -54,8 +49,9 @@ describe Sbom::Profile do
       expect( described_class.new( 'name' => 'example-repack', 'output' => 'ex' ).output ).to eq('ex')
     end
 
-    it 'orders categories as the generator does, whatever order they are given in' do
-      expect( described_class.new( 'categories' => %w[selftest runtime] ).categories ).to eq(%w[runtime selftest])
+    # A document lists runtime gems only, so there is nothing to choose
+    it 'refuses the categories key' do
+      expect { described_class.new( 'categories' => %w[runtime] ) }.to raise_error(described_class::Error, /unknown keys: categories/)
     end
 
     it 'reads the components it adds' do
@@ -66,10 +62,10 @@ describe Sbom::Profile do
 
     it 'keeps license entries in the shape of the curated list' do
       profile = described_class.new(
-        'gem_licenses' => { 'runtime' => { 'extra' => { 'license' => 'MIT', 'verified_for' => '1.0', 'source' => 'its gemspec' } } }
+        'gem_licenses' => { 'extra' => { 'license' => 'MIT', 'verified_for' => '1.0', 'source' => 'its gemspec' } }
       )
 
-      expect( profile.gem_licenses ).to eq({ 'runtime' => { 'extra' => { license: 'MIT', verified_for: '1.0', source: 'its gemspec' } } })
+      expect( profile.gem_licenses ).to eq({ 'extra' => { license: 'MIT', verified_for: '1.0', source: 'its gemspec' } })
     end
 
     it 'drops a trailing slash from the namespace' do
@@ -94,9 +90,6 @@ describe Sbom::Profile do
       'a name with no letter' => { 'name' => '1.2' },
       'an empty name' => { 'name' => '' },
       'an output with a slash' => { 'output' => '../elsewhere' },
-      'categories that are not a list' => { 'categories' => 'runtime' },
-      'an unknown category' => { 'categories' => %w[runtime docs] },
-      'categories without runtime' => { 'categories' => ['selftest'] },
       'properties that are not a mapping' => { 'properties' => ['ceedling:scope'] },
       'a property with a blank name' => { 'properties' => { ' ' => 'x' } },
       'a property that is not text' => { 'properties' => { 'ceedling:scope' => 3 } },
@@ -105,10 +98,10 @@ describe Sbom::Profile do
       'a build record path that is not text' => { 'build_record' => ['build_info.yml'] },
       'a malformed component' => { 'components' => [{ 'name' => 'x' }] },
       'license entries that are not a mapping' => { 'gem_licenses' => ['x'] },
-      'license entries under an unknown category' => { 'gem_licenses' => { 'docs' => {} } },
-      'a license entry for a name no gem has' => { 'gem_licenses' => { 'runtime' => { 'a b' => { 'license' => 'MIT', 'verified_for' => '1', 'source' => 's' } } } },
-      'a license entry missing its source' => { 'gem_licenses' => { 'runtime' => { 'x' => { 'license' => 'MIT', 'verified_for' => '1' } } } },
-      'a license entry that is not text' => { 'gem_licenses' => { 'runtime' => { 'x' => { 'license' => 'MIT', 'verified_for' => 1.0, 'source' => 's' } } } },
+      'license entries grouped by category' => { 'gem_licenses' => { 'runtime' => { 'x' => { 'license' => 'MIT', 'verified_for' => '1', 'source' => 's' } } } },
+      'a license entry for a name no gem has' => { 'gem_licenses' => { 'a b' => { 'license' => 'MIT', 'verified_for' => '1', 'source' => 's' } } },
+      'a license entry missing its source' => { 'gem_licenses' => { 'x' => { 'license' => 'MIT', 'verified_for' => '1' } } },
+      'a license entry that is not text' => { 'gem_licenses' => { 'x' => { 'license' => 'MIT', 'verified_for' => 1.0, 'source' => 's' } } },
       'an organization of two lines' => { 'organization' => "a\nb" },
       'a namespace that is not a URL' => { 'namespace' => 'example.com/spdx' },
       'a namespace with a query' => { 'namespace' => 'https://example.com/spdx?x=1' },
@@ -130,10 +123,9 @@ describe Sbom::Profile do
     end
 
     it 'reads a YAML file' do
-      profile = load( "name: example-repack\ncategories: [runtime, selftest]\n" )
+      profile = load( "name: example-repack\noutput: ex\n" )
 
-      expect( profile.name ).to eq('example-repack')
-      expect( profile.categories ).to eq(%w[runtime selftest])
+      expect( [profile.name, profile.output] ).to eq(%w[example-repack ex])
     end
 
     it 'treats an empty file as the empty profile' do

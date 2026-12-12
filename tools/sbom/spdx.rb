@@ -189,7 +189,7 @@ module Sbom
     # Three kinds, each its own method. SPDX states as a relationship what CycloneDX
     # states structurally, so this is where the two formats diverge most.
     def relationships
-      describes + contains + variants + test_dependencies
+      describes + contains + variants
     end
 
     def describes
@@ -213,18 +213,6 @@ module Sbom
             'relatedSpdxElement' => spdx_id( child )
           }
         end
-      end
-    end
-
-    # SPDX has a relationship for exactly this, where CycloneDX needs a property. Runtime
-    # gems get none, runtime being what a gem dependency is unless said otherwise.
-    def test_dependencies
-      @document.all_components.select { |entry| entry.category == 'selftest' }.map do |entry|
-        {
-          'spdxElementId' => spdx_id( entry ),
-          'relationshipType' => 'TEST_DEPENDENCY_OF',
-          'relatedSpdxElement' => spdx_id( @document.root )
-        }
       end
     end
 

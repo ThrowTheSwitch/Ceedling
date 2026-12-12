@@ -61,13 +61,13 @@ describe Sbom::Component do
     it 'changes only what it is given' do
       binary = Sbom::Component.new(
         name: 'helper-linux-x64', kind: 'binary', path: 'plugins/p/bin/helper', version: '1.0.0',
-        hashes: { 'SHA-256' => 'a' * 64 }, platform: 'linux-x64', category: 'runtime', notes: 'n'
+        hashes: { 'SHA-256' => 'a' * 64 }, platform: 'linux-x64', notes: 'n'
       )
       copy = binary.with( license: 'MIT' )
 
       expect( copy.license ).to eq('MIT')
-      expect( %i[name kind path version hashes platform category notes].map { |key| copy.public_send( key ) } )
-        .to eq(%i[name kind path version hashes platform category notes].map { |key| binary.public_send( key ) })
+      expect( %i[name kind path version hashes platform notes].map { |key| copy.public_send( key ) } )
+        .to eq(%i[name kind path version hashes platform notes].map { |key| binary.public_send( key ) })
     end
   end
 

@@ -68,30 +68,30 @@ module Sbom
       # Refuses to build a document whose gem licenses are stale. Raising here rather
       # than warning is what keeps an out-of-date list from reaching a release, and the
       # message names every disagreement at once. The list is Ceedling's, so it is checked
-      # against Ceedling's own gemspec, whatever the profile describes, and in every
-      # category, so a stale entry fails the build that let it go stale.
-      GemLicenses.verify!( closures( lockfile, dependencies( @sources.gemspec ) ), @license_list )
+      # against Ceedling's own gemspec, whatever the profile describes, and in both of its
+      # groups, so a stale entry fails the build that let it go stale.
+      GemLicenses.verify!( closures( lockfile, @sources.gemspec ), @license_list )
 
+      # A document lists what installing the gem brings, its runtime closure, and nothing
+      # it declares only for development
       spec = @sources.gemspec( @profile.gemspec )
-      dependencies = dependencies( spec )
-      included = closures( lockfile, dependencies ).slice( *@profile.categories )
+      closure = { 'runtime' => closures( lockfile, spec )['runtime'] }
+      list = { 'runtime' => document_list( closure['runtime'] ) }
+      GemLicenses.verify!( closure, list )
 
-      list = document_list( included )
-      GemLicenses.verify!( included, list )
-
-      declared = dependencies.slice( *@profile.categories ).values.flatten
+      declared = spec.runtime_dependencies
 
       document = Inventory.new(
         name: @profile.name,
         version: spec.version.to_s,
         declared: declared.to_h { |d| [d.name, d.requirement.as_list.join( ', ' )] },
-        gems: included,
+        closure: closure['runtime'],
         submodules: submodules,
         header_versions: @sources.header_versions,
         diy_version: @sources.diy_version,
         licenses: licenses( submodules ),
         excluded_gems: lockfile.excluded( declared.map( &:name ) ),
-        gem_licenses: GemLicenses.licenses_for( included, list ),
+        gem_licenses: GemLicenses.licenses_for( closure, list ),
         statements: @profile.properties
       ).document
 
@@ -100,28 +100,21 @@ module Sbom
 
     private
 
-    def dependencies(spec)
-      { 'runtime' => spec.runtime_dependencies, 'selftest' => spec.development_dependencies }
-    end
-
-    # The entries for the gems the document includes, filed under the categories the
-    # profile's gemspec puts them in. A gem keeps the license Ceedling records for it in
-    # whichever category, since another gem may install what Ceedling only develops with,
-    # such as the self-test gems. The profile adds entries for gems Ceedling does not have,
-    # and cannot restate one Ceedling records, which would leave two licenses for one gem.
-    def document_list(included)
+    # The entries for the gems the document includes. A gem takes the entry Ceedling
+    # records for it in either group, since another gem may install what Ceedling only
+    # develops with, such as the self-test gems. The profile adds entries for gems Ceedling
+    # does not have, and cannot restate one Ceedling records, which would leave two
+    # licenses for one gem.
+    def document_list(closure)
       ceedling = @license_list.values.reduce( {}, :merge )
 
-      repeated = @profile.gem_licenses.values.flat_map( &:keys ) & ceedling.keys
+      repeated = @profile.gem_licenses.keys & ceedling.keys
       unless repeated.empty?
         raise Error, "The SBOM profile records licenses for #{repeated.sort.join( ', ' )}, " \
                      "which Ceedling's own list already records"
       end
 
-      (included.keys | @profile.gem_licenses.keys).to_h do |category|
-        found = ceedling.slice( *included.fetch( category, {} ).keys )
-        [category, found.merge( @profile.gem_licenses.fetch( category, {} ) )]
-      end
+      ceedling.slice( *closure.keys ).merge( @profile.gem_licenses )
     end
 
     # The profile's components beside Ceedling's, and what its build record says of the
@@ -163,10 +156,13 @@ module Sbom
       document
     end
 
-    # One closure per category, disjoint. A gem both categories reach is runtime, since
-    # installing the gem brings it either way.
-    def closures(lockfile, dependencies)
-      roots = dependencies.transform_values { |list| list.map( &:name ) }
+    # One closure for each group of Ceedling's license list, disjoint. A gem both reach is
+    # runtime, since installing the gem brings it either way.
+    def closures(lockfile, spec)
+      roots = {
+        'runtime' => spec.runtime_dependencies.map( &:name ),
+        'selftest' => spec.development_dependencies.map( &:name )
+      }
 
       missing = lockfile.missing( roots.values.flatten )
       unless missing.empty?

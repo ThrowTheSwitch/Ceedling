@@ -28,8 +28,8 @@ describe Sbom::GemLicenses do
   end
 
   describe 'the curated map' do
-    it 'files every entry under a category the generator knows' do
-      expect( described_class::GEMS.keys ).to eq(Sbom::CATEGORIES)
+    it 'files every entry under one of the two groups the generator reads' do
+      expect( described_class::GEMS.keys ).to eq(%w[runtime selftest])
     end
 
     it 'records a license, the version it was verified against, and where it was read' do

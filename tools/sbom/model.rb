@@ -17,11 +17,6 @@
 # occurrence.
 module Sbom
 
-  # The kinds of gem dependency a document can describe, named for where the gemspec
-  # declares them. `runtime` gems come with `gem install`; `selftest` gems are the
-  # development dependencies the shipped self-test suites need.
-  CATEGORIES = %w[runtime selftest].freeze
-
   # Upstream lineage for a component that has diverged from its source. Vendored fff
   # is the case in hand: a modified descendant of a Ceedling plugin packaging of the
   # framework, which stopped being a submodule in 2024.
@@ -38,7 +33,7 @@ module Sbom
   end
 
   class Component
-    attr_reader :name, :version, :purl, :license, :kind, :path, :declared, :category,
+    attr_reader :name, :version, :purl, :license, :kind, :path, :declared,
                 :notes, :pedigree, :children, :hashes, :platform
 
     # kind distinguishes a resolved gem dependency from source shipped inside the
@@ -48,12 +43,10 @@ module Sbom
     # declared carries the constraint the gemspec states, kept beside the resolved
     # version so the document does not imply Ceedling pins what it only bounds.
     #
-    # category is one of CATEGORIES for a gem, and nil for anything else.
-    #
     # hashes and platform describe a single compiled file: its digests, by algorithm name
     # as CycloneDX spells it (SHA-256), and the platform it was built for.
     def initialize(name:, kind:, purl: nil, version: nil, license: nil, path: nil,
-                   declared: nil, category: nil, notes: nil, pedigree: nil, children: [],
+                   declared: nil, notes: nil, pedigree: nil, children: [],
                    hashes: {}, platform: nil)
       @name = name
       @kind = kind
@@ -62,7 +55,6 @@ module Sbom
       @license = license
       @path = path
       @declared = declared
-      @category = category
       @notes = notes
       @pedigree = pedigree
       @children = children
@@ -86,7 +78,7 @@ module Sbom
     def with(**changes)
       Component.new(
         name: name, kind: kind, purl: purl, version: version, license: license, path: path,
-        declared: declared, category: category, notes: notes, pedigree: pedigree,
+        declared: declared, notes: notes, pedigree: pedigree,
         children: children, hashes: hashes, platform: platform, **changes
       )
     end

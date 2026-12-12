@@ -5,7 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-# Curated licenses for the gem dependencies, by category, and the checks that keep the
+# Curated licenses for the gem dependencies, in two groups, and the checks that keep the
 # list from going stale.
 #
 # Hand-maintained because nothing else is accurate. Gemfile.lock records no license at
@@ -13,16 +13,19 @@
 # MIT plainly in its README, and benchmark is dual-licensed, which no single identifier
 # expresses. Reading and recording, once per version, is the only honest option.
 #
-# Categories follow the gemspec. `runtime` is the closure of its runtime dependencies,
-# which `gem install` brings. `selftest` is the closure of its development dependencies,
-# the gems the shipped self-test suites need, less anything already runtime. A gem moving
-# between the two fails the checks in both, so its entry is filed again deliberately.
+# The groups follow Ceedling's gemspec. `runtime` is the closure of its runtime
+# dependencies, which `gem install` brings. `selftest` is the closure of its development
+# dependencies, the gems the shipped self-test suites need, less anything already runtime.
+# A gem moving between the two fails the checks in both, so its entry is filed again
+# deliberately. Ceedling's own documents list only runtime gems. The `selftest` entries
+# serve a gem that packages Ceedling and installs the self-test gems as its own runtime
+# dependencies, so its document can give their licenses.
 #
 # Each entry carries the version it was verified against. That is what makes the list
 # maintainable rather than merely hand-written. A license cannot be re-read without the
 # network, but a version change is a reliable proxy for "worth re-reading" and costs
-# nothing to detect. Three checks follow from it, run for every category whether or not
-# a document includes it: a dependency arriving without an entry, an entry outliving its
+# nothing to detect. Three checks follow from it, run for both groups on every
+# generation: a dependency arriving without an entry, an entry outliving its
 # dependency, and a version moving under an entry.
 #
 # To update an entry: read the gem's license where `source` says it lives, then set
