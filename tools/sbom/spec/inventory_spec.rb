@@ -197,6 +197,20 @@ describe Sbom::Inventory do
         .not_to have_key('ceedling:plugin-tools')
     end
 
+    it 'fills in the gems left out wherever a statement names them, sorted' do
+      text = 'Gems only Ceedling develops with are outside this scope: {excluded_gems}.'
+      properties = build( statements: { 'ceedling:excluded-development-dependencies' => text } ).properties
+
+      expect( properties['ceedling:excluded-development-dependencies'] )
+        .to eq('Gems only Ceedling develops with are outside this scope: rspec, rubocop.')
+    end
+
+    it 'fills in the gems left out in a statement with a new name too' do
+      properties = build( statements: { 'example:left-out' => 'Left out: {excluded_gems}' } ).properties
+
+      expect( properties['example:left-out'] ).to eq('Left out: rspec, rubocop')
+    end
+
     it 'adds a statement with a new name after the defaults' do
       properties = build( statements: { 'example:support' => 'Supported on Linux.' } ).properties
 
