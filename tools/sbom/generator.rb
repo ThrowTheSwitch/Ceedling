@@ -14,6 +14,7 @@ require_relative 'gem_licenses'
 require_relative 'lockfile'
 require_relative 'submodules'
 require_relative 'inventory'
+require_relative 'record'
 require_relative 'cyclonedx'
 require_relative 'spdx'
 
@@ -75,12 +76,13 @@ module Sbom
       # than warning is what keeps an out-of-date list from reaching a release, and the
       # message names every disagreement at once. Every category is checked, included or
       # not, so a stale entry fails the build that let it go stale.
-      GemLicenses.verify!( closures, @license_list )
+      list = license_list
+      GemLicenses.verify!( closures, list )
 
       included = closures.slice( *@profile.categories )
       declared = dependencies.slice( *@profile.categories ).values.flatten
 
-      Inventory.new(
+      document = Inventory.new(
         name: @profile.name,
         version: spec.version.to_s,
         declared: declared.to_h { |d| [d.name, d.requirement.as_list.join( ', ' )] },
@@ -90,12 +92,67 @@ module Sbom
         diy_version: @sources.diy_version,
         licenses: licenses( submodules ),
         excluded_gems: lockfile.excluded( declared.map( &:name ) ),
-        gem_licenses: GemLicenses.licenses_for( included, @license_list ),
+        gem_licenses: GemLicenses.licenses_for( included, list ),
         statements: @profile.properties
       ).document
+
+      extended( document, spec.version.to_s )
     end
 
     private
+
+    # Ceedling's list, plus the profile's entries for gems Ceedling does not have. A profile
+    # cannot restate a gem Ceedling records, which would leave two licenses for one gem.
+    def license_list
+      @profile.gem_licenses.each_with_object( @license_list.transform_values( &:dup ) ) do |(category, gems), list|
+        repeated = gems.keys & list.values.flat_map( &:keys )
+        unless repeated.empty?
+          raise Error, "The SBOM profile records licenses for #{repeated.sort.join( ', ' )}, " \
+                       "which Ceedling's own list already records"
+        end
+
+        list[category] = list.fetch( category, {} ).merge( gems )
+      end
+    end
+
+    # The profile's components beside Ceedling's, and what its build record says of the
+    # root. A stock Ceedling record lists only Ceedling, whose plugins are its own source
+    # and whose root needs no pedigree, so only a record of more than one product is
+    # checked against the components.
+    def extended(document, version)
+      root = document.root
+      texts = {}
+
+      unless @profile.build_record.nil?
+        products = @sources.build_record( @profile.build_record )
+        Record.check_version!( products, version )
+        Record.check_plugins!( products, @profile.components ) if products.size > 1
+        root = root.with( license: Record.root_license( products ), pedigree: Record.pedigree( products ) )
+        texts = Record.license_texts( products )
+      end
+
+      unique!( Document.new(
+        root: root,
+        components: document.components + @profile.components,
+        properties: document.properties,
+        license_texts: texts,
+        organization: @profile.organization,
+        namespace: @profile.namespace
+      ) )
+    end
+
+    # Each component's reference has to be unique in both formats. A profile component at
+    # a path Ceedling already uses, such as plugins/fff, would make two of one.
+    def unique!(document)
+      everything = ([document.root] + document.all_components).flat_map do |component|
+        [component] + (component.pedigree&.ancestors || [])
+      end
+
+      repeated = everything.map( &:ref ).tally.select { |_ref, count| count > 1 }.keys
+      raise Error, "Components would share a reference: #{repeated.join( ', ' )}" unless repeated.empty?
+
+      document
+    end
 
     # One closure per category, disjoint. A gem both categories reach is runtime, since
     # installing the gem brings it either way.

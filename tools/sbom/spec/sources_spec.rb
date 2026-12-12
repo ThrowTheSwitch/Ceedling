@@ -13,7 +13,10 @@
 
 require 'tmpdir'
 
+require 'yaml'
+
 require_relative '../sources'
+require_relative 'golden/fixture'
 
 describe Sbom::Sources do
 
@@ -43,6 +46,34 @@ describe Sbom::Sources do
       gemspec_file( dir, 'example.gemspec', 'example-repack' )
 
       expect( described_class.new( dir ).gemspec( 'example.gemspec' ).name ).to eq('example-repack')
+    end
+  end
+
+  describe '#build_record' do
+    def record_file(dir, products)
+      record = { 'format_revision' => '1', 'products' => products,
+                 'build' => { 'inputs' => { 'ceedling_ref' => '', 'plugin_source' => '' }, 'at' => 'T', 'ruby' => '3.3',
+                              'lockfile_sha256' => '' } }
+      File.write( File.join( dir, 'build_info.yml' ), YAML.dump( record ) )
+    end
+
+    it 'gives the products of a record that keeps to its schema' do
+      Dir.mktmpdir do |dir|
+        record_file( dir, SbomGoldenFixture::BUILD_RECORD.map( &:dup ) )
+
+        expect( described_class.new( dir ).build_record( 'build_info.yml' ).map { |p| p['name'] } )
+          .to eq(['Outer Product', 'Ceedling'])
+      end
+    end
+
+    # The reader alone accepts any record it can show a name from. A document needs every field.
+    it 'refuses a record that breaks its schema, naming it' do
+      Dir.mktmpdir do |dir|
+        record_file( dir, SbomGoldenFixture::BUILD_RECORD.map { |p| p.reject { |key, _| key == 'commit' } } )
+
+        expect { described_class.new( dir ).build_record( 'build_info.yml' ) }
+          .to raise_error(described_class::Error, /build record build_info\.yml: .*commit/m)
+      end
     end
   end
 

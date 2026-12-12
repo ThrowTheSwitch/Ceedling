@@ -1,0 +1,745 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000000",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "tools": [
+      {
+        "name": "ceedling-sbom",
+        "vendor": "ThrowTheSwitch.org"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "bom-ref": "root-outer-product",
+      "name": "outer-product",
+      "version": "1.2.0",
+      "purl": "pkg:gem/outer-product@1.2.0",
+      "licenses": [
+        {
+          "expression": "LicenseRef-Outer-Commercial"
+        }
+      ],
+      "pedigree": {
+        "ancestors": [
+          {
+            "type": "library",
+            "bom-ref": "ancestor-ceedling",
+            "name": "ceedling",
+            "version": "1.2.0",
+            "purl": "pkg:github/throwtheswitch/ceedling@fedcba9876543210fedcba9876543210fedcba98",
+            "licenses": [
+              {
+                "license": {
+                  "id": "MIT"
+                }
+              }
+            ]
+          }
+        ],
+        "notes": "Built from the source of each ancestor, at the commit its build record names."
+      }
+    },
+    "properties": [
+      {
+        "name": "ceedling:scope",
+        "value": "Describes the Ceedling gem as distributed. Does not describe the C code Ceedling builds -- not generated test runners or mocks, not user source, and not user toolchains."
+      },
+      {
+        "name": "ceedling:plugin-tools",
+        "value": "Does not describe per-installation plugin tool requirements. An enabled gcov, valgrind, bullseye, or cppcheck plugin needs external tools that vary by installation and are documented with each plugin."
+      },
+      {
+        "name": "ceedling:selftest-dependencies",
+        "value": "Includes the gems the shipped self-test suites need. CycloneDX marks each with the property ceedling:dependency-category=selftest, and SPDX with a TEST_DEPENDENCY_OF relationship to the root. Any other gem is a runtime dependency."
+      },
+      {
+        "name": "ceedling:excluded-development-dependencies",
+        "value": "Other development dependencies are outside this scope. Excluded: simplecov."
+      },
+      {
+        "name": "ceedling:dependency-versions",
+        "value": "Gem versions are those the release build resolved, not the only versions the declared constraints permit."
+      },
+      {
+        "name": "ceedling:gem-licenses",
+        "value": "Licenses for source shipped inside the gem were read from the license file beside it. Licenses for fetched gems come from a curated list, Gemfile.lock recording none and a gemspec being unreliable, and each was verified against the resolved version."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "gem-benchmark",
+      "name": "benchmark",
+      "version": "0.5.0",
+      "purl": "pkg:gem/benchmark@0.5.0",
+      "licenses": [
+        {
+          "expression": "Ruby OR BSD-2-Clause"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 0.3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-constructor",
+      "name": "constructor",
+      "version": "2.0.0",
+      "purl": "pkg:gem/constructor@2.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-deep_merge",
+      "name": "deep_merge",
+      "version": "1.2.2",
+      "purl": "pkg:gem/deep_merge@1.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-parallel",
+      "name": "parallel",
+      "version": "1.28.0",
+      "purl": "pkg:gem/parallel@1.28.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.26"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rake",
+      "name": "rake",
+      "version": "13.2.1",
+      "purl": "pkg:gem/rake@13.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 12, < 14"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-thor",
+      "name": "thor",
+      "version": "1.5.0",
+      "purl": "pkg:gem/thor@1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-unicode-display_width",
+      "name": "unicode-display_width",
+      "version": "3.2.0",
+      "purl": "pkg:gem/unicode-display_width@3.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 3.1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-unicode-emoji",
+      "name": "unicode-emoji",
+      "version": "4.2.0",
+      "purl": "pkg:gem/unicode-emoji@4.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-diff-lcs",
+      "name": "diff-lcs",
+      "version": "1.6.2",
+      "purl": "pkg:gem/diff-lcs@1.6.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Artistic-1.0-Perl OR GPL-2.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.5"
+        },
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-minitest",
+      "name": "minitest",
+      "version": "5.26.1",
+      "purl": "pkg:gem/minitest@5.26.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 5.0"
+        },
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-ostruct",
+      "name": "ostruct",
+      "version": "0.6.3",
+      "purl": "pkg:gem/ostruct@0.6.3",
+      "licenses": [
+        {
+          "expression": "Ruby OR BSD-2-Clause"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 0.5"
+        },
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-require_all",
+      "name": "require_all",
+      "version": "3.0.0",
+      "purl": "pkg:gem/require_all@3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 0"
+        },
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rexml",
+      "name": "rexml",
+      "version": "3.4.4",
+      "purl": "pkg:gem/rexml@3.4.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 3.2"
+        },
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec",
+      "name": "rspec",
+      "version": "3.13.2",
+      "purl": "pkg:gem/rspec@3.13.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 3.8"
+        },
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-core",
+      "name": "rspec-core",
+      "version": "3.13.6",
+      "purl": "pkg:gem/rspec-core@3.13.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-expectations",
+      "name": "rspec-expectations",
+      "version": "3.13.5",
+      "purl": "pkg:gem/rspec-expectations@3.13.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-mocks",
+      "name": "rspec-mocks",
+      "version": "3.13.7",
+      "purl": "pkg:gem/rspec-mocks@3.13.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-support",
+      "name": "rspec-support",
+      "version": "3.13.7",
+      "purl": "pkg:gem/rspec-support@3.13.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:dependency-category",
+          "value": "selftest"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-c_exception",
+      "name": "cexception",
+      "version": "1.3.5",
+      "purl": "pkg:github/throwtheswitch/cexception@923835236bd235b62f56bd5fe1b4c185c80325da",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/c_exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-cmock",
+      "name": "cmock",
+      "version": "2.7.2",
+      "purl": "pkg:github/throwtheswitch/cmock@34c26e540301bd434602aad5b6680ef51855bba1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/cmock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-cmock-vendor-c_exception",
+      "name": "cexception",
+      "version": "1.3.5",
+      "purl": "pkg:github/throwtheswitch/cexception@923835236bd235b62f56bd5fe1b4c185c80325da",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/cmock/vendor/c_exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-cmock-vendor-unity",
+      "name": "unity",
+      "version": "2.7.2",
+      "purl": "pkg:github/throwtheswitch/unity@cb620ee70d3a3750828d44a90cbfa4a997046b69",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/cmock/vendor/unity"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-unity",
+      "name": "unity",
+      "version": "2.7.2",
+      "purl": "pkg:github/throwtheswitch/unity@cb620ee70d3a3750828d44a90cbfa4a997046b69",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/unity"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-diy",
+      "name": "diy",
+      "version": "1.1.2",
+      "purl": "pkg:gem/diy@1.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/diy"
+        },
+        {
+          "name": "ceedling:notes",
+          "value": "Vendored rather than depended upon. Upstream unmaintained since 2009."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-plugins-fff",
+      "name": "fake_function_framework",
+      "pedigree": {
+        "ancestors": [
+          {
+            "type": "library",
+            "bom-ref": "ancestor-ancestor-electronvector-fake_function_framework",
+            "name": "fake_function_framework",
+            "purl": "pkg:github/electronvector/fake_function_framework@d3914ef0",
+            "licenses": [
+              {
+                "license": {
+                  "id": "MIT"
+                }
+              }
+            ],
+            "properties": [
+              {
+                "name": "ceedling:path",
+                "value": "ancestor/electronvector-fake_function_framework"
+              }
+            ]
+          }
+        ],
+        "notes": "Descends from upstream v0.1.2, modified since it stopped being a submodule in 2024."
+      },
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "plugins/fff"
+        },
+        {
+          "name": "ceedling:notes",
+          "value": "Modified descendant, so no upstream package identifier applies. See pedigree."
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "bundled-plugins-fff-vendor-fff",
+          "name": "fff",
+          "purl": "pkg:github/meekrosoft/fff",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "properties": [
+            {
+              "name": "ceedling:path",
+              "value": "plugins/fff/vendor/fff"
+            },
+            {
+              "name": "ceedling:notes",
+              "value": "Vendored snapshot. The source records no version, so none is asserted."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "plugin-plugins-example_plugin",
+      "name": "example_plugin",
+      "version": "2.0.0",
+      "purl": "pkg:generic/example/example_plugin@2.0.0",
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "plugins/example_plugin"
+        }
+      ],
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "helper-plugins-example_plugin-bin",
+          "name": "example_plugin helper",
+          "version": "2.0.0",
+          "properties": [
+            {
+              "name": "ceedling:path",
+              "value": "plugins/example_plugin/bin"
+            }
+          ],
+          "components": [
+            {
+              "type": "file",
+              "bom-ref": "binary-plugins-example_plugin-bin-example_plugin_linux_x64",
+              "name": "example_plugin_linux_x64",
+              "version": "2.0.0",
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "properties": [
+                {
+                  "name": "ceedling:path",
+                  "value": "plugins/example_plugin/bin/example_plugin_linux_x64"
+                },
+                {
+                  "name": "ceedling:platform",
+                  "value": "linux-x64"
+                }
+              ]
+            },
+            {
+              "type": "file",
+              "bom-ref": "binary-plugins-example_plugin-bin-example_plugin_windows_x64.exe",
+              "name": "example_plugin_windows_x64.exe",
+              "version": "2.0.0",
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ],
+              "properties": [
+                {
+                  "name": "ceedling:path",
+                  "value": "plugins/example_plugin/bin/example_plugin_windows_x64.exe"
+                },
+                {
+                  "name": "ceedling:platform",
+                  "value": "windows-x64"
+                }
+              ]
+            },
+            {
+              "type": "library",
+              "bom-ref": "module-plugins-example_plugin-bin-stdlib",
+              "name": "stdlib",
+              "version": "1.26.3",
+              "purl": "pkg:golang/stdlib@1.26.3",
+              "licenses": [
+                {
+                  "license": {
+                    "id": "BSD-3-Clause"
+                  }
+                }
+              ],
+              "properties": [
+                {
+                  "name": "ceedling:path",
+                  "value": "plugins/example_plugin/bin#stdlib"
+                }
+              ]
+            },
+            {
+              "type": "library",
+              "bom-ref": "module-plugins-example_plugin-bin-gopkg.in-yaml.v3",
+              "name": "gopkg.in/yaml.v3",
+              "version": "v3.0.1",
+              "purl": "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+              "licenses": [
+                {
+                  "expression": "MIT AND Apache-2.0"
+                }
+              ],
+              "properties": [
+                {
+                  "name": "ceedling:path",
+                  "value": "plugins/example_plugin/bin#gopkg.in/yaml.v3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

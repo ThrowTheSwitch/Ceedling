@@ -39,7 +39,7 @@ module Sbom
 
   class Component
     attr_reader :name, :version, :purl, :license, :kind, :path, :declared, :category,
-                :notes, :pedigree, :children
+                :notes, :pedigree, :children, :hashes, :platform
 
     # kind distinguishes a resolved gem dependency from source shipped inside the
     # gem. The serializers render the two differently, and a consumer reads them
@@ -49,8 +49,12 @@ module Sbom
     # version so the document does not imply Ceedling pins what it only bounds.
     #
     # category is one of CATEGORIES for a gem, and nil for anything else.
+    #
+    # hashes and platform describe a single compiled file: its digests, by algorithm name
+    # as CycloneDX spells it (SHA-256), and the platform it was built for.
     def initialize(name:, kind:, purl: nil, version: nil, license: nil, path: nil,
-                   declared: nil, category: nil, notes: nil, pedigree: nil, children: [])
+                   declared: nil, category: nil, notes: nil, pedigree: nil, children: [],
+                   hashes: {}, platform: nil)
       @name = name
       @kind = kind
       @purl = purl
@@ -62,6 +66,8 @@ module Sbom
       @notes = notes
       @pedigree = pedigree
       @children = children
+      @hashes = hashes
+      @platform = platform
     end
 
     # Stable and unique within a document. Paths are unique by construction; a
@@ -75,15 +81,33 @@ module Sbom
     def to_a
       [self] + children.flat_map( &:to_a )
     end
+
+    # A copy with some attributes replaced, components being immutable
+    def with(**changes)
+      Component.new(
+        name: name, kind: kind, purl: purl, version: version, license: license, path: path,
+        declared: declared, category: category, notes: notes, pedigree: pedigree,
+        children: children, hashes: hashes, platform: platform, **changes
+      )
+    end
   end
 
   class Document
-    attr_reader :root, :components, :properties
+    attr_reader :root, :components, :properties, :license_texts, :organization, :namespace
 
-    def initialize(root:, components:, properties: {})
+    # license_texts gives the words behind each LicenseRef- identifier a component uses.
+    # SPDX requires them, having no list to look such an identifier up in.
+    #
+    # organization and namespace say who made the document and where its SPDX namespace
+    # begins. Both belong to whoever publishes the gem.
+    def initialize(root:, components:, properties: {}, license_texts: {},
+                   organization: 'ThrowTheSwitch.org', namespace: 'https://throwtheswitch.org/spdx')
       @root = root
       @components = components
       @properties = properties
+      @license_texts = license_texts
+      @organization = organization
+      @namespace = namespace
     end
 
     # Flattened, children included. Both serializers emit every component, and the

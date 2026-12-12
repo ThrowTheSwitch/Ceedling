@@ -27,13 +27,19 @@ describe Sbom::Generator do
 
   # The fixture with any one input replaced, and a record of the gemspec path asked for
   class GeneratorSpecSources < SbomGoldenFixture::Sources
-    attr_reader :gemspec_asked
+    attr_reader :gemspec_asked, :record_asked
 
-    def initialize(gemspec: nil, lockfile: nil, license_text: nil)
+    def initialize(gemspec: nil, lockfile: nil, license_text: nil, record: nil)
       super()
       @gemspec = gemspec
       @lockfile = lockfile
       @license_text = license_text
+      @record = record
+    end
+
+    def build_record(relative)
+      @record_asked = relative
+      @record || super
     end
 
     def gemspec(relative = 'ceedling.gemspec')
@@ -236,6 +242,122 @@ describe Sbom::Generator do
 
     it 'claims nothing where there is no license file' do
       expect( license_of( nil ) ).to be_nil
+    end
+  end
+
+  describe '#document with a build record and components' do
+    let(:profile) do
+      { 'name' => 'outer-product', 'build_record' => 'build_info.yml', 'components' => [SbomGoldenFixture::PLUGIN] }
+    end
+
+    def record_with
+      Marshal.load( Marshal.dump( SbomGoldenFixture::BUILD_RECORD ) ).tap { |products| yield products }
+    end
+
+    it 'reads the build record the profile names' do
+      sources = GeneratorSpecSources.new
+      generator( profile: profile, sources: sources ).document
+
+      expect( sources.record_asked ).to eq('build_info.yml')
+    end
+
+    it 'gives the root the installed product’s license, not the license file’s' do
+      expect( generator( profile: profile ).document.root.license ).to eq('LicenseRef-Outer-Commercial')
+    end
+
+    it 'gives the root no license while the record names none' do
+      record = record_with { |products| products.first['license']['id'] = '' }
+
+      expect( generator( profile: profile, sources: GeneratorSpecSources.new( record: record ) ).document.root.license ).to be_nil
+    end
+
+    it 'gives the root the packaged product’s source as its pedigree' do
+      ancestor = generator( profile: profile ).document.root.pedigree.ancestors.first
+
+      expect( ancestor.purl ).to eq('pkg:github/throwtheswitch/ceedling@fedcba9876543210fedcba9876543210fedcba98')
+    end
+
+    it 'carries the words behind the root’s LicenseRef-' do
+      expect( generator( profile: profile ).document.license_texts.keys ).to eq(['LicenseRef-Outer-Commercial'])
+    end
+
+    it 'adds the components after Ceedling’s own' do
+      components = generator( profile: profile ).document.components
+
+      expect( components.last.name ).to eq('example_plugin')
+      expect( components.map( &:path ) ).to include('vendor/unity', 'plugins/fff')
+    end
+
+    it 'refuses a record whose installed version is not the gem’s' do
+      record = record_with { |products| products.first['version'] = '9.9.9' }
+
+      expect { generator( profile: profile, sources: GeneratorSpecSources.new( record: record ) ).document }
+        .to raise_error(Sbom::Record::Error, /version 9\.9\.9, but the gemspec builds 1\.2\.0/)
+    end
+
+    it 'refuses components that disagree with the record about plugins' do
+      expect { generator( profile: profile.merge( 'components' => [] ) ).document }
+        .to raise_error(Sbom::Record::Error, /example_plugin 2\.0\.0 is in the build record/)
+    end
+
+    # The record of stock Ceedling lists its own plugins, which are part of its source
+    it 'checks nothing about plugins, and adds no pedigree, for a record of one product' do
+      record = record_with { |products| products.shift }
+      record.first['plugins'] = [{ 'name' => 'gcov', 'version' => '1.2.0', 'source' => '', 'commit' => '' }]
+
+      document = generator( profile: { 'build_record' => 'build_info.yml' },
+                            sources: GeneratorSpecSources.new( record: record ) ).document
+
+      expect( [document.root.pedigree, document.root.license] ).to eq([nil, 'MIT'])
+    end
+
+    it 'refuses a component that would share a reference with one of Ceedling’s' do
+      clash = { 'name' => 'other', 'kind' => 'module', 'path' => 'plugins/fff' }
+      clash_profile = { 'components' => [clash.merge( 'kind' => 'plugin' )] }
+
+      expect { generator( profile: clash_profile ).document.all_components }.not_to raise_error
+      expect { generator( profile: { 'components' => [clash, clash] } ).document }
+        .to raise_error(described_class::Error, /share a reference: module-plugins-fff/)
+    end
+
+    it 'refuses a record that lists one repository twice, which would make two ancestors one' do
+      record = record_with { |products| products << products.last }
+
+      expect { generator( profile: profile, sources: GeneratorSpecSources.new( record: record ) ).document }
+        .to raise_error(described_class::Error, /share a reference: ancestor-ceedling/)
+    end
+
+    it 'passes the organization and namespace to the document' do
+      document = generator( profile: { 'organization' => 'Outer', 'namespace' => 'https://example.com/spdx' } ).document
+
+      expect( [document.organization, document.namespace] ).to eq(['Outer', 'https://example.com/spdx'])
+    end
+  end
+
+  describe 'license entries a profile adds' do
+    let(:sources) do
+      gemspec = SbomGoldenFixture::Sources.new.gemspec.tap { |s| s.add_dependency 'extra' }
+      lockfile = SbomGoldenFixture::LOCKFILE.sub( "  specs:\n", "  specs:\n    extra (1.0.0)\n" )
+
+      GeneratorSpecSources.new( gemspec: gemspec, lockfile: lockfile )
+    end
+
+    def entry(version = '1.0.0') = { 'license' => 'ISC', 'verified_for' => version, 'source' => 'its gemspec' }
+
+    it 'covers a gem Ceedling’s list does not' do
+      document = generator( profile: { 'gem_licenses' => { 'runtime' => { 'extra' => entry } } }, sources: sources ).document
+
+      expect( document.all_components.find { |c| c.name == 'extra' }.license ).to eq('ISC')
+    end
+
+    it 'is checked like Ceedling’s own' do
+      expect { generator( profile: { 'gem_licenses' => { 'runtime' => { 'extra' => entry( '0.9.0' ) } } }, sources: sources ).document }
+        .to raise_error(Sbom::GemLicenses::Error, /extra \(runtime\) resolved to 1\.0\.0/)
+    end
+
+    it 'cannot restate a gem Ceedling’s list records' do
+      expect { generator( profile: { 'gem_licenses' => { 'selftest' => { 'rake' => entry } } }, sources: sources ).document }
+        .to raise_error(described_class::Error, /records licenses for rake, which Ceedling.s own list already records/)
     end
   end
 

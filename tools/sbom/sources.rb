@@ -38,6 +38,16 @@ module Sbom
       read( 'Gemfile.lock' )
     end
 
+    # The products a build record lists, held to every rule of its schema by Ceedling's own
+    # reader, which loads by itself and needs nothing else of Ceedling.
+    def build_record(relative)
+      require_relative '../../bin/build_info'
+
+      BuildInfo.read( path( relative ) ).validate!.products
+    rescue BuildInfo::Error => e
+      raise Error, "build record #{relative}: #{e.message}"
+    end
+
     # `--recursive` reaches the pair of gitlinks inside CMock, which a plain
     # `git ls-tree` cannot see.
     def submodule_status

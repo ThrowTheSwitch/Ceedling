@@ -25,6 +25,12 @@ module Sbom
     SPDX_VERSION = 'SPDX-2.3'
     DATA_LICENSE = 'CC0-1.0'
 
+    # Said only of the kinds a profile adds, the rest predating it and saying nothing
+    PURPOSES = { 'plugin' => 'LIBRARY', 'helper' => 'APPLICATION', 'module' => 'LIBRARY', 'binary' => 'FILE' }.freeze
+
+    # CycloneDX's algorithm names, which the model uses, to SPDX's
+    ALGORITHMS = { 'SHA-256' => 'SHA256' }.freeze
+
     def initialize(document, timestamp:, serial_number:)
       @document = document
       @timestamp = timestamp
@@ -51,19 +57,35 @@ module Sbom
         'documentNamespace' => document_namespace,
         'creationInfo' => {
           'created' => @timestamp,
-          'creators' => ['Tool: ceedling-sbom', 'Organization: ThrowTheSwitch.org']
+          'creators' => ['Tool: ceedling-sbom', "Organization: #{@document.organization}"]
         },
         'comment' => @document.properties.map { |name, value| "#{name}: #{value}" }.join( "\n" ),
         'packages' => packages + ancestors,
         'relationships' => relationships
-      }
+      }.merge( extracted_licenses( packages + ancestors ) )
+    end
+
+    # A LicenseRef- names a license that is on no list, so SPDX wants its words in the
+    # document. Only a document that uses one carries the field.
+    def extracted_licenses(packages)
+      refs = packages.flat_map { |p| p['licenseDeclared'].scan( /LicenseRef-[A-Za-z0-9.-]+/ ) }.uniq.sort
+      return {} if refs.empty?
+
+      infos = refs.map do |ref|
+        text = @document.license_texts.fetch( ref ) do
+          raise Error, "#{ref} is used, but nothing gives its text"
+        end
+        { 'licenseId' => ref, 'name' => text, 'extractedText' => text }
+      end
+
+      { 'hasExtractedLicensingInfos' => infos }
     end
 
     # Derived from the caller's serial number so the namespace is as reproducible as the
     # rest of the document. SPDX requires it to be unique per document. The `urn:uuid:`
     # prefix comes off, a URN being awkward inside a URL path.
     def document_namespace
-      "https://throwtheswitch.org/spdx/#{@document.root.name}-#{@document.root.version}-" \
+      "#{@document.namespace}/#{@document.root.name}-#{@document.root.version}-" \
         "#{@serial_number.delete_prefix( 'urn:uuid:' )}"
     end
 
@@ -105,16 +127,31 @@ module Sbom
     def package(entry)
       optional = {
         'versionInfo' => entry.version,
-        'sourceInfo' => entry.path.nil? ? nil : "Vendored at #{entry.path}",
-        'comment' => entry.notes,
-        'externalRefs' => entry.purl.nil? ? nil : [external_ref( entry.purl )]
+        'sourceInfo' => source_info( entry ),
+        'comment' => [entry.notes, entry.platform && "Built for #{entry.platform}."].compact.join( ' ' ),
+        'externalRefs' => entry.purl.nil? ? nil : [external_ref( entry.purl )],
+        'primaryPackagePurpose' => PURPOSES[entry.kind],
+        'checksums' => entry.hashes.empty? ? nil : checksums( entry.hashes )
       }
+      optional.delete( 'comment' ) if optional['comment'].empty?
 
       {
         'SPDXID' => spdx_id( entry ),
         'name' => entry.name,
         'licenseDeclared' => entry.license || 'NOASSERTION'
       }.merge( UNASSERTED ).merge( optional.compact )
+    end
+
+    # Ceedling's own pathed components are vendored source. What a profile adds was built
+    # for the gem rather than vendored into it.
+    def source_info(entry)
+      return nil if entry.path.nil?
+
+      PURPOSES.key?( entry.kind ) ? "Packaged at #{entry.path}" : "Vendored at #{entry.path}"
+    end
+
+    def checksums(hashes)
+      hashes.map { |alg, value| { 'algorithm' => ALGORITHMS.fetch( alg ), 'checksumValue' => value } }
     end
 
     def external_ref(purl)
@@ -137,8 +174,9 @@ module Sbom
       end
     end
 
+    # The root's own included, for a gem built from another product's source
     def lineages
-      @document.all_components.reject { |c| c.pedigree.nil? }.map { |c| [c, c.pedigree] }
+      ([@document.root] + @document.all_components).reject { |c| c.pedigree.nil? }.map { |c| [c, c.pedigree] }
     end
 
     # Indexed by position rather than derived from the identifier. `String#hash` is
