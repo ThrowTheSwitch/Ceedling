@@ -455,14 +455,21 @@ end
 ##
 ## The documents describe the gem as distributed. They do not describe the C code
 ## Ceedling builds, nor the external tools an enabled plugin needs.
+##
+## A build that repackages Ceedling under another name passes SBOM_PROFILE, a YAML
+## file naming the gemspec, the gem, its gem categories and its scope statements. See
+## docs/mkdocs/development/sbom.md.
 
-desc "Generate CycloneDX and SPDX SBOMs into the repository root"
+desc "Generate CycloneDX and SPDX SBOMs into the repository root (SBOM_PROFILE=<file> optional)"
 task 'sbom:build' do
   repo_only!( 'sbom:build' )
 
   require_relative 'tools/sbom/generator'
 
-  written = Sbom::Generator.new( __dir__ ).build
+  profile_path = ENV.fetch( 'SBOM_PROFILE', '' )
+  profile = profile_path.empty? ? Sbom::Profile.new : Sbom::Profile.load( profile_path )
+
+  written = Sbom::Generator.new( __dir__, profile: profile ).build
 
   puts "\nGenerated:"
   written.each { |path| puts "  #{File.basename( path )}" }
@@ -502,7 +509,7 @@ task 'sbom:licenses:audit' do
 
   findings = []
 
-  Sbom::GemLicenses::GEMS.each do |name, entry|
+  Sbom::GemLicenses::GEMS.values.reduce( :merge ).each do |name, entry|
     installed = Gem::Specification.find_all_by_name( name ).max_by( &:version )
 
     if installed.nil?
@@ -510,8 +517,11 @@ task 'sbom:licenses:audit' do
       next
     end
 
+    # Compared as identifiers, not as text. GPL-2.0 appears inside LGPL-2.0-or-later, and
+    # every license the gemspec declares should be one the list records.
     declared = installed.licenses
-    agrees = declared.empty? || declared.any? { |l| entry[:license].to_s.include?( l ) }
+    recorded = entry[:license].to_s.split( /\s+(?:OR|AND|WITH)\s+/ ).map { |id| id.delete( '()' ) }
+    agrees = declared.all? { |l| recorded.include?( l ) }
     status = declared.empty? ? 'gemspec declares none' : declared.join( ', ' )
 
     findings << "#{name}: list says #{entry[:license]}, installed #{installed.version} says #{status}" unless agrees

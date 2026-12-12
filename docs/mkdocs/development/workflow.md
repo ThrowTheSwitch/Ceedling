@@ -162,6 +162,8 @@ development dependency has no equivalent gate, so the gate would be lost.
      saying which suite needs it.
   3. Check that the version `Gemfile.lock` records installs on every Ruby
      Ceedling supports. Bundler checks only the Ruby you run it with.
+  4. [Record its license](#recording-a-dependencys-license), and that of any
+     gem it newly brings, under `selftest`.
 - **Adding, removing, or updating a development-only tool** (e.g. a
   profiler) — change only `Gemfile`. These have no bearing on the published
   gem or its test suites and don’t belong in `ceedling.gemspec`.
@@ -268,10 +270,11 @@ instead of through a Rake task, prefix it with `bundle exec`:
 
 ### Recording a dependency’s license
 
-Changing a runtime dependency means recording its license. The generated
-[Software Bill of Materials][sbom] carries a license for every gem a user
-installs, and that comes from a curated list in `tools/sbom/gem_licenses.rb`
-rather than from `Gemfile.lock`.
+Changing a runtime dependency or a self-test gem means recording its license.
+The generated [Software Bill of Materials][sbom] carries a license for every
+gem it describes, and that comes from a curated list in
+`tools/sbom/gem_licenses.rb` rather than from `Gemfile.lock`. The list files
+each gem under its [category][sbom-categories]: `runtime` or `selftest`.
 
 The list is curated because nothing else is accurate. `Gemfile.lock` records 
 no license at all. A gem’s own gemspec is unreliable, and project license 
@@ -292,10 +295,15 @@ or expression. `verified_for` is the version the license was read against.
 `rake sbom:build` refuses to run when the list and the resolved dependencies
 disagree. It reports three kinds of disagreement and names the remedy for each.
 
-- A dependency arrived with no entry. Read its license and add one.
-- An entry outlived its dependency. Remove it.
+- A dependency arrived with no entry. Read its license and add one under its
+  category.
+- An entry outlived its dependency. Remove it. A gem that moved between
+  categories shows up as both of these, so move its entry.
 - A version moved away from the one its entry was verified against. Read the
   license again, then update `license` and `verified_for` together.
+
+Both categories are checked on every generation, though Ceedling’s own
+documents include runtime gems only.
 
 That third check is why `verified_for` exists. A license cannot be re-read
 without reaching the network, so a version change stands in for “worth reading
@@ -325,6 +333,7 @@ kind upstream, and its lineage is recorded as constants in
 `tools/sbom/inventory.rb`. Changing either means updating those.
 
 [sbom]: ../project/sbom.md
+[sbom-categories]: sbom.md#gem-categories
 
 ## Running self-tests
 
@@ -605,6 +614,9 @@ into the gem it describes.
 
 A local document names a development version, for the same reason a locally built
 gem does. The release version is stamped during the release build.
+
+A build that packages Ceedling inside another gem describes that gem with a
+profile. See [The SBOM tooling](sbom.md), which also covers the specs.
 
 Unpack the result to inspect it.
 
