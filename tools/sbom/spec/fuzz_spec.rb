@@ -6,8 +6,9 @@
 # =========================================================================
 
 # Fuzz specs for the parts of the generator whose inputs come from elsewhere: a profile
-# another build writes, a lockfile and gemspec that change with every dependency update,
-# and gem names and paths that become identifiers in two formats.
+# another build writes, the components and build record it names, a lockfile and gemspec
+# that change with every dependency update, and gem names and paths that become
+# identifiers in two formats.
 #
 # Each case states a property that must hold for any input, not an expected output. A
 # profile is accepted or refused with a profile error and nothing else. Categories split
@@ -256,6 +257,109 @@ describe 'SBOM generation under fuzzed inputs' do
     end
   end
 
+  # A component tree as a plugin build might write one, often wrong somewhere
+  def component_data(depth = 0)
+    data = {
+      'name' => pick( [gem_name, gem_name, text] ),
+      'kind' => pick( Sbom::Extension::KINDS * 3 + ['gem', nil, text] ),
+      'path' => pick( ["plugins/#{gem_name}", "plugins/#{gem_name}/bin##{gem_name}", 'plugins/fff', text, nil] ),
+      'version' => pick( ['1.0.0', 'v3.0.1', nil, text] ),
+      'purl' => pick( [nil, "pkg:generic/example/#{gem_name}@1.0.0", "pkg:golang/#{gem_name}@v1", text] ),
+      'license' => pick( [nil, 'MIT', 'MIT AND Apache-2.0', 'LicenseRef-Outer-Commercial', 'LicenseRef-Unknown', text] )
+    }
+
+    if random.rand( 3 ).zero?
+      data['binaries'] = Array.new( random.rand( 0..3 ) ) do
+        [pick( ['linux-x64', 'macos-arm64', 'windows-x64', text] ),
+         { 'file' => pick( [gem_name, gem_name, text] ), 'sha256' => pick( ['ab' * 32, 'cd' * 32, text] ) }]
+      end.to_h
+    end
+    data['children'] = Array.new( random.rand( 0..3 ) ) { component_data( depth + 1 ) } if depth < 2 && random.rand( 2 ).zero?
+
+    data.reject { random.rand( 10 ).zero? }
+  end
+
+  # The fixture's record with its plugins and versions shuffled about
+  def record_data(plugins)
+    products = Marshal.load( Marshal.dump( SbomGoldenFixture::BUILD_RECORD ) )
+    products.first['plugins'] = plugins.sample( random.rand( 0..plugins.size ), random: random ).map do |name, version|
+      { 'name' => name, 'version' => random.rand( 4 ).zero? ? '9.9.9' : version.to_s, 'source' => '', 'commit' => '' }
+    end
+    products.first['license']['id'] = pick( ['', 'MIT', 'LicenseRef-Outer-Commercial'] )
+    random.rand( 6 ).zero? ? [products.last] : products
+  end
+
+  it 'turns any profile components and build record into valid documents, or refuses with a named error' do
+    refusals = [Sbom::Profile::Error, Sbom::Generator::Error, Sbom::Record::Error, Sbom::SPDX::Error]
+
+    runs.times do
+      components = Array.new( random.rand( 0..3 ) ) { component_data }
+      plugins = components.select { |c| c['kind'] == 'plugin' }.map { |c| [c['name'], c['version']] }
+      record = record_data( plugins )
+      sources = Class.new( SbomGoldenFixture::Sources ) { define_method( :build_record ) { |*| record } }.new
+      profile = { 'components' => components }
+      profile['build_record'] = 'build_info.yml' if random.rand( 2 ).zero?
+      context = "seed #{seed}: #{profile.inspect} / #{record.map { |p| p['plugins'] }.inspect}"
+
+      begin
+        document = Sbom::Generator.new( '/nowhere', profile: Sbom::Profile.new( profile ), sources: sources,
+                                                    license_list: SbomGoldenFixture::LICENSES ).document
+        stamp = { timestamp: 'T', serial_number: 'urn:uuid:x' }
+        cdx = JSON.parse( Sbom::CycloneDX.new( document, **stamp ).render.string )
+        spdx = JSON.parse( Sbom::SPDX.new( document, **stamp ).render.string )
+      rescue *refusals
+        next
+      rescue StandardError => e
+        raise "#{context} raised #{e.class}: #{e.message}"
+      end
+
+      flatten = ->(list) { list.flat_map { |c| [c] + flatten.call( c['components'] || [] ) + flatten.call( c.dig( 'pedigree', 'ancestors' ) || [] ) } }
+      everything = flatten.call( [cdx.dig( 'metadata', 'component' )] + cdx['components'] )
+      refs = everything.map { |c| c['bom-ref'] }
+      expect( refs.uniq.size ).to eq(refs.size), context
+
+      ids = spdx['packages'].map { |p| p['SPDXID'] }
+      expect( ids ).to all(match(/\ASPDXRef-[A-Za-z0-9.-]+\z/)), context
+      expect( ids.uniq.size ).to eq(ids.size), context
+      spdx['relationships'].each do |r|
+        expect( ids + ['SPDXRef-DOCUMENT'] ).to include(r['spdxElementId'], r['relatedSpdxElement']), context
+      end
+
+      # Every package in one format is a component in the other, with the same identifier
+      expect( spdx['packages'].size ).to eq(everything.size), context
+      expect( spdx['packages'].map { |p| p.dig( 'externalRefs', 0, 'referenceLocator' ) }.compact.sort )
+        .to eq(everything.map { |c| c['purl'] }.compact.sort), context
+
+      files = everything.select { |c| c['type'] == 'file' }
+      expect( files ).to all(satisfy { |f| f['hashes']&.first&.fetch( 'content' )&.match?( /\A\h{64}\z/ ) }), context
+      expect( spdx['packages'].count { |p| p['checksums'] } ).to eq(files.size), context
+    end
+  end
+
+  def expression(depth = 0)
+    case random.rand( depth > 2 ? 1 : 4 )
+    when 0 then pick( ['MIT', 'Apache-2.0', 'GPL-2.0+', 'LicenseRef-Outer-1', 'DocumentRef-d:LicenseRef-x'] )
+    when 1 then "#{expression( depth + 1 )} #{pick( %w[AND OR] )} #{expression( depth + 1 )}"
+    when 2 then "(#{expression( depth + 1 )})"
+    else "#{pick( %w[MIT GPL-2.0-or-later] )} WITH Classpath-exception-2.0"
+    end
+  end
+
+  it 'accepts any expression the grammar builds, and refuses it with any one token taken out' do
+    runs.times do
+      text = expression
+      expect( Sbom::License.expression?( text ) ).to be(true), "seed #{seed}: #{text.inspect}"
+
+      tokens = text.scan( Sbom::License::TOKEN )
+      next if tokens.size < 2
+
+      # An expression has one more operand than operators, and balanced parentheses. Taking
+      # out any one token breaks one or the other.
+      broken = tokens.dup.tap { |t| t.delete_at( random.rand( t.size ) ) }.join( ' ' )
+      expect( Sbom::License.expression?( broken ) ).to be(false), "seed #{seed}: #{text.inspect} -> #{broken.inspect}"
+    end
+  end
+
   # Both formats are rendered from one model, so any document must say the same in each
   it 'renders any generated document with the same components and PURLs in both formats' do
     runs.times do
@@ -271,7 +375,7 @@ describe 'SBOM generation under fuzzed inputs' do
 
       flatten = ->(list) { list.flat_map { |c| [c] + flatten.call( c['components'] || [] ) } }
       cdx_components = flatten.call( cdx['components'] )
-      ancestors = cdx_components.flat_map { |c| c.dig( 'pedigree', 'ancestors' ) || [] }
+      ancestors = ([cdx.dig( 'metadata', 'component' )] + cdx_components).flat_map { |c| c.dig( 'pedigree', 'ancestors' ) || [] }
 
       cdx_purls = ([cdx.dig( 'metadata', 'component', 'purl' )] + (cdx_components + ancestors).map { |c| c['purl'] }).compact.sort
       spdx_purls = spdx['packages'].flat_map { |p| (p['externalRefs'] || []).map { |r| r['referenceLocator'] } }.sort

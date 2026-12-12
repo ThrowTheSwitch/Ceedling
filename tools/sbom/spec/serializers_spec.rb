@@ -217,6 +217,97 @@ describe 'SBOM serializers' do
     end
   end
 
+  # Everything a profile can add, generated as a repackaging build would
+  describe 'what a profile adds' do
+    let(:document) do
+      require_relative '../generator'
+      require_relative 'golden/fixture'
+
+      Sbom::Generator.new(
+        '/nowhere',
+        profile: Sbom::Profile.new(
+          'name' => 'outer-product', 'build_record' => 'build_info.yml', 'components' => [SbomGoldenFixture::PLUGIN],
+          'organization' => 'Outer', 'namespace' => 'https://example.com/spdx'
+        ),
+        sources: SbomGoldenFixture::Sources.new,
+        license_list: SbomGoldenFixture::LICENSES
+      ).document
+    end
+
+    let(:cyclonedx) { render( Sbom::CycloneDX ) }
+    let(:spdx) { render( Sbom::SPDX ) }
+
+    def nested(entries) = entries.flat_map { |c| [c] + nested( c['components'] || [] ) }
+    def cdx(name) = nested( cyclonedx['components'] ).find { |c| c['name'] == name }
+    def package(name) = spdx['packages'].find { |p| p['name'] == name }
+
+    it 'types the helper as a program and each build of it as a file' do
+      expect( [cdx( 'example_plugin' )['type'], cdx( 'example_plugin helper' )['type'], cdx( 'example_plugin_linux_x64' )['type']] )
+        .to eq(%w[library application file])
+    end
+
+    it 'gives each build its hash and platform in CycloneDX' do
+      binary = cdx( 'example_plugin_linux_x64' )
+
+      expect( binary['hashes'] ).to eq([{ 'alg' => 'SHA-256', 'content' => 'a' * 64 }])
+      expect( binary['properties'] ).to include({ 'name' => 'ceedling:platform', 'value' => 'linux-x64' })
+    end
+
+    it 'gives each build its checksum, purpose and platform in SPDX' do
+      binary = package( 'example_plugin_linux_x64' )
+
+      expect( binary['checksums'] ).to eq([{ 'algorithm' => 'SHA256', 'checksumValue' => 'a' * 64 }])
+      expect( binary['primaryPackagePurpose'] ).to eq('FILE')
+      expect( binary['comment'] ).to eq('Built for linux-x64.')
+    end
+
+    it 'states a purpose only for what the profile added' do
+      expect( package( 'example_plugin helper' )['primaryPackagePurpose'] ).to eq('APPLICATION')
+      expect( package( 'rake' ) ).not_to have_key('primaryPackagePurpose')
+    end
+
+    it 'says where an added component is packaged, and that Ceedling’s own source is vendored' do
+      expect( package( 'example_plugin' )['sourceInfo'] ).to eq('Packaged at plugins/example_plugin')
+      expect( package( 'unity' )['sourceInfo'] ).to start_with('Vendored at')
+    end
+
+    it 'gives a LicenseRef- as an expression in CycloneDX, which has no list to check it against' do
+      expect( cyclonedx.dig( 'metadata', 'component', 'licenses' ) ).to eq([{ 'expression' => 'LicenseRef-Outer-Commercial' }])
+    end
+
+    it 'gives a LicenseRef- its words in SPDX' do
+      expect( spdx['hasExtractedLicensingInfos'] ).to eq([
+        { 'licenseId' => 'LicenseRef-Outer-Commercial', 'name' => 'Commercial license from Outer',
+          'extractedText' => 'Commercial license from Outer' }
+      ])
+    end
+
+    it 'refuses a LicenseRef- nothing gives the words of' do
+      bare = Sbom::Document.new( root: document.root, components: [] )
+
+      expect { Sbom::SPDX.new( bare, **stamp ).render }.to raise_error(Sbom::SPDX::Error, /LicenseRef-Outer-Commercial is used/)
+    end
+
+    it 'carries no extracted licenses where none is used' do
+      expect( render( Sbom::SPDX ).merge( {} ) ).to have_key('hasExtractedLicensingInfos')
+      expect( JSON.parse( Sbom::SPDX.new( Sbom::Document.new( root: Sbom::Component.new( name: 'c', kind: 'root', license: 'MIT' ), components: [] ), **stamp ).render.string ) )
+        .not_to have_key('hasExtractedLicensingInfos')
+    end
+
+    it 'gives the root its pedigree in both formats' do
+      purl = 'pkg:github/throwtheswitch/ceedling@fedcba9876543210fedcba9876543210fedcba98'
+      variant = spdx['relationships'].find { |r| r['spdxElementId'] == 'SPDXRef-Package-outer-product' && r['relationshipType'] == 'VARIANT_OF' }
+
+      expect( cyclonedx.dig( 'metadata', 'component', 'pedigree', 'ancestors', 0, 'purl' ) ).to eq(purl)
+      expect( spdx['packages'].find { |p| p['SPDXID'] == variant['relatedSpdxElement'] }.dig( 'externalRefs', 0, 'referenceLocator' ) ).to eq(purl)
+    end
+
+    it 'names the organization and namespace the profile gives' do
+      expect( spdx.dig( 'creationInfo', 'creators' ) ).to include('Organization: Outer')
+      expect( spdx['documentNamespace'] ).to start_with('https://example.com/spdx/outer-product-1.2.0-')
+    end
+  end
+
   # The reason for one model and two serializers. A divergence here means one format
   # learned something the other did not.
   #

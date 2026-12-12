@@ -124,6 +124,47 @@ module SbomGoldenFixture
     all copies or substantial portions of the Software.
   TEXT
 
+  # A repackaging build's record: the installed product first, then the Ceedling it packages.
+  # The installed product's license is on no list, so it is a LicenseRef-.
+  BUILD_RECORD = [
+    {
+      'name' => 'Outer Product', 'version' => '1.2.0', 'repository' => '', 'ref' => 'outer/v1.2.0',
+      'commit' => '0123456789abcdef0123456789abcdef01234567',
+      'license' => { 'id' => 'LicenseRef-Outer-Commercial', 'summary' => 'Commercial license from Outer' },
+      'supported' => { 'ruby' => ['3.3'], 'platforms' => ['linux-x64'] },
+      'plugins' => [{ 'name' => 'example_plugin', 'version' => '2.0.0', 'source' => 'release', 'commit' => 'abc' }]
+    },
+    {
+      'name' => 'Ceedling', 'version' => '1.2.0', 'repository' => 'https://github.com/ThrowTheSwitch/Ceedling',
+      'ref' => 'v1.2.0', 'commit' => 'fedcba9876543210fedcba9876543210fedcba98',
+      'license' => { 'id' => 'MIT', 'summary' => 'MIT License' },
+      'supported' => { 'ruby' => ['3.3', '3.4'], 'platforms' => ['linux'] },
+      'plugins' => []
+    }
+  ].freeze
+
+  # A plugin with a compiled helper, shaped as a plugin build would describe it
+  PLUGIN = {
+    'name' => 'example_plugin', 'kind' => 'plugin', 'path' => 'plugins/example_plugin', 'version' => '2.0.0',
+    'purl' => 'pkg:generic/example/example_plugin@2.0.0', 'license' => nil,
+    'children' => [
+      {
+        'name' => 'example_plugin helper', 'kind' => 'helper', 'path' => 'plugins/example_plugin/bin',
+        'version' => '2.0.0', 'purl' => nil, 'license' => nil,
+        'binaries' => {
+          'windows-x64' => { 'file' => 'example_plugin_windows_x64.exe', 'sha256' => 'b' * 64 },
+          'linux-x64' => { 'file' => 'example_plugin_linux_x64', 'sha256' => 'a' * 64 }
+        },
+        'children' => [
+          { 'name' => 'stdlib', 'kind' => 'module', 'path' => 'plugins/example_plugin/bin#stdlib',
+            'version' => '1.26.3', 'purl' => 'pkg:golang/stdlib@1.26.3', 'license' => 'BSD-3-Clause' },
+          { 'name' => 'gopkg.in/yaml.v3', 'kind' => 'module', 'path' => 'plugins/example_plugin/bin#gopkg.in/yaml.v3',
+            'version' => 'v3.0.1', 'purl' => 'pkg:golang/gopkg.in/yaml.v3@v3.0.1', 'license' => 'MIT AND Apache-2.0' }
+        ]
+      }
+    ]
+  }.freeze
+
   # Duck-typed rather than an instance_double, so the same object can stand in for
   # Sources whatever arguments a version of the generator passes it.
   class Sources
@@ -151,6 +192,7 @@ module SbomGoldenFixture
     def submodule_status = SUBMODULE_STATUS
     def header_versions = { ceedling: '1.2.0', unity: '2.7.2', cmock: '2.7.2', cexception: '1.3.5' }
     def diy_version = '1.1.2'
+    def build_record(*) = BUILD_RECORD
 
     # fff's plugin layer has no license file of its own, as in the repository
     def license_text(directory)

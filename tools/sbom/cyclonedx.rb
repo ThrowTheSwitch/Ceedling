@@ -21,6 +21,10 @@ module Sbom
 
     SPEC_VERSION = '1.6'
 
+    # A compiled helper is a program and each of its builds a file. Everything else here,
+    # gem or vendored source or plugin, is a library.
+    TYPES = { 'helper' => 'application', 'binary' => 'file' }.freeze
+
     def initialize(document, timestamp:, serial_number:)
       @document = document
       @timestamp = timestamp
@@ -59,15 +63,16 @@ module Sbom
     # plugin is the case here. Without the nesting, containment would survive only as a
     # path string in a property, readable by a person and by nothing else.
     def component(entry)
-      # Every component here is a library, whether it arrives as a gem or as vendored
-      # source. The distinction between the two is carried by ceedling:path below.
+      # A gem and vendored source are both libraries. The distinction between the two is
+      # carried by ceedling:path below.
       result = {
-        'type' => 'library',
+        'type' => TYPES.fetch( entry.kind, 'library' ),
         'bom-ref' => entry.ref,
         'name' => entry.name
       }
 
       result['version'] = entry.version unless entry.version.nil?
+      result['hashes'] = entry.hashes.map { |alg, content| { 'alg' => alg, 'content' => content } } unless entry.hashes.empty?
       result['purl'] = entry.purl unless entry.purl.nil?
       result['licenses'] = licenses( entry.license ) unless entry.license.nil?
       result['pedigree'] = pedigree( entry.pedigree ) unless entry.pedigree.nil?
@@ -83,8 +88,9 @@ module Sbom
     # A single SPDX identifier goes in `license.id`, which the schema validates against
     # the SPDX list. A compound license is not an identifier and belongs in `expression`
     # instead -- benchmark, offered under either Ruby or BSD-2-Clause, is the case here.
+    # So does a LicenseRef-, which is valid in an expression but on no list.
     def licenses(license)
-      if license.match?(/\s(?:OR|AND|WITH)\s/)
+      if license.match?( /\s(?:OR|AND|WITH)\s/ ) || license.include?( 'LicenseRef-' )
         [{ 'expression' => license }]
       else
         [{ 'license' => { 'id' => license } }]
@@ -112,6 +118,7 @@ module Sbom
         'ceedling:path' => entry.path,
         'ceedling:declared-constraint' => entry.declared,
         'ceedling:dependency-category' => entry.category == 'runtime' ? nil : entry.category,
+        'ceedling:platform' => entry.platform,
         'ceedling:notes' => entry.notes
       }
 

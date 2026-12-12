@@ -27,7 +27,8 @@ describe 'Generated SBOM documents' do
 
   GOLDEN_DIR = File.join( __dir__, 'golden' )
 
-  # The profile a repackaging build would use, so its output is held as still as the default
+  # The profiles a repackaging build would use, so their output is held as still as the
+  # default: one adding self-test gems, and one adding everything a profile can
   GOLDEN_PROFILES = {
     'default' => {},
     'selftest' => {
@@ -38,6 +39,14 @@ describe 'Generated SBOM documents' do
         'ceedling:scope' => 'Describes the example-repack gem as distributed.',
         'ceedling:plugin-tools' => nil
       }
+    },
+    'extended' => {
+      'name' => 'outer-product',
+      'categories' => %w[runtime selftest],
+      'build_record' => 'build_info.yml',
+      'components' => [SbomGoldenFixture::PLUGIN],
+      'organization' => 'Outer',
+      'namespace' => 'https://example.com/spdx'
     }
   }.freeze
 
