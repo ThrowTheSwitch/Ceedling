@@ -37,7 +37,7 @@ A profile changes what the generator asks for, what it adds, and what the docume
 
 Gem dependencies fall into two categories, both taken from the gemspec. `runtime` is everything `add_dependency` reaches in `Gemfile.lock`, which `gem install` brings. `selftest` is everything `add_development_dependency` reaches, which are the [self-test gems][selftest] the packaged suites need. A gem both reach counts as runtime, once.
 
-Ceedling’s own documents include runtime gems only. A profile can add the self-test gems, for a gem that installs them.
+Ceedling’s own documents include runtime gems only. A profile can include the self-test category too. A gem that installs the self-test gems can instead name a gemspec that declares them with `add_dependency`, which makes them runtime gems like any other.
 
 Each format marks a self-test gem its own way, and leaves a runtime gem unmarked:
 
@@ -52,9 +52,9 @@ The document’s own statements change to match. `ceedling:selftest-dependencies
 
 `tools/sbom/gem_licenses.rb` records a license for every gem in either category, filed under that category. Gemfile.lock records no license, so the list is the only source the documents have.
 
-A profile can add entries for gems Ceedling’s list lacks, under `gem_licenses`, in the same shape as the list’s own. An entry for a gem Ceedling’s list already records stops generation, so a profile can’t override one of Ceedling’s.
+A gem keeps its entry whichever category a profile’s gemspec puts it in. A profile can add entries for gems Ceedling’s list lacks, under `gem_licenses`, in the same shape as the list’s own. An entry for a gem Ceedling’s list already records stops generation, so a profile can’t override one of Ceedling’s.
 
-The checks run for every category on every generation, whether or not the document includes it. A stale self-test entry therefore fails Ceedling’s own CI, where the fix belongs, rather than a later build that includes self-test gems. The checks report a gem that arrived without an entry, an entry whose gem left, and a version that moved away from the one its entry was verified against. A gem that moves between categories is reported as leaving one and arriving in the other, so its entry is filed again deliberately.
+The checks compare the list with Ceedling’s own gemspec on every generation, whatever gemspec a profile names, and in every category, whether or not the document includes it. A stale self-test entry therefore fails Ceedling’s own CI, where the fix belongs, rather than a later build that includes self-test gems. The document’s own gems are then checked against the entries they use, which catches a profile entry nothing uses. The checks report a gem that arrived without an entry, an entry whose gem left, and a version that moved away from the one its entry was verified against. A gem that moves between categories is reported as leaving one and arriving in the other, so its entry is filed again deliberately.
 
 ## Describing another gem
 

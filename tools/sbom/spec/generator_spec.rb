@@ -29,9 +29,11 @@ describe Sbom::Generator do
   class GeneratorSpecSources < SbomGoldenFixture::Sources
     attr_reader :gemspec_asked, :record_asked
 
-    def initialize(gemspec: nil, lockfile: nil, license_text: nil, record: nil)
+    # gemspec: stands in for every gemspec, and profile_gemspec: for any but Ceedling's
+    def initialize(gemspec: nil, profile_gemspec: nil, lockfile: nil, license_text: nil, record: nil)
       super()
       @gemspec = gemspec
+      @profile_gemspec = profile_gemspec
       @lockfile = lockfile
       @license_text = license_text
       @record = record
@@ -44,7 +46,7 @@ describe Sbom::Generator do
 
     def gemspec(relative = 'ceedling.gemspec')
       @gemspec_asked = relative
-      @gemspec || super
+      (relative == 'ceedling.gemspec' ? nil : @profile_gemspec) || @gemspec || super
     end
 
     def lockfile_content = @lockfile || super
@@ -339,25 +341,76 @@ describe Sbom::Generator do
       gemspec = SbomGoldenFixture::Sources.new.gemspec.tap { |s| s.add_dependency 'extra' }
       lockfile = SbomGoldenFixture::LOCKFILE.sub( "  specs:\n", "  specs:\n    extra (1.0.0)\n" )
 
-      GeneratorSpecSources.new( gemspec: gemspec, lockfile: lockfile )
+      GeneratorSpecSources.new( profile_gemspec: gemspec, lockfile: lockfile )
     end
 
     def entry(version = '1.0.0') = { 'license' => 'ISC', 'verified_for' => version, 'source' => 'its gemspec' }
 
+    def profile(licenses) = { 'gemspec' => 'outer.gemspec', 'gem_licenses' => licenses }
+
     it 'covers a gem Ceedling’s list does not' do
-      document = generator( profile: { 'gem_licenses' => { 'runtime' => { 'extra' => entry } } }, sources: sources ).document
+      document = generator( profile: profile( 'runtime' => { 'extra' => entry } ), sources: sources ).document
 
       expect( document.all_components.find { |c| c.name == 'extra' }.license ).to eq('ISC')
     end
 
     it 'is checked like Ceedling’s own' do
-      expect { generator( profile: { 'gem_licenses' => { 'runtime' => { 'extra' => entry( '0.9.0' ) } } }, sources: sources ).document }
+      expect { generator( profile: profile( 'runtime' => { 'extra' => entry( '0.9.0' ) } ), sources: sources ).document }
         .to raise_error(Sbom::GemLicenses::Error, /extra \(runtime\) resolved to 1\.0\.0/)
     end
 
+    # In a category the document leaves out, too, where nothing else would look at it
+    it 'refuses an entry for a gem the document does not include' do
+      licenses = { 'runtime' => { 'extra' => entry }, 'selftest' => { 'gone' => entry } }
+
+      expect { generator( profile: profile( licenses ), sources: sources ).document }
+        .to raise_error(Sbom::GemLicenses::Error, /\A[^\n]*\n  - gone [^\n]*\z/)
+    end
+
     it 'cannot restate a gem Ceedling’s list records' do
-      expect { generator( profile: { 'gem_licenses' => { 'selftest' => { 'rake' => entry } } }, sources: sources ).document }
+      expect { generator( profile: profile( 'selftest' => { 'rake' => entry } ), sources: sources ).document }
         .to raise_error(described_class::Error, /records licenses for rake, which Ceedling.s own list already records/)
+    end
+  end
+
+  # A gem that packages Ceedling may install the self-test gems as its own runtime
+  # dependencies. They are then runtime gems like any other, keeping Ceedling's licenses.
+  describe 'a profile gemspec that makes self-test gems runtime dependencies' do
+    let(:outer) do
+      Gem::Specification.new do |s|
+        ceedling = SbomGoldenFixture::Sources.new.gemspec
+        s.name = 'outer'
+        s.version = ceedling.version
+        ceedling.dependencies.each { |d| s.add_dependency d.name, *d.requirement.as_list }
+      end
+    end
+
+    let(:profile) { { 'gemspec' => 'outer.gemspec', 'name' => 'outer' } }
+
+    def document(list: FIXTURE_LICENSES)
+      generator( profile: profile, sources: GeneratorSpecSources.new( profile_gemspec: outer ), license_list: list ).document
+    end
+
+    it 'lists them as runtime gems, unmarked, with the licenses Ceedling records' do
+      rspec = gems( document ).find { |c| c.name == 'rspec' }
+
+      expect( [rspec.category, rspec.license] ).to eq(['runtime', FIXTURE_LICENSES['selftest']['rspec'][:license]])
+    end
+
+    it 'includes every gem of both of Ceedling’s categories' do
+      expected = FIXTURE_LICENSES.values.flat_map( &:keys ).sort
+
+      expect( gems( document ).map( &:name ).sort ).to eq(expected)
+    end
+
+    # The profile's gemspec has no self-test category, so only Ceedling's can show the
+    # list has gone stale
+    it 'still checks Ceedling’s list against Ceedling’s gemspec' do
+      list = FIXTURE_LICENSES.merge( 'selftest' => FIXTURE_LICENSES['selftest'].merge(
+        'rspec' => { license: 'MIT', verified_for: '3.0.0', source: 'x' }
+      ) )
+
+      expect { document( list: list ) }.to raise_error(Sbom::GemLicenses::Error, /rspec \(selftest\) resolved to 3\.13\.2/)
     end
   end
 

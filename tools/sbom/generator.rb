@@ -62,24 +62,23 @@ module Sbom
     end
 
     def document
-      spec = @sources.gemspec( @profile.gemspec )
       lockfile = Lockfile.new( @sources.lockfile_content )
       submodules = Submodules.parse( @sources.submodule_status )
-      dependencies = {
-        'runtime' => spec.runtime_dependencies,
-        'selftest' => spec.development_dependencies
-      }
-
-      closures = closures( lockfile, dependencies )
 
       # Refuses to build a document whose gem licenses are stale. Raising here rather
       # than warning is what keeps an out-of-date list from reaching a release, and the
-      # message names every disagreement at once. Every category is checked, included or
-      # not, so a stale entry fails the build that let it go stale.
-      list = license_list
-      GemLicenses.verify!( closures, list )
+      # message names every disagreement at once. The list is Ceedling's, so it is checked
+      # against Ceedling's own gemspec, whatever the profile describes, and in every
+      # category, so a stale entry fails the build that let it go stale.
+      GemLicenses.verify!( closures( lockfile, dependencies( @sources.gemspec ) ), @license_list )
 
-      included = closures.slice( *@profile.categories )
+      spec = @sources.gemspec( @profile.gemspec )
+      dependencies = dependencies( spec )
+      included = closures( lockfile, dependencies ).slice( *@profile.categories )
+
+      list = document_list( included )
+      GemLicenses.verify!( included, list )
+
       declared = dependencies.slice( *@profile.categories ).values.flatten
 
       document = Inventory.new(
@@ -101,17 +100,27 @@ module Sbom
 
     private
 
-    # Ceedling's list, plus the profile's entries for gems Ceedling does not have. A profile
-    # cannot restate a gem Ceedling records, which would leave two licenses for one gem.
-    def license_list
-      @profile.gem_licenses.each_with_object( @license_list.transform_values( &:dup ) ) do |(category, gems), list|
-        repeated = gems.keys & list.values.flat_map( &:keys )
-        unless repeated.empty?
-          raise Error, "The SBOM profile records licenses for #{repeated.sort.join( ', ' )}, " \
-                       "which Ceedling's own list already records"
-        end
+    def dependencies(spec)
+      { 'runtime' => spec.runtime_dependencies, 'selftest' => spec.development_dependencies }
+    end
 
-        list[category] = list.fetch( category, {} ).merge( gems )
+    # The entries for the gems the document includes, filed under the categories the
+    # profile's gemspec puts them in. A gem keeps the license Ceedling records for it in
+    # whichever category, since another gem may install what Ceedling only develops with,
+    # such as the self-test gems. The profile adds entries for gems Ceedling does not have,
+    # and cannot restate one Ceedling records, which would leave two licenses for one gem.
+    def document_list(included)
+      ceedling = @license_list.values.reduce( {}, :merge )
+
+      repeated = @profile.gem_licenses.values.flat_map( &:keys ) & ceedling.keys
+      unless repeated.empty?
+        raise Error, "The SBOM profile records licenses for #{repeated.sort.join( ', ' )}, " \
+                     "which Ceedling's own list already records"
+      end
+
+      (included.keys | @profile.gem_licenses.keys).to_h do |category|
+        found = ceedling.slice( *included.fetch( category, {} ).keys )
+        [category, found.merge( @profile.gem_licenses.fetch( category, {} ) )]
       end
     end
 
