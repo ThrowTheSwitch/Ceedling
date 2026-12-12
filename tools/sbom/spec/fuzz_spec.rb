@@ -111,14 +111,12 @@ describe 'SBOM generation under fuzzed inputs' do
         raise "seed #{seed}: #{data.inspect} raised #{e.class}: #{e.message}"
       end
 
-      expect( profile.categories ).to include('runtime'), "seed #{seed}: #{data.inspect}"
-      expect( profile.categories - Sbom::CATEGORIES ).to be_empty, "seed #{seed}: #{data.inspect}"
       expect( [profile.name, profile.output] ).to all(match(/\A[A-Za-z0-9._-]+\z/)), "seed #{seed}: #{data.inspect}"
       expect( profile.gemspec ).to end_with('.gemspec').and(satisfy { |g| !g.start_with?( '/' ) })
     end
   end
 
-  it 'splits any lockfile into disjoint categories that together reach what the roots reach' do
+  it 'lists exactly the runtime closure of any lockfile, with the list split into disjoint groups' do
     runs.times do
       names, edges, versions = graph
       runtime_roots = names.sample( random.rand( 0..3 ), random: random )
@@ -144,17 +142,13 @@ describe 'SBOM generation under fuzzed inputs' do
         'selftest' => selftest.to_h { |n| [n, { license: 'MIT', verified_for: versions[n], source: 'fuzz' }] }
       }
 
-      document = Sbom::Generator.new(
-        '/nowhere', profile: Sbom::Profile.new( 'categories' => %w[runtime selftest] ),
-                    sources: sources, license_list: list
-      ).document
+      # The checks pass only if the generator splits the lockfile as the list does
+      document = Sbom::Generator.new( '/nowhere', sources: sources, license_list: list ).document
 
       gems = document.all_components.select { |c| c.kind == 'gem' }
-      by_category = gems.group_by( &:category ).transform_values { |cs| cs.map( &:name ).sort }
 
       context = "seed #{seed}: roots #{runtime_roots.inspect} / #{selftest_roots.inspect}, graph #{edges.inspect}"
-      expect( by_category.fetch( 'runtime', [] ) ).to eq(runtime), context
-      expect( by_category.fetch( 'selftest', [] ) ).to eq(selftest), context
+      expect( gems.map( &:name ).sort ).to eq(runtime), context
       expect( gems.map( &:name ).uniq.size ).to eq(gems.size), context
       expect( gems.map( &:version ) ).to eq(gems.map { |g| versions[g.name] }), context
     end
@@ -163,14 +157,12 @@ describe 'SBOM generation under fuzzed inputs' do
   it 'gives every SPDX package a valid identifier that relationships can find, or refuses' do
     runs.times do
       names = Array.new( random.rand( 1..10 ) ) { gem_name }.uniq
-      runtime = names.sample( random.rand( 1..names.size ), random: random )
-      selftest = names - runtime
 
       document = Sbom::Inventory.new(
         name: pick( %w[ceedling example-repack Foo_Bar] ),
         version: '1.0.0', declared: {}, submodules: [], header_versions: {}, diy_version: '1',
         licenses: {}, excluded_gems: [],
-        gems: { 'runtime' => runtime.to_h { |n| [n, '1.0'] }, 'selftest' => selftest.to_h { |n| [n, '1.0'] } }
+        closure: names.to_h { |n| [n, '1.0'] }
       ).document
 
       begin
@@ -191,9 +183,6 @@ describe 'SBOM generation under fuzzed inputs' do
       spdx['relationships'].each do |r|
         expect( ids + ['SPDXRef-DOCUMENT'] ).to include(r['spdxElementId'], r['relatedSpdxElement']), context
       end
-
-      tests = spdx['relationships'].count { |r| r['relationshipType'] == 'TEST_DEPENDENCY_OF' }
-      expect( tests ).to eq(selftest.size), context
     end
   end
 
@@ -230,8 +219,8 @@ describe 'SBOM generation under fuzzed inputs' do
   it 'reports every way a license list and closures disagree, and nothing when they agree' do
     runs.times do
       names = Array.new( random.rand( 0..8 ) ) { gem_name }.uniq
-      closures = Sbom::CATEGORIES.to_h { |c| [c, {}] }
-      names.each { |n| closures[pick( Sbom::CATEGORIES )][n] = "1.#{random.rand( 3 )}" }
+      closures = Sbom::GemLicenses::GEMS.keys.to_h { |c| [c, {}] }
+      names.each { |n| closures[pick( closures.keys )][n] = "1.#{random.rand( 3 )}" }
 
       list = closures.transform_values do |closure|
         closure.to_h { |n, v| [n, { license: 'MIT', verified_for: v, source: 'fuzz' }] }
@@ -242,7 +231,7 @@ describe 'SBOM generation under fuzzed inputs' do
       # Break it in one of three ways -- a gem arriving, leaving, or moving version -- and
       # the problem must name the gem. No generated name has an f in it, so this one is new.
       broken = Marshal.load( Marshal.dump( closures ) )
-      category = pick( Sbom::CATEGORIES )
+      category = pick( closures.keys )
       way = broken[category].empty? ? :arrive : pick( %i[arrive leave move] )
       name = way == :arrive ? 'fuzz-arrival' : broken[category].keys.sample( random: random )
 
@@ -363,7 +352,7 @@ describe 'SBOM generation under fuzzed inputs' do
   # Both formats are rendered from one model, so any document must say the same in each
   it 'renders any generated document with the same components and PURLs in both formats' do
     runs.times do
-      profile = { 'categories' => pick( [%w[runtime], %w[runtime selftest]] ), 'name' => pick( %w[ceedling ex.ample a_b] ) }
+      profile = { 'gemspec' => pick( %w[ceedling.gemspec outer.gemspec] ), 'name' => pick( %w[ceedling ex.ample a_b] ) }
       document = Sbom::Generator.new(
         '/nowhere', profile: Sbom::Profile.new( profile ), sources: SbomGoldenFixture::Sources.new,
                     license_list: SbomGoldenFixture::LICENSES

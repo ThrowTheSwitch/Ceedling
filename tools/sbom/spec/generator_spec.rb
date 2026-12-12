@@ -10,8 +10,8 @@
 # Sources is the only collaborator touching a filesystem, and it is replaced here by the
 # fixed stand-in the golden documents use, so these specs read nothing. The license list
 # is the fixture's too, so the curated list can change without touching them. What they
-# cover is the wiring itself: the profile reaching each stage, the categories splitting
-# the lockfile, and the license guard being reached before a document is assembled.
+# cover is the wiring itself: the profile reaching each stage, the license list's two
+# groups splitting the lockfile, and the license guard being reached before a document is assembled.
 #
 # The guard matters most. It lives in a single call that nothing else would notice the
 # absence of -- the documents would still generate, still validate, and still be wrong
@@ -86,7 +86,7 @@ describe Sbom::Generator do
     end
 
     it 'includes no self-test gem' do
-      expect( gems( document ).map( &:category ).uniq ).to eq(['runtime'])
+      expect( gems( document ).map( &:name ) & FIXTURE_LICENSES['selftest'].keys ).to be_empty
     end
 
     it 'attaches curated licenses to gems, which carry none in the lockfile' do
@@ -102,7 +102,7 @@ describe Sbom::Generator do
   end
 
   describe '#document with a profile' do
-    let(:profile) { { 'name' => 'example-repack', 'gemspec' => 'example.gemspec', 'categories' => %w[runtime selftest] } }
+    let(:profile) { { 'name' => 'example-repack', 'gemspec' => 'example.gemspec' } }
 
     it 'reads the gemspec the profile names' do
       sources = GeneratorSpecSources.new
@@ -115,24 +115,6 @@ describe Sbom::Generator do
       expect( generator( profile: profile ).document.root.purl ).to eq('pkg:gem/example-repack@1.2.0')
     end
 
-    it 'adds the self-test closure, transitives included, each marked' do
-      selftest = gems( generator( profile: profile ).document ).select { |c| c.category == 'selftest' }
-
-      expect( selftest.map( &:name ) ).to match_array(FIXTURE_LICENSES['selftest'].keys)
-    end
-
-    it 'keeps the constraint each self-test root declares' do
-      rspec = gems( generator( profile: profile ).document ).find { |c| c.name == 'rspec' }
-
-      expect( rspec.declared ).to eq('~> 3.8')
-    end
-
-    it 'leaves only what neither category reaches excluded' do
-      excluded = generator( profile: profile ).document.properties['ceedling:excluded-development-dependencies']
-
-      expect( excluded ).to end_with('Excluded: simplecov.')
-    end
-
     it 'applies the statements the profile gives' do
       document = generator( profile: profile.merge( 'properties' => { 'ceedling:scope' => 'Repacked.' } ) ).document
 
@@ -140,7 +122,7 @@ describe Sbom::Generator do
     end
   end
 
-  describe 'splitting the lockfile into categories' do
+  describe 'splitting the lockfile into the license list’s groups' do
     # rspec reaches rake, which is also a runtime root
     let(:sources) do
       GeneratorSpecSources.new(
@@ -175,11 +157,11 @@ describe Sbom::Generator do
       }
     end
 
-    it 'counts a gem both categories reach as runtime, once' do
-      document = generator( profile: { 'categories' => %w[runtime selftest] }, sources: sources,
-                            license_list: list ).document
+    # Filed under runtime alone, which is where a list that passes the checks has it
+    it 'counts a gem both groups reach as runtime, once' do
+      document = generator( sources: sources, license_list: list ).document
 
-      expect( gems( document ).to_h { |c| [c.name, c.category] } ).to eq({ 'rake' => 'runtime', 'rspec' => 'selftest' })
+      expect( gems( document ).map( &:name ) ).to eq(['rake'])
     end
   end
 
@@ -192,7 +174,7 @@ describe Sbom::Generator do
       expect { generator( license_list: list ).document }.to raise_error(Sbom::GemLicenses::Error, /rake/)
     end
 
-    # Checked even when the document leaves the category out, so the build that let an
+    # Checked though no document lists self-test gems, so the build that let an
     # entry go stale is the one that fails
     it 'refuses when a self-test entry is stale, though the document includes no self-test gem' do
       list = FIXTURE_LICENSES.merge( 'selftest' => FIXTURE_LICENSES['selftest'].merge(
@@ -349,26 +331,25 @@ describe Sbom::Generator do
     def profile(licenses) = { 'gemspec' => 'outer.gemspec', 'gem_licenses' => licenses }
 
     it 'covers a gem Ceedling’s list does not' do
-      document = generator( profile: profile( 'runtime' => { 'extra' => entry } ), sources: sources ).document
+      document = generator( profile: profile( 'extra' => entry ), sources: sources ).document
 
       expect( document.all_components.find { |c| c.name == 'extra' }.license ).to eq('ISC')
     end
 
     it 'is checked like Ceedling’s own' do
-      expect { generator( profile: profile( 'runtime' => { 'extra' => entry( '0.9.0' ) } ), sources: sources ).document }
+      expect { generator( profile: profile( 'extra' => entry( '0.9.0' ) ), sources: sources ).document }
         .to raise_error(Sbom::GemLicenses::Error, /extra \(runtime\) resolved to 1\.0\.0/)
     end
 
-    # In a category the document leaves out, too, where nothing else would look at it
     it 'refuses an entry for a gem the document does not include' do
-      licenses = { 'runtime' => { 'extra' => entry }, 'selftest' => { 'gone' => entry } }
+      licenses = { 'extra' => entry, 'gone' => entry }
 
       expect { generator( profile: profile( licenses ), sources: sources ).document }
         .to raise_error(Sbom::GemLicenses::Error, /\A[^\n]*\n  - gone [^\n]*\z/)
     end
 
     it 'cannot restate a gem Ceedling’s list records' do
-      expect { generator( profile: profile( 'selftest' => { 'rake' => entry } ), sources: sources ).document }
+      expect { generator( profile: profile( 'rake' => entry ), sources: sources ).document }
         .to raise_error(described_class::Error, /records licenses for rake, which Ceedling.s own list already records/)
     end
   end
@@ -391,20 +372,20 @@ describe Sbom::Generator do
       generator( profile: profile, sources: GeneratorSpecSources.new( profile_gemspec: outer ), license_list: list ).document
     end
 
-    it 'lists them as runtime gems, unmarked, with the licenses Ceedling records' do
+    it 'lists them with the licenses Ceedling records' do
       rspec = gems( document ).find { |c| c.name == 'rspec' }
 
-      expect( [rspec.category, rspec.license] ).to eq(['runtime', FIXTURE_LICENSES['selftest']['rspec'][:license]])
+      expect( rspec.license ).to eq(FIXTURE_LICENSES['selftest']['rspec'][:license])
     end
 
-    it 'includes every gem of both of Ceedling’s categories' do
+    it 'includes every gem of both of the list’s groups' do
       expected = FIXTURE_LICENSES.values.flat_map( &:keys ).sort
 
       expect( gems( document ).map( &:name ).sort ).to eq(expected)
     end
 
-    # The profile's gemspec has no self-test category, so only Ceedling's can show the
-    # list has gone stale
+    # The profile's gemspec declares no self-test gem for development, so only Ceedling's
+    # can show the list has gone stale
     it 'still checks Ceedling’s list against Ceedling’s gemspec' do
       list = FIXTURE_LICENSES.merge( 'selftest' => FIXTURE_LICENSES['selftest'].merge(
         'rspec' => { license: 'MIT', verified_for: '3.0.0', source: 'x' }

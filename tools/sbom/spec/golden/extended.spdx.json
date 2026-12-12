@@ -11,7 +11,7 @@
       "Organization: Outer"
     ]
   },
-  "comment": "ceedling:scope: Describes the Ceedling gem as distributed. Does not describe the C code Ceedling builds -- not generated test runners or mocks, not user source, and not user toolchains.\nceedling:plugin-tools: Does not describe per-installation plugin tool requirements. An enabled gcov, valgrind, bullseye, or cppcheck plugin needs external tools that vary by installation and are documented with each plugin.\nceedling:selftest-dependencies: Includes the gems the shipped self-test suites need. CycloneDX marks each with the property ceedling:dependency-category=selftest, and SPDX with a TEST_DEPENDENCY_OF relationship to the root. Any other gem is a runtime dependency.\nceedling:excluded-development-dependencies: Other development dependencies are outside this scope. Excluded: simplecov.\nceedling:dependency-versions: Gem versions are those the release build resolved, not the only versions the declared constraints permit.\nceedling:gem-licenses: Licenses for source shipped inside the gem were read from the license file beside it. Licenses for fetched gems come from a curated list, Gemfile.lock recording none and a gemspec being unreliable, and each was verified against the resolved version.",
+  "comment": "ceedling:scope: Describes the outer-product gem as distributed.\nceedling:excluded-development-dependencies: Development and test dependencies are outside this scope. Excluded: simplecov.\nceedling:dependency-versions: Gem versions are those the release build resolved, not the only versions the declared constraints permit.\nceedling:gem-licenses: Licenses for source shipped inside the gem were read from the license file beside it. Licenses for fetched gems come from a curated list, Gemfile.lock recording none and a gemspec being unreliable, and each was verified against the resolved version.",
   "packages": [
     {
       "SPDXID": "SPDXRef-Package-outer-product",
@@ -82,91 +82,6 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-Package-gem-parallel",
-      "name": "parallel",
-      "licenseDeclared": "MIT",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "versionInfo": "1.28.0",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:gem/parallel@1.28.0"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-Package-gem-rake",
-      "name": "rake",
-      "licenseDeclared": "MIT",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "versionInfo": "13.2.1",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:gem/rake@13.2.1"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-Package-gem-thor",
-      "name": "thor",
-      "licenseDeclared": "MIT",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "versionInfo": "1.5.0",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:gem/thor@1.5.0"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-Package-gem-unicode-display-width",
-      "name": "unicode-display_width",
-      "licenseDeclared": "MIT",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "versionInfo": "3.2.0",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:gem/unicode-display_width@3.2.0"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-Package-gem-unicode-emoji",
-      "name": "unicode-emoji",
-      "licenseDeclared": "MIT",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "versionInfo": "4.2.0",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:gem/unicode-emoji@4.2.0"
-        }
-      ]
-    },
-    {
       "SPDXID": "SPDXRef-Package-gem-diff-lcs",
       "name": "diff-lcs",
       "licenseDeclared": "MIT OR Artistic-1.0-Perl OR GPL-2.0-or-later",
@@ -214,6 +129,40 @@
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
           "referenceLocator": "pkg:gem/ostruct@0.6.3"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-gem-parallel",
+      "name": "parallel",
+      "licenseDeclared": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "1.28.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:gem/parallel@1.28.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-gem-rake",
+      "name": "rake",
+      "licenseDeclared": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "13.2.1",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:gem/rake@13.2.1"
         }
       ]
     },
@@ -333,6 +282,57 @@
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
           "referenceLocator": "pkg:gem/rspec-support@3.13.7"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-gem-thor",
+      "name": "thor",
+      "licenseDeclared": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "1.5.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:gem/thor@1.5.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-gem-unicode-display-width",
+      "name": "unicode-display_width",
+      "licenseDeclared": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "3.2.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:gem/unicode-display_width@3.2.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-gem-unicode-emoji",
+      "name": "unicode-emoji",
+      "licenseDeclared": "MIT",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "4.2.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:gem/unicode-emoji@4.2.0"
         }
       ]
     },
@@ -642,31 +642,6 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-gem-parallel"
-    },
-    {
-      "spdxElementId": "SPDXRef-DOCUMENT",
-      "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-gem-rake"
-    },
-    {
-      "spdxElementId": "SPDXRef-DOCUMENT",
-      "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-gem-thor"
-    },
-    {
-      "spdxElementId": "SPDXRef-DOCUMENT",
-      "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-gem-unicode-display-width"
-    },
-    {
-      "spdxElementId": "SPDXRef-DOCUMENT",
-      "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-gem-unicode-emoji"
-    },
-    {
-      "spdxElementId": "SPDXRef-DOCUMENT",
-      "relationshipType": "DESCRIBES",
       "relatedSpdxElement": "SPDXRef-Package-gem-diff-lcs"
     },
     {
@@ -678,6 +653,16 @@
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
       "relatedSpdxElement": "SPDXRef-Package-gem-ostruct"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-gem-parallel"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-gem-rake"
     },
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
@@ -713,6 +698,21 @@
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
       "relatedSpdxElement": "SPDXRef-Package-gem-rspec-support"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-gem-thor"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-gem-unicode-display-width"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-gem-unicode-emoji"
     },
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
@@ -823,56 +823,6 @@
       "spdxElementId": "SPDXRef-Package-bundled-plugins-fff",
       "relationshipType": "VARIANT_OF",
       "relatedSpdxElement": "SPDXRef-Package-bundled-plugins-fff-ancestor-1"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-diff-lcs",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-minitest",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-ostruct",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-require-all",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-rexml",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-rspec",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-rspec-core",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-rspec-expectations",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-rspec-mocks",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-gem-rspec-support",
-      "relationshipType": "TEST_DEPENDENCY_OF",
-      "relatedSpdxElement": "SPDXRef-Package-outer-product"
     }
   ],
   "hasExtractedLicensingInfos": [

@@ -457,7 +457,7 @@ end
 ## Ceedling builds, nor the external tools an enabled plugin needs.
 ##
 ## A build that repackages Ceedling under another name passes SBOM_PROFILE, a YAML
-## file naming the gemspec, the gem, its gem categories and its scope statements. See
+## file naming the gemspec, the gem, what else it ships and its scope statements. See
 ## docs/mkdocs/development/sbom.md.
 
 desc "Generate CycloneDX and SPDX SBOMs into the repository root (SBOM_PROFILE=<file> optional)"

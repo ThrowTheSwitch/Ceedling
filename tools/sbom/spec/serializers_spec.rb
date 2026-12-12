@@ -28,7 +28,7 @@ describe 'SBOM serializers' do
     Sbom::Inventory.new(
       version: '1.2.0',
       declared: { 'rake' => '>= 12, < 14' },
-      gems: { 'runtime' => { 'rake' => '13.2.1' } },
+      closure: { 'rake' => '13.2.1' },
       submodules: [
         Sbom::Submodules::Entry.new( path: 'vendor/unity', commit: '2b80d1a3', status: ' ' ),
         Sbom::Submodules::Entry.new( path: 'vendor/cmock/vendor/unity', commit: '2b67b99a', status: ' ' )
@@ -142,15 +142,15 @@ describe 'SBOM serializers' do
     end
   end
 
-  # A document with a self-test gem, a gem and a path with underscores in their names,
-  # and a root that is not Ceedling, as a profile produces.
-  describe 'categories, names and identifiers' do
+  # A document with a gem and a path with underscores in their names, and a root that is
+  # not Ceedling, as a profile produces.
+  describe 'names and identifiers' do
     let(:document) do
       Sbom::Inventory.new(
         name: 'example-repack',
         version: '2.0.0',
         declared: { 'deep_merge' => '~> 1.2', 'rspec' => '~> 3.8' },
-        gems: { 'runtime' => { 'deep_merge' => '1.2.2' }, 'selftest' => { 'rspec' => '3.13.2' } },
+        closure: { 'deep_merge' => '1.2.2', 'rspec' => '3.13.2' },
         submodules: [
           Sbom::Submodules::Entry.new( path: 'vendor/c_exception', commit: '92383523', status: ' ' )
         ],
@@ -164,21 +164,13 @@ describe 'SBOM serializers' do
     let(:cyclonedx) { render( Sbom::CycloneDX ) }
     let(:spdx) { render( Sbom::SPDX ) }
 
-    def category(component)
-      (component['properties'] || []).find { |p| p['name'] == 'ceedling:dependency-category' }&.fetch( 'value' )
-    end
+    # Every gem in a document is one installing the root brings, so none is set apart
+    it 'marks no gem as anything but a dependency, in either format' do
+      properties = cyclonedx['components'].flat_map { |c| (c['properties'] || []).map { |p| p['name'] } }
+      relationships = spdx['relationships'].map { |r| r['relationshipType'] }
 
-    it 'marks a self-test gem in CycloneDX, and leaves a runtime gem unmarked' do
-      gems = cyclonedx['components'].to_h { |c| [c['name'], category( c )] }
-
-      expect( gems.slice( 'rspec', 'deep_merge' ) ).to eq({ 'rspec' => 'selftest', 'deep_merge' => nil })
-    end
-
-    it 'relates a self-test gem to the root in SPDX, and a runtime gem not at all' do
-      tests = spdx['relationships'].select { |r| r['relationshipType'] == 'TEST_DEPENDENCY_OF' }
-
-      expect( tests.map { |r| [r['spdxElementId'], r['relatedSpdxElement']] } )
-        .to eq([['SPDXRef-Package-gem-rspec', 'SPDXRef-Package-example-repack']])
+      expect( properties ).not_to include('ceedling:dependency-category')
+      expect( relationships ).not_to include('TEST_DEPENDENCY_OF')
     end
 
     # SPDX's own validator rejects an underscore here, though its JSON schema does not
@@ -210,7 +202,7 @@ describe 'SBOM serializers' do
       clash = Sbom::Inventory.new(
         version: '1.0.0', declared: {}, submodules: [], header_versions: {}, diy_version: '1',
         licenses: {}, excluded_gems: [],
-        gems: { 'runtime' => { 'foo_bar' => '1.0.0', 'foo-bar' => '1.0.0' } }
+        closure: { 'foo_bar' => '1.0.0', 'foo-bar' => '1.0.0' }
       ).document
 
       expect { Sbom::SPDX.new( clash, **stamp ).render }.to raise_error(Sbom::SPDX::Error, /foo-bar/)

@@ -274,7 +274,7 @@ Changing a runtime dependency or a self-test gem means recording its license.
 The generated [Software Bill of Materials][sbom] carries a license for every
 gem it describes, and that comes from a curated list in
 `tools/sbom/gem_licenses.rb` rather than from `Gemfile.lock`. The list files
-each gem under its [category][sbom-categories]: `runtime` or `selftest`.
+each gem under one of [two groups][sbom-groups]: `runtime` or `selftest`.
 
 The list is curated because nothing else is accurate. `Gemfile.lock` records 
 no license at all. A gem’s own gemspec is unreliable, and project license 
@@ -296,14 +296,14 @@ or expression. `verified_for` is the version the license was read against.
 disagree. It reports three kinds of disagreement and names the remedy for each.
 
 - A dependency arrived with no entry. Read its license and add one under its
-  category.
+  group.
 - An entry outlived its dependency. Remove it. A gem that moved between
-  categories shows up as both of these, so move its entry.
+  groups shows up as both of these, so move its entry.
 - A version moved away from the one its entry was verified against. Read the
   license again, then update `license` and `verified_for` together.
 
-Both categories are checked on every generation, though Ceedling’s own
-documents include runtime gems only.
+Both groups are checked on every generation, though Ceedling’s own
+documents list runtime gems only.
 
 That third check is why `verified_for` exists. A license cannot be re-read
 without reaching the network, so a version change stands in for “worth reading
@@ -333,7 +333,7 @@ kind upstream, and its lineage is recorded as constants in
 `tools/sbom/inventory.rb`. Changing either means updating those.
 
 [sbom]: ../project/sbom.md
-[sbom-categories]: sbom.md#gem-categories
+[sbom-groups]: sbom.md#the-license-list
 
 ## Running self-tests
 

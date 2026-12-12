@@ -45,19 +45,11 @@
     "properties": [
       {
         "name": "ceedling:scope",
-        "value": "Describes the Ceedling gem as distributed. Does not describe the C code Ceedling builds -- not generated test runners or mocks, not user source, and not user toolchains."
-      },
-      {
-        "name": "ceedling:plugin-tools",
-        "value": "Does not describe per-installation plugin tool requirements. An enabled gcov, valgrind, bullseye, or cppcheck plugin needs external tools that vary by installation and are documented with each plugin."
-      },
-      {
-        "name": "ceedling:selftest-dependencies",
-        "value": "Includes the gems the shipped self-test suites need. CycloneDX marks each with the property ceedling:dependency-category=selftest, and SPDX with a TEST_DEPENDENCY_OF relationship to the root. Any other gem is a runtime dependency."
+        "value": "Describes the outer-product gem as distributed."
       },
       {
         "name": "ceedling:excluded-development-dependencies",
-        "value": "Other development dependencies are outside this scope. Excluded: simplecov."
+        "value": "Development and test dependencies are outside this scope. Excluded: simplecov."
       },
       {
         "name": "ceedling:dependency-versions",
@@ -130,6 +122,62 @@
     },
     {
       "type": "library",
+      "bom-ref": "gem-diff-lcs",
+      "name": "diff-lcs",
+      "version": "1.6.2",
+      "purl": "pkg:gem/diff-lcs@1.6.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Artistic-1.0-Perl OR GPL-2.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-minitest",
+      "name": "minitest",
+      "version": "5.26.1",
+      "purl": "pkg:gem/minitest@5.26.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 5.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-ostruct",
+      "name": "ostruct",
+      "version": "0.6.3",
+      "purl": "pkg:gem/ostruct@0.6.3",
+      "licenses": [
+        {
+          "expression": "Ruby OR BSD-2-Clause"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 0.5"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "gem-parallel",
       "name": "parallel",
       "version": "1.28.0",
@@ -165,6 +213,122 @@
         {
           "name": "ceedling:declared-constraint",
           "value": ">= 12, < 14"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-require_all",
+      "name": "require_all",
+      "version": "3.0.0",
+      "purl": "pkg:gem/require_all@3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rexml",
+      "name": "rexml",
+      "version": "3.4.4",
+      "purl": "pkg:gem/rexml@3.4.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 3.2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec",
+      "name": "rspec",
+      "version": "3.13.2",
+      "purl": "pkg:gem/rspec@3.13.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 3.8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-core",
+      "name": "rspec-core",
+      "version": "3.13.6",
+      "purl": "pkg:gem/rspec-core@3.13.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-expectations",
+      "name": "rspec-expectations",
+      "version": "3.13.5",
+      "purl": "pkg:gem/rspec-expectations@3.13.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-mocks",
+      "name": "rspec-mocks",
+      "version": "3.13.7",
+      "purl": "pkg:gem/rspec-mocks@3.13.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rspec-support",
+      "name": "rspec-support",
+      "version": "3.13.7",
+      "purl": "pkg:gem/rspec-support@3.13.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
         }
       ]
     },
@@ -219,226 +383,6 @@
           "license": {
             "id": "MIT"
           }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-diff-lcs",
-      "name": "diff-lcs",
-      "version": "1.6.2",
-      "purl": "pkg:gem/diff-lcs@1.6.2",
-      "licenses": [
-        {
-          "expression": "MIT OR Artistic-1.0-Perl OR GPL-2.0-or-later"
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:declared-constraint",
-          "value": "~> 1.5"
-        },
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-minitest",
-      "name": "minitest",
-      "version": "5.26.1",
-      "purl": "pkg:gem/minitest@5.26.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:declared-constraint",
-          "value": "~> 5.0"
-        },
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-ostruct",
-      "name": "ostruct",
-      "version": "0.6.3",
-      "purl": "pkg:gem/ostruct@0.6.3",
-      "licenses": [
-        {
-          "expression": "Ruby OR BSD-2-Clause"
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:declared-constraint",
-          "value": ">= 0.5"
-        },
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-require_all",
-      "name": "require_all",
-      "version": "3.0.0",
-      "purl": "pkg:gem/require_all@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:declared-constraint",
-          "value": ">= 0"
-        },
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-rexml",
-      "name": "rexml",
-      "version": "3.4.4",
-      "purl": "pkg:gem/rexml@3.4.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:declared-constraint",
-          "value": ">= 3.2"
-        },
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-rspec",
-      "name": "rspec",
-      "version": "3.13.2",
-      "purl": "pkg:gem/rspec@3.13.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:declared-constraint",
-          "value": "~> 3.8"
-        },
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-rspec-core",
-      "name": "rspec-core",
-      "version": "3.13.6",
-      "purl": "pkg:gem/rspec-core@3.13.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-rspec-expectations",
-      "name": "rspec-expectations",
-      "version": "3.13.5",
-      "purl": "pkg:gem/rspec-expectations@3.13.5",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-rspec-mocks",
-      "name": "rspec-mocks",
-      "version": "3.13.7",
-      "purl": "pkg:gem/rspec-mocks@3.13.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "gem-rspec-support",
-      "name": "rspec-support",
-      "version": "3.13.7",
-      "purl": "pkg:gem/rspec-support@3.13.7",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "ceedling:dependency-category",
-          "value": "selftest"
         }
       ]
     },

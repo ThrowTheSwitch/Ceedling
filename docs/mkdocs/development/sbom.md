@@ -1,10 +1,10 @@
 # The SBOM tooling
 
-`tools/sbom/` generates the CycloneDX and SPDX documents published with every release. With no options it describes the Ceedling gem. A build that packages Ceedling inside another gem passes a profile, a YAML file that names the other gem, chooses which gem dependencies to include, adds what else the gem ships, and states the document’s scope. A profile can also name the gem’s [build record][record], which supplies the root’s license and the source it was built from. The tooling lives in the repository only and never ships in the gem.
+`tools/sbom/` generates the CycloneDX and SPDX documents published with every release. With no options it describes the Ceedling gem. A build that packages Ceedling inside another gem passes a profile, a YAML file that names the other gem and its gemspec, adds what else the gem ships, and states the document’s scope. A profile can also name the gem’s [build record][record], which supplies the root’s license and the source it was built from. The tooling lives in the repository only and never ships in the gem.
 
 - [How a document is made](#how-a-document-is-made): the stages, and where a profile enters
-- [Gem categories](#gem-categories): runtime and self-test gems, and how each format marks them
-- [The license list](#the-license-list): one list per category, and the checks that keep it current
+- [The gems a document lists](#the-gems-a-document-lists): what installing the gem brings, and no more
+- [The license list](#the-license-list): its two groups, and the checks that keep it current
 - [Describing another gem](#describing-another-gem): the profile file, every key, and its rules
 - [Adding components](#adding-components): plugins, helper programs and their modules, and how each format renders them
 - [Reading a build record](#reading-a-build-record): the root’s license and pedigree, and the checks against the record
@@ -18,7 +18,7 @@ Generation runs in four stages, and only the first reads anything. `Sources` rea
 
 ```mermaid
 flowchart LR
-  S[Sources<br/>gemspec, lockfile,<br/>submodules, licenses] --> G[Generator<br/>categories,<br/>license checks]
+  S[Sources<br/>gemspec, lockfile,<br/>submodules, licenses] --> G[Generator<br/>runtime closure,<br/>license checks]
   P[Profile<br/>optional YAML] -.-> G
   B[Build record<br/>named by profile] -.-> G
   G --> I[Inventory<br/>component model]
@@ -26,35 +26,28 @@ flowchart LR
   I --> X[SPDX 2.3]
 ```
 
-A profile changes what the generator asks for, what it adds, and what the documents say about themselves. It never changes how Ceedling’s own components are identified or rendered. With no profile, the generator reads `ceedling.gemspec`, includes runtime gems only, and writes `ceedling-<version>.cdx.json` and `ceedling-<version>.spdx.json`.
+A profile changes what the generator asks for, what it adds, and what the documents say about themselves. It never changes how Ceedling’s own components are identified or rendered. With no profile, the generator reads `ceedling.gemspec` and writes `ceedling-<version>.cdx.json` and `ceedling-<version>.spdx.json`.
 
 ```shell
  > rake sbom:build
  > rake sbom:build SBOM_PROFILE=path/to/profile.yml
 ```
 
-## Gem categories
+## The gems a document lists
 
-Gem dependencies fall into two categories, both taken from the gemspec. `runtime` is everything `add_dependency` reaches in `Gemfile.lock`, which `gem install` brings. `selftest` is everything `add_development_dependency` reaches, which are the [self-test gems][selftest] the packaged suites need. A gem both reach counts as runtime, once.
+A document lists the gems that installing its gem brings: everything `add_dependency` in its gemspec reaches in `Gemfile.lock`. Development dependencies are left out, and the statement `ceedling:excluded-development-dependencies` names them.
 
-Ceedling’s own documents include runtime gems only. A profile can include the self-test category too. A gem that installs the self-test gems can instead name a gemspec that declares them with `add_dependency`, which makes them runtime gems like any other.
-
-Each format marks a self-test gem its own way, and leaves a runtime gem unmarked:
-
-| Format | A self-test gem carries |
-|---|---|
-| CycloneDX | The component property `ceedling:dependency-category` with the value `selftest` |
-| SPDX | A `TEST_DEPENDENCY_OF` relationship from the gem’s package to the root |
-
-The document’s own statements change to match. `ceedling:selftest-dependencies` says the self-test gems are included, and `ceedling:excluded-development-dependencies` then names only the development gems neither category reaches.
+Ceedling's own documents therefore leave out the [self-test gems][selftest], which Ceedling declares only for development. A gem that installs them declares them with `add_dependency` in its own gemspec, and its document lists them beside the rest, marked no differently.
 
 ## The license list
 
-`tools/sbom/gem_licenses.rb` records a license for every gem in either category, filed under that category. Gemfile.lock records no license, so the list is the only source the documents have.
+`tools/sbom/gem_licenses.rb` records a license for each gem Ceedling’s gemspec reaches, in two groups. `runtime` holds what `add_dependency` reaches. `selftest` holds what `add_development_dependency` reaches and runtime does not, which is the self-test gems. Gemfile.lock records no license, so the list is the only source the documents have.
 
-A gem keeps its entry whichever category a profile’s gemspec puts it in. A profile can add entries for gems Ceedling’s list lacks, under `gem_licenses`, in the same shape as the list’s own. An entry for a gem Ceedling’s list already records stops generation, so a profile can’t override one of Ceedling’s.
+Ceedling’s own documents use only the runtime entries. The self-test entries serve a gem that installs the self-test gems. A document takes each gem’s entry from either group.
 
-The checks compare the list with Ceedling’s own gemspec on every generation, whatever gemspec a profile names, and in every category, whether or not the document includes it. A stale self-test entry therefore fails Ceedling’s own CI, where the fix belongs, rather than a later build that includes self-test gems. The document’s own gems are then checked against the entries they use, which catches a profile entry nothing uses. The checks report a gem that arrived without an entry, an entry whose gem left, and a version that moved away from the one its entry was verified against. A gem that moves between categories is reported as leaving one and arriving in the other, so its entry is filed again deliberately.
+A profile can add entries for gems Ceedling’s list lacks, under `gem_licenses`, in the same shape as the list’s own. An entry for a gem Ceedling’s list already records stops generation, so a profile can’t override one of Ceedling’s.
+
+The checks compare the list with Ceedling’s own gemspec on every generation, in both groups, whatever gemspec a profile names. A stale self-test entry therefore fails Ceedling’s own CI, where the fix belongs, rather than a later build that installs the self-test gems. The checks report a gem that arrived without an entry, an entry whose gem left, and a version that moved away from the one its entry was verified against. A gem that moves between the groups is reported as leaving one and arriving in the other, so its entry is filed again deliberately. The document’s own gems are then checked against the entries they use, which catches a profile entry nothing uses.
 
 ## Describing another gem
 
@@ -64,15 +57,13 @@ A profile is a YAML file of optional keys. An empty file describes Ceedling, exa
 gemspec: outer.gemspec           # Relative to the repository root. Default ceedling.gemspec
 name: outer-product              # The root component, its gem PURL, and the SPDX document name
 output: outer                    # Files become outer-<version>.cdx.json and .spdx.json. Default: name
-categories: [runtime, selftest]  # runtime is required. Default [runtime]
 properties:                      # Document statements, by name
   ceedling:scope: "Describes the outer-product gem as distributed. ..."
   ceedling:plugin-tools: null    # null drops a default statement
 build_record: build_info.yml     # Relative to the repository root. See Reading a build record
 components: [ ... ]              # See Adding components
-gem_licenses:                    # Entries Ceedling's license list lacks, by category
-  selftest:
-    example: { license: MIT, verified_for: 1.0.0, source: "its gemspec" }
+gem_licenses:                    # Entries Ceedling's license list lacks
+  example: { license: MIT, verified_for: 1.0.0, source: "its gemspec" }
 organization: Example Org        # The SPDX document's creator. Default ThrowTheSwitch.org
 namespace: https://example.com/spdx  # Where SPDX namespaces begin. Default https://throwtheswitch.org/spdx
 ```
@@ -81,7 +72,6 @@ Each key is checked before anything is read, and a profile with any problem stop
 
 - `gemspec` is a relative path ending in `.gemspec`.
 - `name` and `output` are gem names: letters, digits, `.`, `_` and `-`, with at least one letter.
-- `categories` names only `runtime` and `selftest`, and includes `runtime`. Their order in the file does not matter.
 - `build_record` is a relative path.
 - `organization` is one line of text. `namespace` is an `http` or `https` URL with no query or fragment. A trailing slash is dropped.
 - Each property is text, or `null`. A property with the name of a default statement replaces it in place. Any other name is added after the defaults.
@@ -139,7 +129,7 @@ The record is read with Ceedling’s own reader, and a record it refuses stops g
 
 `rake sbom:specs` runs every spec in `tools/sbom/spec/`. CI runs them on every pull request, then generates both documents from the repository and validates them.
 
-**The golden documents** hold whole documents still. `tools/sbom/spec/golden/` keeps the output for no profile, for a self-test profile, and for a profile with components and a build record, generated from fixed inputs in `golden/fixture.rb`. Every key, order and identifier is compared, so a change that keeps each fact right while changing what a consumer reads still fails. When a change to the output is intended, regenerate them and review the difference as part of the pull request:
+**The golden documents** hold whole documents still. `tools/sbom/spec/golden/` keeps the output for no profile, and for a profile that uses every key and names a gemspec that installs the self-test gems, generated from fixed inputs in `golden/fixture.rb`. Every key, order and identifier is compared, so a change that keeps each fact right while changing what a consumer reads still fails. When a change to the output is intended, regenerate them and review the difference as part of the pull request:
 
 ```shell
  > SBOM_GOLDEN_UPDATE=1 bundle exec rspec tools/sbom/spec/golden_spec.rb

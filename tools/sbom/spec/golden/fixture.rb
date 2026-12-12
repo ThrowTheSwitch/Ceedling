@@ -168,7 +168,22 @@ module SbomGoldenFixture
   # Duck-typed rather than an instance_double, so the same object can stand in for
   # Sources whatever arguments a version of the generator passes it.
   class Sources
-    def gemspec(*)
+    # Ceedling's own, or for any other path the gemspec of a gem that packages Ceedling
+    # and installs the self-test gems as its own runtime dependencies
+    def gemspec(relative = 'ceedling.gemspec')
+      relative == 'ceedling.gemspec' ? ceedling_gemspec : outer_gemspec
+    end
+
+    def outer_gemspec
+      ceedling = ceedling_gemspec
+      Gem::Specification.new do |s|
+        s.name = 'outer-product'
+        s.version = ceedling.version
+        ceedling.dependencies.each { |d| s.add_dependency d.name, *d.requirement.as_list }
+      end
+    end
+
+    def ceedling_gemspec
       Gem::Specification.new do |s|
         s.name = 'ceedling'
         s.version = '1.2.0'
