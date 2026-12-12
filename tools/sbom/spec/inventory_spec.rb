@@ -26,9 +26,9 @@ describe Sbom::Inventory do
 
   def build(**overrides)
     defaults = {
-      ceedling_version: '1.2.0',
+      version: '1.2.0',
       declared: { 'rake' => '>= 12, < 14', 'thor' => '~> 1.3' },
-      closure: { 'rake' => '13.2.1', 'thor' => '1.5.0', 'unicode-emoji' => '4.2.0' },
+      gems: { 'runtime' => { 'rake' => '13.2.1', 'thor' => '1.5.0', 'unicode-emoji' => '4.2.0' } },
       submodules: SUBMODULE_ENTRIES,
       header_versions: { unity: '2.7.2', cmock: '2.7.2', cexception: '1.3.5' },
       diy_version: '1.1.2',
@@ -44,6 +44,13 @@ describe Sbom::Inventory do
       root = build.root
       expect( root.name ).to eq('ceedling')
       expect( root.purl ).to eq('pkg:gem/ceedling@1.2.0')
+    end
+
+    it 'takes another name when describing a gem built from the same source' do
+      root = build( name: 'example-repack' ).root
+
+      expect( root.name ).to eq('example-repack')
+      expect( root.purl ).to eq('pkg:gem/example-repack@1.2.0')
     end
   end
 
@@ -62,6 +69,51 @@ describe Sbom::Inventory do
       emoji = build.all_components.find { |c| c.name == 'unicode-emoji' }
       expect( emoji.declared ).to be_nil
       expect( emoji.purl ).to eq('pkg:gem/unicode-emoji@4.2.0')
+    end
+  end
+
+  describe 'self-test gem components' do
+    def with_selftest
+      build(
+        declared: { 'rake' => '>= 12, < 14', 'rspec' => '~> 3.8' },
+        gems: {
+          'runtime' => { 'rake' => '13.2.1' },
+          'selftest' => { 'rspec' => '3.13.2', 'diff-lcs' => '1.6.2' }
+        }
+      )
+    end
+
+    it 'marks each gem with its category' do
+      gems = with_selftest.all_components.select { |c| c.kind == 'gem' }
+
+      expect( gems.to_h { |c| [c.name, c.category] } )
+        .to eq({ 'rake' => 'runtime', 'diff-lcs' => 'selftest', 'rspec' => 'selftest' })
+    end
+
+    it 'lists runtime gems first, then each category by name' do
+      names = with_selftest.all_components.select { |c| c.kind == 'gem' }.map( &:name )
+
+      expect( names ).to eq(['rake', 'diff-lcs', 'rspec'])
+    end
+
+    it 'keeps the constraint the gemspec declares for a self-test root' do
+      rspec = with_selftest.all_components.find { |c| c.name == 'rspec' }
+
+      expect( rspec.declared ).to eq('~> 3.8')
+    end
+
+    it 'says the self-test gems are included, and narrows the exclusion to the rest' do
+      properties = with_selftest.properties
+
+      expect( properties['ceedling:selftest-dependencies'] ).to match(/dependency-category=selftest.*TEST_DEPENDENCY_OF/)
+      expect( properties['ceedling:excluded-development-dependencies'] ).to match(/\AOther development/)
+    end
+
+    it 'makes neither statement when only runtime gems are included' do
+      properties = build.properties
+
+      expect( properties ).not_to have_key('ceedling:selftest-dependencies')
+      expect( properties['ceedling:excluded-development-dependencies'] ).to match(/\ADevelopment and test/)
     end
   end
 
@@ -167,6 +219,26 @@ describe Sbom::Inventory do
 
     it 'names the plugin tool variability a project-level document cannot capture' do
       expect( build.properties.values.join( ' ' ) ).to match(/plugin/i)
+    end
+  end
+
+  describe 'statements a profile supplies' do
+    it 'replaces a default statement of the same name, in its place' do
+      properties = build( statements: { 'ceedling:scope' => 'Describes example-repack.' } ).properties
+
+      expect( properties['ceedling:scope'] ).to eq('Describes example-repack.')
+      expect( properties.keys.first ).to eq('ceedling:scope')
+    end
+
+    it 'drops a default statement given as nil' do
+      expect( build( statements: { 'ceedling:plugin-tools' => nil } ).properties )
+        .not_to have_key('ceedling:plugin-tools')
+    end
+
+    it 'adds a statement with a new name after the defaults' do
+      properties = build( statements: { 'example:support' => 'Supported on Linux.' } ).properties
+
+      expect( properties.keys.last ).to eq('example:support')
     end
   end
 

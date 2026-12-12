@@ -40,20 +40,28 @@ module Sbom
     FFF_PATH = 'plugins/fff'
     FFF_VENDOR_PATH = 'plugins/fff/vendor/fff'
 
+    # `gems` maps each included category to its closure, gem name to resolved version, in
+    # the order the document lists them.
+    #
     # `licenses` keys on a path, for source shipped inside the gem whose license file was
     # read. `gem_licenses` keys on a gem name, those arriving from the curated list --
     # Gemfile.lock records no license, so they cannot be read from anything here.
-    def initialize(ceedling_version:, declared:, closure:, submodules:, header_versions:,
-                   diy_version:, licenses:, excluded_gems:, gem_licenses: {})
-      @ceedling_version = ceedling_version
+    #
+    # `statements` replaces default properties of the same name, and a nil drops one. A
+    # profile supplies them, for a gem that is not Ceedling itself.
+    def initialize(version:, declared:, gems:, submodules:, header_versions:, diy_version:,
+                   licenses:, excluded_gems:, name: 'ceedling', gem_licenses: {}, statements: {})
+      @name = name
+      @version = version
       @declared = declared
-      @closure = closure
+      @gems = gems
       @submodules = submodules
       @header_versions = header_versions
       @diy_version = diy_version
       @licenses = licenses
       @excluded_gems = excluded_gems
       @gem_licenses = gem_licenses
+      @statements = statements
     end
 
     def document
@@ -64,24 +72,28 @@ module Sbom
 
     def root
       Component.new(
-        name: 'ceedling',
+        name: @name,
         kind: 'root',
-        version: @ceedling_version,
-        purl: Purl.gem( 'ceedling', @ceedling_version ),
+        version: @version,
+        purl: Purl.gem( @name, @version ),
         license: @licenses['.']
       )
     end
 
+    # Grouped by category, then by name, so a regenerated document does not reorder
     def gems
-      @closure.sort.map do |name, version|
-        Component.new(
-          name: name,
-          kind: 'gem',
-          version: version,
-          purl: Purl.gem( name, version ),
-          license: @gem_licenses[name],
-          declared: @declared[name]
-        )
+      @gems.flat_map do |category, closure|
+        closure.sort.map do |name, version|
+          Component.new(
+            name: name,
+            kind: 'gem',
+            version: version,
+            purl: Purl.gem( name, version ),
+            license: @gem_licenses[name],
+            declared: @declared[name],
+            category: category
+          )
+        end
       end
     end
 
@@ -172,6 +184,10 @@ module Sbom
     # Repeated in the document itself, not only in the documentation. A consumer who
     # finds an SBOM without its page still has to learn what it does and does not cover.
     def properties
+      defaults.merge( @statements ).compact
+    end
+
+    def defaults
       {
         'ceedling:scope' =>
           'Describes the Ceedling gem as distributed. Does not describe the C code ' \
@@ -181,9 +197,7 @@ module Sbom
           'Does not describe per-installation plugin tool requirements. An enabled ' \
           'gcov, valgrind, bullseye, or cppcheck plugin needs external tools that ' \
           'vary by installation and are documented with each plugin.',
-        'ceedling:excluded-development-dependencies' =>
-          'Development and test dependencies are outside this scope. Excluded: ' \
-          "#{@excluded_gems.sort.join( ', ' )}.",
+        **development_statements,
         'ceedling:dependency-versions' =>
           'Gem versions are those the release build resolved, not the only versions ' \
           'the declared constraints permit.',
@@ -192,6 +206,28 @@ module Sbom
           'beside it. Licenses for fetched gems come from a curated list, Gemfile.lock ' \
           'recording none and a gemspec being unreliable, and each was verified against ' \
           'the resolved version.'
+      }
+    end
+
+    # The self-test gems are development dependencies too, so once they are included the
+    # exclusion statement narrows to the rest.
+    def development_statements
+      excluded = "Excluded: #{@excluded_gems.sort.join( ', ' )}."
+
+      unless @gems.key?( 'selftest' )
+        return {
+          'ceedling:excluded-development-dependencies' =>
+            "Development and test dependencies are outside this scope. #{excluded}"
+        }
+      end
+
+      {
+        'ceedling:selftest-dependencies' =>
+          'Includes the gems the shipped self-test suites need. CycloneDX marks each with ' \
+          'the property ceedling:dependency-category=selftest, and SPDX with a ' \
+          'TEST_DEPENDENCY_OF relationship to the root. Any other gem is a runtime dependency.',
+        'ceedling:excluded-development-dependencies' =>
+          "Other development dependencies are outside this scope. #{excluded}"
       }
     end
 

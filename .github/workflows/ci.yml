@@ -1048,15 +1048,19 @@ jobs:
       # check-jsonschema covers both formats with one tool, and Python is already
       # provisioned here for the documentation build. Schema URLs are pinned to the
       # specification versions the serializers target.
+      #
+      # The SPDX schema leaves rules out that SPDX's own validator, pyspdxtools, applies.
+      # It caught SPDXIDs with underscores in them, which every schema check passed.
       - name: Validate SBOMs Against Published Schemas
         run: |
-          pip install --quiet check-jsonschema
+          pip install --quiet check-jsonschema spdx-tools
           check-jsonschema \
             --schemafile https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json \
             ceedling-*.cdx.json
           check-jsonschema \
             --schemafile https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json \
             ceedling-*.spdx.json
+          pyspdxtools --infile ceedling-*.spdx.json
 
       # The gemspec rejects generated SBOMs, since they are release assets rather than
       # gem contents. Generating before this check is what makes the check meaningful.

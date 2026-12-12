@@ -180,16 +180,17 @@ jobs:
 
       # Pinned to the specification versions the serializers target. A document that
       # fails its schema must not reach a release, where consumers' tooling would be the
-      # thing to discover it.
+      # thing to discover it. pyspdxtools applies the SPDX rules the schema leaves out.
       - name: Validate SBOMs Against Published Schemas
         run: |
-          pip install --quiet check-jsonschema
+          pip install --quiet check-jsonschema spdx-tools
           check-jsonschema \
             --schemafile https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json \
             ceedling-*.cdx.json
           check-jsonschema \
             --schemafile https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json \
             ceedling-*.spdx.json
+          pyspdxtools --infile ceedling-*.spdx.json
 
       # Binds each document to the gem it describes. Without this a published SBOM is
       # just a file alongside a release; with it, `gh attestation verify` can establish

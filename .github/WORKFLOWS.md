@@ -121,7 +121,7 @@ RuboCop on Ruby 3.3, scoped to the Lint, Metrics, Security, and Performance depa
 
 ### Validate Ceedling Gem Build
 
-This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both against their published schemas, confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
+This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both against their published schemas and the SPDX document with SPDX’s own validator, confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
 
 ### CI Summary
 
@@ -157,7 +157,7 @@ The required status check. It runs last, even after failures, and fails the run 
 1. Set up Ruby 3.3 and stamp the gem version from the tag with `stamp_gem_version.sh`.
 2. Record the short commit SHA in `GIT_COMMIT_SHA`, and generate `build_info.yml` with `rake build_info:write`.
 3. Extract the version’s Changelog section with `extract_changelog.sh` for the release notes.
-4. Build the gem with the documentation bundle, then generate and schema-validate both SBOMs.
+4. Build the gem with the documentation bundle, then generate both SBOMs and validate them against their schemas, and the SPDX document with SPDX’s own validator.
 5. Attest both SBOMs against the gem.
 6. Publish the GitHub release with the gem and SBOMs attached. The notes are the Changelog section when one exists, and GitHub’s auto-generated notes otherwise.
 7. Upload the gem for the next job.

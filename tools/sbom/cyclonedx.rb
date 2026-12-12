@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'json'
+require 'stringio'
 
 # Renders the component model as CycloneDX.
 #
@@ -99,13 +100,18 @@ module Sbom
       }.compact
     end
 
-    # Where a component sits inside the gem, the constraint the gemspec declares, and
-    # anything worth saying in prose. The path is what distinguishes two occurrences of
-    # one package, so it belongs in the document and not only in the bom-ref.
+    # Where a component sits inside the gem, the constraint the gemspec declares, which
+    # category of dependency it is, and anything worth saying in prose. The path is what
+    # distinguishes two occurrences of one package, so it belongs in the document and not
+    # only in the bom-ref.
+    #
+    # Runtime goes unmarked. It is what a gem dependency is unless said otherwise, so only
+    # the exception carries a mark, and a document of runtime gems carries none.
     def component_properties(entry)
       pairs = {
         'ceedling:path' => entry.path,
         'ceedling:declared-constraint' => entry.declared,
+        'ceedling:dependency-category' => entry.category == 'runtime' ? nil : entry.category,
         'ceedling:notes' => entry.notes
       }
 

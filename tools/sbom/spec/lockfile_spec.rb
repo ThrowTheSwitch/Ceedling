@@ -103,6 +103,16 @@ describe Sbom::Lockfile do
     end
   end
 
+  describe '#missing' do
+    it 'names roots the lockfile resolves no version for, once each, sorted' do
+      expect( lockfile.missing( ROOTS + %w[zeta alpha zeta] ) ).to eq(%w[alpha zeta])
+    end
+
+    it 'names none when every root is locked' do
+      expect( lockfile.missing( ROOTS ) ).to be_empty
+    end
+  end
+
   describe '#excluded' do
     it 'names every locked gem outside the closure' do
       expect( lockfile.excluded( ROOTS ) ).to eq(['diff-lcs', 'rspec', 'rspec-core', 'rspec-support'])

@@ -8,6 +8,7 @@
 require 'securerandom'
 require 'time'
 
+require_relative 'profile'
 require_relative 'sources'
 require_relative 'gem_licenses'
 require_relative 'lockfile'
@@ -24,17 +25,23 @@ require_relative 'spdx'
 module Sbom
   class Generator
 
+    class Error < RuntimeError; end
+
     FORMATS = {
       'cdx.json' => CycloneDX,
       'spdx.json' => SPDX
     }.freeze
 
     # `sources` is injectable so the wiring can be specified without a filesystem. It is
-    # the only collaborator here that reads anything.
-    def initialize(root, output_dir: nil, sources: nil)
+    # the only collaborator here that reads anything. `license_list` is injectable for the
+    # same reason, so a spec can fix its inputs without following the curated list.
+    def initialize(root, profile: Profile.new, output_dir: nil, sources: nil,
+                   license_list: GemLicenses::GEMS)
       @root = root
+      @profile = profile
       @output_dir = output_dir || root
       @sources = sources || Sources.new( root )
+      @license_list = license_list
     end
 
     # Returns the paths written. A timestamp and serial number are generated here, once,
@@ -47,39 +54,65 @@ module Sbom
       }
 
       FORMATS.map do |extension, serializer|
-        path = File.join( @output_dir, "ceedling-#{doc.root.version}.#{extension}" )
+        path = File.join( @output_dir, "#{@profile.output}-#{doc.root.version}.#{extension}" )
         File.write( path, serializer.new( doc, **stamp ).render.string )
         path
       end
     end
 
     def document
-      spec = @sources.gemspec
+      spec = @sources.gemspec( @profile.gemspec )
       lockfile = Lockfile.new( @sources.lockfile_content )
       submodules = Submodules.parse( @sources.submodule_status )
-      roots = spec.runtime_dependencies.map( &:name )
+      dependencies = {
+        'runtime' => spec.runtime_dependencies,
+        'selftest' => spec.development_dependencies
+      }
 
-      closure = lockfile.closure( roots )
+      closures = closures( lockfile, dependencies )
 
       # Refuses to build a document whose gem licenses are stale. Raising here rather
       # than warning is what keeps an out-of-date list from reaching a release, and the
-      # message names every disagreement at once.
-      GemLicenses.verify!( closure )
+      # message names every disagreement at once. Every category is checked, included or
+      # not, so a stale entry fails the build that let it go stale.
+      GemLicenses.verify!( closures, @license_list )
+
+      included = closures.slice( *@profile.categories )
+      declared = dependencies.slice( *@profile.categories ).values.flatten
 
       Inventory.new(
-        ceedling_version: spec.version.to_s,
-        declared: spec.runtime_dependencies.to_h { |d| [d.name, d.requirement.as_list.join( ', ' )] },
-        closure: closure,
+        name: @profile.name,
+        version: spec.version.to_s,
+        declared: declared.to_h { |d| [d.name, d.requirement.as_list.join( ', ' )] },
+        gems: included,
         submodules: submodules,
         header_versions: @sources.header_versions,
         diy_version: @sources.diy_version,
         licenses: licenses( submodules ),
-        excluded_gems: lockfile.excluded( roots ),
-        gem_licenses: GemLicenses.licenses_for( closure )
+        excluded_gems: lockfile.excluded( declared.map( &:name ) ),
+        gem_licenses: GemLicenses.licenses_for( included, @license_list ),
+        statements: @profile.properties
       ).document
     end
 
     private
+
+    # One closure per category, disjoint. A gem both categories reach is runtime, since
+    # installing the gem brings it either way.
+    def closures(lockfile, dependencies)
+      roots = dependencies.transform_values { |list| list.map( &:name ) }
+
+      missing = lockfile.missing( roots.values.flatten )
+      unless missing.empty?
+        raise Error, "Gemfile.lock resolves no version for #{missing.join( ', ' )}, which the " \
+                     'gemspec declares. Run bundle install and commit the lockfile.'
+      end
+
+      runtime = lockfile.closure( roots['runtime'] )
+      selftest = lockfile.closure( roots['selftest'] ).reject { |name, _| runtime.key?( name ) }
+
+      { 'runtime' => runtime, 'selftest' => selftest }
+    end
 
     # Every directory whose license belongs to a component. Resolved to an SPDX
     # identifier only where the text says so plainly -- guessing an identifier from
@@ -90,9 +123,23 @@ module Sbom
         submodules.map( &:path )
 
       directories.to_h do |directory|
-        text = @sources.license_text( directory )
-        [directory, text&.include?( 'MIT' ) ? 'MIT' : nil]
+        [directory, mit?( @sources.license_text( directory ) ) ? 'MIT' : nil]
       end
+    end
+
+    # The MIT License's grant and its one condition, the two sentences that make a text
+    # that license. Searching for "MIT" instead would find it inside LIMITED and
+    # PERMITTED, which BSD, Apache and GPL texts all contain. Whitespace is collapsed
+    # because wrapping differs from copy to copy.
+    MIT_GRANT = 'permission is hereby granted, free of charge, to any person obtaining a copy'
+    MIT_CONDITION = 'the above copyright notice and this permission notice shall be included in ' \
+                    'all copies or substantial portions of the software'
+
+    def mit?(text)
+      return false if text.nil?
+
+      prose = text.downcase.gsub( /\s+/, ' ' )
+      prose.include?( MIT_GRANT ) && prose.include?( MIT_CONDITION )
     end
 
   end

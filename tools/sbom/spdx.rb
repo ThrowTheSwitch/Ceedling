@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'json'
+require 'stringio'
 
 # Renders the component model as SPDX, for consumers whose compliance processes ask for
 # it specifically.
@@ -18,6 +19,8 @@ require 'json'
 # Both serializers read the same model, so neither can know a fact the other does not.
 module Sbom
   class SPDX
+
+    class Error < RuntimeError; end
 
     SPDX_VERSION = 'SPDX-2.3'
     DATA_LICENSE = 'CC0-1.0'
@@ -38,12 +41,13 @@ module Sbom
     def spdx
       packages = [package( @document.root )] + @document.all_components.map { |c| package( c ) }
       ancestors = ancestor_packages
+      unique!( packages + ancestors )
 
       {
         'spdxVersion' => SPDX_VERSION,
         'dataLicense' => DATA_LICENSE,
         'SPDXID' => 'SPDXRef-DOCUMENT',
-        'name' => "ceedling-#{@document.root.version}",
+        'name' => "#{@document.root.name}-#{@document.root.version}",
         'documentNamespace' => document_namespace,
         'creationInfo' => {
           'created' => @timestamp,
@@ -59,16 +63,32 @@ module Sbom
     # rest of the document. SPDX requires it to be unique per document. The `urn:uuid:`
     # prefix comes off, a URN being awkward inside a URL path.
     def document_namespace
-      "https://throwtheswitch.org/spdx/ceedling-#{@document.root.version}-" \
+      "https://throwtheswitch.org/spdx/#{@document.root.name}-#{@document.root.version}-" \
         "#{@serial_number.delete_prefix( 'urn:uuid:' )}"
     end
 
-    # The root carries a fixed identifier rather than a derived one, being the single
-    # package every DESCRIBES relationship points at.
+    # The root's identifier comes from its name alone, being the single package every
+    # DESCRIBES relationship points at.
     def spdx_id(entry)
-      return 'SPDXRef-Package-ceedling' if entry.kind == 'root'
+      return "SPDXRef-Package-#{idstring( entry.name )}" if entry.kind == 'root'
 
-      "SPDXRef-Package-#{entry.ref}"
+      "SPDXRef-Package-#{idstring( entry.ref )}"
+    end
+
+    # SPDX allows only letters, digits, `.` and `-` after `SPDXRef-`. The JSON schema
+    # does not check this, but SPDX's own validator does, and a gem name or a path with
+    # an underscore in it is common: deep_merge, vendor/c_exception.
+    def idstring(text)
+      text.gsub( /[^A-Za-z0-9.-]/, '-' )
+    end
+
+    # Replacing characters can make two identifiers one, as foo_bar and foo-bar would.
+    # Better to stop than to publish relationships that point at the wrong package.
+    def unique!(packages)
+      repeated = packages.map { |p| p['SPDXID'] }.tally.select { |_id, count| count > 1 }.keys
+      return if repeated.empty?
+
+      raise Error, "SPDX identifiers would collide: #{repeated.join( ', ' )}"
     end
 
     # NOASSERTION rather than an omission or a guess. SPDX distinguishes "no claim made"
@@ -125,13 +145,13 @@ module Sbom
     # seeded per process, so hashing the PURL would give the same ancestor a different
     # SPDXID on every run and make two builds of one commit differ.
     def ancestor_id(entry, index)
-      "SPDXRef-Package-#{entry.ref}-ancestor-#{index + 1}"
+      "#{spdx_id( entry )}-ancestor-#{index + 1}"
     end
 
     # Three kinds, each its own method. SPDX states as a relationship what CycloneDX
     # states structurally, so this is where the two formats diverge most.
     def relationships
-      describes + contains + variants
+      describes + contains + variants + test_dependencies
     end
 
     def describes
@@ -155,6 +175,18 @@ module Sbom
             'relatedSpdxElement' => spdx_id( child )
           }
         end
+      end
+    end
+
+    # SPDX has a relationship for exactly this, where CycloneDX needs a property. Runtime
+    # gems get none, runtime being what a gem dependency is unless said otherwise.
+    def test_dependencies
+      @document.all_components.select { |entry| entry.category == 'selftest' }.map do |entry|
+        {
+          'spdxElementId' => spdx_id( entry ),
+          'relationshipType' => 'TEST_DEPENDENCY_OF',
+          'relatedSpdxElement' => spdx_id( @document.root )
+        }
       end
     end
 
