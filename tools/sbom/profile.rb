@@ -26,6 +26,7 @@ require_relative 'extension'
 #   properties:                      # statements, replacing defaults of the same name
 #     ceedling:scope: "Describes ..."
 #     ceedling:plugin-tools: null    # null drops a default statement
+#     example:left-out: "Not described: {excluded_gems}."  # the gems the document leaves out
 #   build_record: build_info.yml     # relative to the root; see record.rb
 #   components: [ ... ]              # added beside Ceedling's own; see extension.rb
 #   gem_licenses:                    # entries for gems Ceedling's own list does not have

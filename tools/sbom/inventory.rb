@@ -38,6 +38,9 @@ module Sbom
     # of it.
     FFF_ANCESTOR_COMMIT = 'd3914ef0'
     FFF_PATH = 'plugins/fff'
+
+    # Stands for the gems a document leaves out, wherever a statement's text has it
+    EXCLUDED_GEMS = '{excluded_gems}'
     FFF_VENDOR_PATH = 'plugins/fff/vendor/fff'
 
     # `closure` maps each gem installing the root brings to its resolved version.
@@ -47,7 +50,8 @@ module Sbom
     # Gemfile.lock records no license, so they cannot be read from anything here.
     #
     # `statements` replaces default properties of the same name, and a nil drops one. A
-    # profile supplies them, for a gem that is not Ceedling itself.
+    # profile supplies them, for a gem that is not Ceedling itself. `{excluded_gems}` in any
+    # statement becomes the list of gems left out, which a profile has no other way to know.
     def initialize(version:, declared:, closure:, submodules:, header_versions:, diy_version:,
                    licenses:, excluded_gems:, name: 'ceedling', gem_licenses: {}, statements: {})
       @name = name
@@ -180,7 +184,8 @@ module Sbom
     # Repeated in the document itself, not only in the documentation. A consumer who
     # finds an SBOM without its page still has to learn what it does and does not cover.
     def properties
-      defaults.merge( @statements ).compact
+      excluded = @excluded_gems.sort.join( ', ' )
+      defaults.merge( @statements ).compact.transform_values { |text| text.gsub( EXCLUDED_GEMS, excluded ) }
     end
 
     def defaults
@@ -194,8 +199,7 @@ module Sbom
           'gcov, valgrind, bullseye, or cppcheck plugin needs external tools that ' \
           'vary by installation and are documented with each plugin.',
         'ceedling:excluded-development-dependencies' =>
-          'Development and test dependencies are outside this scope. Excluded: ' \
-          "#{@excluded_gems.sort.join( ', ' )}.",
+          "Development and test dependencies are outside this scope. Excluded: #{EXCLUDED_GEMS}.",
         'ceedling:dependency-versions' =>
           'Gem versions are those the release build resolved, not the only versions ' \
           'the declared constraints permit.',

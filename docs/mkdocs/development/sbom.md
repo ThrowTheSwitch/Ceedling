@@ -75,6 +75,7 @@ Each key is checked before anything is read, and a profile with any problem stop
 - `build_record` is a relative path.
 - `organization` is one line of text. `namespace` is an `http` or `https` URL with no query or fragment. A trailing slash is dropped.
 - Each property is text, or `null`. A property with the name of a default statement replaces it in place. Any other name is added after the defaults.
+- `{excluded_gems}` anywhere in a property's text becomes the gems the document leaves out, sorted and separated by commas. A profile that rewords `ceedling:excluded-development-dependencies` uses it to keep the list.
 - The file is plain YAML. Aliases, tags and Ruby objects are refused.
 
 The version still comes from the gemspec, and the version in it comes from `lib/version.rb`. A build that stamps its own version there gets that version in both documents.
