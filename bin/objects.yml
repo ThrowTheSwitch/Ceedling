@@ -56,7 +56,16 @@ cli_handler:
     - rake_task_registry
     - actionator
     - launchinator
+    - migrator
     - loginator
+
+# Facade for the hidden `ceedling migrate` (bin/migration/). It loads the rest on use.
+migrator:
+  class: Migration::Migrator
+  lib: migration/migrator
+  compose:
+    - loginator
+    - yaml_wrapper
 
 launchinator:
   compose:

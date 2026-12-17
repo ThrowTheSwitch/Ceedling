@@ -86,9 +86,10 @@ module Migration
 
     def string(text, flow)
       return text if plain?( text, flow )
-      return "'#{text.gsub( "'", "''" )}'" unless text.match?( /[[:cntrl:]]/ )
+      # Single quotes read best, unless the text holds them and nothing double quotes escape
+      return double_quoted( text ) if text.match?( /[[:cntrl:]]/ ) || (text.include?( "'" ) && !text.match?( /["\\]/ ))
 
-      return double_quoted( text )
+      return "'#{text.gsub( "'", "''" )}'"
     end
 
     # Plain only when YAML reads the same text back as a String: not a number, boolean,

@@ -29,12 +29,14 @@ module Migration
     end
 
     # A Psych key scalar's value as the Ruby key safe_load produces for it. Ceedling writes
-    # Symbol keys as plain `:name` scalars, and only plain scalars become Symbols.
+    # Symbol keys as plain `:name` scalars, and only plain scalars become Symbols. As in
+    # Psych's ScalarScanner, `:'*'` and `:"*"` name the Symbol inside the quotes.
     def self.key_for(scalar)
       text = scalar.value
-      return text[1..].to_sym if scalar.plain && text.start_with?( ':' ) && text.length > 1
+      return text unless scalar.plain && text.start_with?( ':' ) && text.length > 1
 
-      return text
+      quoted = text.match( /\A:(["'])(.*)\1/ )
+      return quoted.nil? ? text[1..].to_sym : quoted[2].delete_prefix( ':' ).to_sym
     end
 
     # The token to write for a key: `:name` for a Symbol, the bare text for a String

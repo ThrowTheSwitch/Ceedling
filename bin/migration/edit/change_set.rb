@@ -57,8 +57,9 @@ module Migration
       origins = origins.dup
       sorted_edits.each do |edit|
         first, last, replacement = edit.apply( lines )
-        lines[first..last] = replacement
-        origins[first..last] = replacement_origins( edit, origins, replacement )
+        # Start and length, not a range: an insertion before line 0 is 0..-1, the whole file
+        lines[first, last - first + 1] = replacement
+        origins[first, last - first + 1] = replacement_origins( edit, origins, replacement )
       end
       return [lines, origins]
     end

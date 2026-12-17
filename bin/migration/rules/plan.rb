@@ -67,6 +67,8 @@ module Migration
       return submit( 'MOVED', path, change, reason, target_path: to_path ) { @operations.move( path, to_path ) }
     end
 
+    # `after` is the key of an existing sibling to place the new entry after (not an Entry);
+    # without it the entry goes last among its siblings
     def add(path, new_value, reason: nil, after: nil)
       change = "#{KeyPath.render( path )}: #{token( new_value )}"
       return submit( 'ADDED', path[0...-1], change, reason, target_path: path ) { @operations.insert( path[0...-1], path.last, new_value, after: after ) }
@@ -77,6 +79,15 @@ module Migration
       target = path[0...-1] + [new_key]
       change = new_key == path.last ? KeyPath.render( path ) : "#{KeyPath.render( path )} ➡️ #{KeyPath.render( target )}"
       return submit( 'RESTRUCTURED', path, change, reason, target_path: target ) { @operations.rewrite( path, new_key, new_value ) }
+    end
+
+    # Comment lines inserted before 0-based line `line` of the current text. The data is
+    # unchanged, so the event names no key.
+    def add_comment(line, comments, change:, reason: nil)
+      edit = LinesEdit.new( first_line: line, last_line: line - 1, lines: comments )
+      return refused( [], change, 'it overlaps another change', nil ) unless @change_set.add( Change.new( edits: [edit], effects: [] ) )
+
+      return record( 'ADDED', [], change, reason: reason, changed: true )
     end
 
     # Ask `question`; events recorded inside the block show the decision. Returns the block's

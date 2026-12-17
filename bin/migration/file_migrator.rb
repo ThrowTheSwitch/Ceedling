@@ -30,8 +30,10 @@ module Migration
       @logger = logger
     end
 
-    def run(document, steps)
-      outcome = FileOutcome.new( document: document, origins: (1..document.lines.length).to_a, events: [] )
+    # `events` collects events as rules produce them, so a run that fails part way leaves
+    # behind what it did up to then
+    def run(document, steps, events: [])
+      outcome = FileOutcome.new( document: document, origins: (1..document.lines.length).to_a, events: events )
       steps.each do |step|
         step.rules.each { |rule| apply( rule, step, outcome ) }
       end

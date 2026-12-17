@@ -16,7 +16,7 @@ class CliHandler
 
   DOCS_SUBDIR = 'docs'
 
-  constructor :composinator, :projectinator, :cli_helper, :path_validator, :rake_task_registry, :actionator, :launchinator, :loginator
+  constructor :composinator, :projectinator, :cli_helper, :path_validator, :rake_task_registry, :actionator, :launchinator, :migrator, :loginator
 
   # Override to prevent exception handling from walking & stringifying the object variables.
   # Object variables are lengthy and produce a flood of output.
@@ -184,6 +184,25 @@ class CliHandler
     end
 
     @loginator.console( "\nUpgraded project at #{path}/\n", LogLabels::TITLE )
+  end
+
+
+  # Hidden and in beta: migrates an older project configuration file to current syntax
+  def migrate(_env, app_cfg, options, filepath)
+    @helper.set_verbosity( options[:verbosity] )
+
+    root = app_cfg[:ceedling_root_path]
+    versionator = Versionator.new( root )
+
+    # Only a build record makes a release or prerelease; anything else names its output `migration`
+    record = File.exist?( File.join( root, BuildInfo::FILENAME ) ) && versionator.build_info_problem.nil?
+
+    code = @migrator.migrate( options, filepath, {
+      ceedling_root: root,
+      target_version: versionator.ceedling_tag,
+      release_version: record ? versionator.ceedling_version : nil
+    } )
+    exit( code ) unless code.zero?
   end
 
 

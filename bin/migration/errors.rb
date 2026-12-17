@@ -28,4 +28,11 @@ module Migration
 
   # Two files reference each other through :mixins or :import
   class CycleError < Error; end
+
+  # The command line asked for something that cannot be done, such as both --output and
+  # --in-place, or input too large to be a configuration file
+  class UsageError < Error; end
+
+  # The output could not be written, or was not allowed to overwrite an existing file
+  class OutputError < Error; end
 end

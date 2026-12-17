@@ -1,0 +1,49 @@
+# =========================================================================
+#   Ceedling - Test-Centered Build System for C
+#   ThrowTheSwitch.org
+#   Copyright (c) 2010-26 Mike Karlesky, Mark VanderVoord, & Greg Williams
+#   SPDX-License-Identifier: MIT
+# =========================================================================
+
+
+module Migration
+
+  # Everything known about one file's migration, gathered as the run goes so the summary
+  # can be printed whatever point the run reached.
+  #  - input, output: file paths; output is nil until planned
+  #  - era:      the SourceEra, once detected
+  #  - events:   every Event, in the order produced
+  #  - original, migrated: ConfigDocuments before and after, once built
+  #  - check:    the CheckResult, once run
+  #  - failure:  the message of the error or abort that ended the run, or nil
+  #  - aborted:  true when the user ended the run
+  #  - written:  true once the output file was written
+  FileReport = Struct.new( :input, :output, :era, :target_version, :events, :original, :migrated, :check,
+                           :failure, :aborted, :written, :dry_run, keyword_init: true ) do
+
+    def initialize(**fields)
+      super( events: [], aborted: false, written: false, dry_run: false, **fields )
+    end
+
+    def failed?
+      return !failure.nil?
+    end
+
+    # True once the migrated text re-parsed and matched the data its rules declared
+    def verified?
+      return !migrated.nil? && !failed?
+    end
+
+    def actions
+      return events.select( &:action? )
+    end
+
+    def count(*labels)
+      return events.count { |event| labels.include?( event.label ) }
+    end
+
+    def changes
+      return events.select( &:changed )
+    end
+  end
+end

@@ -19,7 +19,8 @@ module Migration
   # because a section with nothing left in it would load as null rather than as empty.
   # Comment lines directly above an entry, indented at least as far, go with it: a comment
   # there describes the entry. Every comment removed is reported, so none is lost silently.
-  # A blank line left doubled by the removal is removed too.
+  # A blank line left doubled by the removal is removed too, and so are blank lines that
+  # would be left trailing at the end of the file.
   class Removal
     attr_reader :path, :first_line, :last_line
 
@@ -29,8 +30,8 @@ module Migration
       entry = @doc.entry( @path )
       raise Unsupported.new( "#{entry} does not occupy whole lines of its own" ) unless Removal.whole_lines?( doc, entry )
 
-      @first_line = @doc.comments.leading_lines( entry.first_line, entry.indent ).first || entry.first_line
-      @last_line = collapse_blank( @first_line, entry.last_line )
+      first = @doc.comments.leading_lines( entry.first_line, entry.indent ).first || entry.first_line
+      @first_line, @last_line = span( first, entry.last_line )
     end
 
     def edit
@@ -82,6 +83,22 @@ module Migration
     def sole_child?(path)
       parent = path[0...-1]
       return @doc.children( parent ).length == 1 && !@doc.index.merges.include?( parent )
+    end
+
+    def span(first, last)
+      return [first, collapse_blank( first, last )] unless tail?( last )
+
+      first -= 1 while first.positive? && blank?( first - 1 )
+      return [first, @doc.lines.length - 1]
+    end
+
+    # True when nothing but blank lines follows `last`
+    def tail?(last)
+      return ((last + 1)...@doc.lines.length).all? { |line| blank?( line ) }
+    end
+
+    def blank?(line)
+      return @doc.lines[line].strip.empty?
     end
 
     def collapse_blank(first, last)
