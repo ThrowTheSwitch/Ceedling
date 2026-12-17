@@ -26,6 +26,11 @@ describe Migration::V1_0_0::Mixins do
     expect( outcome.events.first.action ).to include( 'Migrate each imported file' )
   end
 
+  it 'does not ask for the imported files to be migrated when --follow migrates them' do
+    outcome = migrate_yaml( ":import:\n  - config/common.yml\n", rules, follow: true )
+    expect( outcome.events.first.action ).to eq( 'Fold any :import inside one into :mixins ↳ :enabled here.' )
+  end
+
   it 'converts an :import hash to its files, skipping names with none' do
     yaml = ":import:\n  :common: config/common.yml\n  :unused:\n  :target: config/target.yml\n"
     outcome = migrate_yaml( yaml, rules )

@@ -63,11 +63,11 @@ module MigrationHelper
   # Runs `rules` (an Array of Rule classes, or one) over `yaml` and returns the outcome.
   # `answers` scripts interview questions by id; unanswered questions take their safe
   # default, as an unattended run does.
-  def migrate_yaml(yaml, rules, answers: nil, era: '0.31', target_version: '1.2.3', release_version: nil)
+  def migrate_yaml(yaml, rules, answers: nil, era: '0.31', target_version: '1.2.3', release_version: nil, follow: false)
     session = answers.nil? ? nil : Interview::Session.new( source: Interview::ScriptedSource.new( answers: answers ),
                                                            renderer: Interview::Renderer.new( output: StringIO.new ) )
     context = Migration::Context.new( era: era, target_version: target_version, release_version: release_version,
-                                      input_name: 'project.yml', date: '2026-12-17' )
+                                      input_name: 'project.yml', date: '2026-12-17', follow: follow )
     migrator = Migration::FileMigrator.new( loader: migration_loader, context: context, session: session )
     return migrator.run( migration_document( yaml ), [Migration::Step.new( 'test', Array( rules ) )] )
   end

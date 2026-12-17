@@ -83,8 +83,9 @@ module Migration
 
     # Comment lines inserted before 0-based line `line` of the current text. The data is
     # unchanged, so the event names no key.
-    def add_comment(line, comments, change:, reason: nil)
-      made = Change.new( edits: [LinesEdit.new( first_line: line, last_line: line - 1, lines: comments )], effects: [] )
+    # Comment lines added before `line`, or in place of the `replace` lines from `line` on
+    def add_comment(line, comments, change:, reason: nil, replace: 0)
+      made = Change.new( edits: [LinesEdit.new( first_line: line, last_line: line - 1 + replace, lines: comments )], effects: [] )
       return refused( [], change, 'it overlaps another change', nil ) unless @change_set.add( made )
 
       return @made[made] = record( 'ADDED', [], change, reason: reason, changed: true )

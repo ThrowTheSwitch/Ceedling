@@ -1,0 +1,19 @@
+---
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: TRUE
+  :test_file_prefix: test_
+
+# Board settings shared with the other products
+:import:
+  - config/board.yml
+  - config/reports.yml
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**

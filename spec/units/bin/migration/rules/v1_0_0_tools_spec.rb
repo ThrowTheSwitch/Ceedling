@@ -130,10 +130,16 @@ describe Migration::V1_0_0::Tools do
       expect( migrated_text( outcome ) ).to eq( ":tools:\n  :test_compiler:\n    :executable: '\"C:/Program Files/gcc.exe\"'   # compiler\n" )
     end
 
-    it 'are left, as a notice, by default' do
+    it 'are quoted by default, as 0.31 quoted them' do
       outcome = migrate_yaml( yaml, described_class::T7 )
-      expect( migrated_text( outcome ) ).to eq( yaml )
+      expect( migrated_text( outcome ) ).to include( ":executable: '\"C:/Program Files/gcc.exe\"'" )
       expect( outcome.events.map( &:display_label ) ).to eq( ['DEFAULTED'] )
+    end
+
+    it 'are left, as a notice, when chosen' do
+      outcome = migrate_yaml( yaml, described_class::T7, answers: { 'tools.quote_executable' => 'leave' } )
+      expect( migrated_text( outcome ) ).to eq( yaml )
+      expect( outcome.events.first.action ).to include( 'put quotes around it' )
     end
 
     it 'are not asked about when already quoted or holding inline Ruby' do

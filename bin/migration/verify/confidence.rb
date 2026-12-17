@@ -27,7 +27,8 @@ module Migration
     def self.unfinished?(events, check)
       return true if !check.nil? && check.status == :problems
 
-      return events.any? { |event| UNFINISHED.include?( event.display_label ) }
+      # A WARNING decided by an interview still leaves what Ceedling is likely to refuse
+      return events.any? { |event| UNFINISHED.include?( event.display_label ) || event.label == 'WARNING' }
     end
 
     def self.statement(tier, actions:, failure: nil, dry_run: false)

@@ -28,6 +28,10 @@ describe Migration::Confidence do
     expect( described_class.tier( events: [event( 'NOTICE', action: 'x' )], check: passed ) ).to eq( :yellow )
   end
 
+  it 'is orange when a decision leaves what Ceedling is likely to refuse' do
+    expect( described_class.tier( events: [event( 'WARNING', decision: :defaulted, action: 'x' )], check: passed ) ).to eq( :orange )
+  end
+
   it 'is orange for unfinished configuration or a failed check' do
     %w[UNMIGRATED WARNING SKIPPED].each do |label|
       expect( described_class.tier( events: [event( label, action: 'x' )], check: passed ) ).to eq( :orange )

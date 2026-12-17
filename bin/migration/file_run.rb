@@ -87,7 +87,7 @@ module Migration
 
     def context(report)
       return Context.new( era: report.era.era, target_version: @app.target_version, release_version: @app.release_version,
-                          input_name: File.basename( report.input ), date: @app.date )
+                          input_name: File.basename( report.input ), date: @app.date, follow: @options.follow )
     end
 
     def write(report, planner, bytes)

@@ -43,7 +43,7 @@ module Migration
                       '0.31 put quotes around an executable holding a space. Ceedling no longer does, so a',
                       'path with spaces must be quoted in the configuration.'],
             options: [['quote', "Quote it: \"#{executable}\""], ['leave', 'Leave it (a program followed by its arguments)']],
-            default: 'quote', safe_default: 'leave' )
+            default: 'quote', safe_default: 'quote' )
         end
 
         def quoted(plan, path, executable)

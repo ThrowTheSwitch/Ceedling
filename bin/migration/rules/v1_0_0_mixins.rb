@@ -21,9 +21,10 @@ module Migration
       M3 = RuleKit.rule( 'M3' ) do |plan|
         next unless plan.present?( IMPORT ) && !Array( plan.value( IMPORT ) ).empty?
 
+        each = plan.context&.follow ? 'Fold' : 'Migrate each imported file too, and fold'
         plan.notice( IMPORT, 'Imported files merge as mixins now',
                      reason: 'a mixin cannot list mixins of its own, and its list entries go ahead of the list it merges into',
-                     action: 'Migrate each imported file too, and fold any :import inside one into :mixins ↳ :enabled here.' )
+                     action: "#{each} any :import inside one into :mixins ↳ :enabled here." )
       end
 
       # Converts :import to :mixins ↳ :enabled, keeping the files' order

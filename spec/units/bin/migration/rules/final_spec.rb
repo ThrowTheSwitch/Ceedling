@@ -48,5 +48,18 @@ describe Migration::Final do
       outcome = migrate_yaml( "# My project\n---\n\n:project:\n", rule )
       expect( migrated_text( outcome ) ).to eq( "# My project\n---\n#{header}\n\n:project:\n" )
     end
+
+    it 'replaces the header an earlier migration added, so headers never stack' do
+      earlier = '# Migrated by Ceedling 1.0.0 from old.yml on 2024-01-02 (ceedling migrate, beta)'
+      outcome = migrate_yaml( "---\n#{earlier}\n:project:\n", rule )
+      expect( migrated_text( outcome ) ).to eq( "---\n#{header}\n:project:\n" )
+      expect( event_summary( outcome ) ).to eq( [['ADDED', nil, 'Provenance header comment updated']] )
+    end
+
+    it 'leaves a header that already names this migration alone' do
+      outcome = migrate_yaml( "#{header}\n:project:\n", rule )
+      expect( migrated_text( outcome ) ).to eq( "#{header}\n:project:\n" )
+      expect( outcome.events ).to be_empty
+    end
   end
 end
