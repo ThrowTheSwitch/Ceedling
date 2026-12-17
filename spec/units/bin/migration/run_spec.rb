@@ -230,6 +230,25 @@ describe Migration::Run do
       expect( File.read( File.join( @dir, 'more', 'extra.yml' ), encoding: 'UTF-8' ) ).to include( ':use_test_preprocessor: :none' )
     end
 
+    it 'skips a mixin that cannot be read, and still migrates the rest' do
+      File.write( File.join( @dir, 'more', 'second.yml' ), ":defines: [\n" )
+      expect( run( yes: true, follow: true ) ).to eq( 0 )
+      migrated = File.read( output, encoding: 'UTF-8' )
+      expect( migrated ).to include( "- more/extra.1.2.3.yml\n    - more/second.yml\n" )
+      text = loginator.text( Verbosity::NORMAL )
+      expect( text ).to match( %r{SKIPPED +Mixin more/second\.yml not migrated — YAML syntax error} )
+      expect( text ).to match( /Not every file is ready to use: .*second\.yml could not be migrated\./ )
+    end
+
+    it 'skips a mixin whose output exists and may not be overwritten, writing no mixin over it' do
+      taken = File.join( @dir, 'more', 'extra.1.2.3.yml' )
+      File.write( taken, "kept\n" )
+      expect( run( yes: true, follow: true ) ).to eq( 0 )
+      expect( File.read( taken ) ).to eq( "kept\n" )
+      expect( File.read( output, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
+      expect( loginator.text( Verbosity::NORMAL ) ).to match( /SKIPPED +Mixin extra not migrated — .*--force/ )
+    end
+
     it 'fails before writing anything when the mixins form a cycle' do
       File.write( File.join( @dir, 'more', 'second.yml' ), ":mixins:\n  :enabled:\n    - more/extra.yml\n" )
       File.write( File.join( @dir, 'more', 'extra.yml' ), ":mixins:\n  :enabled:\n    - more/second.yml\n" )

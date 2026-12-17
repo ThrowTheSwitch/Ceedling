@@ -39,15 +39,19 @@ module Migration
       @fates = {}
       children = discover( parent )
       Cycles.check!( parent, children )
-      # Every overwrite question is asked before any child is written
-      permitted = children.map { |child| permit( parent, child ) }
-      children.zip( permitted ).each { |child, permit| finish( parent, child, permit ) }
+      write_all( parent, children )
       parent.references.concat( @fates.sort.map( &:last ) )
       relink( parent, parent_run, children )
       return children.map( &:report )
     end
 
     private
+
+    # Every overwrite question is asked before any child is written
+    def write_all(parent, children)
+      permitted = children.map { |child| !child.report.failed? && permit( parent, child ) }
+      children.zip( permitted ).each { |child, permit| finish( parent, child, permit ) }
+    end
 
     def discover(parent)
       children = FileGraph.references( parent.migrated.data, base_dir( parent ) ).filter_map { |reference| child( parent, reference ) }
@@ -77,21 +81,22 @@ module Migration
       return options
     end
 
+    # A child that fails here stays in the list, so its log and summary are printed
     def prepare(parent, child)
       child.run.prepare( child.report )
       return child
     rescue CycleError
       raise
     rescue Migration::Error => e
-      fail_child( parent, child, e.message )
-      return nil
+      fail_child( parent, child, e )
+      return child
     end
 
     def permit(parent, child)
       child.planner.permit!
       return true
     rescue Migration::Error => e
-      fail_child( parent, child, e.message )
+      fail_child( parent, child, e )
       return false
     end
 
@@ -104,7 +109,7 @@ module Migration
       child.run.finish( child.report, child.planner )
       @fates[child.reference.index] = [child.reference.text, fate( child.report )]
     rescue Migration::Error => e
-      fail_child( parent, child, e.message )
+      fail_child( parent, child, e )
     end
 
     def fate(report)
@@ -125,10 +130,10 @@ module Migration
       return File.dirname( File.expand_path( parent.input ) )
     end
 
-    def fail_child(parent, child, message)
-      child.report.failure ||= message
-      child.report.events << FollowEvents.error( message )
-      skipped( parent, child.reference, message )
+    def fail_child(parent, child, error)
+      child.report.failure ||= error.message
+      child.report.events << FollowEvents.error( error )
+      skipped( parent, child.reference, error.message )
     end
 
     def skipped(parent, reference, why)
@@ -144,8 +149,9 @@ module Migration
 
   # The events --follow adds to a parent's and a child's reports
   module FollowEvents
-    def self.error(message)
-      return Event.new( label: 'ERROR', changed: false, path: [], change: message, rule: 'follow', dropped: [], relocated: [] )
+    def self.error(error)
+      lines = error.line.nil? ? nil : [error.line, error.line]
+      return Event.new( label: 'ERROR', changed: false, lines: lines, path: [], change: error.message, rule: 'follow', dropped: [], relocated: [] )
     end
 
     def self.skipped(parent, reference, why)
@@ -186,6 +192,8 @@ module Migration
     end
 
     def self.targets(child, base_dir)
+      return [] if child.report.migrated.nil?
+
       return FileGraph.references( child.report.migrated.data, base_dir ).filter_map( &:filepath )
     end
 
