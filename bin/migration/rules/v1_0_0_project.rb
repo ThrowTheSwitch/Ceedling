@@ -80,7 +80,10 @@ module Migration
         ID = 'P7'
         PATH = [PROJECT, :use_exceptions].freeze
 
+        # A file with no :project section is a mixin or an imported file; the project file is
+        # where :use_exceptions belongs, and that file is asked
         def apply(plan)
+          return unless plan.present?( [PROJECT] )
           return if plan.context.era != '0.31' || plan.present?( PATH ) || plan.indirect?( PATH ) || cexception_plugin?( plan )
 
           plan.decide( question ) do |pin|

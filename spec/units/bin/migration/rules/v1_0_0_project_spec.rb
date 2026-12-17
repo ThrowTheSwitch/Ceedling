@@ -82,7 +82,11 @@ describe Migration::V1_0_0::Project do
 
     it 'is not asked about for a later file or when CMock enables it' do
       expect( migrate_yaml( ":project:\n  :build_root: build\n", rules, era: '1.0' ).events ).to be_empty
-      expect( migrate_yaml( ":cmock:\n  :plugins:\n    - :cexception\n", rules ).events ).to be_empty
+      expect( migrate_yaml( ":project:\n  :a: 1\n:cmock:\n  :plugins:\n    - :cexception\n", rules ).events ).to be_empty
+    end
+
+    it 'is not asked about in a file without :project, such as a mixin' do
+      expect( migrate_yaml( ":defines:\n  :test:\n    - A\n", rules ).events ).to be_empty
     end
   end
 end
