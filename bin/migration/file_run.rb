@@ -96,7 +96,12 @@ module Migration
         report.written = true
       end
       report.check = check( report, bytes )
+      debug_command( report.check )
       report.events.concat( FileEvents.check( report.check ) )
+    end
+
+    def debug_command(check)
+      @reporter.debug( "Checked with: #{check.command.join( ' ' )}" ) unless check.command.nil?
     end
 
     def check(report, bytes)

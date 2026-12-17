@@ -16,7 +16,7 @@ module Migration
   # One immutable snapshot of a configuration file, seen three ways at once: as text lines,
   # as a key-path index of YAML nodes with positions, and as the data Ceedling would load.
   # Rules read all three; edits change only the text; and a new snapshot is built from the
-  # edited text after every version step, so each step sees what the one before produced.
+  # edited text after every rule, so each rule sees what the one before produced.
   class ConfigDocument
     attr_reader :source, :filename, :index, :comments, :style, :data
 
