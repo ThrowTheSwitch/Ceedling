@@ -186,6 +186,12 @@ describe Migration::Operations do
       expect( loaded( applied( ended, described_class.new( ended ).move( [:d, :n], [:a, :n] ) ) ) ).to eq( { a: { x: 1, n: "t\n" } } )
     end
 
+    it 'removes the last entry of a file with no final newline when no block scalar precedes it' do
+      source = Migration::SourceText.read( ":a: 1\n:b: 2" )
+      bare = Migration::ConfigDocument.build( source: source, filename: 'project.yml', loader: migration_loader )
+      expect( loaded( applied( bare, described_class.new( bare ).remove( [:b] ) ) ) ).to eq( { a: 1 } )
+    end
+
     it 'refuses to remove what follows a block scalar ending a file with no final newline' do
       source = Migration::SourceText.read( ":d:\n  :n: |\n    t\n:e: 1" )
       bare = Migration::ConfigDocument.build( source: source, filename: 'project.yml', loader: migration_loader )

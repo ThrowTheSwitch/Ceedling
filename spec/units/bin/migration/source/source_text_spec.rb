@@ -129,6 +129,10 @@ describe Migration::SourceText do
     expect( read( '' ).with_lines( ['a'] ).final_newline ).to be( true )
   end
 
+  it 'keeps a file without a final newline without one when edited' do
+    expect( read( ':a: 1' ).with_lines( [':a: 2', ':b: 3'] ).final_newline ).to be( false )
+  end
+
   it 'freezes its lines' do
     expect( read( "a\n" ).lines ).to be_frozen
   end

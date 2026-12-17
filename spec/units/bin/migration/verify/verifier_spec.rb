@@ -37,6 +37,8 @@ describe Migration::Verifier do
       expect( described_class.difference( before, { project: { a: 1, list: [1] }, b: 'x' }, [] ) ).to eq( [:project, :list] )
       expect( described_class.difference( before, { project: { a: '1', list: [1, 2] }, b: 'x' }, [] ) ).to eq( [:project, :a] )
       expect( described_class.difference( { a: nil }, { a: [] }, [] ) ).to eq( [:a] )
+      expect( described_class.difference( { a: { b: 1 } }, { a: 'x' }, [] ) ).to eq( [:a] )
+      expect( described_class.difference( { a: 'x' }, { a: { b: 1 } }, [] ) ).to eq( [:a] )
     end
   end
 end

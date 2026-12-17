@@ -56,6 +56,7 @@ describe Migration::Plan do
 
     outcome = migrate_yaml( ":a:\n  :b: 1\n:c: 2\n", rule { |plan| plan.remove( [:a, :b], reason: 'gone' ) } )
     expect( outcome.events.first.reason ).to eq( 'gone; :a was left empty and went too' )
+    expect( outcome.events.first.target_path ).to eq( [:a] )
     expect( migrated_text( outcome ) ).to eq( ":c: 2\n" )
   end
 
