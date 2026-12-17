@@ -21,6 +21,7 @@ $: << File.join(here, '../../../lib')
 # order only ever bites a spec harness requiring cli_handler.rb directly.
 require 'ceedling/constants'
 require 'version' # The launcher's own version, which #version reports for this repository
+require 'tmpdir'
 require 'cli_handler'
 require 'app_cfg'
 require 'path_validator'
@@ -48,6 +49,7 @@ describe CliHandler do
     @path_validator = double('path_validator').as_null_object
     @actionator    = double('actionator').as_null_object
     @launchinator  = double('launchinator').as_null_object
+    @migrator      = double('migrator')
 
     @cli_handler = described_class.new({
       :composinator       => @composinator,
@@ -57,6 +59,7 @@ describe CliHandler do
       :rake_task_registry => double('rake_task_registry').as_null_object,
       :actionator         => @actionator,
       :launchinator       => @launchinator,
+      :migrator           => @migrator,
       :loginator          => @loginator,
     })
   end
@@ -525,6 +528,44 @@ end
     end
   end
 
+  describe '#migrate' do
+    let( :versionator ) { double( 'versionator', ceedling_tag: '1.2.3-beta', ceedling_version: '1.2.3', build_info_problem: nil ) }
+
+    around( :each ) do |example|
+      Dir.mktmpdir do |root|
+        @root = root
+        example.run
+      end
+    end
+
+    before( :each ) do
+      allow( Versionator ).to receive( :new ).with( @root ).and_return( versionator )
+    end
+
+    def migrate(code)
+      allow( @migrator ).to receive( :migrate ).and_return( code )
+      app_cfg = { ceedling_root_path: @root }
+      @cli_handler.migrate( {}, app_cfg, { verbosity: Verbosity::NORMAL }, 'project.yml' )
+    end
+
+    it 'names no release version without a build record, so the output is named for a migration' do
+      migrate( 0 )
+      expect( @migrator ).to have_received( :migrate ).with(
+        { verbosity: Verbosity::NORMAL }, 'project.yml', { ceedling_root: @root, target_version: '1.2.3-beta', release_version: nil }
+      )
+    end
+
+    it 'names the release version when a build record is present and sound' do
+      File.write( File.join( @root, BuildInfo::FILENAME ), '' )
+      migrate( 0 )
+      expect( @migrator ).to have_received( :migrate ).with( anything, 'project.yml', hash_including( release_version: '1.2.3' ) )
+    end
+
+    it 'exits with the migration\'s code when it is not zero' do
+      expect { migrate( 2 ) }.to raise_error( SystemExit ) { |error| expect( error.status ).to eq( 2 ) }
+    end
+  end
+
   describe '#list_examples' do
     it 'raises when no example projects are found' do
       allow(@helper).to receive(:lookup_example_projects).and_return( [] )
@@ -576,6 +617,7 @@ end
         :rake_task_registry => double('rake_task_registry').as_null_object,
         :actionator         => double('actionator').as_null_object,
         :launchinator       => double('launchinator').as_null_object,
+        :migrator           => double('migrator').as_null_object,
         :loginator          => double('loginator').as_null_object,
       })
     end
