@@ -65,6 +65,14 @@ describe Migration::V1_0_0::Project do
       expect( migrated_text( outcome ) ).to eq( "\n:mixins:\n  :load_paths:\n    - options\n" )
       expect( outcome.events.map( &:display_label ) ).to eq( ['DECIDED', 'DECIDED'] )
     end
+
+    it 'is left unmigrated, without a question, when :mixins ↳ :load_paths already exists' do
+      both = "#{yaml}:mixins:\n  :load_paths:\n    - mixins\n"
+      outcome = migrate_yaml( both, rules, answers: { 'project.options_paths' => 'move' } )
+      expect( migrated_text( outcome ) ).to eq( both )
+      expect( event_summary( outcome ) ).to eq( [['UNMIGRATED', 2, ':project ↳ :options_paths left as is']] )
+      expect( outcome.events.first.action ).to include( 'by hand' )
+    end
   end
 
   context ':use_exceptions in a 0.31 file' do

@@ -121,6 +121,11 @@ describe Migration::Run do
     expect( report ).not_to include( '🟢' )
   end
 
+  it 'still finishes, logging why, when the report file cannot be written' do
+    expect( run( dry_run: true, report: File.join( @dir, 'no', 'such', 'r.log' ) ) ).to eq( 0 )
+    expect( loginator.text( Verbosity::ERRORS ) ).to include( 'The report could not be written: ' )
+  end
+
   it 'overwrites in place only with --force, keeping a .bak' do
     expect( run( in_place: true ) ).to eq( 1 )
     expect( File.read( @input ) ).to eq( yaml )
@@ -140,6 +145,13 @@ describe Migration::Run do
     File.write( @input, ":project:\n  :a: [1, 2\n" )
     expect( run ).to eq( 1 )
     expect( loginator.text( Verbosity::ERRORS ) ).to match( /Line \d+\s+ERROR\s+YAML syntax error/ )
+    expect( File.exist?( output ) ).to be( false )
+  end
+
+  it 'reports YAML that parses but loads unsafely, as Ceedling would refuse it, and writes nothing' do
+    File.write( @input, ":project:\n  :a: !ruby/object:Object {}\n" )
+    expect( run ).to eq( 1 )
+    expect( loginator.text( Verbosity::ERRORS ) ).to include( 'not permitted by safe YAML loading' )
     expect( File.exist?( output ) ).to be( false )
   end
 
@@ -247,6 +259,17 @@ describe Migration::Run do
       expect( File.read( taken ) ).to eq( "kept\n" )
       expect( File.read( output, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
       expect( loginator.text( Verbosity::NORMAL ) ).to match( /SKIPPED +Mixin extra not migrated — .*--force/ )
+    end
+
+    it 'reports a mixin that fails as it is written, and still finishes the rest' do
+      blocked = File.join( @dir, 'more', 'extra.1.2.3.yml' )
+      FileUtils.mkdir_p( blocked )
+      File.write( File.join( blocked, 'keep' ), '' )
+      expect( run( yes: true, follow: true, force: true ) ).to eq( 0 )
+      expect( File.directory?( blocked ) ).to be( true )
+      expect( File.exist?( File.join( @dir, 'more', 'second.1.2.3.yml' ) ) ).to be( true )
+      expect( File.read( output, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
+      expect( loginator.text( Verbosity::NORMAL ) ).to match( /SKIPPED +Mixin extra not migrated — .*could not be written/ )
     end
 
     it 'fails before writing anything when the mixins form a cycle' do

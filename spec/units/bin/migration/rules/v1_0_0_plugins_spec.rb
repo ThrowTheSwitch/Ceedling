@@ -200,6 +200,13 @@ describe Migration::V1_0_0::Plugins do
       YAML
     end
 
+    it 'leaves :libraries unmigrated when :deps is already present' do
+      yaml = ":dependencies:\n  :libraries:\n    - :name: A\n  :deps:\n    - :name: B\n"
+      outcome = migrate_yaml( yaml, described_class::K12 )
+      expect( migrated_text( outcome ) ).to eq( yaml )
+      expect( event_summary( outcome ) ).to eq( [['UNMIGRATED', 2, ':dependencies ↳ :libraries and :dependencies ↳ :deps both present']] )
+    end
+
     it 'converts subprojects to dependencies when chosen' do
       yaml = enabled( 'subprojects' ) + <<~YAML
         :subprojects:
@@ -224,6 +231,13 @@ describe Migration::V1_0_0::Plugins do
       outcome = migrate_yaml( yaml, described_class::K12Subprojects )
       expect( migrated_text( outcome ) ).to eq( yaml )
       expect( outcome.events.map( &:label ) ).to eq( ['WARNING'] )
+    end
+
+    it 'leaves subprojects unmigrated, without a question, when :dependencies already exists' do
+      yaml = ":subprojects:\n  :paths: []\n:dependencies:\n  :deps: []\n"
+      outcome = migrate_yaml( yaml, described_class::K12Subprojects, answers: { 'plugins.subprojects' => true } )
+      expect( migrated_text( outcome ) ).to eq( yaml )
+      expect( event_summary( outcome ) ).to eq( [['UNMIGRATED', 1, ':subprojects left as is']] )
     end
   end
 

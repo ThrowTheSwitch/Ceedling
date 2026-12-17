@@ -40,4 +40,9 @@ describe Migration::PsychCompat do
     values = root.children.each_slice( 2 ).map( &:last )
     expect( values.map { |node| described_class.block_scalar?( node ) } ).to eq( [true, true, false] )
   end
+
+  it 'refuses, naming its version, a Psych that cannot report node positions' do
+    allow( described_class ).to receive( :marks? ).and_return( false )
+    expect { described_class.parse( ":a: 1\n", 'p.yml' ) }.to raise_error( Migration::Error, /library \(#{Regexp.escape( Psych::VERSION )}\) does not report node positions/ )
+  end
 end

@@ -5,7 +5,6 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'migration/document/key_path'
 
 module Migration
 
@@ -39,10 +38,6 @@ module Migration
 
     def first_line
       return lines&.first
-    end
-
-    def key_path
-      return KeyPath.render( path || [] )
     end
   end
 end

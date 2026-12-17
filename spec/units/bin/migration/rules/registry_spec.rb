@@ -38,3 +38,9 @@ describe Migration::Registry do
     expect( described_class::ERAS ).to eq( ['0.31', '1.0', '1.1', '1.2'] )
   end
 end
+
+describe Migration::Rule do
+  it 'requires each rule to implement #apply' do
+    expect { described_class.new.apply( nil ) }.to raise_error( NotImplementedError, /Migration::Rule must implement #apply/ )
+  end
+end

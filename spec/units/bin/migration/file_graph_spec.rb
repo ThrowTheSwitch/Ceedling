@@ -58,4 +58,10 @@ describe Migration::FileGraph do
     expect( rename.call( './mixins/a.yml' ) ).to eq( './mixins/a.1.2.3.yml' )
     expect( described_class.renamed( Migration::Reference.new( index: 0, text: 'c.yml' ), File.join( @dir, 'c.mig.yml' ), @dir ) ).to eq( 'c.mig.yml' )
   end
+
+  # Windows has no relative path between two drives
+  it 'shows a path as given when no relative path to it exists' do
+    allow_any_instance_of( Pathname ).to receive( :relative_path_from ).and_raise( ArgumentError )
+    expect( described_class.display( 'D:/a/b.yml' ) ).to eq( 'D:/a/b.yml' )
+  end
 end

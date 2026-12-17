@@ -85,8 +85,6 @@ module Migration
     def prepare(parent, child)
       child.run.prepare( child.report )
       return child
-    rescue CycleError
-      raise
     rescue Migration::Error => e
       fail_child( parent, child, e )
       return child
