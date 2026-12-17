@@ -13,6 +13,7 @@ require 'migration/source/source_text'
 require 'migration/source/text_writer'
 require 'migration/document/config_document'
 require 'migration/version_detector'
+require 'migration/rules/rule'
 require 'migration/rules/registry'
 require 'migration/file_migrator'
 require 'migration/file_events'
@@ -33,13 +34,41 @@ module Migration
       @reporter = reporter
     end
 
-    def call(report, planner)
+    # Text to data the way Ceedling loads a project file
+    def self.loader(yaml_wrapper)
+      return lambda do |text|
+        yaml_wrapper.load_string( text )
+      rescue YamlLoadException => e
+        raise ParseError.new( e.message )
+      end
+    end
+
+    # Read, detect the era, and migrate, writing nothing
+    def prepare(report)
       source = SourceText.read( OutputPlanner.read( report.input ) )
       report.original = ConfigDocument.build( source: source, filename: report.input, loader: @loader )
       detect( report, source )
-      outcome = migrate( report )
+      outcome = migrate( report, report.original, Registry.steps_from( report.era.era ) )
       report.migrated = outcome.document
-      write( report, planner, TextWriter.render( outcome.document.source ) )
+      report.origins = outcome.origins
+    end
+
+    # Write (unless a dry run) and check what prepare made
+    def finish(report, planner)
+      write( report, planner, TextWriter.render( report.migrated.source ) )
+    end
+
+    # Point `:mixins ↳ :enabled` entries at the migrated files written for them, as
+    # [Reference, new text] pairs
+    def relink(report, renames)
+      rule = Class.new( Rule )
+      rule.const_set( :ID, 'F1' )
+      rule.define_method( :apply ) do |plan|
+        renames.each { |reference, text| plan.rewrite( [:mixins, :enabled, reference.index], text, reason: 'the migrated file written for it' ) }
+      end
+      outcome = migrate( report, report.migrated, [Step.new( 'follow', [rule] )], origins: report.origins )
+      report.migrated = outcome.document
+      report.origins = outcome.origins
     end
 
     private
@@ -51,10 +80,9 @@ module Migration
       @reporter.era( report.era )
     end
 
-    def migrate(report)
+    def migrate(report, document, steps, origins: nil)
       migrator = FileMigrator.new( loader: @loader, context: context( report ), session: @session, logger: @reporter.method( :debug ) )
-      outcome = migrator.run( report.original, Registry.steps_from( report.era.era ), events: report.events )
-      return outcome
+      return migrator.run( document, steps, events: report.events, origins: origins )
     end
 
     def context(report)

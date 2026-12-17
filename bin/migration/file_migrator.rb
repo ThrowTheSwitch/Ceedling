@@ -31,9 +31,10 @@ module Migration
     end
 
     # `events` collects events as rules produce them, so a run that fails part way leaves
-    # behind what it did up to then
-    def run(document, steps, events: [])
-      outcome = FileOutcome.new( document: document, origins: (1..document.lines.length).to_a, events: events )
+    # behind what it did up to then. `origins` continues the line origins of a document an
+    # earlier run produced.
+    def run(document, steps, events: [], origins: nil)
+      outcome = FileOutcome.new( document: document, origins: origins || (1..document.lines.length).to_a, events: events )
       steps.each do |step|
         step.rules.each { |rule| apply( rule, step, outcome ) }
       end

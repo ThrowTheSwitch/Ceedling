@@ -44,9 +44,9 @@ describe Migration::Options do
     expect { described_class.build( { from: 'old' }, @input ) }.to raise_error( Migration::UsageError )
   end
 
-  it 'refuses --output with --in-place, and --follow with --in-place' do
+  it 'refuses --output with --in-place, and allows --follow with --in-place' do
     expect { described_class.build( { output: 'x.yml', in_place: true }, @input ) }.to raise_error( Migration::UsageError, /cannot be used together/ )
-    expect { described_class.build( { follow: true, in_place: true }, @input ) }.to raise_error( Migration::UsageError, /--follow/ )
+    expect( described_class.build( { follow: true, in_place: true }, @input ).follow ).to be( true )
   end
 
   it 'refuses a missing input file' do

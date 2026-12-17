@@ -1,0 +1,61 @@
+# =========================================================================
+#   Ceedling - Test-Centered Build System for C
+#   ThrowTheSwitch.org
+#   Copyright (c) 2010-26 Mike Karlesky, Mark VanderVoord, & Greg Williams
+#   SPDX-License-Identifier: MIT
+# =========================================================================
+
+
+require 'spec_helper'
+require 'tmpdir'
+require 'fileutils'
+require 'migration/file_graph'
+
+describe Migration::FileGraph do
+  around( :each ) do |example|
+    Dir.mktmpdir do |dir|
+      @dir = dir
+      FileUtils.mkdir_p( File.join( dir, 'mixins' ) )
+      %w[mixins/a.yml mixins/b.yaml c.yml].each { |name| File.write( File.join( dir, name ), "---\n" ) }
+      example.run
+    end
+  end
+
+  def references(mixins, **extra)
+    return described_class.references( { mixins: mixins }.merge( extra ), @dir )
+  end
+
+  it 'finds names in the load paths and takes paths from the configuration directory' do
+    found = references( { enabled: ['a', 'c.yml', './mixins/a.yml'], load_paths: ['mixins'] } )
+    expect( found.map( &:filepath ) ).to eq( [File.join( @dir, 'mixins/a.yml' ), File.join( @dir, 'c.yml' ), File.join( @dir, 'mixins/a.yml' )] )
+    expect( found.map( &:name? ) ).to eq( [true, false, false] )
+    expect( found.map( &:index ) ).to eq( [0, 1, 2] )
+  end
+
+  it 'looks for names with the extension :extension ↳ :yaml sets' do
+    expect( references( { enabled: ['b'], load_paths: ['mixins'] } ).first.problem ).to match( /could be found/ )
+    expect( references( { enabled: ['b'], load_paths: ['mixins'] }, extension: { yaml: '.yaml' } ).first.filepath ).to eq( File.join( @dir, 'mixins/b.yaml' ) )
+  end
+
+  it 'explains entries it cannot follow' do
+    found = references( { enabled: ['#{ENV["MIXIN"]}', 'nowhere'], load_paths: ['mixins'] } )
+    expect( found.map( &:filepath ) ).to eq( [nil, nil] )
+    expect( found.first.problem ).to match( /inline Ruby/ )
+    expect( found.last.problem ).to match( /could be found/ )
+  end
+
+  it 'finds nothing without :mixins ↳ :enabled' do
+    expect( described_class.references( { project: {} }, @dir ) ).to eq( [] )
+    expect( described_class.references( 'text', @dir ) ).to eq( [] )
+    expect( references( { enabled: 'a' } ) ).to eq( [] )
+  end
+
+  it 'renames a path in its own style and a name as a path from the configuration directory' do
+    output = File.join( @dir, 'mixins/a.1.2.3.yml' )
+    rename = ->( text ) { described_class.renamed( Migration::Reference.new( index: 0, text: text ), output, @dir ) }
+    expect( rename.call( 'a' ) ).to eq( 'mixins/a.1.2.3.yml' )
+    expect( rename.call( 'mixins/a.yml' ) ).to eq( 'mixins/a.1.2.3.yml' )
+    expect( rename.call( './mixins/a.yml' ) ).to eq( './mixins/a.1.2.3.yml' )
+    expect( described_class.renamed( Migration::Reference.new( index: 0, text: 'c.yml' ), File.join( @dir, 'c.mig.yml' ), @dir ) ).to eq( 'c.mig.yml' )
+  end
+end

@@ -12,6 +12,7 @@ require 'migration/errors'
 require 'migration/options'
 require 'migration/output_planner'
 require 'migration/file_run'
+require 'migration/follow_run'
 require 'migration/verify/config_checker'
 require 'migration/report/file_report'
 require 'migration/report/report_log'
@@ -46,6 +47,7 @@ module Migration
       @verbosity = thor_options[:verbosity] || Verbosity::NORMAL
       reporter = ConsoleReporter.new( log: @log, verbosity: @verbosity )
       report = FileReport.new( input: filepath, target_version: @app.target_version )
+      @children = []
       planner = attempt( report ) { migrate( thor_options, report, reporter ) }
       finish( report, reporter, planner )
       return exit_code( report )
@@ -57,11 +59,40 @@ module Migration
       options = Options.build( thor_options, report.input )
       report.dry_run = options.dry_run
       planner = OutputPlanner.new( options: options, release_version: @app.release_version, session: session( options ) )
+      plan_output( planner, report, reporter )
+      file_run = file_run( options, reporter )
+      file_run.prepare( report )
+      follow( options, report, file_run, reporter ) if options.follow
+      file_run.finish( report, planner )
+      return planner
+    end
+
+    def plan_output(planner, report, reporter)
       report.output = planner.output_path
       reporter.heading( report )
       planner.permit!
-      FileRun.new( app: @app, options: options, session: @session, loader: loader, checker: @checker, reporter: reporter ).call( report, planner )
-      return planner
+    end
+
+    def file_run(options, reporter)
+      loader = FileRun.loader( @yaml_wrapper )
+      return FileRun.new( app: @app, options: options, session: session( options ), loader: loader, checker: @checker, reporter: reporter )
+    end
+
+    # Migrate and write the mixins `report` enables, each printed as it finishes
+    def follow(options, report, file_run, reporter)
+      build = lambda do |child_options|
+        [file_run( child_options, reporter ), OutputPlanner.new( options: child_options, release_version: @app.release_version, session: session( options ) )]
+      end
+      printer = lambda do |child|
+        print_report( child, reporter )
+        @log.line
+      end
+      @children = FollowRun.new( options: options, target_version: @app.target_version, reporter: reporter, build: build, printer: printer ).call( report, file_run )
+    end
+
+    def print_report(report, reporter)
+      reporter.events( report )
+      Summary.new( log: @log, verbosity: @verbosity ).report( report )
     end
 
     def session(options)
@@ -97,28 +128,23 @@ module Migration
     end
 
     def finish(report, reporter, planner)
-      reporter.events( report )
-      Summary.new( log: @log, verbosity: @verbosity ).report( report )
+      print_report( report, reporter )
+      combined( report ) unless @children.empty?
       path = planner&.report_path
       ReportFile.write( path, ReportFile.render( @log.entries, verbosity: @verbosity, transcript: @session&.transcript || [] ) ) unless path.nil?
     rescue SystemCallError, IOError => e
       @log.line( "The report could not be written: #{e.message}", Verbosity::ERRORS )
     end
 
+    def combined(report)
+      @log.line
+      Summary.new( log: @log, verbosity: @verbosity ).combined( [report] + @children )
+    end
+
     def exit_code(report)
       return EXIT_OK unless report.failed?
 
       return report.aborted ? EXIT_ABORTED : EXIT_ERROR
-    end
-
-    # Text to data the way Ceedling loads a project file
-    def loader
-      yaml_wrapper = @yaml_wrapper
-      return lambda do |text|
-        yaml_wrapper.load_string( text )
-      rescue YamlLoadException => e
-        raise ParseError.new( e.message )
-      end
     end
   end
 end

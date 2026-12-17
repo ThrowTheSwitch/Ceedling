@@ -29,9 +29,22 @@ module Migration
       @log.line( statement( report ) )
     end
 
+    # After --follow, one line per file and a statement for them all
+    def combined(reports)
+      @log.line( "Migration summary ⏩️ #{reports.length} files" )
+      reports.each do |report|
+        @log.line( "  #{Confidence::GLYPHS[Summary.tier( report )]} #{report.input} ➡️ #{Metrics.output( report )}" )
+      end
+      @log.line( combined_statement( reports ) )
+    end
+
     # The worst tier of several files, for --follow
     def self.worst(tiers)
       return %i[red orange yellow green].find { |tier| tiers.include?( tier ) } || :green
+    end
+
+    def self.action_count(reports)
+      return reports.sum { |report| report.actions.length }
     end
 
     def self.tier(report)
@@ -54,7 +67,13 @@ module Migration
       metric( '🚧', 'Unmigrated:', Metrics.unmigrated( report ) )
       problems( report )
       metric( '🔬', 'Verification:', Metrics.verification( report ) )
+      outcome( report )
+    end
+
+    def outcome(report)
       metric( '💾', 'Output:', Metrics.output( report ) )
+      referenced = Metrics.referenced( report )
+      metric( '🔗', 'Referenced:', referenced ) unless referenced.nil? || referenced.empty?
     end
 
     def problems(report)
@@ -76,6 +95,21 @@ module Migration
     def action_item(event)
       change = event.change.to_s.sub( /[.\s]+\z/, '' )
       return "#{EventFormat.reference( event )} — #{change}. #{event.action}"
+    end
+
+    # The statement for the worst file, except that a failed mixin did not stop its parent
+    # being written
+    def combined_statement(reports)
+      parent = reports.first
+      failed = reports.drop( 1 ).select( &:failed? )
+      return failed_mixins( failed ) if !parent.failed? && failed.any?
+
+      tier = Summary.worst( reports.map { |report| Summary.tier( report ) } )
+      return Confidence.statement( tier, actions: Summary.action_count( reports ), failure: parent.failure, dry_run: parent.dry_run )
+    end
+
+    def failed_mixins(failed)
+      return "#{Confidence::GLYPHS[:red]} Not every file is ready to use: #{failed.map( &:input ).join( ', ' )} could not be migrated."
     end
 
     def statement(report)

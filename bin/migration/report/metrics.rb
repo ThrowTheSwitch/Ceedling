@@ -7,6 +7,7 @@
 
 require 'migration/report/event_format'
 require 'migration/document/key_path'
+require 'migration/file_graph'
 
 module Migration
 
@@ -78,6 +79,16 @@ module Migration
       return 'not written (dry run)' if report.dry_run && !report.failed?
 
       return 'not written'
+    end
+
+    # What became of the mixin files the configuration enables, or nil when it enables none
+    def self.referenced(report)
+      return report.references.map { |text, fate| "#{text} #{fate}" }.join( ' · ' ) if report.followed
+
+      count = report.migrated.nil? ? 0 : FileGraph.references( report.migrated.data, '.' ).length
+      return nil if count.zero?
+
+      return "#{count} mixin file#{count == 1 ? '' : 's'} not migrated (use --follow)"
     end
 
     private_class_method :check

@@ -9,6 +9,7 @@
 require 'spec_helper'
 require 'migration_helper'
 require 'tmpdir'
+require 'fileutils'
 require 'stringio'
 require 'migration/run'
 require 'migration/migrator'
@@ -186,6 +187,63 @@ describe Migration::Run do
   it 'reports a bad command line in the summary' do
     expect( run( from: 'nonsense' ) ).to eq( 1 )
     expect( loginator.text ).to include( '--from nonsense' )
+  end
+
+  describe 'with --follow' do
+    let( :yaml ) do
+      <<~YAML
+        :project:
+          :use_test_preprocessor: TRUE
+          :build_root: build
+        :mixins:
+          :enabled:
+            - extra
+            - more/second.yml
+            - missing
+          :load_paths:
+            - more
+      YAML
+    end
+
+    before( :each ) do
+      FileUtils.mkdir_p( File.join( @dir, 'more' ) )
+      File.write( File.join( @dir, 'more', 'extra.yml' ), ":project:\n  :use_test_preprocessor: FALSE\n" )
+      File.write( File.join( @dir, 'more', 'second.yml' ), ":defines:\n  :test:\n    - A\n" )
+    end
+
+    it 'migrates each mixin beside itself and points the parent at the migrated files' do
+      expect( run( yes: true, follow: true ) ).to eq( 0 )
+      expect( File.read( File.join( @dir, 'more', 'extra.1.2.3.yml' ), encoding: 'UTF-8' ) ).to include( ':use_test_preprocessor: :none' )
+      expect( File.exist?( File.join( @dir, 'more', 'second.1.2.3.yml' ) ) ).to be( true )
+      migrated = File.read( output, encoding: 'UTF-8' )
+      expect( migrated ).to include( "- more/extra.1.2.3.yml\n    - more/second.1.2.3.yml\n    - missing\n" )
+      text = loginator.text( Verbosity::NORMAL )
+      expect( text ).to match( /SKIPPED +Mixin missing not migrated — no file it names could be found/ )
+      expect( text ).to include( 'Migration summary ⏩️ 3 files' )
+    end
+
+    it 'leaves the names alone in place, and writes nothing in a dry run' do
+      expect( run( yes: true, follow: true, dry_run: true ) ).to eq( 0 )
+      expect( Dir.glob( File.join( @dir, '**', '*.1.2.3.yml' ) ) ).to be_empty
+      expect( run( yes: true, follow: true, in_place: true, force: true ) ).to eq( 0 )
+      expect( File.read( @input, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.yml\n" )
+      expect( File.read( File.join( @dir, 'more', 'extra.yml' ), encoding: 'UTF-8' ) ).to include( ':use_test_preprocessor: :none' )
+    end
+
+    it 'fails before writing anything when the mixins form a cycle' do
+      File.write( File.join( @dir, 'more', 'second.yml' ), ":mixins:\n  :enabled:\n    - more/extra.yml\n" )
+      File.write( File.join( @dir, 'more', 'extra.yml' ), ":mixins:\n  :enabled:\n    - more/second.yml\n" )
+      expect( run( yes: true, follow: true ) ).to eq( 1 )
+      expect( Dir.glob( File.join( @dir, '**', '*.1.2.3.yml' ) ) ).to be_empty
+      expect( loginator.text( Verbosity::NORMAL ) ).to match( /Mixins form a cycle/ )
+    end
+
+    it 'lists what became of each mixin at --verbose, and suggests --follow without it' do
+      run( yes: true, follow: true, verbosity: Verbosity::OBNOXIOUS )
+      expect( loginator.text( Verbosity::OBNOXIOUS ) ).to match( /Referenced: +extra migrated ⏩️ .*extra\.1\.2\.3\.yml · more\/second\.yml migrated .* · missing skipped/ )
+      run( yes: true, force: true, verbosity: Verbosity::OBNOXIOUS )
+      expect( loginator.text( Verbosity::OBNOXIOUS ) ).to match( /Referenced: +3 mixin files not migrated \(use --follow\)/ )
+    end
   end
 end
 

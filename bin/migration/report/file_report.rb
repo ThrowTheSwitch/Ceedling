@@ -18,11 +18,14 @@ module Migration
   #  - failure:  the message of the error or abort that ended the run, or nil
   #  - aborted:  true when the user ended the run
   #  - written:  true once the output file was written
-  FileReport = Struct.new( :input, :output, :era, :target_version, :events, :original, :migrated, :check,
-                           :failure, :aborted, :written, :dry_run, keyword_init: true ) do
+  #  - origins:  each migrated line's original line number (nil for added lines)
+  #  - references: [text, what became of it] for each file :mixins ↳ :enabled names
+  #  - followed: true when --follow migrated those files too
+  FileReport = Struct.new( :input, :output, :era, :target_version, :events, :original, :migrated, :origins, :check,
+                           :failure, :aborted, :written, :dry_run, :references, :followed, keyword_init: true ) do
 
     def initialize(**fields)
-      super( events: [], aborted: false, written: false, dry_run: false, **fields )
+      super( events: [], aborted: false, written: false, dry_run: false, references: [], followed: false, **fields )
     end
 
     def failed?

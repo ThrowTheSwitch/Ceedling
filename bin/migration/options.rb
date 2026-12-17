@@ -42,7 +42,6 @@ module Migration
 
     def validate!
       raise UsageError.new( '--output and --in-place cannot be used together' ) if in_place && !output.nil?
-      raise UsageError.new( '--follow cannot be used with --in-place' ) if in_place && follow
       raise UsageError.new( "#{input} was not found" ) unless File.file?( input )
 
       return self
