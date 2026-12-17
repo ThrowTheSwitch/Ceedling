@@ -45,6 +45,13 @@ module Migration
       return @changes.empty?
     end
 
+    # A new set holding these changes and `change`
+    def with(change)
+      copy = ChangeSet.new( protected_spans: @protected_spans )
+      (@changes + [change]).each { |each_change| copy.add( each_change ) }
+      return copy
+    end
+
     # The data effects in the order matching the text: last position first
     def effects
       ordered = @changes.each_with_index.sort_by { |change, i| [change.start, -i] }.reverse

@@ -30,6 +30,18 @@ module Migration
 
     private
 
+    # An event for a change that was planned but in the end not made
+    def revoked(event, why)
+      event.action = "Make this change by hand: #{event.change}."
+      event.change = "#{event.change} not made"
+      event.reason = "could not be changed safely: #{why}"
+      event.label = 'UNMIGRATED'
+      event.decision = nil
+      event.changed = false
+      event.dropped = []
+      event.relocated = []
+    end
+
     def record(label, path, change, reason: nil, action: nil, changed: false, lines: nil, **extra)
       event = Event.new( label: label, decision: @decision, changed: changed, path: path, change: change, reason: reason,
                          action: decided_action( action ), rule: @rule_id, step: @step,

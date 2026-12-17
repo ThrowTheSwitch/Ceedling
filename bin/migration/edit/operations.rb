@@ -40,10 +40,11 @@ module Migration
       return result( [edit], [Effect::Rename.new( path, new_key )], path )
     end
 
-    # A new value for an existing entry. A scalar replacing a scalar is a token edit;
-    # anything else rewrites the entry.
+    # A new value for an existing entry. A scalar replacing a scalar, or a collection
+    # replacing a one-line flow collection, is a token edit; anything else rewrites the entry.
     def replace_value(path, value)
       entry = entry!( path )
+      return flow_value( entry, value ) if flow_in_place?( entry, value )
       return rewrite( path, entry.key, value ) if collection?( value ) || entry.collection? || entry.block_scalar?
 
       flow = Removal.in_flow?( @doc, entry )
@@ -102,6 +103,15 @@ module Migration
 
     def whole_lines!(entry)
       raise Unsupported.new( "#{entry} does not occupy whole lines of its own" ) unless Removal.whole_lines?( @doc, entry )
+    end
+
+    def flow_in_place?(entry, value)
+      return entry.flow? && !entry.multiline_flow? && collection?( value ) && @emitter.flowable?( value )
+    end
+
+    # A one-line flow collection stays one: `[a, b]` becomes `[a, c]`
+    def flow_value(entry, value)
+      return result( [token_edit( entry.value_node, @emitter.flow( value ) )], [Effect::Set.new( entry.path, value )], entry.path )
     end
 
     def collection?(value)

@@ -34,8 +34,9 @@ module Migration
       return !migrated.nil? && !failed?
     end
 
+    # Events the user must see to, in original line order (file-wide ones last)
     def actions
-      return events.select( &:action? )
+      return events.select( &:action? ).each_with_index.sort_by { |event, i| [event.first_line || Float::INFINITY, i] }.map( &:first )
     end
 
     def count(*labels)

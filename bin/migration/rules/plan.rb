@@ -34,7 +34,7 @@ module Migration
       @operations = Operations.new( doc )
       @change_set = ChangeSet.new( protected_spans: doc.index.protected_spans )
       @events = []
-      @decision = nil
+      @made = {}.compare_by_identity
     end
 
     def value(path, default = nil) = @doc.value( path, default )
@@ -84,10 +84,16 @@ module Migration
     # Comment lines inserted before 0-based line `line` of the current text. The data is
     # unchanged, so the event names no key.
     def add_comment(line, comments, change:, reason: nil)
-      edit = LinesEdit.new( first_line: line, last_line: line - 1, lines: comments )
-      return refused( [], change, 'it overlaps another change', nil ) unless @change_set.add( Change.new( edits: [edit], effects: [] ) )
+      made = Change.new( edits: [LinesEdit.new( first_line: line, last_line: line - 1, lines: comments )], effects: [] )
+      return refused( [], change, 'it overlaps another change', nil ) unless @change_set.add( made )
 
-      return record( 'ADDED', [], change, reason: reason, changed: true )
+      return @made[made] = record( 'ADDED', [], change, reason: reason, changed: true )
+    end
+
+    # A change accepted earlier could not be made after all: its event now says so
+    def revoke(change, why)
+      event = @made[change]
+      revoked( event, why ) unless event.nil?
     end
 
     # Ask `question`; events recorded inside the block show the decision. Returns the block's
@@ -127,7 +133,7 @@ module Migration
       return refused( path, change, 'it overlaps another change or text an alias refers to', lines ) unless @change_set.add( result.change )
 
       request = { label: label, path: path, change: change, reason: reason, action: action, target_path: target_path }
-      return changed( request, lines, result )
+      return @made[result.change] = changed( request, lines, result )
     rescue Unsupported => e
       return refused( path, change, e.message, lines )
     end

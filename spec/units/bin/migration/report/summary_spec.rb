@@ -126,3 +126,21 @@ describe Migration::ReportFile do
     end
   end
 end
+
+describe Migration::ReportLog do
+  it 'leaves glyphs out of the console when decorations are off, but keeps them for the report file' do
+    loginator = MigrationHelper::CapturingLoginator.new( decorators: false )
+    log = described_class.new( loginator: loginator )
+    log.line( '  ✏️  Changes:  2' )
+    log.line( 'Line 3  RENAMED  :a ↳ :b ➡️ :c' )
+    log.list( ['re-parse ✅'], 'Action required (1):' )
+    expect( loginator.text ).to eq( "  Changes:  2\nLine 3  RENAMED  :a ↳ :b -> :c\nAction required (1):\n • re-parse ok" )
+    expect( log.entries.first.text ).to eq( '  ✏️  Changes:  2' )
+  end
+
+  it 'keeps glyphs when decorations are on' do
+    loginator = MigrationHelper::CapturingLoginator.new
+    described_class.new( loginator: loginator ).line( '🟢 Very likely' )
+    expect( loginator.text ).to eq( '🟢 Very likely' )
+  end
+end

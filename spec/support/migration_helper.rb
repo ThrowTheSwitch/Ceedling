@@ -23,8 +23,13 @@ module MigrationHelper
   class CapturingLoginator
     attr_reader :entries
 
-    def initialize
+    def initialize(decorators: true)
       @entries = []
+      @decorators = decorators
+    end
+
+    def decorate(text, _label = LogLabels::NONE)
+      return @decorators ? "✅ #{text}" : text
     end
 
     def log(message = "\n", verbosity = Verbosity::NORMAL, _label = LogLabels::AUTO, _stream = nil)
@@ -44,7 +49,11 @@ module MigrationHelper
 
   def migration_loader
     yaml_wrapper = YamlWrapper.new( { file_wrapper: nil } )
-    return ->(text) { yaml_wrapper.load_string( text ) }
+    return lambda do |text|
+      yaml_wrapper.load_string( text )
+    rescue YamlLoadException => e
+      raise Migration::ParseError.new( e.message )
+    end
   end
 
   def migration_document(yaml)

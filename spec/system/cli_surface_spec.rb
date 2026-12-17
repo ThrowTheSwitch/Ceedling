@@ -123,6 +123,51 @@ ceedling_system_tests do
       end
     end
 
+    it "migrates an older configuration under the hidden migrate command" do
+      @c.with_context do
+        Dir.chdir @proj_name do
+          File.write( 'old.yml', <<~YAML )
+            :project:
+              :build_root: build
+              :use_test_preprocessor: TRUE   # keep this comment
+              :use_exceptions: FALSE
+            :paths:
+              :test: [test/**]
+              :source: [src/**]
+              :include: [src/**]
+            :plugins:
+              :enabled:
+                - stdout_pretty_tests_report
+          YAML
+
+          output = @c.ceedling_appcmd_exec("migrate old.yml --yes")
+          expect(@c.last_exit_status).to eq(0)
+          # The harness drops non-ASCII text, such as the key path arrows
+          expect(output).to match(/REWRITTEN\s+:project\W+:use_test_preprocessor/)
+          expect(output).to match(/RENAMED\s+:plugins\W+:enabled\W+\[0\]\W+stdout_pretty_tests_report/)
+          expect(output).to match(/Migration summary/)
+
+          migrated = Dir['old.*.yml']
+          expect(migrated.length).to eq(1)
+          text = File.read(migrated.first)
+          expect(text).to include(":use_test_preprocessor: :all   # keep this comment")
+          expect(text).to include("- report_tests_pretty_stdout")
+          expect(File.read('old.yml')).to include(":use_test_preprocessor: TRUE")
+
+          # A second run refuses to overwrite without --force
+          @c.ceedling_appcmd_exec("migrate old.yml --yes")
+          expect(@c.last_exit_status).to eq(1)
+
+          help = @c.ceedling_appcmd_exec("help")
+          expect(help).to_not match(/ceedling migrate/)
+
+          help = @c.ceedling_appcmd_exec("help migrate")
+          expect(@c.last_exit_status).to eq(0)
+          expect(help).to match(/older Ceedling/)
+        end
+      end
+    end
+
     it "writes to the explicit --logfile path" do
       @c.with_context do
         Dir.chdir @proj_name do

@@ -11,8 +11,8 @@ module Migration
 
   # Edits inside a flow collection (`[a, b]`, `{a: 1}`). A flow collection is rewritten
   # whole on its one line, since it holds no comments to keep. One written across several
-  # lines is regenerated in block style instead, since editing it in place could break its
-  # layout; `block_rewrite` makes that rewrite.
+  # lines, or one that would come to hold a `:symbol` (which libyaml rejects in flow style),
+  # is regenerated in block style instead; `block_rewrite` makes that rewrite.
   class FlowEdits
     include OperationSupport
 
@@ -43,9 +43,13 @@ module Migration
     def collection(parent_path, effects, path)
       parent = @doc.entry( parent_path )
       value = Effect.apply( { root: @doc.value( parent_path ) }, effects.map { |effect| rebased( effect, parent_path ) } )[:root]
-      return @block_rewrite.call( parent, value ).tap { |res| res.path = path } if parent.multiline_flow?
+      return result( [token_edit( parent.value_node, @emitter.flow( value ) )], effects, path ) if one_line?( parent, value )
 
-      return result( [token_edit( parent.value_node, @emitter.flow( value ) )], effects, path )
+      return @block_rewrite.call( parent, value ).tap { |res| res.path = path }
+    end
+
+    def one_line?(parent, value)
+      return !parent.multiline_flow? && @emitter.flowable?( value )
     end
 
     def rebased(effect, parent_path)

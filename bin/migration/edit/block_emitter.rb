@@ -28,20 +28,37 @@ module Migration
       return [head] + nested( value, indent )
     end
 
-    # The lines of a block collection that is the value of a key at column `indent`
-    def nested(value, indent)
+    # The lines of a block collection that is the value of a key at column `indent`. An
+    # item's collection passes a second indent, one for each kind, so both land after its dash.
+    def nested(value, indent, sequence_indent = indent)
       return mapping( value, indent + @style.indent_width ) if value.is_a?( Hash )
 
-      return sequence( value, indent + @style.sequence_indent )
+      return sequence( value, sequence_indent + @style.sequence_indent )
     end
 
     # Lines for `- value` with the dash at column `indent`
     def item(value, indent)
-      return ["#{' ' * indent}- #{flow( value )}"] if inline?( value ) || value.is_a?( Array )
-      return ["#{' ' * indent}- #{scalar( value )}".rstrip] unless value.is_a?( Hash )
+      dash = "#{' ' * indent}- "
+      return ["#{dash}#{flow( value )}"] if inline?( value ) || (value.is_a?( Array ) && flowable?( value ))
+      return ["#{dash}#{scalar( value )}".rstrip] unless value.is_a?( Hash ) || value.is_a?( Array )
 
-      first, *rest = mapping( value, indent + 2 )
-      return ["#{' ' * indent}- #{first.lstrip}"] + rest
+      return item_block( value, dash, indent + 2 )
+    end
+
+    # A block collection opening on its dash's line, its lines at `column`
+    def item_block(value, dash, column)
+      first, *rest = nested( value, column - @style.indent_width, column - @style.sequence_indent )
+      return ["#{dash}#{first.lstrip}"] + rest
+    end
+
+    # True when `value` can be written in flow style. libyaml rejects a `:symbol` anywhere
+    # inside a flow collection, so a value holding one must be written as a block.
+    def flowable?(value)
+      case value
+      when Hash  then value.all? { |key, item| !key.is_a?( Symbol ) && flowable?( item ) }
+      when Array then value.all? { |item| flowable?( item ) }
+      else !value.is_a?( Symbol )
+      end
     end
 
     def mapping(hash, indent)
