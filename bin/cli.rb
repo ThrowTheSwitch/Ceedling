@@ -303,6 +303,70 @@ module CeedlingTasks
     # simplecov:enable line
 
 
+    # Hidden and in beta: every option is hidden too, so making `migrate` public means only
+    # removing `hide`
+    # simplecov:disable line
+    desc "migrate [FILE]", "Migrate an older project configuration file to current syntax (beta)", hide: true
+    method_option :output, :type => :string, :default => nil, :lazy_default => CLI_MISSING_PARAMETER_DEFAULT, :aliases => ['-o'], :hide => true
+    method_option :in_place, :type => :boolean, :default => false, :hide => true
+    method_option :force, :type => :boolean, :default => false, :hide => true
+    method_option :dry_run, :type => :boolean, :default => false, :hide => true
+    method_option :follow, :type => :boolean, :default => false, :hide => true
+    method_option :yes, :type => :boolean, :default => false, :hide => true
+    method_option :report, :type => :string, :default => nil, :lazy_default => '', :hide => true
+    method_option :from, :type => :string, :default => nil, :hide => true
+    method_option :verbose, :type => :boolean, :default => false, :hide => true
+    method_option :debug, :type => :boolean, :default => false, :hide => true
+    long_desc( CEEDLING_HANDOFF_OBJECTS[:loginator].sanitize(
+      <<-LONGDESC
+      `ceedling migrate` rewrites a project configuration file written for an older
+      Ceedling (0.31.x onward) in the syntax this Ceedling expects. Comments and
+      formatting are kept. Every change is logged with its line number, and anything
+      that cannot be migrated is left as it is and listed for you to finish.
+
+      FILE defaults to ./#{DEFAULT_PROJECT_FILENAME}. The result is written beside it,
+      named for this Ceedling's release (project.<version>.yml), unless `--output` or
+      `--in-place` says otherwise.
+
+      Notes on Optional Flags:
+
+      • `--output` / `-o` writes the migrated file to the given path.
+
+      • `--in-place` overwrites FILE, keeping the original as FILE.bak.
+
+      • `--force` overwrites an existing output file without asking.
+
+      • `--dry-run` migrates, verifies and reports, but writes nothing.
+
+      • `--follow` also migrates the files FILE references through Mixins.
+
+      • `--yes` asks no questions; each takes its cautious default.
+
+      • `--report [PATH]` also writes the log and summary to a file.
+
+      • `--from VERSION` sets the Ceedling version FILE was written for.
+
+      • `--verbose` also reports unchanged lines and detailed figures.
+      LONGDESC
+    ) )
+    def migrate(filepath=DEFAULT_PROJECT_FILENAME)
+      @handler.validate_string_param(
+        options[:output],
+        CLI_MISSING_PARAMETER_DEFAULT,
+        "--output is missing a required filepath parameter"
+      )
+
+      # Get an unfrozen copy so we can add / modify
+      _options = options.dup()
+
+      _options[:verbosity] = options[:verbose] ? Verbosity::OBNOXIOUS : Verbosity::NORMAL
+      CliOptionsTransform.apply_debug_flag( _options )
+
+      @handler.migrate( ENV, @app_cfg, _options, filepath )
+    end
+    # simplecov:enable line
+
+
     # simplecov:disable line
     desc "build [TASKS...]", "Run build tasks (`build` keyword not required)"
     method_option :project, :type => :string, :default => nil, :lazy_default => CLI_MISSING_PARAMETER_DEFAULT, :aliases => ['-p'], :desc => DOC_PROJECT_FLAG
@@ -464,6 +528,7 @@ module CeedlingTasks
     method_option :project, :type => :string, :default => nil, :lazy_default => CLI_MISSING_PARAMETER_DEFAULT, :aliases => ['-p'], :desc => DOC_PROJECT_FLAG
     method_option :mixin, :type => :string, :default => [], :repeatable => true, :aliases => ['-m'], :desc => DOC_MIXIN_FLAG
     method_option :ruby_replacement, :type => :boolean, :default => false, :desc => DOC_RUBY_REPLACEMENT_FLAG
+    method_option :skip_tool_checks, :type => :boolean, :default => false, :hide => true
     method_option :debug, :type => :boolean, :default => false, :hide => true
     long_desc( CEEDLING_HANDOFF_OBJECTS[:loginator].sanitize(
       <<-LONGDESC

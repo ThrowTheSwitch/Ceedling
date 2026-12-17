@@ -1,0 +1,8 @@
+---
+# Board-specific flags for every product on this board
+:flags:
+  :test:
+    :compile:
+      :*:
+        - -m32
+        - -DBOARD_REV_C
