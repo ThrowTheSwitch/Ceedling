@@ -17,7 +17,7 @@ describe Migration::OutputPlanner do
     Dir.mktmpdir do |dir|
       @dir = dir
       @input = File.join( dir, 'project.yml' )
-      File.write( @input, ":project:\n" )
+      File.binwrite( @input, ":project:\n" )
       example.run
     end
   end

@@ -28,7 +28,7 @@ describe Migration::ConfigChecker do
     env, command, chdir = @calls.first
     expect( env ).to eq( { 'CEEDLING_DECORATORS' => '0' } )
     expect( command ).to eq( ['ruby', 'ceedling', 'check', '--skip-tool-checks', '--project', 'project.yml'] )
-    expect( chdir ).to eq( '/a/b' )
+    expect( chdir ).to eq( File.dirname( File.expand_path( '/a/b/project.yml' ) ) )
     expect( result.passed? ).to be( true )
     expect( result.problems ).to be_empty
   end
