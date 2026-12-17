@@ -36,6 +36,8 @@ module Migration
 
     def rename_key(path, new_key)
       key_node = renamable!( path, new_key )
+      return @flow.rewrite( entry!( path ), new_key, @doc.value( path ) ) if flow_symbol?( entry!( path ), new_key )
+
       edit = token_edit( key_node, @emitter.key_token( new_key ) )
       return result( [edit], [Effect::Rename.new( path, new_key )], path )
     end
@@ -47,9 +49,9 @@ module Migration
       return flow_value( entry, value ) if flow_in_place?( entry, value )
       return rewrite( path, entry.key, value ) if collection?( value ) || entry.collection? || entry.block_scalar?
 
-      flow = Removal.in_flow?( @doc, entry )
-      edit = token_edit( entry.value_node, @emitter.scalar( value, flow: flow ), pad: entry.null? )
-      return result( [edit], [Effect::Set.new( path, value )], path )
+      return @flow.rewrite( entry, entry.key, value ) if flow_symbol?( entry, value )
+
+      return scalar_value( entry, value )
     end
 
     def remove(path)
@@ -103,6 +105,16 @@ module Migration
 
     def whole_lines!(entry)
       raise Unsupported.new( "#{entry} does not occupy whole lines of its own" ) unless Removal.whole_lines?( @doc, entry )
+    end
+
+    def scalar_value(entry, value)
+      edit = token_edit( entry.value_node, @emitter.scalar( value, flow: Removal.in_flow?( @doc, entry ) ), pad: entry.null? )
+      return result( [edit], [Effect::Set.new( entry.path, value )], entry.path )
+    end
+
+    # A `:symbol` written inside a flow collection, which libyaml rejects
+    def flow_symbol?(entry, token)
+      return token.is_a?( Symbol ) && Removal.in_flow?( @doc, entry )
     end
 
     def flow_in_place?(entry, value)

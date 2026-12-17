@@ -24,14 +24,16 @@ module Migration
   class Removal
     attr_reader :path, :first_line, :last_line
 
-    def initialize(doc, path)
+    # `keep` is a path whose sections must stay, even emptied: a move's destination
+    def initialize(doc, path, keep: nil)
       @doc = doc
+      @keep = keep
       @path = cascade( path )
       entry = @doc.entry( @path )
       raise Unsupported.new( "#{entry} does not occupy whole lines of its own" ) unless Removal.whole_lines?( doc, entry )
 
-      first = @doc.comments.leading_lines( entry.first_line, entry.indent ).first || entry.first_line
-      @first_line, @last_line = span( first, entry.last_line )
+      @first_line, @last_line = span( leading_line( entry ), entry.last_line )
+      Removal.bare_ending!( doc, @first_line - 1 ) if @last_line == doc.lines.length - 1
     end
 
     def edit
@@ -66,6 +68,15 @@ module Migration
     end
     private_class_method :trailing_text
 
+    # A block scalar ending a file with no final newline loads without a trailing newline.
+    # A line added after it, or the lines after it removed, would change its value.
+    def self.bare_ending!(doc, line)
+      return if doc.source.final_newline || line.negative?
+      return unless doc.index.entries.each_value.any? { |entry| entry.block_scalar? && entry.last_line == line }
+
+      raise Unsupported.new( 'the block scalar ending the file has no final newline, which an edit after it would add or remove' )
+    end
+
     def self.in_flow?(doc, entry)
       parent = doc.entry( entry.parent_path )
       return !parent.nil? && parent.flow?
@@ -75,8 +86,17 @@ module Migration
 
     def cascade(path)
       @path_requested_length = path.length
-      path = path[0...-1] while path.length > 1 && sole_child?( path )
+      path = path[0...-1] while path.length > 1 && sole_child?( path ) && !kept?( path[0...-1] )
       return path
+    end
+
+    # The first comment line directly above `entry` that goes with it, or its own first line
+    def leading_line(entry)
+      return @doc.comments.leading_lines( entry.first_line, entry.indent ).first || entry.first_line
+    end
+
+    def kept?(section)
+      return !@keep.nil? && @keep[0...section.length] == section
     end
 
     # A mapping that also merges keys in with `<<:` is not emptied by losing its one entry
@@ -92,9 +112,13 @@ module Migration
       return [first, @doc.lines.length - 1]
     end
 
-    # True when nothing but blank lines follows `last`
+    # True when nothing but blank lines follows `last`, or nothing but a document end
+    # marker would be left, which does not load alone
     def tail?(last)
-      return ((last + 1)...@doc.lines.length).all? { |line| blank?( line ) }
+      following = ((last + 1)...@doc.lines.length)
+      return true if following.all? { |line| blank?( line ) }
+
+      return following.all? { |line| blank?( line ) || @doc.lines[line].rstrip == '...' } && @doc.children( [] ).length == 1
     end
 
     def blank?(line)

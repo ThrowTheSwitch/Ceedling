@@ -59,7 +59,6 @@ describe Migration::Placement do
   end
 
   it 'removes an explicit null from a section given children' do
-    pending( 'framework bug: removing `~` leaves the space before it, so `:a: ~` becomes `:a: ` with trailing whitespace' )
     expect( placed( ":a: ~\n:b: 2\n", [:a] ) ).to eq( ":a:\n  :new: 1\n:b: 2\n" )
   end
 

@@ -130,8 +130,6 @@ describe 'Migration editing of fuzzed configuration' do
 
   let(:random) { Random.new( seed ) }
 
-  # Editing a file without a final newline is a known gap (pending in change_set_spec), so the edit
-  # example passes `final_newline: true`
   def bytes_for(lines, final_newline: random.rand < 0.9)
     eol = ["\n", "\r\n"].sample( random: random )
     text = lines.join( eol ) + (final_newline ? eol : '')
@@ -161,83 +159,21 @@ describe 'Migration editing of fuzzed configuration' do
     return [description, call]
   end
 
-  def in_flow?(doc, entry)
-    parent = doc.index.entries[entry.parent_path]
-    return !parent.nil? && parent.flow?
-  end
-
-  # The ancestors of `path` that removing it leaves empty, and so removes too
-  def emptied_ancestors(doc, path)
-    emptied = []
-    parent = path[0...-1]
-    while !parent.empty? && doc.children( parent ).length == 1
-      emptied << parent
-      parent = parent[0...-1]
-    end
-    return emptied
-  end
-
-  # True when removing `path` would leave the document with no entries
-  def empties_document?(doc, path)
-    top = emptied_ancestors( doc, path ).last || path
-    return top.length == 1 && doc.children( [] ).length == 1
-  end
-
-  def null_item?(doc, path)
-    entry = doc.index.entries[path]
-    return !entry.nil? && entry.sequence_item? && entry.null?
-  end
-
-  # True when a move to `target` lands in a flow collection
-  def flow_target?(doc, target)
-    parent = doc.index.entries[target[0...-1]]
-    return !parent.nil? && parent.flow?
-  end
-
-  # True when `entry` holds an anchor or an alias, which a move can put out of order
-  def alias_moved?(doc, entry)
-    return doc.lines[(entry.first_line)..(entry.last_line)].any? { |line| line.match?( /[&*]anchor/ ) }
-  end
-
-  # True when `path`, or a mapping above it, is anchored text an alias refers to
-  def aliased?(doc, path)
-    return (1..path.length).any? do |length|
-      entry = doc.index.entries[path[0...length]]
-      !entry.nil? && doc.index.protected?( entry.first_line, entry.last_line )
-    end
-  end
-
   def operation_call(doc, operations, entry, serial)
     path = entry.path
     value = fuzz_value
-    # A Symbol or null written into a flow collection is a known gap (pending in operations_spec)
-    flow = in_flow?( doc, entry )
-    value = 'value' if flow && (value.nil? || value.is_a?( Symbol ))
-    key = flow ? "r#{serial}" : :"r#{serial}"
+    key = random.rand < 0.5 ? "r#{serial}" : :"r#{serial}"
     case random.rand( 6 )
     when 0 then ["rename_key #{path} #{key.inspect}", -> { operations.rename_key( path, key ) }]
     when 1 then ["replace_value #{path} #{value.inspect}", -> { operations.replace_value( path, value ) }]
     when 2
-      # Removing every entry from a file that ends with `...` is a known gap (pending in removal_spec)
-      return [nil, nil] if empties_document?( doc, path )
-
       ["remove #{path}", -> { operations.remove( path ) }]
     when 3
       parent = [[], entry.parent_path, path, [:"new#{serial}"]].sample( random: random )
-      # Adding to the end of aliased text, or under a null sequence item, are known gaps (pending in
-      # operations_spec and effects_spec)
-      return [nil, nil] if aliased?( doc, parent ) || null_item?( doc, parent )
-
       ["insert #{parent} :i#{serial} #{value.inspect}", -> { operations.insert( parent, :"i#{serial}", value ) }]
     when 4
       sections = doc.children( [] ).map { |section| [section.key] }
       target = ([[]] + sections).sample( random: random ) + [:"m#{serial}"]
-      # Moving an entry into itself, into a parent its removal empties, into aliased text, into a flow
-      # mapping, or an alias above its anchor are known gaps (pending in operations_spec)
-      return [nil, nil] if target[0...path.length] == path
-      return [nil, nil] if emptied_ancestors( doc, path ).include?( target[0...-1] )
-      return [nil, nil] if aliased?( doc, target[0...-1] ) || flow_target?( doc, target ) || alias_moved?( doc, entry )
-
       ["move #{path} #{target}", -> { operations.move( path, target ) }]
     else
       key = entry.sequence_item? ? entry.key : :"w#{serial}"
@@ -298,7 +234,7 @@ describe 'Migration editing of fuzzed configuration' do
 
   it 'edits only as declared, refusing what it cannot do safely and losing no comment silently' do
     iterations.times do |iteration|
-      bytes = bytes_for( FuzzYaml.new( random ).lines, final_newline: true )
+      bytes = bytes_for( FuzzYaml.new( random ).lines )
       log = []
       begin
         @current = nil

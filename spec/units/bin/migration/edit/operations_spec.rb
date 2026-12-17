@@ -59,7 +59,6 @@ describe Migration::Operations do
 
   describe '#rename_key inside a flow mapping' do
     it 'renames a key to a Symbol' do
-      pending( 'framework bug: a Symbol key written into a flow mapping as plain :name does not parse' )
       expect( loaded( operate( ":a: {k: x, n: 1}\n" ) { |ops| ops.rename_key( [:a, 'n'], :r ) } ) ).to eq( { a: { 'k' => 'x', r: 1 } } )
     end
   end
@@ -102,12 +101,10 @@ describe Migration::Operations do
     end
 
     it 'replaces a scalar inside a flow sequence with a Symbol' do
-      pending( 'framework bug: a Symbol written into flow context as plain :name does not parse' )
       expect( operate( ":a: [x, y]\n" ) { |ops| ops.replace_value( [:a, 0], :all ) } ).to include( 'all' )
     end
 
     it 'replaces a scalar inside a flow sequence with null' do
-      pending( 'framework bug: a null written into flow context leaves an empty item, which does not parse' )
       expect( loaded( operate( ":a: [x, y]\n" ) { |ops| ops.replace_value( [:a, 0], nil ) } ) ).to eq( { a: [nil, 'y'] } )
     end
   end
@@ -135,7 +132,6 @@ describe Migration::Operations do
     end
 
     it 'removes the only entry of a file ending with a document end marker' do
-      pending( 'framework bug: a lone `...` left behind does not parse' )
       expect { operate( ":a: 1\n...\n" ) { |ops| ops.remove( [:a] ) } }.not_to raise_error
     end
   end
@@ -162,16 +158,29 @@ describe Migration::Operations do
     end
 
     it 'refuses to add to the end of anchored text an alias refers to' do
-      pending( 'framework bug: an insertion just after an aliased mapping lands inside it, changing every alias' )
       aliased = described_class.new( migration_document( ":a: &x\n  :b: 1\n:c: *x\n" ) )
       expect { aliased.insert( [:a], :d, 2 ) }.to raise_error( Migration::Unsupported )
     end
 
-    it 'adds after a block scalar ending a file with no final newline' do
-      pending( 'framework bug: a line added after a block scalar on the last line gives it a newline it lacked' )
+    it 'refuses to add after a block scalar ending a file with no final newline, which would change its value' do
       source = Migration::SourceText.read( ":d:\n  :n: |\n    t" )
       bare = Migration::ConfigDocument.build( source: source, filename: 'project.yml', loader: migration_loader )
-      expect( loaded( applied( bare, described_class.new( bare ).insert( [:d], :m, 'v' ) ) ) ).to eq( { d: { n: 't', m: 'v' } } )
+      expect { described_class.new( bare ).insert( [:d], :m, 'v' ) }.to raise_error( Migration::Unsupported, /no final newline/ )
+      expect { described_class.new( bare ).remove( [:d, :n] ) }.not_to raise_error
+    end
+
+    it 'refuses to move a block scalar to or from the end of a file with no final newline' do
+      source = Migration::SourceText.read( ":a:\n  :x: 1\n:d:\n  :n: |\n    t" )
+      bare = Migration::ConfigDocument.build( source: source, filename: 'project.yml', loader: migration_loader )
+      expect { described_class.new( bare ).move( [:d, :n], [:a, :n] ) }.to raise_error( Migration::Unsupported, /no final newline/ )
+      ended = Migration::ConfigDocument.build( source: Migration::SourceText.read( ":a:\n  :x: 1\n:d:\n  :n: |\n    t\n" ), filename: 'p.yml', loader: migration_loader )
+      expect( loaded( applied( ended, described_class.new( ended ).move( [:d, :n], [:a, :n] ) ) ) ).to eq( { a: { x: 1, n: "t\n" } } )
+    end
+
+    it 'refuses to remove what follows a block scalar ending a file with no final newline' do
+      source = Migration::SourceText.read( ":d:\n  :n: |\n    t\n:e: 1" )
+      bare = Migration::ConfigDocument.build( source: source, filename: 'project.yml', loader: migration_loader )
+      expect { described_class.new( bare ).remove( [:e] ) }.to raise_error( Migration::Unsupported, /no final newline/ )
     end
   end
 
@@ -184,23 +193,19 @@ describe Migration::Operations do
     end
 
     it 'refuses to move an entry into itself' do
-      pending( 'framework bug: Operations#move does not refuse a destination inside the moved entry, and verification then fails' )
       expect { operations.move( [:project], [:project, :inner] ) }.to raise_error( Migration::Unsupported )
     end
 
     it 'moves the only entry of a section within that section' do
-      pending( 'framework bug: removing the only entry also removes its section, which was the destination' )
       expect( loaded( operate( ":a:\n  :b: x  # c\n" ) { |ops| ops.move( [:a, :b], [:a, :m] ) } ) ).to eq( { a: { m: 'x' } } )
     end
 
     it 'refuses to move into a flow mapping' do
-      pending( 'framework bug: Mover writes block lines after a flow mapping, which does not parse' )
       flow = described_class.new( migration_document( ":a: {k: 1}\n:b:\n  :c: 2\n" ) )
       expect { flow.move( [:b], [:a, :m] ) }.to raise_error( Migration::Unsupported )
     end
 
     it 'refuses to move an alias above its anchor' do
-      pending( 'framework bug: Mover puts an alias before the anchor it refers to, which does not load' )
       anchored = described_class.new( migration_document( ":a:\n  :x: 1\n:b: &n\n  :y: 2\n:c: *n\n" ) )
       expect { anchored.move( [:c], [:a, :c] ) }.to raise_error( Migration::Unsupported )
     end

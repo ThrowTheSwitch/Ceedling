@@ -26,12 +26,15 @@ module Migration
 
     def move(path, to_path)
       entry = movable!( path, to_path )
-      removal = Removal.new( @doc, path )
+      removal = Removal.new( @doc, path, keep: to_path[0...-1] )
       first = moved_first_line( entry )
-      effects = [Effect::Delete.new( removal.path ), Effect::Set.new( to_path, @doc.value( path ) )]
       edits = [removal.edit] + insertion( entry, first, to_path )
       dropped = removal.comments.reject { |line, _text| line.between?( first, entry.last_line ) }
-      return result( edits, effects, to_path, dropped: dropped )
+      return result( edits, effects( removal, path, to_path ), to_path, dropped: dropped )
+    end
+
+    def effects(removal, path, to_path)
+      return [Effect::Delete.new( removal.path ), Effect::Set.new( to_path, @doc.value( path ) )]
     end
 
     private
@@ -40,13 +43,31 @@ module Migration
       entry = entry!( path )
       raise Unsupported.new( "#{KeyPath.render( to_path )} already exists" ) if @doc.present?( to_path )
       raise Unsupported.new( "#{entry} cannot be moved line by line" ) if entry.sequence_item? || !Removal.whole_lines?( @doc, entry )
+      raise Unsupported.new( "#{entry} cannot be moved inside itself" ) if to_path[0...path.length] == path
+
+      return unaliased!( entry )
+    end
+
+    # An alias moved above its anchor, or an anchor moved below an alias, no longer loads
+    def unaliased!(entry)
+      raise Unsupported.new( "#{entry} holds an anchor or alias that moving could separate" ) if @doc.index.aliasing?( entry.first_line, entry.last_line )
 
       return entry
     end
 
     def insertion(entry, first, to_path)
       lines = renamed_key_lines( entry, first, to_path.last )
-      return Placement.new( @doc, to_path[0...-1] ).edits( @emitter ) { |indent| Reindent.shift( lines, indent - entry.indent ) }
+      placement = destination( entry, to_path )
+      return placement.edits( @emitter ) { |indent| Reindent.shift( lines, indent - entry.indent ) }
+    end
+
+    def destination(entry, to_path)
+      placement = Placement.new( @doc, to_path[0...-1] )
+      raise Unsupported.new( "#{placement.anchor} is a flow collection that lines cannot be moved into" ) if placement.anchor&.flow?
+
+      # A block scalar ending the moved lines changes value moving to or from the file's end
+      Removal.bare_ending!( @doc, entry.last_line ) if [entry.last_line + 1, placement.line].include?( @doc.lines.length )
+      return placement
     end
 
     # Comments directly above a moved entry travel with it

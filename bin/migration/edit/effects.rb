@@ -44,7 +44,7 @@ module Migration
     # The Hash or Array at `path`, creating missing Hashes along the way when asked to
     def self.container(data, path, create:)
       return path.reduce( data ) do |node, part|
-        node[part] = {} if create && node.is_a?( Hash ) && !node[part].is_a?( Hash ) && !node[part].is_a?( Array )
+        node[part] = {} if create && !node[part].is_a?( Hash ) && !node[part].is_a?( Array )
         node[part]
       end
     end

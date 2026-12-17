@@ -86,7 +86,7 @@ module Migration
 
     def scalar(value, flow: false)
       case value
-      when nil         then ''
+      when nil         then flow ? '~' : ''
       when true, false then @style.boolean( value )
       when Symbol      then ":#{value}"
       when String      then string( value, flow )

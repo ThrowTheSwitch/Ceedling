@@ -57,10 +57,16 @@ module Migration
       @scalar_spans = []
       @anchored = {}
       @aliased = Set.new
+      @alias_lines = []
+      index( stream )
+    end
+
+    def index(stream)
       index_root( DocumentRoot.of( stream ) )
       @children.default_proc = nil
       freeze
     end
+    private :index
 
     def entry(path)
       return @entries[path]
@@ -77,6 +83,13 @@ module Migration
 
     def protected?(first_line, last_line)
       return protected_spans.any? { |first, last| first <= last_line && last >= first_line }
+    end
+
+    # True when lines first..last hold an alias, or an anchor an alias refers to
+    def aliasing?(first_line, last_line)
+      return true if @alias_lines.any? { |line| line.between?( first_line, last_line ) }
+
+      return protected_spans.any? { |first, _last| first.between?( first_line, last_line ) }
     end
 
     private
@@ -143,7 +156,10 @@ module Migration
     # Anchors, aliases, and scalar positions. An Alias also answers #anchor, naming what
     # it refers to, so it must be told apart from the anchored node itself.
     def record_node(node)
-      return @aliased << node.anchor if node.is_a?( Psych::Nodes::Alias )
+      if node.is_a?( Psych::Nodes::Alias )
+        @alias_lines << node.start_line
+        return @aliased << node.anchor
+      end
 
       @anchored[node.anchor] = [node.start_line, content_end( node ).first] if node.respond_to?( :anchor ) && node.anchor
       record_scalar( node ) if node.is_a?( Psych::Nodes::Scalar )

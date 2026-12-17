@@ -23,7 +23,6 @@ describe Migration::Effect do
   end
 
   it 'replaces a null sequence item in the way of a nested Set' do
-    pending( 'framework bug: Effect.container creates missing Hashes only under Hashes, so this raises NoMethodError' )
     result = described_class.apply( { a: ['x', nil] }, [described_class::Set.new( [:a, 1, :k], 1 )] )
     expect( result ).to eq( { a: ['x', { k: 1 }] } )
   end
