@@ -45,6 +45,11 @@ describe Migration::BlockEmitter do
     expect( plain.scalar( "'x' \\y: z" ) ).to eq( %q('''x'' \y: z') )
   end
 
+  it 'quotes text with leading or trailing spaces, which plain YAML would drop' do
+    expect( plain.scalar( ' x' ) ).to eq( "' x'" )
+    expect( plain.scalar( 'x ' ) ).to eq( "'x '" )
+  end
+
   it 'double-quotes control characters' do
     expect( plain.scalar( "tab\there" ) ).to eq( '"tab\\there"' )
     expect( plain.scalar( "a\\\"\nb\r" ) ).to eq( '"a\\\\\\"\\nb\\r"' )

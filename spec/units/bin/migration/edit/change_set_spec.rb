@@ -75,6 +75,18 @@ describe Migration::ChangeSet do
     expect( set.changes.length ).to eq( 3 )
   end
 
+  it 'refuses a change that encloses an accepted one' do
+    set = described_class.new
+    set.add( change( lines_edit( 2, 2, [] ) ) )
+    expect( set.add( change( lines_edit( 1, 3, [] ) ) ) ).to be( false )
+  end
+
+  it 'does not count a text edit ending at the start of a line as touching that line' do
+    set = described_class.new( protected_spans: [[1, 2]] )
+    to_next_line = Migration::TextEdit.new( first_line: 0, first_column: 2, last_line: 1, last_column: 0, text: '' )
+    expect( set.add( change( to_next_line ) ) ).to be( true )
+  end
+
   it 'refuses a change whose own edits overlap' do
     expect( described_class.new.add( change( lines_edit( 0, 1, [] ), lines_edit( 1, 1, [] ) ) ) ).to be( false )
   end

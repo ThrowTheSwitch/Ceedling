@@ -68,6 +68,11 @@ describe Migration::Operations do
       expect( operate( yaml ) { |ops| ops.replace_value( [:project, :build_root], '123' ) } ).to include( "  :build_root: '123'  # t\n" )
     end
 
+    it 'replaces an explicit null without doubling the space before it' do
+      expect( operate( ":a: ~\n:b: 1\n" ) { |ops| ops.replace_value( [:a], 'v' ) } ).to eq( ":a: v\n:b: 1\n" )
+      expect( operate( ":a: null  # c\n" ) { |ops| ops.replace_value( [:a], 'v' ) } ).to eq( ":a: v  # c\n" )
+    end
+
     it 'fills a value written as nothing' do
       expect( operate( ":a:\n:b: 1\n" ) { |ops| ops.replace_value( [:a], 'v' ) } ).to eq( ":a: v\n:b: 1\n" )
     end
@@ -157,6 +162,10 @@ describe Migration::Operations do
       expect( operate( ":a: {x: 1}\n" ) { |ops| ops.insert( [:a], 'y', 2 ) } ).to eq( ":a: {x: 1, y: 2}\n" )
     end
 
+    it 'adds to a section that holds anchored text without being inside it' do
+      expect( loaded( operate( ":a:\n  :x: &n 1\n:b: *n\n" ) { |ops| ops.insert( [:a], :y, 2 ) } ) ).to eq( { a: { x: 1, y: 2 }, b: 1 } )
+    end
+
     it 'refuses to add to the end of anchored text an alias refers to' do
       aliased = described_class.new( migration_document( ":a: &x\n  :b: 1\n:c: *x\n" ) )
       expect { aliased.insert( [:a], :d, 2 ) }.to raise_error( Migration::Unsupported )
@@ -185,6 +194,11 @@ describe Migration::Operations do
   end
 
   describe '#move' do
+    it 'takes every comment line directly above the entry with it' do
+      text = operate( ":a:\n  # one\n  # two\n  :b: 1\n  :c: 2\n" ) { |ops| ops.move( [:a, :b], [:d, :b] ) }
+      expect( text ).to eq( ":a:\n  :c: 2\n\n:d:\n  # one\n  # two\n  :b: 1\n" )
+    end
+
     it 'moves the entry and its comments to a new section' do
       result = operations.move( [:project, :build_root], [:paths, :build_root] )
       expect( applied( doc, result ) ).to eq( ":project:\n  :x: 1\n\n:only:\n  :one: 1\n\n:paths:\n  # about root\n  :build_root: build  # t\n" )
