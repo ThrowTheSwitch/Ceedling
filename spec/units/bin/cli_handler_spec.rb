@@ -293,6 +293,48 @@ describe CliHandler do
     end
   end
 
+  # `--skip-tool-checks` is hidden and reaches lib setup only through the application
+  # configuration, so its one branch in `check` is covered here
+  describe '#check' do
+    before(:each) do
+      @app_cfg = CeedlingAppConfig.new
+      allow(@path_validator).to receive(:standardize_paths) { |*paths| paths }
+      allow(@helper).to receive(:process_mixin_filepaths) { |mixins| mixins }
+      allow(@composinator).to receive(:loadinate).and_return( ['project.yml', {:project => {}}] )
+    end
+
+    def check(**options)
+      @cli_handler.check( {}, @app_cfg, {:project => nil, :mixin => []}.merge( options ) )
+    end
+
+    it 'has setup look for tools\' executables by default' do
+      check()
+
+      expect(@app_cfg[:skip_tool_checks]).to be( false )
+      expect(@loginator).to_not have_received(:log).with( /not checked/, any_args )
+    end
+
+    it 'has setup skip looking for tools\' executables under --skip-tool-checks, and says so last' do
+      expect(@helper).to receive(:load_ceedling).ordered do
+        expect(@app_cfg[:skip_tool_checks]).to be( true )
+      end
+      expect(@loginator).to receive(:console).with( /Project configuration processed/, LogLabels::TITLE ).ordered
+      expect(@loginator).to receive(:log).with(
+        "Tool executables were not checked (--skip-tool-checks).\n", Verbosity::NORMAL, LogLabels::NOTICE
+      ).ordered
+
+      check( skip_tool_checks: true )
+    end
+
+    # A failed check still never looked for an executable, so that cannot be the cause
+    it 'says executables were not checked when the check fails' do
+      allow(@helper).to receive(:load_ceedling).and_raise( CeedlingException.new( 'failed validation' ) )
+      expect(@loginator).to receive(:log).with( /Tool executables were not checked/, Verbosity::NORMAL, LogLabels::NOTICE )
+
+      expect { check( skip_tool_checks: true ) }.to raise_error( CeedlingException, 'failed validation' )
+    end
+  end
+
   # GH #1365: every command but `version` runs in the installation it selects. An exec
   # never returns, so a raise stands in for it: nothing after the hand-off may run.
   describe 'hand-off' do

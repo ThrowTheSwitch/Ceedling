@@ -99,6 +99,30 @@ ceedling_system_tests do
       end
     end
 
+    # A configuration can be checked on a machine without its toolchain, e.g. a build
+    # server's cross-compiler. Only the search for each executable is skipped.
+    it "checks a configuration whose tool executable is absent only under hidden --skip-tool-checks" do
+      @c.with_context do
+        Dir.chdir @proj_name do
+          @c.merge_project_yml_for_test({ :tools => { :test_compiler => { :executable => 'no-such-cross-gcc' } } })
+
+          output = @c.ceedling_appcmd_exec("check")
+          expect(@c.last_exit_status).to eq(1)
+          expect(output).to match(/`no-such-cross-gcc` does not exist/)
+
+          output = @c.ceedling_appcmd_exec("check --skip-tool-checks")
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to match(/Project configuration processed/i)
+          expect(output).to match(/Tool executables were not checked \(--skip-tool-checks\)/)
+          expect(output).to_not match(/does not exist/)
+
+          help = @c.ceedling_appcmd_exec("help check")
+          expect(@c.last_exit_status).to eq(0)
+          expect(help).to_not match(/skip-tool-checks/)
+        end
+      end
+    end
+
     it "writes to the explicit --logfile path" do
       @c.with_context do
         Dir.chdir @proj_name do

@@ -351,6 +351,7 @@ class CliHandler
     app_cfg.set_project_config( config )
     app_cfg.set_logging_path( @helper.process_logging_path( config ) )
     app_cfg.set_log_filepath( '' )
+    app_cfg.set_skip_tool_checks( options[:skip_tool_checks] == true )
 
     begin
       @helper.load_ceedling(
@@ -360,6 +361,8 @@ class CliHandler
       )
     ensure
       @loginator.console( "\nProject configuration processed.\n\n", LogLabels::TITLE )
+      # Says what a clean check did not prove, and that executables played no part in a failure
+      @loginator.log( "Tool executables were not checked (--skip-tool-checks).\n", Verbosity::NORMAL, LogLabels::NOTICE ) if app_cfg[:skip_tool_checks]
     end
   end
 
