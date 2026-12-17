@@ -29,6 +29,10 @@ describe Migration::ConfigDocument do
 
   it 'answers whether a path has text of its own' do
     expect( doc.present?( [:project, :list, 0] ) ).to be( true )
+    expect( doc.present?( [:project, :list, 1] ) ).to be( false )
+    expect( doc.value( [:project, :list, 1], :none ) ).to eq( :none )
+    expect( doc.value( [:project, :list, -1], :none ) ).to eq( :none )
+    expect( doc.indirect?( [:project, :list, 1] ) ).to be( false )
     expect( doc.present?( [:project, :missing] ) ).to be( false )
     expect( doc.children( [:project] ).map( &:key ) ).to eq( [:list, :none] )
   end

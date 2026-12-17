@@ -62,6 +62,22 @@ describe Migration::NodeIndex do
     expect( idx.protected?( 2, 3 ) ).to be( false )
   end
 
+  it 'protects lines that only touch an anchored span at either end' do
+    idx = index( ":x: 0\n:base: &b\n  :k: 1\n:use: *b\n" )
+    expect( idx.protected_spans ).to eq( [[1, 2]] )
+    expect( idx.protected?( 0, 1 ) ).to be( true )
+    expect( idx.protected?( 2, 3 ) ).to be( true )
+    expect( idx.protected?( 0, 0 ) ).to be( false )
+  end
+
+  it 'says which lines hold an alias, or an anchor an alias uses' do
+    idx = index( ":a: 1\n:base: &b\n  :k: 1\n:other: &o 2\n:use: *b\n" )
+    expect( idx.aliasing?( 4, 4 ) ).to be( true )
+    expect( idx.aliasing?( 1, 2 ) ).to be( true )
+    expect( idx.aliasing?( 0, 0 ) ).to be( false )
+    expect( idx.aliasing?( 3, 3 ) ).to be( false )
+  end
+
   it 'keeps an anchor span when the alias comes later' do
     idx = index( ":a: &x [1, 2]\n:b: *x\n:c: *x\n" )
     expect( idx.protected_spans ).to eq( [[0, 0]] )
