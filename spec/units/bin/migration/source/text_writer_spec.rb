@@ -7,7 +7,8 @@
 
 
 require 'spec_helper'
-require 'tmpdir'
+require 'in_memory_file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 require 'migration/source/source_text'
 require 'migration/source/text_writer'
 
@@ -60,48 +61,101 @@ describe Migration::TextWriter do
   end
 
   describe '.write' do
-    it 'writes the bytes and leaves no temporary file behind' do
-      Dir.mktmpdir do |dir|
-        path = File.join( dir, 'out.yml' )
-        described_class.write( path, "é\n".b )
-        expect( File.binread( path ) ).to eq( "é\n".b )
-        expect( Dir.children( dir ) ).to eq( ['out.yml'] )
+    let( :path ) { File.expand_path( '/w/out.yml' ) }
+    let( :files ) { InMemoryFileWrapper.new( directories: ['/w'] ) }
+
+    it 'writes a temporary file beside the destination, flushed to disk, then renames it over the destination' do
+      file_wrapper = instance_double( 'FileWrapper' )
+      io = double( 'file' )
+      temp = nil
+      expect( file_wrapper ).to receive( :open ).ordered do |filepath, flags, &block|
+        temp = filepath
+        expect( flags ).to eq( 'wb' )
+        block.call( io )
       end
+      expect( io ).to receive( :write ).with( 'x'.b ).ordered
+      expect( io ).to receive( :flush ).ordered
+      expect( io ).to receive( :fsync ).ordered
+      expect( file_wrapper ).to( receive( :rename ).ordered { |from, to| expect( [from, to] ).to eq( [temp, path] ) } )
+      expect( file_wrapper ).to( receive( :rm_f ).ordered { |filepath| expect( filepath ).to eq( temp ) } )
+
+      described_class.write( path, 'x'.b, file_wrapper )
+      expect( File.dirname( temp ) ).to eq( File.dirname( path ) )
+      expect( File.basename( temp ) ).to match( /\A\.out\.yml\.\d+\.\d+\.tmp\z/ )
+    end
+
+    it 'writes the bytes and leaves no temporary file behind' do
+      described_class.write( path, "é\n".b, files )
+      expect( files[path] ).to eq( "é\n".b )
+      expect( files.paths ).to eq( [path] )
     end
 
     it 'replaces an existing file' do
-      Dir.mktmpdir do |dir|
-        path = File.join( dir, 'out.yml' )
-        File.write( path, 'old' )
-        described_class.write( path, 'new'.b )
-        expect( File.binread( path ) ).to eq( 'new' )
-      end
+      files.add( path, 'old' )
+      described_class.write( path, 'new'.b, files )
+      expect( files[path] ).to eq( 'new' )
     end
 
     it 'leaves no temporary file behind when the write fails' do
-      Dir.mktmpdir do |dir|
-        path = File.join( dir, 'out.yml' )
-        allow( File ).to receive( :rename ).and_raise( Errno::EACCES )
-        expect { described_class.write( path, 'x'.b ) }.to raise_error( Errno::EACCES )
-        expect( Dir.children( dir ) ).to eq( [] )
-      end
+      allow( files ).to receive( :rename ).and_raise( Errno::EACCES )
+      expect { described_class.write( path, 'x'.b, files ) }.to raise_error( Errno::EACCES )
+      expect( files.paths ).to eq( [] )
     end
 
-    it 'removes the destination and retries when a rename over it is refused' do
-      Dir.mktmpdir do |dir|
-        path = File.join( dir, 'out.yml' )
-        File.write( path, 'old' )
-        calls = 0
-        allow( File ).to receive( :rename ).and_wrap_original do |original, *args|
-          calls += 1
-          raise Errno::EACCES if calls == 1
+    it 'moves a refused destination aside, renames again, then removes it' do
+      file_wrapper = instance_double( 'FileWrapper', open: nil )
+      temp = nil
+      expect( file_wrapper ).to receive( :open ) { |filepath, _flags| temp = filepath }
+      expect( file_wrapper ).to receive( :rename ).ordered.and_raise( Errno::EACCES )
+      expect( file_wrapper ).to receive( :exist? ).with( path ).ordered.and_return( true )
+      expect( file_wrapper ).to receive( :directory? ).with( path ).ordered.and_return( false )
+      expect( file_wrapper ).to( receive( :rename ).ordered { |from, to| expect( [from, to] ).to eq( [path, "#{temp}.old"] ) } )
+      expect( file_wrapper ).to( receive( :rename ).ordered { |from, to| expect( [from, to] ).to eq( [temp, path] ) } )
+      expect( file_wrapper ).to( receive( :rm_f ).ordered { |filepath| expect( filepath ).to eq( "#{temp}.old" ) } )
+      expect( file_wrapper ).to( receive( :rm_f ).ordered { |filepath| expect( filepath ).to eq( temp ) } )
 
-          original.call( *args )
-        end
-        described_class.write( path, 'new'.b )
-        expect( File.binread( path ) ).to eq( 'new' )
-        expect( Dir.children( dir ) ).to eq( ['out.yml'] )
+      described_class.write( path, 'x'.b, file_wrapper )
+    end
+
+    it 'replaces a destination whose first rename is refused, leaving nothing else behind' do
+      files.add( path, 'old' )
+      calls = 0
+      allow( files ).to receive( :rename ).and_wrap_original do |original, *args|
+        calls += 1
+        raise Errno::EACCES if calls == 1
+
+        original.call( *args )
       end
+      described_class.write( path, 'new'.b, files )
+      expect( files[path] ).to eq( 'new' )
+      expect( files.paths ).to eq( [path] )
+    end
+
+    it 'puts the destination back when the rename after moving it aside is refused too' do
+      files.add( path, 'old' )
+      allow( files ).to receive( :rename ).and_wrap_original do |original, from, to|
+        raise Errno::EACCES if to == path && from.end_with?( '.tmp' )
+
+        original.call( from, to )
+      end
+      expect { described_class.write( path, 'new'.b, files ) }.to raise_error( Errno::EACCES )
+      expect( files[path] ).to eq( 'old' )
+      expect( files.paths ).to eq( [path] )
+    end
+
+    it 'leaves the destination in place when it cannot be moved aside' do
+      files.add( path, 'old' )
+      allow( files ).to receive( :rename ).and_raise( Errno::EACCES )
+      expect { described_class.write( path, 'new'.b, files ) }.to raise_error( Errno::EACCES )
+      expect( files[path] ).to eq( 'old' )
+      expect( files.paths ).to eq( [path] )
+    end
+
+    it 'fails, leaving it and no temporary file, when a directory is in the way' do
+      files.mkdir( path )
+      expect { described_class.write( path, 'x'.b, files ) }.to raise_error( SystemCallError )
+      expect( files.directory?( path ) ).to be( true )
+      expect( files.paths ).to eq( [] )
     end
   end
 end

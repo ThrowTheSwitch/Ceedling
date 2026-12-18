@@ -32,12 +32,13 @@ module Migration
     EXIT_ERROR = 1
     EXIT_ABORTED = 2
 
-    # `session` and `checker` replace the console interview and the child-process check,
-    # for tests
-    def initialize(app:, loginator:, yaml_wrapper:, session: nil, checker: nil, input: $stdin, output: $stdout)
+    # Every file is read and written through `file_wrapper`. `session` and `checker` replace
+    # the console interview and the child-process check, for tests.
+    def initialize(app:, loginator:, yaml_wrapper:, file_wrapper:, session: nil, checker: nil, input: $stdin, output: $stdout)
       @app = app
       @log = ReportLog.new( loginator: loginator )
       @yaml_wrapper = yaml_wrapper
+      @file_wrapper = file_wrapper
       @session = session
       @checker = checker || ConfigChecker.new( launcher: ConfigChecker.launcher( app.ceedling_root ) )
       @io = [input, output]
@@ -56,9 +57,9 @@ module Migration
     private
 
     def migrate(thor_options, report, reporter)
-      options = Options.build( thor_options, report.input )
+      options = Options.build( thor_options, report.input, @file_wrapper )
       report.dry_run = options.dry_run
-      planner = OutputPlanner.new( options: options, release_version: @app.release_version, session: session( options ) )
+      planner = planner( options )
       plan_output( planner, report, reporter )
       file_run = file_run( options, reporter )
       file_run.prepare( report )
@@ -73,21 +74,24 @@ module Migration
       planner.permit!
     end
 
+    def planner(options)
+      return OutputPlanner.new( options: options, release_version: @app.release_version, session: session( options ), file_wrapper: @file_wrapper )
+    end
+
     def file_run(options, reporter)
-      loader = FileRun.loader( @yaml_wrapper )
-      return FileRun.new( app: @app, options: options, session: session( options ), loader: loader, checker: @checker, reporter: reporter )
+      return FileRun.new( app: @app, options: options, session: session( options ), loader: FileRun.loader( @yaml_wrapper ), checker: @checker,
+                         reporter: reporter, file_wrapper: @file_wrapper )
     end
 
     # Migrate and write the mixins `report` enables, each printed as it finishes
     def follow(options, report, file_run, reporter)
-      build = lambda do |child_options|
-        [file_run( child_options, reporter ), OutputPlanner.new( options: child_options, release_version: @app.release_version, session: session( options ) )]
-      end
+      build = ->( child_options ) { [file_run( child_options, reporter ), planner( child_options )] }
       printer = lambda do |child|
         print_report( child, reporter )
         @log.line
       end
-      @children = FollowRun.new( options: options, target_version: @app.target_version, reporter: reporter, build: build, printer: printer ).call( report, file_run )
+      @children = FollowRun.new( options: options, target_version: @app.target_version, reporter: reporter, build: build, printer: printer,
+                                file_wrapper: @file_wrapper ).call( report, file_run )
     end
 
     def print_report(report, reporter)
@@ -131,7 +135,7 @@ module Migration
       print_report( report, reporter )
       combined( report ) unless @children.empty?
       path = planner&.report_path
-      ReportFile.write( path, ReportFile.render( @log.entries, verbosity: @verbosity, transcript: @session&.transcript || [] ) ) unless path.nil?
+      ReportFile.write( path, ReportFile.render( @log.entries, verbosity: @verbosity, transcript: @session&.transcript || [] ), @file_wrapper ) unless path.nil?
     rescue SystemCallError, IOError => e
       @log.line( "The report could not be written: #{e.message}", Verbosity::ERRORS )
     end

@@ -14,7 +14,7 @@ require 'ceedling/templateinator'
 #
 # Everything is strings in and strings out. Templateinator has no collaborators and
 # touches no IO. The real templates are covered byte for byte against captured ERB
-# output by templateinator_golden_spec.rb.
+# output by spec/integration/ceedling/templateinator_golden_spec.rb.
 describe Templateinator do
   before(:each) do
     @templateinator = described_class.new

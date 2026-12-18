@@ -256,7 +256,7 @@ class CliHelper
     dir = File.dirname( filepath )
 
     # Ensure logging directory path exists
-    if !File.exist?( dir )
+    if !@file_wrapper.exist?( dir )
       @file_wrapper.mkdir( dir )
     end
 

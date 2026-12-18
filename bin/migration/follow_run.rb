@@ -25,8 +25,9 @@ module Migration
 
     # `build` makes [FileRun, OutputPlanner] for a child's Options; `printer` prints a
     # finished child's events and summary
-    def initialize(options:, target_version:, reporter:, build:, printer:)
+    def initialize(options:, target_version:, reporter:, build:, printer:, file_wrapper:)
       @options = options
+      @file_wrapper = file_wrapper
       @target_version = target_version
       @reporter = reporter
       @build = build
@@ -38,7 +39,7 @@ module Migration
       parent.followed = true
       @fates = {}
       children = discover( parent )
-      Cycles.check!( parent, children )
+      Cycles.check!( parent, children, @file_wrapper )
       write_all( parent, children )
       parent.references.concat( @fates.sort.map( &:last ) )
       relink( parent, parent_run, children )
@@ -54,7 +55,7 @@ module Migration
     end
 
     def discover(parent)
-      children = FileGraph.references( parent.migrated.data, base_dir( parent ) ).filter_map { |reference| child( parent, reference ) }
+      children = FileGraph.references( parent.migrated.data, base_dir( parent ), @file_wrapper ).filter_map { |reference| child( parent, reference ) }
       return children.uniq { |child| File.expand_path( child.report.input ) }
     end
 
@@ -173,15 +174,15 @@ module Migration
   # children naming each other. Either fails the run before anything is written. Paths in
   # a child resolve from the parent's directory, where Ceedling runs.
   module Cycles
-    def self.check!(parent, children)
-      edges = graph( parent, children )
+    def self.check!(parent, children, file_wrapper)
+      edges = graph( parent, children, file_wrapper )
       edges.each_key { |node| visit( node, edges, [] ) }
     end
 
-    def self.graph(parent, children)
+    def self.graph(parent, children, file_wrapper)
       root = File.expand_path( parent.input )
       nodes = [root] + children.map { |child| path( child ) }
-      edges = children.to_h { |child| [path( child ), targets( child, File.dirname( root ) ) & nodes] }
+      edges = children.to_h { |child| [path( child ), targets( child, File.dirname( root ), file_wrapper ) & nodes] }
       return edges.merge( root => nodes.drop( 1 ) )
     end
 
@@ -189,10 +190,10 @@ module Migration
       return File.expand_path( child.report.input )
     end
 
-    def self.targets(child, base_dir)
+    def self.targets(child, base_dir, file_wrapper)
       return [] if child.report.migrated.nil?
 
-      return FileGraph.references( child.report.migrated.data, base_dir ).filter_map( &:filepath )
+      return FileGraph.references( child.report.migrated.data, base_dir, file_wrapper ).filter_map( &:filepath )
     end
 
     def self.visit(node, edges, chain)

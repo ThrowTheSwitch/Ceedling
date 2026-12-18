@@ -8,8 +8,7 @@
 
 require 'spec_helper'
 require 'migration_helper'
-require 'tmpdir'
-require 'fileutils'
+require 'in_memory_file_wrapper'
 require 'stringio'
 require 'migration/run'
 require 'migration/migrator'
@@ -17,17 +16,19 @@ require 'migration/rules/v1_0_0_project'
 require 'migration/rules/final'
 
 describe Migration::Run do
-  # Stands in for the child-process check
+  # Stands in for the child-process check, reading the file it is given as `ceedling check`
+  # would
   class FakeChecker
     attr_reader :checked
 
-    def initialize(result)
+    def initialize(result, files)
       @result = result
+      @files = files
       @checked = []
     end
 
     def check(path, ruby_replacement:)
-      @checked << [path, File.read( path ), ruby_replacement]
+      @checked << [path, @files[path], ruby_replacement]
       return @result
     end
   end
@@ -43,7 +44,7 @@ describe Migration::Run do
 
   let( :loginator ) { MigrationHelper::CapturingLoginator.new }
   let( :passed ) { Migration::CheckResult.new( status: :passed, problems: [], ruby_replacement: false ) }
-  let( :checker ) { FakeChecker.new( passed ) }
+  let( :checker ) { FakeChecker.new( passed, files ) }
   let( :session ) { Interview::Session.new( source: Interview::DefaultsSource.new, renderer: Interview::Renderer.new( output: StringIO.new ) ) }
   let( :app ) { Migration::App.new( ceedling_root: '/c', target_version: '1.2.3', release_version: '1.2.3', date: '2026-12-17' ) }
 
@@ -59,13 +60,21 @@ describe Migration::Run do
     YAML
   end
 
-  around( :each ) do |example|
-    Dir.mktmpdir do |dir|
-      @dir = dir
-      @input = File.join( dir, 'project.yml' )
-      File.write( @input, yaml )
-      example.run
-    end
+  let( :files ) { InMemoryFileWrapper.new }
+
+  before( :each ) do
+    @dir = File.expand_path( '/w' )
+    @input = File.join( @dir, 'project.yml' )
+    files.add( @input, yaml )
+  end
+
+  # A file's text as written
+  def text_of(path)
+    return files[path]&.dup&.force_encoding( Encoding::UTF_8 )
+  end
+
+  def migrated_paths
+    return files.paths.grep( /\.1\.2\.3\.yml\z/ )
   end
 
   before( :each ) do
@@ -74,7 +83,7 @@ describe Migration::Run do
   end
 
   def run(filepath: @input, with_session: session, with_checker: checker, **options)
-    runner = described_class.new( app: app, loginator: loginator, yaml_wrapper: YamlWrapper.new( { file_wrapper: nil } ),
+    runner = described_class.new( app: app, loginator: loginator, yaml_wrapper: YamlWrapper.new( { file_wrapper: nil } ), file_wrapper: files,
                                   session: with_session, checker: with_checker )
     return runner.call( { verbosity: Verbosity::NORMAL }.merge( options ), filepath )
   end
@@ -83,7 +92,7 @@ describe Migration::Run do
 
   it 'migrates, writes the output beside the input, checks it, and exits 0' do
     expect( run( yes: true ) ).to eq( 0 )
-    expect( File.read( output, encoding: 'UTF-8' ) ).to eq( <<~YAML )
+    expect( text_of( output ) ).to eq( <<~YAML )
       # Migrated by Ceedling 1.2.3 from project.yml on 2026-12-17 (ceedling migrate, beta)
       :project:
         :use_exceptions: FALSE
@@ -93,7 +102,7 @@ describe Migration::Run do
       :test_build:
         :graceful_fail: TRUE
     YAML
-    expect( File.read( @input ) ).to eq( yaml )
+    expect( text_of( @input ) ).to eq( yaml )
     expect( checker.checked.map( &:first ) ).to eq( [output] )
     text = loginator.text
     expect( text ).to include( "Migrating #{@input} ➡️ #{output}", 'Source era: Ceedling 0.31.x' )
@@ -106,17 +115,17 @@ describe Migration::Run do
 
   it 'writes nothing on a dry run, but checks a hidden copy and removes it' do
     expect( run( dry_run: true ) ).to eq( 0 )
-    expect( File.exist?( output ) ).to be( false )
+    expect( files.exist?( output ) ).to be( false )
     hidden, text, = checker.checked.first
     expect( File.basename( hidden ) ).to start_with( '.project.migrate-check-' )
     expect( text ).to include( ':test_build:' )
-    expect( Dir.children( @dir ) ).to eq( ['project.yml'] )
+    expect( files.paths ).to eq( [@input] )
     expect( loginator.text ).to include( '(dry run: nothing written)' )
   end
 
   it 'writes a report file when asked' do
     run( dry_run: true, report: '' )
-    report = File.read( "#{output}.migration.log", encoding: 'UTF-8' )
+    report = text_of( "#{output}.migration.log" )
     expect( report ).to include( 'REWRITTEN', 'Migration summary:', 'Very likely ready to use' )
     expect( report ).not_to include( '🟢' )
   end
@@ -128,57 +137,57 @@ describe Migration::Run do
 
   it 'overwrites in place only with --force, keeping a .bak' do
     expect( run( in_place: true ) ).to eq( 1 )
-    expect( File.read( @input ) ).to eq( yaml )
+    expect( text_of( @input ) ).to eq( yaml )
     expect( run( in_place: true, force: true ) ).to eq( 0 )
-    expect( File.read( "#{@input}.bak" ) ).to eq( yaml )
-    expect( File.read( @input ) ).to include( ':test_build:' )
+    expect( text_of( "#{@input}.bak" ) ).to eq( yaml )
+    expect( text_of( @input ) ).to include( ':test_build:' )
   end
 
   it 'refuses to overwrite an existing output and says why' do
-    File.write( output, 'keep' )
+    files.add( output, 'keep' )
     expect( run ).to eq( 1 )
-    expect( File.read( output ) ).to eq( 'keep' )
+    expect( text_of( output ) ).to eq( 'keep' )
     expect( loginator.text ).to include( '🔴 Not ready to use. Nothing was written.', 'use --force' )
   end
 
   it 'reports unreadable YAML with its line and writes nothing' do
-    File.write( @input, ":project:\n  :a: [1, 2\n" )
+    files.add( @input, ":project:\n  :a: [1, 2\n" )
     expect( run ).to eq( 1 )
     expect( loginator.text( Verbosity::ERRORS ) ).to match( /Line \d+\s+ERROR\s+YAML syntax error/ )
-    expect( File.exist?( output ) ).to be( false )
+    expect( files.exist?( output ) ).to be( false )
   end
 
   it 'reports YAML that parses but loads unsafely, as Ceedling would refuse it, and writes nothing' do
-    File.write( @input, ":project:\n  :a: !ruby/object:Object {}\n" )
+    files.add( @input, ":project:\n  :a: !ruby/object:Object {}\n" )
     expect( run ).to eq( 1 )
     expect( loginator.text( Verbosity::ERRORS ) ).to include( 'not permitted by safe YAML loading' )
-    expect( File.exist?( output ) ).to be( false )
+    expect( files.exist?( output ) ).to be( false )
   end
 
   it 'exits 2, writing nothing, when the user quits the interview' do
-    File.write( @input, ":project:\n  :options_paths:\n    - opts\n" )
+    files.add( @input, ":project:\n  :options_paths:\n    - opts\n" )
     quitting = Interview::Session.new( source: QuittingSource.new, renderer: Interview::Renderer.new( output: StringIO.new ) )
     expect( run( with_session: quitting ) ).to eq( 2 )
-    expect( File.exist?( output ) ).to be( false )
+    expect( files.exist?( output ) ).to be( false )
     expect( loginator.text ).to include( '🔴 Not ready to use. Nothing was written. Stopped at your request.' )
   end
 
   it 'turns check problems into warnings and action items' do
     problems = Migration::CheckResult.new( status: :problems, problems: [['ERROR', 'bad path'], ['WARNING', 'odd']], ruby_replacement: false )
-    expect( run( with_checker: FakeChecker.new( problems ) ) ).to eq( 0 )
+    expect( run( with_checker: FakeChecker.new( problems, files ) ) ).to eq( 0 )
     text = loginator.text
     expect( text ).to match( /^File\s+WARNING\s+ceedling check: bad path$/ ).and match( /^File\s+NOTICE\s+ceedling check: odd$/ )
     expect( text ).to include( 'Action required (1):', '🟠' )
   end
 
   it 'passes --ruby-replacement along when inline Ruby remains' do
-    File.write( @input, ":project:\n  :build_root: \"\#{ENV['B']}\"\n" )
+    files.add( @input, ":project:\n  :build_root: \"\#{ENV['B']}\"\n" )
     run
     expect( checker.checked.first.last ).to be( true )
   end
 
   it 'does not check a file that is not a project file' do
-    File.write( @input, ":paths:\n  :test: [t]\n" )
+    files.add( @input, ":paths:\n  :test: [t]\n" )
     expect( run ).to eq( 0 )
     expect( checker.checked ).to be_empty
   end
@@ -218,16 +227,15 @@ describe Migration::Run do
     end
 
     before( :each ) do
-      FileUtils.mkdir_p( File.join( @dir, 'more' ) )
-      File.write( File.join( @dir, 'more', 'extra.yml' ), ":project:\n  :use_test_preprocessor: FALSE\n" )
-      File.write( File.join( @dir, 'more', 'second.yml' ), ":defines:\n  :test:\n    - A\n" )
+      files.add( File.join( @dir, 'more', 'extra.yml' ), ":project:\n  :use_test_preprocessor: FALSE\n" )
+      files.add( File.join( @dir, 'more', 'second.yml' ), ":defines:\n  :test:\n    - A\n" )
     end
 
     it 'migrates each mixin beside itself and points the parent at the migrated files' do
       expect( run( yes: true, follow: true ) ).to eq( 0 )
-      expect( File.read( File.join( @dir, 'more', 'extra.1.2.3.yml' ), encoding: 'UTF-8' ) ).to include( ':use_test_preprocessor: :none' )
-      expect( File.exist?( File.join( @dir, 'more', 'second.1.2.3.yml' ) ) ).to be( true )
-      migrated = File.read( output, encoding: 'UTF-8' )
+      expect( text_of( File.join( @dir, 'more', 'extra.1.2.3.yml' ) ) ).to include( ':use_test_preprocessor: :none' )
+      expect( files.exist?( File.join( @dir, 'more', 'second.1.2.3.yml' ) ) ).to be( true )
+      migrated = text_of( output )
       expect( migrated ).to include( "- more/extra.1.2.3.yml\n    - more/second.1.2.3.yml\n    - missing\n" )
       text = loginator.text( Verbosity::NORMAL )
       expect( text ).to match( /SKIPPED +Mixin missing not migrated — no file it names could be found/ )
@@ -236,16 +244,16 @@ describe Migration::Run do
 
     it 'leaves the names alone in place, and writes nothing in a dry run' do
       expect( run( yes: true, follow: true, dry_run: true ) ).to eq( 0 )
-      expect( Dir.glob( File.join( @dir, '**', '*.1.2.3.yml' ) ) ).to be_empty
+      expect( migrated_paths ).to be_empty
       expect( run( yes: true, follow: true, in_place: true, force: true ) ).to eq( 0 )
-      expect( File.read( @input, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.yml\n" )
-      expect( File.read( File.join( @dir, 'more', 'extra.yml' ), encoding: 'UTF-8' ) ).to include( ':use_test_preprocessor: :none' )
+      expect( text_of( @input ) ).to include( "- extra\n    - more/second.yml\n" )
+      expect( text_of( File.join( @dir, 'more', 'extra.yml' ) ) ).to include( ':use_test_preprocessor: :none' )
     end
 
     it 'skips a mixin that cannot be read, and still migrates the rest' do
-      File.write( File.join( @dir, 'more', 'second.yml' ), ":defines: [\n" )
+      files.add( File.join( @dir, 'more', 'second.yml' ), ":defines: [\n" )
       expect( run( yes: true, follow: true ) ).to eq( 0 )
-      migrated = File.read( output, encoding: 'UTF-8' )
+      migrated = text_of( output )
       expect( migrated ).to include( "- more/extra.1.2.3.yml\n    - more/second.yml\n" )
       text = loginator.text( Verbosity::NORMAL )
       expect( text ).to match( %r{SKIPPED +Mixin more/second\.yml not migrated — YAML syntax error} )
@@ -254,29 +262,29 @@ describe Migration::Run do
 
     it 'skips a mixin whose output exists and may not be overwritten, writing no mixin over it' do
       taken = File.join( @dir, 'more', 'extra.1.2.3.yml' )
-      File.write( taken, "kept\n" )
+      files.add( taken, "kept\n" )
       expect( run( yes: true, follow: true ) ).to eq( 0 )
-      expect( File.read( taken ) ).to eq( "kept\n" )
-      expect( File.read( output, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
+      expect( text_of( taken ) ).to eq( "kept\n" )
+      expect( text_of( output ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
       expect( loginator.text( Verbosity::NORMAL ) ).to match( /SKIPPED +Mixin extra not migrated — .*--force/ )
     end
 
     it 'reports a mixin that fails as it is written, and still finishes the rest' do
       blocked = File.join( @dir, 'more', 'extra.1.2.3.yml' )
-      FileUtils.mkdir_p( blocked )
-      File.write( File.join( blocked, 'keep' ), '' )
+      files.mkdir( blocked )
+      files.add( File.join( blocked, 'keep' ), '' )
       expect( run( yes: true, follow: true, force: true ) ).to eq( 0 )
-      expect( File.directory?( blocked ) ).to be( true )
-      expect( File.exist?( File.join( @dir, 'more', 'second.1.2.3.yml' ) ) ).to be( true )
-      expect( File.read( output, encoding: 'UTF-8' ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
+      expect( files.directory?( blocked ) ).to be( true )
+      expect( files.exist?( File.join( @dir, 'more', 'second.1.2.3.yml' ) ) ).to be( true )
+      expect( text_of( output ) ).to include( "- extra\n    - more/second.1.2.3.yml\n" )
       expect( loginator.text( Verbosity::NORMAL ) ).to match( /SKIPPED +Mixin extra not migrated — .*could not be written/ )
     end
 
     it 'fails before writing anything when the mixins form a cycle' do
-      File.write( File.join( @dir, 'more', 'second.yml' ), ":mixins:\n  :enabled:\n    - more/extra.yml\n" )
-      File.write( File.join( @dir, 'more', 'extra.yml' ), ":mixins:\n  :enabled:\n    - more/second.yml\n" )
+      files.add( File.join( @dir, 'more', 'second.yml' ), ":mixins:\n  :enabled:\n    - more/extra.yml\n" )
+      files.add( File.join( @dir, 'more', 'extra.yml' ), ":mixins:\n  :enabled:\n    - more/second.yml\n" )
       expect( run( yes: true, follow: true ) ).to eq( 1 )
-      expect( Dir.glob( File.join( @dir, '**', '*.1.2.3.yml' ) ) ).to be_empty
+      expect( migrated_paths ).to be_empty
       expect( loginator.text( Verbosity::NORMAL ) ).to match( /Mixins form a cycle/ )
     end
 
@@ -292,7 +300,7 @@ end
 describe Migration::Migrator do
   it 'runs a migration for its injected objects and returns the exit code' do
     loginator = MigrationHelper::CapturingLoginator.new
-    migrator = described_class.new( loginator: loginator, yaml_wrapper: YamlWrapper.new( { file_wrapper: nil } ) )
+    migrator = described_class.new( loginator: loginator, yaml_wrapper: YamlWrapper.new( { file_wrapper: nil } ), file_wrapper: InMemoryFileWrapper.new )
     code = migrator.migrate( { verbosity: Verbosity::NORMAL }, '/no/such/project.yml',
                              { ceedling_root: '/c', target_version: '1.2.3', release_version: nil } )
     expect( code ).to eq( 1 )

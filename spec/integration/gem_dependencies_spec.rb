@@ -14,7 +14,7 @@ require 'bundler'
 #
 # Nothing else connects the two. A self-test gem missing from the Gemfile is missing from
 # Gemfile.lock too, so tooling that takes exact versions from there would not find one.
-describe 'Gem dependency declarations' do
+describe 'Gem dependency declarations (integration)' do
 
   root = File.expand_path( File.join( __dir__, '..', '..' ) )
 

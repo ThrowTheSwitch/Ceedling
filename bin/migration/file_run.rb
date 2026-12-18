@@ -25,8 +25,9 @@ module Migration
   # write, and check. Everything learned goes into the FileReport as it is learned, so a
   # failure part way through still leaves a report to summarize.
   class FileRun
-    def initialize(app:, options:, session:, loader:, checker:, reporter:)
+    def initialize(app:, options:, session:, loader:, checker:, reporter:, file_wrapper:)
       @app = app
+      @file_wrapper = file_wrapper
       @options = options
       @session = session
       @loader = loader
@@ -45,7 +46,7 @@ module Migration
 
     # Read, detect the era, and migrate, writing nothing
     def prepare(report)
-      source = SourceText.read( OutputPlanner.read( report.input ) )
+      source = SourceText.read( OutputPlanner.read( report.input, @file_wrapper ) )
       report.original = ConfigDocument.build( source: source, filename: report.input, loader: @loader )
       detect( report, source )
       outcome = migrate( report, report.original, Registry.steps_from( report.era.era ) )
@@ -116,10 +117,10 @@ module Migration
     # A dry run checks a hidden copy beside the input, removed afterward
     def check_hidden_copy(input, bytes, ruby)
       hidden = File.join( File.dirname( input ), ".#{File.basename( input, '.*' )}.migrate-check-#{Process.pid}.yml" )
-      TextWriter.write( hidden, bytes )
+      TextWriter.write( hidden, bytes, @file_wrapper )
       return @checker.check( hidden, ruby_replacement: ruby )
     ensure
-      File.delete( hidden ) if File.exist?( hidden )
+      @file_wrapper.rm_f( hidden ) unless hidden.nil?
     end
   end
 end

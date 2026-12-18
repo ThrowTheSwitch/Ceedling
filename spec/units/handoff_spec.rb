@@ -6,8 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'rbconfig'
 require 'ceedling/handoff'
 require 'ceedling/constants'
@@ -15,9 +13,18 @@ require 'ceedling/reportinator'
 require 'app_cfg'
 
 describe Handoff do
+  let(:root) { File.expand_path( '/no/such/ceedling' ) }
+
+  # Installation reads its version through File. Each installation here holds only the
+  # lib/version.rb an example gives it, in place of the disk, and no path is a symlink.
+  before(:each) do
+    @versions = {}
+    allow(File).to receive(:read) { |path| @versions.fetch( path ) { raise Errno::ENOENT, path } }
+    allow(File).to receive(:realpath) { |path| raise Errno::ENOENT, path }
+  end
+
   def installation_with_version(root, version)
-    FileUtils.mkdir_p( File.join( root, 'lib' ) )
-    File.write( File.join( root, 'lib', 'version.rb' ), "module Ceedling; module Version; TAG = '#{version}'; end; end\n" )
+    @versions[File.join( root, 'lib', 'version.rb' )] = "module Ceedling; module Version; TAG = '#{version}'; end; end\n"
     return Installation.new( root )
   end
 
@@ -36,16 +43,12 @@ describe Handoff do
 
   describe '.received?' do
     it 'is true when the markers name this installation as the target' do
-      Dir.mktmpdir do |root|
-        expect(described_class.received?( {launcher: '/gem', target: root + '/'}, own: Installation.new( root ) )).to be( true )
-      end
+      expect(described_class.received?( {launcher: '/gem', target: root + '/'}, own: Installation.new( root ) )).to be( true )
     end
 
     # GH #1365: markers an older target leaks to a nested launcher name someone else
     it 'is false when the markers name another installation' do
-      Dir.mktmpdir do |root|
-        expect(described_class.received?( {launcher: '/gem', target: '/elsewhere'}, own: Installation.new( root ) )).to be( false )
-      end
+      expect(described_class.received?( {launcher: '/gem', target: '/elsewhere'}, own: Installation.new( root ) )).to be( false )
     end
 
     it 'is false without markers' do
@@ -55,25 +58,21 @@ describe Handoff do
 
   describe 'messages' do
     it 'names both installations and their versions when handing off' do
-      Dir.mktmpdir do |dir|
-        launcher = installation_with_version( File.join( dir, 'gem' ), '1.2.2' )
-        target   = installation_with_version( File.join( dir, 'app' ), '1.2.0' )
+      launcher = installation_with_version( File.join( root, 'gem' ), '1.2.2' )
+      target   = installation_with_version( File.join( root, 'app' ), '1.2.0' )
 
-        expect(described_class.handing_off_message( launcher: launcher, target: target )).to eq(
-          "Ceedling launcher 1.2.2 at #{launcher.root}/ is handing off to Ceedling 1.2.0 at #{target.root}/, which runs in its own process."
-        )
-      end
+      expect(described_class.handing_off_message( launcher: launcher, target: target )).to eq(
+        "Ceedling launcher 1.2.2 at #{launcher.root}/ is handing off to Ceedling 1.2.0 at #{target.root}/, which runs in its own process."
+      )
     end
 
     it 'names the launcher a handed-off process came from' do
-      Dir.mktmpdir do |dir|
-        own = installation_with_version( File.join( dir, 'app' ), '1.2.2' )
-        launcher = installation_with_version( File.join( dir, 'gem' ), '1.2.3' )
+      own = installation_with_version( File.join( root, 'app' ), '1.2.2' )
+      launcher = installation_with_version( File.join( root, 'gem' ), '1.2.3' )
 
-        expect(described_class.received_message( {launcher: launcher.root, target: own.root}, own: own )).to eq(
-          "Ceedling 1.2.2 at #{own.root}/ is now running, launched from Ceedling 1.2.3 at #{launcher.root}/."
-        )
-      end
+      expect(described_class.received_message( {launcher: launcher.root, target: own.root}, own: own )).to eq(
+        "Ceedling 1.2.2 at #{own.root}/ is now running, launched from Ceedling 1.2.3 at #{launcher.root}/."
+      )
     end
   end
 
@@ -104,20 +103,18 @@ describe Handoff do
     end
 
     it 'restarts a foreign launcher\'s application in its own process, with the original command line' do
-      Dir.mktmpdir do |root|
-        app = Installation.new( root )
+      app = Installation.new( root )
 
-        expect(@loginator).to receive(:log).with(
-          "#{@launcher.describe( 'Ceedling launcher' )} loaded #{app.describe} into its own process. " +
-          "Restarting in #{app.name}'s own process.\n\nUpgrade Ceedling and review your installations to avoid this.\n",
-          Verbosity::COMPLAIN
-        ).ordered
-        expect(described_class).to receive(:exec).with(
-          target: app, launcher: @launcher, argv: ['test:all', '-v', 'obnoxious'], loginator: @loginator
-        ).ordered
+      expect(@loginator).to receive(:log).with(
+        "#{@launcher.describe( 'Ceedling launcher' )} loaded #{app.describe} into its own process. " +
+        "Restarting in #{app.name}'s own process.\n\nUpgrade Ceedling and review your installations to avoid this.\n",
+        Verbosity::COMPLAIN
+      ).ordered
+      expect(described_class).to receive(:exec).with(
+        target: app, launcher: @launcher, argv: ['test:all', '-v', 'obnoxious'], loginator: @loginator
+      ).ordered
 
-        complete( root )
-      end
+      complete( root )
     end
 
     it 'does nothing for the launcher\'s own application' do
@@ -141,49 +138,40 @@ describe Handoff do
     end
 
     it 'warns and continues when the launcher kept no command line to restart with' do
-      Dir.mktmpdir do |root|
-        @handoff_objects[:system_wrapper] = double('old_system_wrapper')
-        expect_fallback( Installation.new( root ) )
+      @handoff_objects[:system_wrapper] = double('old_system_wrapper')
+      expect_fallback( Installation.new( root ) )
 
-        complete( root )
+      complete( root )
 
-        expect(described_class).to_not have_received(:exec)
-      end
+      expect(described_class).to_not have_received(:exec)
     end
 
     # A hand-off already happened in this chain; restarting again could cycle
     it 'warns and continues when a launcher handed off to this process' do
-      Dir.mktmpdir do |root|
-        @app_cfg.set_handoff( {launcher: '/gem', target: @launcher.root} )
-        expect_fallback( Installation.new( root ) )
+      @app_cfg.set_handoff( {launcher: '/gem', target: @launcher.root} )
+      expect_fallback( Installation.new( root ) )
 
-        complete( root )
+      complete( root )
 
-        expect(described_class).to_not have_received(:exec)
-      end
+      expect(described_class).to_not have_received(:exec)
     end
 
     it 'warns and continues when hand-off markers are still in the environment' do
-      Dir.mktmpdir do |root|
-        expect_fallback( Installation.new( root ) )
+      expect_fallback( Installation.new( root ) )
 
-        complete( root, env: {'CEEDLING_HANDOFF_TARGET' => '/somewhere'} )
+      complete( root, env: {'CEEDLING_HANDOFF_TARGET' => '/somewhere'} )
 
-        expect(described_class).to_not have_received(:exec)
-      end
+      expect(described_class).to_not have_received(:exec)
     end
 
     it 'names the launcher relative to the working directory when it lies beneath it' do
-      Dir.mktmpdir do |root|
-        Dir.chdir( root ) do
-          app = Installation.new( File.join( Dir.pwd, 'vendor', 'ceedling' ) )
-          @handoff_objects[:system_wrapper] = double('old_system_wrapper')
+      allow(Dir).to receive(:pwd).and_return( root )
+      app = Installation.new( File.join( Dir.pwd, 'vendor', 'ceedling' ) )
+      @handoff_objects[:system_wrapper] = double('old_system_wrapper')
 
-          expect(@loginator).to receive(:log).with( /directly with `ruby vendor\/ceedling\/bin\/ceedling`/, Verbosity::COMPLAIN )
+      expect(@loginator).to receive(:log).with( /directly with `ruby vendor\/ceedling\/bin\/ceedling`/, Verbosity::COMPLAIN )
 
-          complete( app.root )
-        end
-      end
+      complete( app.root )
     end
   end
 

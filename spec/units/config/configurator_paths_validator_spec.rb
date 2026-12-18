@@ -10,6 +10,7 @@ require 'config_yaml_helper'
 require 'ceedling/config/configurator_paths_validator'
 require 'ceedling/config/config_walkinator'
 require 'ceedling/reportinator'
+require 'ceedling/filesystem/project_paths'
 
 # Unit coverage for ConfiguratorPathsValidator through a doubled file layer. What these
 # validations make of a real project tree is proven in
@@ -20,6 +21,10 @@ describe ConfiguratorPathsValidator do
   before(:each) do
     @file_wrapper = double('file_wrapper')
     @loginator    = double('loginator', log: nil)
+
+    # Paths resolve without the disk, as though no symlinks lay along them. ProjectPaths'
+    # own spec covers resolving them.
+    allow(ProjectPaths).to receive(:real_absolute) { |path| ProjectPaths.absolute( path ) }
 
     @validator = described_class.new(
       {

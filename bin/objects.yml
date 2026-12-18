@@ -66,6 +66,7 @@ migrator:
   compose:
     - loginator
     - yaml_wrapper
+    - file_wrapper
 
 launchinator:
   compose:

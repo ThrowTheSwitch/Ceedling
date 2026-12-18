@@ -22,35 +22,52 @@ module Migration
   # any other entry is a name looked for in each `:mixins ↳ :load_paths` directory in turn.
   # Relative paths are taken from the configuration's own directory, where Ceedling runs.
   module FileGraph
-    def self.references(data, base_dir)
-      mixins = data.is_a?( Hash ) ? data[:mixins] : nil
-      return [] unless mixins.is_a?( Hash ) && mixins[:enabled].is_a?( Array )
+    # Where and how a name is looked for
+    Finder = Struct.new( :load_paths, :extensions, :base_dir, :file_wrapper, keyword_init: true ) do
+      # The paths a name could be, one per load path and extension
+      def candidates(name)
+        return load_paths.product( extensions ).map { |path, extension| File.join( path, name + extension ) }
+      end
 
-      load_paths = Array( mixins[:load_paths] ).map( &:to_s )
-      extensions = yaml_extensions( data )
-      return mixins[:enabled].each_with_index.map { |entry, index| reference( entry.to_s, index, load_paths, extensions, base_dir ) }
+      # The first of `paths`, taken from the configuration directory, that is a file
+      def first_file(paths)
+        return paths.map { |path| File.expand_path( path, base_dir ) }.find { |path| file_wrapper.exist?( path ) && !file_wrapper.directory?( path ) }
+      end
+    end
+
+    # `file_wrapper` answers whether each candidate file exists
+    def self.references(data, base_dir, file_wrapper)
+      entries = enabled( data )
+      return [] if entries.empty?
+
+      finder = Finder.new( load_paths: Array( data[:mixins][:load_paths] ).map( &:to_s ), extensions: yaml_extensions( data ),
+                           base_dir: base_dir, file_wrapper: file_wrapper )
+      return entries.each_with_index.map { |entry, index| reference( entry.to_s, index, finder ) }
+    end
+
+    # The `:mixins ↳ :enabled` entries, as written
+    def self.enabled(data)
+      mixins = data.is_a?( Hash ) ? data[:mixins] : nil
+      return mixins.is_a?( Hash ) && mixins[:enabled].is_a?( Array ) ? mixins[:enabled] : []
     end
 
     def self.filepath?(text)
       return !File.extname( text ).empty? || text.include?( '/' ) || text.include?( File::SEPARATOR )
     end
 
-    def self.reference(text, index, load_paths, extensions, base_dir)
+    def self.reference(text, index, finder)
       if text.include?( '#{' )
         return Reference.new( index: index, text: text, problem: 'it uses inline Ruby, so the file it names is known only when Ceedling runs' )
       end
 
-      path = resolve( text, load_paths, extensions, base_dir )
+      path = resolve( text, finder )
       return Reference.new( index: index, text: text, filepath: path ) unless path.nil?
 
       return Reference.new( index: index, text: text, problem: 'no file it names could be found' )
     end
 
-    def self.resolve(text, load_paths, extensions, base_dir)
-      candidates = if filepath?( text ) then [text]
-                   else load_paths.product( extensions ).map { |path, extension| File.join( path, text + extension ) }
-                   end
-      return candidates.map { |path| File.expand_path( path, base_dir ) }.find { |path| File.file?( path ) }
+    def self.resolve(text, finder)
+      return finder.first_file( filepath?( text ) ? [text] : finder.candidates( text ) )
     end
 
     def self.yaml_extensions(data)

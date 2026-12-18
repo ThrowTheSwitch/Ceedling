@@ -6,22 +6,28 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/filesystem/working_dir'
 
 # GH #1370 and the path handling audit around it: one place spelled many ways compared
-# as text, so `..` "contained" paths above it and build files escaped the build directory
+# as text, so `..` "contained" paths above it and build files escaped the build directory.
+# The working directory is stubbed, so nothing here reads the disk. `.canonical`, which
+# does, is in spec/integration/filesystem/project_paths_spec.rb.
 describe ProjectPaths do
   WINDOWS_ONLY = { if: Gem.win_platform? }.freeze
   POSIX_ONLY   = { unless: Gem.win_platform? }.freeze
 
-  around(:each) do |example|
-    Dir.mktmpdir do |dir|
-      @ws = File.realpath( dir )
-      FileUtils.mkdir_p( File.join( @ws, 'app' ) )
-      Dir.chdir( File.join( @ws, 'app' ) ) { example.run }
-    end
+  # WorkingDir remembers what it reads, so it forgets the stubbed directory on either side
+  before(:each) do
+    @ws = File.expand_path( '/ws' ).sub( /\A[a-z](?=:)/ ) { |drive| drive.upcase }
+    app = File.join( @ws, 'app' )
+    allow(Dir).to receive(:pwd).and_return( app )
+    allow(File).to receive(:realpath).with( app ).and_return( app )
+    WorkingDir.forget
+  end
+
+  after(:each) do
+    WorkingDir.forget
   end
 
   describe '.standardize' do
@@ -66,26 +72,6 @@ describe ProjectPaths do
 
     it 'keeps a UNC path\'s `..` below its share', **WINDOWS_ONLY do
       expect(ProjectPaths.absolute( '//srv/sh/a/../../../x' )).to eq( '//srv/sh/x' )
-    end
-  end
-
-  describe '.canonical' do
-    it 'spells every form of one place alike' do
-      FileUtils.mkdir_p( 'src/drv' )
-      spellings = ['src/drv', './src/drv', 'src/drv/', 'src\\drv', File.join( @ws, 'app/src/drv' ), 'src/../src/drv']
-
-      expect(spellings.map { |spelling| ProjectPaths.canonical( spelling ) }.uniq).to eq( ['src/drv'] )
-    end
-
-    it 'resolves a symlink along the existing part of a path', **POSIX_ONLY do
-      FileUtils.mkdir_p( 'src' )
-      File.symlink( File.join( @ws, 'app' ), File.join( @ws, 'link' ) )
-
-      expect(ProjectPaths.canonical( File.join( @ws, 'link/src/not_yet' ) )).to eq( 'src/not_yet' )
-    end
-
-    it 'climbs to a place outside the project' do
-      expect(ProjectPaths.canonical( File.join( @ws, 'shared/src' ) )).to eq( '../shared/src' )
     end
   end
 

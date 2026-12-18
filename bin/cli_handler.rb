@@ -195,12 +195,10 @@ class CliHandler
     versionator = Versionator.new( root )
 
     # Only a build record makes a release or prerelease; anything else names its output `migration`
-    record = File.exist?( File.join( root, BuildInfo::FILENAME ) ) && versionator.build_info_problem.nil?
-
     code = @migrator.migrate( options, filepath, {
       ceedling_root: root,
       target_version: versionator.ceedling_tag,
-      release_version: record ? versionator.ceedling_version : nil
+      release_version: versionator.build_record? ? versionator.ceedling_version : nil
     } )
     exit( code ) unless code.zero?
   end

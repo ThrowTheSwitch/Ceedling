@@ -231,7 +231,7 @@ jobs:
         if: matrix.ruby == '3.3'
         env:
           CEEDLING_TEST_FS_ROOT: /dev/shm
-        run: bundle exec rspec spec/units/filesystem --tag filesystem
+        run: bundle exec rspec spec/integration/filesystem --tag filesystem
 
       # Integration tests compose real lib/ceedling objects and shell out to real gcc,
       # but drive a single subsystem rather than a whole build. They need only gcc
@@ -871,7 +871,7 @@ jobs:
             exit 0
           }
           $env:CEEDLING_TEST_FS_ROOT = '//localhost/C$/ceedling-fs-unc'
-          bundle exec rspec spec/units/filesystem --tag filesystem --format documentation
+          bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation
 
       # The test legs build their trees on D:, so this covers the system drive too. Runs
       # even after an earlier step fails, so one result never hides another.
@@ -881,7 +881,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force C:\ceedling-fs-c | Out-Null
           $env:CEEDLING_TEST_FS_ROOT = 'C:/ceedling-fs-c'
-          bundle exec rspec spec/units/filesystem --tag filesystem --format documentation
+          bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation
 
       # Runs even after an earlier step fails, so one result never hides another
       - name: Run Filesystem Specs on a VHD-Backed NTFS Volume
@@ -902,7 +902,7 @@ jobs:
             exit 0
           }
           $env:CEEDLING_TEST_FS_ROOT = 'T:/'
-          bundle exec rspec spec/units/filesystem --tag filesystem --format documentation
+          bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation
 
       # FAT has no links and refuses some names, and its timestamps have a 2 s resolution
       - name: Run Filesystem Specs on a Loopback FAT Volume
@@ -916,7 +916,7 @@ jobs:
             exit 0
           fi
           status=0
-          CEEDLING_TEST_FS_ROOT=/mnt/ceedling-fs bundle exec rspec spec/units/filesystem --tag filesystem --format documentation || status=$?
+          CEEDLING_TEST_FS_ROOT=/mnt/ceedling-fs bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation || status=$?
           sudo umount /mnt/ceedling-fs
           exit $status
 

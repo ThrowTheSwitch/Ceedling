@@ -15,8 +15,8 @@ require 'ceedling/templateinator'
 # pipeline -- not a reimplementation of the template's own logic -- so this
 # proves actual rendered output, including the exact multi-line message
 # reindentation that must survive the upcoming refactor to shared helpers
-# byte-for-byte.
-describe "report_tests_pretty_stdout template" do
+# byte-for-byte. The template ships as a file, so this reads it from disk.
+describe "report_tests_pretty_stdout template (integration)" do
   before(:each) do
     @loginator = double('loginator')
     allow(@loginator).to receive(:decorate) { |str, _label| str }

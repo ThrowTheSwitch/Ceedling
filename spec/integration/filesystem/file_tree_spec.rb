@@ -15,7 +15,7 @@ require 'ceedling/exceptions'
 # reports deduplicated files as directories while `File.stat` reports them correctly. A
 # copy that classifies by `lstat` makes a directory where the file belongs, and every later
 # copy trips over it. FileTree must never depend on `lstat`, and must heal what it finds.
-describe FileTree, filesystem: true do
+describe 'FileTree (integration)', filesystem: true do
   include FileTreeHelper
 
   around(:each) do |example|

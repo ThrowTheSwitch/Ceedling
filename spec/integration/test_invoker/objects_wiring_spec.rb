@@ -11,8 +11,9 @@ require 'yaml'
 # DIY builds Ceedling's objects from lib/ceedling/objects.yml, and an object fails to
 # construct when its entry composes other than what its constructor takes. Unit specs
 # build their subjects by hand, so only a real build would otherwise notice a missed
-# entry. This checks the test pipeline's classes.
-describe 'Test pipeline object wiring' do
+# entry. This checks the test pipeline's classes against objects.yml as it ships, read
+# from disk.
+describe 'Test pipeline object wiring (integration)' do
   OBJECTS_WIRING = YAML.load_file( File.expand_path( '../../../lib/ceedling/objects.yml', __dir__ ) ).freeze
 
   %w[

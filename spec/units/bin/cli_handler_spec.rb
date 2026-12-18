@@ -21,7 +21,6 @@ $: << File.join(here, '../../../lib')
 # order only ever bites a spec harness requiring cli_handler.rb directly.
 require 'ceedling/constants'
 require 'version' # The launcher's own version, which #version reports for this repository
-require 'tmpdir'
 require 'cli_handler'
 require 'app_cfg'
 require 'path_validator'
@@ -62,6 +61,11 @@ describe CliHandler do
       :migrator           => @migrator,
       :loginator          => @loginator,
     })
+
+    # Installations here are paths on no disk. Each resolves to itself, as a path with no
+    # symlinks would, and has no lib/version.rb to read its version from.
+    allow(File).to receive(:realpath) { |path| path }
+    allow(File).to receive(:read).with( a_string_ending_with( Installation::VERSION_FILE ) ) { |path| raise Errno::ENOENT, path }
   end
 
   describe '#inspect' do
@@ -90,9 +94,18 @@ describe CliHandler do
       # No project file unless an example says otherwise
       allow(@projectinator).to receive(:config_available?).and_return( false )
       allow(@path_validator).to receive(:standardize_paths) { |*paths| paths }
-      # The launcher is the Ceedling running this spec. Installed from a release, it has a
-      # build record of its own, which these examples must not depend on.
-      allow(BuildInfo).to receive(:find).and_return( nil )
+      # The launcher is the Ceedling running this spec, read from where it runs
+      fake_launcher_version()
+    end
+
+    def fake_launcher_version(products: [['Ceedling', Ceedling::Version::GEM]], licenses: [])
+      launcher = double('launcher_versionator',
+        :ceedling_install_path => @app_cfg[:launcher_root_path],
+        :products              => products,
+        :licenses              => licenses,
+        :build_info_problem    => nil,
+      )
+      allow(Versionator).to receive(:new).with( @app_cfg[:launcher_root_path] ).and_return( launcher )
     end
 
     def fake_application_version(install_path, products: [['Ceedling', '1.2.0']], licenses: [], problem: nil)
@@ -162,11 +175,7 @@ describe CliHandler do
 
     # The launcher runs `version`, and the project's builds use the application
     it 'gives only the application\'s licenses when the launcher is another installation' do
-      launcher = BuildInfo.new( {
-        'format_revision' => '1',
-        'products'        => [{ 'name' => 'Launcher Product', 'version' => '1.0.0', 'license' => { 'id' => '', 'summary' => 'Launcher license' } }]
-      } )
-      allow(BuildInfo).to receive(:find).and_return( launcher )
+      fake_launcher_version( products: [['Launcher Product', '1.0.0']], licenses: [['Launcher Product', 'Launcher license']] )
       allow(@helper).to receive(:manufacture_app_version).and_return(
         fake_application_version( '/somewhere/else', licenses: [['Ceedling', 'MIT License']] )
       )
@@ -529,16 +538,10 @@ end
   end
 
   describe '#migrate' do
-    let( :versionator ) { double( 'versionator', ceedling_tag: '1.2.3-beta', ceedling_version: '1.2.3', build_info_problem: nil ) }
-
-    around( :each ) do |example|
-      Dir.mktmpdir do |root|
-        @root = root
-        example.run
-      end
-    end
+    let( :versionator ) { double( 'versionator', ceedling_tag: '1.2.3-beta', ceedling_version: '1.2.3', build_record?: false ) }
 
     before( :each ) do
+      @root = '/ceedling'
       allow( Versionator ).to receive( :new ).with( @root ).and_return( versionator )
     end
 
@@ -556,7 +559,7 @@ end
     end
 
     it 'names the release version when a build record is present and sound' do
-      File.write( File.join( @root, BuildInfo::FILENAME ), '' )
+      allow( versionator ).to receive( :build_record? ).and_return( true )
       migrate( 0 )
       expect( @migrator ).to have_received( :migrate ).with( anything, 'project.yml', hash_including( release_version: '1.2.3' ) )
     end

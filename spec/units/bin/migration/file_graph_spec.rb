@@ -7,22 +7,17 @@
 
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
+require 'in_memory_file_wrapper'
 require 'migration/file_graph'
 
 describe Migration::FileGraph do
-  around( :each ) do |example|
-    Dir.mktmpdir do |dir|
-      @dir = dir
-      FileUtils.mkdir_p( File.join( dir, 'mixins' ) )
-      %w[mixins/a.yml mixins/b.yaml c.yml].each { |name| File.write( File.join( dir, name ), "---\n" ) }
-      example.run
-    end
+  before( :each ) do
+    @dir = File.expand_path( '/w' )
+    @files = InMemoryFileWrapper.new( %w[mixins/a.yml mixins/b.yaml c.yml].to_h { |name| [File.join( @dir, name ), "---\n"] } )
   end
 
   def references(mixins, **extra)
-    return described_class.references( { mixins: mixins }.merge( extra ), @dir )
+    return described_class.references( { mixins: mixins }.merge( extra ), @dir, @files )
   end
 
   it 'finds names in the load paths and takes paths from the configuration directory' do
@@ -44,10 +39,22 @@ describe Migration::FileGraph do
     expect( found.last.problem ).to match( /could be found/ )
   end
 
+  it 'does not take a directory for the file a name or path names' do
+    @files.mkdir( File.join( @dir, 'mixins', 'd.yml' ) )
+    expect( references( { enabled: ['d', 'mixins/d.yml'], load_paths: ['mixins'] } ).map( &:filepath ) ).to eq( [nil, nil] )
+  end
+
   it 'finds nothing without :mixins ↳ :enabled' do
-    expect( described_class.references( { project: {} }, @dir ) ).to eq( [] )
-    expect( described_class.references( 'text', @dir ) ).to eq( [] )
+    expect( described_class.references( { project: {} }, @dir, @files ) ).to eq( [] )
+    expect( described_class.references( 'text', @dir, @files ) ).to eq( [] )
     expect( references( { enabled: 'a' } ) ).to eq( [] )
+  end
+
+  # Takes no file access, so counting references needs none
+  it 'lists the enabled entries as written' do
+    expect( described_class.enabled( { mixins: { enabled: ['a', 'nowhere'] } } ) ).to eq( ['a', 'nowhere'] )
+    expect( described_class.enabled( { mixins: { enabled: 'a' } } ) ).to eq( [] )
+    expect( described_class.enabled( 'text' ) ).to eq( [] )
   end
 
   it 'renames a path in its own style and a name as a path from the configuration directory' do

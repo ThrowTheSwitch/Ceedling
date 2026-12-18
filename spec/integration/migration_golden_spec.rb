@@ -28,6 +28,7 @@ require 'migration_helper'
 require 'tmpdir'
 require 'fileutils'
 require 'stringio'
+require 'spec_integration_helper'
 require 'migration/run'
 
 describe 'ceedling migrate golden transformations (integration)' do
@@ -61,11 +62,13 @@ describe 'ceedling migrate golden transformations (integration)' do
     end.new
   end
 
+  let( :file_wrapper ) { FileWrapper.new( loginator: IntegrationSpecHelpers::NULL, verbosinator: IntegrationSpecHelpers::NULL ) }
+
   let( :app ) { Migration::App.new( ceedling_root: '/c', target_version: '1.2.3', release_version: '1.2.3', date: '2026-12-17' ) }
 
   def migrate(input, loginator, **options)
     session = Interview::Session.new( source: Interview::DefaultsSource.new, renderer: Interview::Renderer.new( output: StringIO.new ) )
-    run = Migration::Run.new( app: app, loginator: loginator, yaml_wrapper: YamlWrapper.new( { file_wrapper: nil } ),
+    run = Migration::Run.new( app: app, loginator: loginator, yaml_wrapper: YamlWrapper.new( { file_wrapper: nil } ), file_wrapper: file_wrapper,
                               session: session, checker: checker )
     return run.call( { verbosity: Verbosity::NORMAL, yes: true }.merge( options ), input )
   end

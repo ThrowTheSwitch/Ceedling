@@ -5,7 +5,6 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'fileutils'
 require 'ceedling/interview/interview'
 require 'migration/errors'
 require 'migration/source/text_writer'
@@ -24,10 +23,11 @@ module Migration
     # The user declined to overwrite a file
     class Declined < Error; end
 
-    def initialize(options:, release_version:, session:)
+    def initialize(options:, release_version:, session:, file_wrapper:)
       @options = options
       @release_version = release_version
       @session = session
+      @file_wrapper = file_wrapper
     end
 
     def output_path
@@ -53,10 +53,13 @@ module Migration
       return "#{output_path}.migration.log"
     end
 
-    def self.read(input)
-      raise UsageError.new( "#{input} is larger than #{MAX_INPUT_BYTES / (1024 * 1024)} MB, too large to be a configuration file" ) if File.size( input ) > MAX_INPUT_BYTES
+    # The input's bytes, refused when unreadable or too large to be configuration
+    def self.read(input, file_wrapper)
+      stat = file_wrapper.stat( input )
+      raise UsageError.new( "#{input} could not be read" ) if stat.nil?
+      raise UsageError.new( "#{input} is larger than #{MAX_INPUT_BYTES / (1024 * 1024)} MB, too large to be a configuration file" ) if stat.size > MAX_INPUT_BYTES
 
-      return File.binread( input )
+      return file_wrapper.read_binary( input )
     rescue SystemCallError => e
       raise UsageError.new( "#{input} could not be read: #{e.message}" )
     end
@@ -67,15 +70,15 @@ module Migration
       return if @options.dry_run || @options.force
 
       path = output_path
-      return unless File.exist?( path )
+      return unless @file_wrapper.exist?( path )
       raise refusal( path ) unless @session.interactive?
       raise Declined.new( "#{path} was not overwritten" ) unless @session.ask( overwrite_question( path ) ).value
     end
 
     def write(bytes)
       path = output_path
-      TextWriter.write( "#{path}.bak", File.binread( path ) ) if @options.in_place
-      TextWriter.write( path, bytes )
+      TextWriter.write( "#{path}.bak", @file_wrapper.read_binary( path ), @file_wrapper ) if @options.in_place
+      TextWriter.write( path, bytes, @file_wrapper )
     rescue SystemCallError, IOError => e
       raise OutputError.new( "#{path} could not be written: #{e.message}" )
     end
