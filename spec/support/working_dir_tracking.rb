@@ -30,11 +30,9 @@ module WorkingDirTracking
 
   # Unit specs stay off the disk, and resolving the working directory's symlinks reads the
   # disk. So before each unit example WorkingDir holds the directory as the process names
-  # it, unresolved, unless it holds one already. A spec that forgets it stubs the read.
-  def self.hold_unresolved
-    return if WorkingDir.instance_variable_get( :@path )
-
-    WorkingDir.instance_variable_set( :@path, Dir.pwd.freeze )
+  # it, unresolved. A spec that needs the resolving read forgets it and stubs the read.
+  def self.remember_unresolved
+    WorkingDir.remember( Dir.pwd )
   end
 
   module DirChdir
@@ -58,5 +56,5 @@ end
 Dir.singleton_class.prepend( WorkingDirTracking::DirChdir )
 
 RSpec.configure do |config|
-  config.before( :each, file_path: %r{(\A|/)spec/units/} ) { WorkingDirTracking.hold_unresolved }
+  config.before( :each, file_path: %r{(\A|/)spec/units/} ) { WorkingDirTracking.remember_unresolved }
 end
