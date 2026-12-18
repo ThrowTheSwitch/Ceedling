@@ -18,9 +18,20 @@ require 'ceedling/tools/tool_quoting'
 # explicit path or a bare name searched on PATH, and either may omit the extension its file
 # carries on disk. An executable built at run time, from an argument or a Ruby expansion,
 # is left for the shell to resolve.
+#
+# `ceedling check --skip-tool-checks` sets `skip_executable_checks` so a configuration can
+# be checked on a machine without its toolchain (e.g. a build server's cross-compiler).
+# Only the search for an executable's file is skipped. Every other check still runs.
 class ToolValidator
 
   constructor :file_wrapper, :loginator, :system_wrapper, :ruby_expandinator
+
+  attr_writer :skip_executable_checks
+
+  def setup()
+    # Builds check every executable. Only `ceedling check` may turn the search off.
+    @skip_executable_checks = false
+  end
 
   # The executable a tool's command names, or nil when it names none.
   #
@@ -94,7 +105,7 @@ class ToolValidator
 
     return run_time_executable_valid?( command, name, boom ) if run_time_executable?( command )
 
-    return true if executable_exists?( executable, extension )
+    return true if executable_found?( executable, name, extension )
 
     location = ToolValidator.explicit_path?( executable ) ? 'on disk' : 'in system search paths'
     return fail_validation( "#{name} ↳ :executable ➡️ `#{executable}` does not exist #{location}", boom )
@@ -116,6 +127,15 @@ class ToolValidator
     return true
   rescue CeedlingException => e
     return fail_validation( e.message, boom )
+  end
+
+  # Under `skip_executable_checks` an executable is presumed present without a search, since
+  # this machine may lack a toolchain that a build machine has
+  def executable_found?(executable, name, extension)
+    return executable_exists?( executable, extension ) unless @skip_executable_checks
+
+    @loginator.log( "#{name} ↳ :executable ➡️ `#{executable}` not searched for (--skip-tool-checks)", Verbosity::DEBUG )
+    return true
   end
 
   # Search paths are read only for a bare name, which is the only kind searched for

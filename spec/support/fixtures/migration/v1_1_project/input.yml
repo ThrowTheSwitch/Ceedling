@@ -1,0 +1,44 @@
+---
+:project:
+  :build_root: build
+  :use_mocks: TRUE
+  :use_test_preprocessor: :tests
+  :ceedling_version: 1.1.4
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - inc/**
+
+:flags:
+  :test:
+    :preprocess:
+      - -P            # smaller preprocessed files
+      - -DHOST
+    :compile:
+      - -Wall
+
+:plugins:
+  :enabled:
+    - module_generator
+    - command_hooks
+    - report_build_warnings_log
+
+:module_generator:
+  :naming: :snake
+  :update_svn: FALSE
+  :path_src: src/
+  :path_inc: inc/
+  :path_tst: test/
+
+:report_build_warnings_log:
+  :filename: warnings.txt
+
+:command_hooks:
+  :post_compile_execute:
+    :executable: scripts/size.sh
+    :arguments:
+      - ${1}

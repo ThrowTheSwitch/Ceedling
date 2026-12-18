@@ -8,6 +8,7 @@
 require 'ceedling/exceptions'
 require 'ceedling/constants'
 require 'ceedling/filename_extension'
+require 'ceedling/filesystem/file_path_utils'
 require 'gcov_types'
 require 'gcov_reportinator'
 require 'gcovr_thresholds'
@@ -495,7 +496,86 @@ class GcovrReportinator < GcovReportinator
     _opts[:gcov_reports] = opts[:gcov_reports]
     _opts[:gcov_html_report_type] = opts[:gcov_html_report_type]
 
+    # #1476 -- resolved even with a :config_file in use, since --root is always passed
+    _opts[:report_root] = resolve_report_root( _opts[:report_root], opts[:collection_paths_source] )
+
     return _opts
+  end
+
+
+  # :report_root values that ask Ceedling to find the root itself. nil is read the same way,
+  # so a project that blanks the setting gets the default rather than a bare `--root ""`.
+  REPORT_ROOT_AUTO = [:auto, 'auto', nil].freeze
+
+  # #1476 -- The directory handed to gcovr's --root.
+  #
+  # gcovr reports only files beneath its root. Before 8.9 it silently left out any other
+  # source. From 8.9, a source outside the root stops gcovr altogether with a ValueError.
+  # Every source directory must lie in the root, then.
+  #
+  # :auto finds the nearest directory holding the working directory and every source
+  # directory. A project whose sources all lie within it keeps `.`, and with it every
+  # report's file names. An explicit root is used as written, provided it holds every
+  # source directory. Otherwise the build stops before gcovr runs, naming the directories
+  # left out and a root that would hold them all.
+  #
+  # gcovr reads relative --filter and --exclude patterns against the working directory,
+  # not --root, so a wider root leaves :report_include, :report_exclude and Ceedling's own
+  # exclusions matching what they matched before.
+  def resolve_report_root(configured, source_paths)
+    source_paths = Array( source_paths )
+    ancestor     = FilePathUtils.common_ancestor( ['.'] + source_paths )
+    auto         = REPORT_ROOT_AUTO.include?( configured.is_a?( String ) ? configured.strip.downcase : configured )
+
+    if auto
+      raise CeedlingException.new( report_root_unreachable_message( source_paths ) ) if ancestor.nil?
+
+      root = ProjectPaths.relative( ancestor )
+      if root != '.'
+        @loginator.log(
+          ":gcov ↳ :gcovr ↳ :report_root ➡️ `:auto` chose '#{root}', since source directories lie outside the " \
+          "project. File names in coverage reports are relative to '#{root}'.",
+          Verbosity::COMPLAIN, LogLabels::NOTICE
+        )
+      end
+      return root
+    end
+
+    root    = configured.to_s
+    outside = source_paths.reject { |path| ProjectPaths.contains?( root, path ) }
+    return root if outside.empty?
+
+    raise CeedlingException.new( report_root_excludes_message( root, outside, ancestor ) )
+  end
+
+
+  # An explicit :report_root leaves source directories outside it
+  def report_root_excludes_message(root, outside, ancestor)
+    options = []
+    options << "Set :gcov ↳ :gcovr ↳ :report_root to '#{ProjectPaths.relative( ancestor )}', which holds every source directory." unless ancestor.nil?
+    options << 'Remove :gcov ↳ :gcovr ↳ :report_root so Ceedling chooses a root that holds every source directory.'
+
+    return Reportinator.generate_guidance(
+      lead:     ":gcov ↳ :gcovr ↳ :report_root ➡️ '#{root}' leaves source directories outside it, and gcovr reports only files beneath its root.",
+      causes:   'gcovr 8.9 and later stop on a source outside the root. Earlier versions leave it out of coverage reports.',
+      notes:    outside.map { |path| "'#{path}'" },
+      options:  options,
+      closing:  'See the Gcov plugin docs on :report_root.',
+      headings: { notes: 'SOURCE DIRECTORIES OUTSIDE IT' }
+    )
+  end
+
+
+  # No one directory holds the project and every source directory (another drive, a share)
+  def report_root_unreachable_message(source_paths)
+    return Reportinator.generate_guidance(
+      lead:     ':gcov ↳ :gcovr ↳ :report_root ➡️ No single directory holds the project and every source directory, ' \
+                'and gcovr reports only files beneath its root.',
+      notes:    source_paths.map { |path| "'#{path}'" },
+      options:  'Arrange the source directories beneath one directory, such as on one drive.',
+      closing:  'See the Gcov plugin docs on :report_root.',
+      headings: { notes: 'SOURCE DIRECTORIES' }
+    )
   end
 
 

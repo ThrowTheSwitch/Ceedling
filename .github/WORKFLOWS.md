@@ -12,11 +12,12 @@ Ceedling’s GitHub Actions do three jobs. They test every pull request and inte
 | [`release.yml`](workflows/release.yml) | Tag push matching `v*.*.*` with no suffix | Publish a GitHub release and push the gem to RubyGems.org |
 | [`_generate-docs.yml`](workflows/_generate-docs.yml) | Called by the three above | Build the HTML documentation bundle the gem ships |
 | [`_publish-gem.yml`](workflows/_publish-gem.yml) | Called by `prerelease.yml` and `release.yml` | Build, attest, and publish the gem |
+| [`_deploy-docs.yml`](workflows/_deploy-docs.yml) | Called by `prerelease.yml` and `release.yml` | Publish the tag’s documentation to the documentation site |
 
 The workflows call one another in two chains.
 
 - **Testing:** `ci.yml` calls `_generate-docs.yml` first, because system and plugin tests build a gem that includes the documentation bundle. When `ci.yml` completes, its completion triggers `pr-comment.yml`.
-- **Releasing:** `prerelease.yml` and `release.yml` each call `_generate-docs.yml`, then `_publish-gem.yml`. They differ only in the `prerelease` input.
+- **Releasing:** `prerelease.yml` and `release.yml` each call `_generate-docs.yml`, then `_publish-gem.yml`, then `_deploy-docs.yml`. They differ only in the `prerelease` input.
 
 Feature branches get CI only through their pull request. `ci.yml` triggers on push only for `master` and `next_version`, so a feature branch's commit never runs twice. A `concurrency` group keyed on the ref and the commit cancels a run only when the same commit runs again for the same ref. A pull request whose head is `master` or `next_version`, such as one bringing `master` into `next_version`, therefore runs alongside that branch's own push run rather than cancelling it. Draft pull requests skip every job until they are marked ready for review.
 
@@ -120,7 +121,7 @@ RuboCop on Ruby 3.3, scoped to the Lint, Metrics, Security, and Performance depa
 
 ### Validate Ceedling Gem Build
 
-This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both against their published schemas, confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
+This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both against their published schemas and the SPDX document with SPDX’s own validator, confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
 
 ### CI Summary
 
@@ -154,9 +155,9 @@ The required status check. It runs last, even after failures, and fails the run 
 **Build and Publish Ceedling Gem** (`contents: write`, `id-token: write`, `attestations: write`):
 
 1. Set up Ruby 3.3 and stamp the gem version from the tag with `stamp_gem_version.sh`.
-2. Record the short commit SHA in `GIT_COMMIT_SHA`.
+2. Record the short commit SHA in `GIT_COMMIT_SHA`, and generate `build_info.yml` with `rake build_info:write`.
 3. Extract the version’s Changelog section with `extract_changelog.sh` for the release notes.
-4. Build the gem with the documentation bundle, then generate and schema-validate both SBOMs.
+4. Build the gem with the documentation bundle, then generate both SBOMs and validate them against their schemas, and the SPDX document with SPDX’s own validator.
 5. Attest both SBOMs against the gem.
 6. Publish the GitHub release with the gem and SBOMs attached. The notes are the Changelog section when one exists, and GitHub’s auto-generated notes otherwise.
 7. Upload the gem for the next job.
@@ -164,6 +165,8 @@ The required status check. It runs last, even after failures, and fails the run 
 **Publish Gem to RubyGems.org** runs in the `rubygems` environment. It exchanges its OIDC token for a RubyGems credential, then confirms a credential was actually written. A release pushes the gem. A pre-release pushes nothing, but the credential exchange is still exercised end to end.
 
 `release.yml` also guards its publish job against any tag containing a hyphen, which backs up the trigger’s own exclusion of pre-release tags.
+
+**Deploy Documentation** (`_deploy-docs.yml`, `contents: write`) runs once the gem is published. `docs_deployment.sh` decides whether the tag publishes documentation and to which version, from the tag and the repository’s release tags. When it does, the job deploys with the same `docs:deploy:*` Rake task a maintainer runs by hand, pushing to `gh-pages`. A tag that publishes nothing ends the job successfully. See [Documentation deployment](../docs/mkdocs/development/releases.md#documentation-deployment).
 
 ## Support scripts and tasks
 
@@ -177,6 +180,7 @@ The required status check. It runs last, even after failures, and fails the run 
 
 - [`workflows/stamp_gem_version.sh`](workflows/stamp_gem_version.sh) converts a tag to a RubyGems version (`v1.1.0-pre.1` becomes `1.1.0.pre.1`) and stamps it into `lib/version.rb`. It empties the `.dev` marker so the build reports a bare version.
 - [`workflows/extract_changelog.sh`](workflows/extract_changelog.sh) writes the body of one version’s section from `docs/Changelog.md`, and exits 1 when the section is absent.
+- [`workflows/docs_deployment.sh`](workflows/docs_deployment.sh) decides where a release or pre-release tag publishes documentation, and prints the Rake task and version for `_deploy-docs.yml`.
 
 ### Rake tasks the workflows run
 
@@ -185,11 +189,13 @@ The required status check. It runs last, even after failures, and fails the run 
 | `specs:units`, `specs:integration` | Test jobs | Run the shipped unit and integration suites |
 | `specs:system:debug` | `run-system-tests` | Run system specs, keeping only failing projects |
 | `spec:system:debug:<name>` | Locale and encoding stress jobs | Run one system spec file the same way |
-| `sbom:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
+| `sbom:specs`, `build_info:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
 | `coverage:report` | Linux Ruby 3.3 | Merge coverage into reports, each named for its suites, and summary data |
 | `lint` | Lint Ruby Source | Run RuboCop |
 | `docs:build:local` | `_generate-docs.yml` | Build the documentation bundle the gem ships |
 | `sbom:build` | Gem build and publish | Generate the SBOMs and enforce the license list |
+| `build_info:write[<tag>]` | Gem publish | Generate the gem’s [build record](../docs/mkdocs/development/build-record.md) |
+| `docs:deploy:prerelease[<version>]`, `docs:deploy:release[<version>]`, `docs:deploy:release:latest[<version>]` | `_deploy-docs.yml` | Publish documentation to `gh-pages` |
 | `ci:summary` | CI Summary | Render the summary and, on a push, the baseline |
 
 With `CI_RESULTS_DIR` set, as every test leg sets it, the spec suites also write RSpec JSON results and `coverage:report` writes the summary’s coverage data. The test legs upload that directory as `ci-results-<os>-ruby-<version>`.

@@ -71,6 +71,56 @@ describe FilePathUtils do
   end
 
 
+  # #1476 -- the gcov plugin's automatic gcovr report root
+  describe '.common_ancestor' do
+    let(:cwd) { ProjectPaths.working_dir }
+    let(:parent) { File.dirname( cwd ) }
+
+    it 'returns nil for no paths' do
+      expect(FilePathUtils.common_ancestor([])).to be_nil
+      expect(FilePathUtils.common_ancestor(nil)).to be_nil
+    end
+
+    it 'returns a lone path as its absolute directory' do
+      expect(FilePathUtils.common_ancestor(['src'])).to eq(File.join( cwd, 'src' ))
+    end
+
+    it 'returns the working directory when every path lies within it' do
+      expect(FilePathUtils.common_ancestor(['.', 'src', 'lib/core'])).to eq(cwd)
+    end
+
+    it 'climbs to the parent for a sibling directory outside the working directory' do
+      expect(FilePathUtils.common_ancestor(['.', '../shared/src'])).to eq(parent)
+    end
+
+    it 'climbs no higher than the nearest directory holding every path' do
+      expect(FilePathUtils.common_ancestor(['../shared/a/x', '../shared/a/y'])).to eq(File.join( parent, 'shared', 'a' ))
+      expect(FilePathUtils.common_ancestor(['.', '../../far/x'])).to eq(File.dirname( parent ))
+    end
+
+    it 'compares whole directories, so a name sharing a prefix is not held' do
+      expect(FilePathUtils.common_ancestor(['../shared', '../shared-src'])).to eq(parent)
+    end
+
+    it 'holds a path that is itself the ancestor of the others' do
+      expect(FilePathUtils.common_ancestor(['..', '.', '../sib'])).to eq(parent)
+    end
+
+    it 'climbs only to a later path that holds the earlier ones, not past it' do
+      expect(FilePathUtils.common_ancestor(['src/a', 'src'])).to eq(File.join( cwd, 'src' ))
+      expect(FilePathUtils.common_ancestor(['../shared/src', '..'])).to eq(parent)
+    end
+
+    it 'reads backslash separators as directory separators' do
+      expect(FilePathUtils.common_ancestor(['.', '..\\shared\\src'])).to eq(parent)
+    end
+
+    it 'returns the filesystem root when nothing nearer holds every path' do
+      expect(FilePathUtils.common_ancestor(['/one/a', '/two/b'])).to eq('/')
+    end unless ProjectPaths::WINDOWS
+  end
+
+
   describe '.standardize_in_place' do
 
     it 'strips leading and trailing whitespace' do

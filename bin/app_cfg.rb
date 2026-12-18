@@ -78,6 +78,9 @@ class CeedlingAppConfig
       # Default to `exit(1)` upon failing test cases
       :tests_graceful_fail? => false,
 
+      # Whether `ceedling check` skips looking for tools' executables (no build ever does)
+      :skip_tool_checks => false,
+
       # Set terminal width (in columns) to a default
       :terminal_width => 120,
     }
@@ -134,6 +137,10 @@ class CeedlingAppConfig
 
   def set_tests_graceful_fail(enable)
     @app_cfg[:tests_graceful_fail?] = enable
+  end
+
+  def set_skip_tool_checks(enable)
+    @app_cfg[:skip_tool_checks] = enable
   end
 
   def set_paths(root_path)

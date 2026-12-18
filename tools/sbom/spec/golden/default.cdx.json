@@ -1,0 +1,393 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000000",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-01T00:00:00Z",
+    "tools": [
+      {
+        "name": "ceedling-sbom",
+        "vendor": "ThrowTheSwitch.org"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "bom-ref": "root-ceedling",
+      "name": "ceedling",
+      "version": "1.2.0",
+      "purl": "pkg:gem/ceedling@1.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "ceedling:scope",
+        "value": "Describes the Ceedling gem as distributed. Does not describe the C code Ceedling builds -- not generated test runners or mocks, not user source, and not user toolchains."
+      },
+      {
+        "name": "ceedling:plugin-tools",
+        "value": "Does not describe per-installation plugin tool requirements. An enabled gcov, valgrind, bullseye, or cppcheck plugin needs external tools that vary by installation and are documented with each plugin."
+      },
+      {
+        "name": "ceedling:excluded-development-dependencies",
+        "value": "Development and test dependencies are outside this scope. Excluded: diff-lcs, minitest, ostruct, require_all, rexml, rspec, rspec-core, rspec-expectations, rspec-mocks, rspec-support, simplecov."
+      },
+      {
+        "name": "ceedling:dependency-versions",
+        "value": "Gem versions are those the release build resolved, not the only versions the declared constraints permit."
+      },
+      {
+        "name": "ceedling:gem-licenses",
+        "value": "Licenses for source shipped inside the gem were read from the license file beside it. Licenses for fetched gems come from a curated list, Gemfile.lock recording none and a gemspec being unreliable, and each was verified against the resolved version."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "gem-benchmark",
+      "name": "benchmark",
+      "version": "0.5.0",
+      "purl": "pkg:gem/benchmark@0.5.0",
+      "licenses": [
+        {
+          "expression": "Ruby OR BSD-2-Clause"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 0.3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-constructor",
+      "name": "constructor",
+      "version": "2.0.0",
+      "purl": "pkg:gem/constructor@2.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-deep_merge",
+      "name": "deep_merge",
+      "version": "1.2.2",
+      "purl": "pkg:gem/deep_merge@1.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-parallel",
+      "name": "parallel",
+      "version": "1.28.0",
+      "purl": "pkg:gem/parallel@1.28.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.26"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-rake",
+      "name": "rake",
+      "version": "13.2.1",
+      "purl": "pkg:gem/rake@13.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": ">= 12, < 14"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-thor",
+      "name": "thor",
+      "version": "1.5.0",
+      "purl": "pkg:gem/thor@1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 1.3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-unicode-display_width",
+      "name": "unicode-display_width",
+      "version": "3.2.0",
+      "purl": "pkg:gem/unicode-display_width@3.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:declared-constraint",
+          "value": "~> 3.1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gem-unicode-emoji",
+      "name": "unicode-emoji",
+      "version": "4.2.0",
+      "purl": "pkg:gem/unicode-emoji@4.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-c_exception",
+      "name": "cexception",
+      "version": "1.3.5",
+      "purl": "pkg:github/throwtheswitch/cexception@923835236bd235b62f56bd5fe1b4c185c80325da",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/c_exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-cmock",
+      "name": "cmock",
+      "version": "2.7.2",
+      "purl": "pkg:github/throwtheswitch/cmock@34c26e540301bd434602aad5b6680ef51855bba1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/cmock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-cmock-vendor-c_exception",
+      "name": "cexception",
+      "version": "1.3.5",
+      "purl": "pkg:github/throwtheswitch/cexception@923835236bd235b62f56bd5fe1b4c185c80325da",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/cmock/vendor/c_exception"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-cmock-vendor-unity",
+      "name": "unity",
+      "version": "2.7.2",
+      "purl": "pkg:github/throwtheswitch/unity@cb620ee70d3a3750828d44a90cbfa4a997046b69",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/cmock/vendor/unity"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-unity",
+      "name": "unity",
+      "version": "2.7.2",
+      "purl": "pkg:github/throwtheswitch/unity@cb620ee70d3a3750828d44a90cbfa4a997046b69",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/unity"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-vendor-diy",
+      "name": "diy",
+      "version": "1.1.2",
+      "purl": "pkg:gem/diy@1.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "vendor/diy"
+        },
+        {
+          "name": "ceedling:notes",
+          "value": "Vendored rather than depended upon. Upstream unmaintained since 2009."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled-plugins-fff",
+      "name": "fake_function_framework",
+      "pedigree": {
+        "ancestors": [
+          {
+            "type": "library",
+            "bom-ref": "ancestor-ancestor-electronvector-fake_function_framework",
+            "name": "fake_function_framework",
+            "purl": "pkg:github/electronvector/fake_function_framework@d3914ef0",
+            "licenses": [
+              {
+                "license": {
+                  "id": "MIT"
+                }
+              }
+            ],
+            "properties": [
+              {
+                "name": "ceedling:path",
+                "value": "ancestor/electronvector-fake_function_framework"
+              }
+            ]
+          }
+        ],
+        "notes": "Descends from upstream v0.1.2, modified since it stopped being a submodule in 2024."
+      },
+      "properties": [
+        {
+          "name": "ceedling:path",
+          "value": "plugins/fff"
+        },
+        {
+          "name": "ceedling:notes",
+          "value": "Modified descendant, so no upstream package identifier applies. See pedigree."
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "bundled-plugins-fff-vendor-fff",
+          "name": "fff",
+          "purl": "pkg:github/meekrosoft/fff",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "properties": [
+            {
+              "name": "ceedling:path",
+              "value": "plugins/fff/vendor/fff"
+            },
+            {
+              "name": "ceedling:notes",
+              "value": "Vendored snapshot. The source records no version, so none is asserted."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

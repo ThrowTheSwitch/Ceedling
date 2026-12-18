@@ -196,6 +196,12 @@ class FileWrapper
     FileUtils.mv(source, destination, **options)
   end
 
+  # Renames source to destination in one step, replacing a destination file. Unlike #mv, a
+  # destination directory is an error, not a place to move source into.
+  def rename(source, destination)
+    File.rename(source, destination)
+  end
+
   # Recursive so a directory argument applies the mode to its whole tree.
   def chmod(path, mode, options={})
     FileUtils.chmod_R(mode, path, **options)

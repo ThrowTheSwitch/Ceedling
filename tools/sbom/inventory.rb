@@ -38,14 +38,24 @@ module Sbom
     # of it.
     FFF_ANCESTOR_COMMIT = 'd3914ef0'
     FFF_PATH = 'plugins/fff'
+
+    # Stands for the gems a document leaves out, wherever a statement's text has it
+    EXCLUDED_GEMS = '{excluded_gems}'
     FFF_VENDOR_PATH = 'plugins/fff/vendor/fff'
 
+    # `closure` maps each gem installing the root brings to its resolved version.
+    #
     # `licenses` keys on a path, for source shipped inside the gem whose license file was
     # read. `gem_licenses` keys on a gem name, those arriving from the curated list --
     # Gemfile.lock records no license, so they cannot be read from anything here.
-    def initialize(ceedling_version:, declared:, closure:, submodules:, header_versions:,
-                   diy_version:, licenses:, excluded_gems:, gem_licenses: {})
-      @ceedling_version = ceedling_version
+    #
+    # `statements` replaces default properties of the same name, and a nil drops one. A
+    # profile supplies them, for a gem that is not Ceedling itself. `{excluded_gems}` in any
+    # statement becomes the list of gems left out, which a profile has no other way to know.
+    def initialize(version:, declared:, closure:, submodules:, header_versions:, diy_version:,
+                   licenses:, excluded_gems:, name: 'ceedling', gem_licenses: {}, statements: {})
+      @name = name
+      @version = version
       @declared = declared
       @closure = closure
       @submodules = submodules
@@ -54,6 +64,7 @@ module Sbom
       @licenses = licenses
       @excluded_gems = excluded_gems
       @gem_licenses = gem_licenses
+      @statements = statements
     end
 
     def document
@@ -64,14 +75,15 @@ module Sbom
 
     def root
       Component.new(
-        name: 'ceedling',
+        name: @name,
         kind: 'root',
-        version: @ceedling_version,
-        purl: Purl.gem( 'ceedling', @ceedling_version ),
+        version: @version,
+        purl: Purl.gem( @name, @version ),
         license: @licenses['.']
       )
     end
 
+    # Sorted by name, so a regenerated document does not reorder
     def gems
       @closure.sort.map do |name, version|
         Component.new(
@@ -172,6 +184,11 @@ module Sbom
     # Repeated in the document itself, not only in the documentation. A consumer who
     # finds an SBOM without its page still has to learn what it does and does not cover.
     def properties
+      excluded = @excluded_gems.sort.join( ', ' )
+      defaults.merge( @statements ).compact.transform_values { |text| text.gsub( EXCLUDED_GEMS, excluded ) }
+    end
+
+    def defaults
       {
         'ceedling:scope' =>
           'Describes the Ceedling gem as distributed. Does not describe the C code ' \
@@ -182,8 +199,7 @@ module Sbom
           'gcov, valgrind, bullseye, or cppcheck plugin needs external tools that ' \
           'vary by installation and are documented with each plugin.',
         'ceedling:excluded-development-dependencies' =>
-          'Development and test dependencies are outside this scope. Excluded: ' \
-          "#{@excluded_gems.sort.join( ', ' )}.",
+          "Development and test dependencies are outside this scope. Excluded: #{EXCLUDED_GEMS}.",
         'ceedling:dependency-versions' =>
           'Gem versions are those the release build resolved, not the only versions ' \
           'the declared constraints permit.',

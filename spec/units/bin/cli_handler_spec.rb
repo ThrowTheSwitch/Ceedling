@@ -48,6 +48,7 @@ describe CliHandler do
     @path_validator = double('path_validator').as_null_object
     @actionator    = double('actionator').as_null_object
     @launchinator  = double('launchinator').as_null_object
+    @migrator      = double('migrator')
 
     @cli_handler = described_class.new({
       :composinator       => @composinator,
@@ -57,8 +58,14 @@ describe CliHandler do
       :rake_task_registry => double('rake_task_registry').as_null_object,
       :actionator         => @actionator,
       :launchinator       => @launchinator,
+      :migrator           => @migrator,
       :loginator          => @loginator,
     })
+
+    # Installations here are paths on no disk. Each resolves to itself, as a path with no
+    # symlinks would, and has no lib/version.rb to read its version from.
+    allow(File).to receive(:realpath) { |path| path }
+    allow(File).to receive(:read).with( a_string_ending_with( Installation::VERSION_FILE ) ) { |path| raise Errno::ENOENT, path }
   end
 
   describe '#inspect' do
@@ -87,12 +94,27 @@ describe CliHandler do
       # No project file unless an example says otherwise
       allow(@projectinator).to receive(:config_available?).and_return( false )
       allow(@path_validator).to receive(:standardize_paths) { |*paths| paths }
+      # The launcher is the Ceedling running this spec, read from where it runs
+      fake_launcher_version()
     end
 
-    def fake_application_version(install_path)
+    def fake_launcher_version(products: [['Ceedling', Ceedling::Version::GEM]], licenses: [])
+      launcher = double('launcher_versionator',
+        :ceedling_install_path => @app_cfg[:launcher_root_path],
+        :products              => products,
+        :licenses              => licenses,
+        :build_info_problem    => nil,
+      )
+      allow(Versionator).to receive(:new).with( @app_cfg[:launcher_root_path] ).and_return( launcher )
+    end
+
+    def fake_application_version(install_path, products: [['Ceedling', '1.2.0']], licenses: [], problem: nil)
       double('application_versionator',
         :ceedling_install_path => install_path,
-        :ceedling_build        => '1.2.0',
+        :products              => products,
+        :product_name          => products.first.first,
+        :licenses              => licenses,
+        :build_info_problem    => problem,
         :cmock_tag             => '2.7.0',
         :unity_tag             => '2.7.1',
         :cexception_tag        => '1.3.4',
@@ -123,6 +145,86 @@ describe CliHandler do
         expect(message).to include( "Ceedling Launcher => #{Ceedling::Version::GEM}" )
         expect(message).to include( 'Ceedling App => 1.2.0' )
       end
+
+      @cli_handler.version( {}, @app_cfg )
+    end
+
+    def version_output
+      output = []
+      allow(@loginator).to receive(:console) { |message, _label| output << message }
+      @cli_handler.version( {}, @app_cfg )
+      return output
+    end
+
+    it 'ends with each product\'s license in order, and where the full record is' do
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( @app_cfg[:ceedling_root_path], licenses: [['Outer Product', 'Commercial license'], ['Ceedling', 'MIT License']] )
+      )
+
+      expect(version_output().first.lines.map( &:rstrip ).last( 8 )).to eq( [
+        '  CException => 1.3.4',
+        '',
+        '  Licenses',
+        '  ----------------------',
+        '  Outer Product => Commercial license',
+        '       Ceedling => MIT License',
+        '',
+        '  The SBOM for this release is the definitive license record.'
+      ] )
+    end
+
+    # The launcher runs `version`, and the project's builds use the application
+    it 'gives only the application\'s licenses when the launcher is another installation' do
+      fake_launcher_version( products: [['Launcher Product', '1.0.0']], licenses: [['Launcher Product', 'Launcher license']] )
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( '/somewhere/else', licenses: [['Ceedling', 'MIT License']] )
+      )
+
+      output = version_output().first
+
+      expect(output).to include( 'Launcher Product Launcher => 1.0.0' )
+      expect(output).to include( "  Licenses\n  ----------------------\n  Ceedling => MIT License\n" )
+      expect(output).not_to include( 'Launcher license' )
+    end
+
+    it 'ends with the build frameworks when the installation states no license' do
+      allow(@helper).to receive(:manufacture_app_version).and_return( fake_application_version( @app_cfg[:ceedling_root_path] ) )
+
+      expect(version_output().first).to end_with( 'CException => 1.3.4' )
+    end
+
+    context 'with several products in the installation' do
+      before(:each) do
+        @products = [['Outer Product', '2.0.0-01234567'], ['Ceedling', '1.2.0-fedcba98']]
+      end
+
+      it 'welcomes with the installed product and lists every product in order' do
+        allow(@helper).to receive(:manufacture_app_version).and_return(
+          fake_application_version( @app_cfg[:ceedling_root_path], products: @products )
+        )
+
+        output = version_output().first
+
+        expect(output).to start_with( "Welcome to Outer Product!\n" )
+        expect(output).to include( "  Outer Product => 2.0.0-01234567\n       Ceedling => 1.2.0-fedcba98\n  -----" )
+      end
+
+      it 'labels only the installed product with its role when launcher and application differ' do
+        allow(@helper).to receive(:manufacture_app_version).and_return(
+          fake_application_version( '/somewhere/else', products: @products )
+        )
+
+        expect(version_output().first).to include( "  Outer Product App => 2.0.0-01234567\n           Ceedling => 1.2.0-fedcba98\n" )
+      end
+    end
+
+    it 'follows the report with the reason a build record went unused' do
+      allow(@helper).to receive(:manufacture_app_version).and_return(
+        fake_application_version( @app_cfg[:ceedling_root_path], problem: 'Left it out.' )
+      )
+
+      expect(@loginator).to receive(:console).with( /Ceedling => 1\.2\.0/, LogLabels::TITLE ).ordered
+      expect(@loginator).to receive(:console).with( 'Left it out.', LogLabels::NOTICE ).ordered
 
       @cli_handler.version( {}, @app_cfg )
     end
@@ -200,6 +302,48 @@ describe CliHandler do
 
         @cli_handler.version( {}, @app_cfg )
       end
+    end
+  end
+
+  # `--skip-tool-checks` is hidden and reaches lib setup only through the application
+  # configuration, so its one branch in `check` is covered here
+  describe '#check' do
+    before(:each) do
+      @app_cfg = CeedlingAppConfig.new
+      allow(@path_validator).to receive(:standardize_paths) { |*paths| paths }
+      allow(@helper).to receive(:process_mixin_filepaths) { |mixins| mixins }
+      allow(@composinator).to receive(:loadinate).and_return( ['project.yml', {:project => {}}] )
+    end
+
+    def check(**options)
+      @cli_handler.check( {}, @app_cfg, {:project => nil, :mixin => []}.merge( options ) )
+    end
+
+    it 'has setup look for tools\' executables by default' do
+      check()
+
+      expect(@app_cfg[:skip_tool_checks]).to be( false )
+      expect(@loginator).to_not have_received(:log).with( /not checked/, any_args )
+    end
+
+    it 'has setup skip looking for tools\' executables under --skip-tool-checks, and says so last' do
+      expect(@helper).to receive(:load_ceedling).ordered do
+        expect(@app_cfg[:skip_tool_checks]).to be( true )
+      end
+      expect(@loginator).to receive(:console).with( /Project configuration processed/, LogLabels::TITLE ).ordered
+      expect(@loginator).to receive(:log).with(
+        "Tool executables were not checked (--skip-tool-checks).\n", Verbosity::NORMAL, LogLabels::NOTICE
+      ).ordered
+
+      check( skip_tool_checks: true )
+    end
+
+    # A failed check still never looked for an executable, so that cannot be the cause
+    it 'says executables were not checked when the check fails' do
+      allow(@helper).to receive(:load_ceedling).and_raise( CeedlingException.new( 'failed validation' ) )
+      expect(@loginator).to receive(:log).with( /Tool executables were not checked/, Verbosity::NORMAL, LogLabels::NOTICE )
+
+      expect { check( skip_tool_checks: true ) }.to raise_error( CeedlingException, 'failed validation' )
     end
   end
 
@@ -393,6 +537,38 @@ end
     end
   end
 
+  describe '#migrate' do
+    let( :versionator ) { double( 'versionator', ceedling_tag: '1.2.3-beta', ceedling_version: '1.2.3', build_record?: false ) }
+
+    before( :each ) do
+      @root = '/ceedling'
+      allow( Versionator ).to receive( :new ).with( @root ).and_return( versionator )
+    end
+
+    def migrate(code)
+      allow( @migrator ).to receive( :migrate ).and_return( code )
+      app_cfg = { ceedling_root_path: @root }
+      @cli_handler.migrate( {}, app_cfg, { verbosity: Verbosity::NORMAL }, 'project.yml' )
+    end
+
+    it 'names no release version without a build record, so the output is named for a migration' do
+      migrate( 0 )
+      expect( @migrator ).to have_received( :migrate ).with(
+        { verbosity: Verbosity::NORMAL }, 'project.yml', { ceedling_root: @root, target_version: '1.2.3-beta', release_version: nil }
+      )
+    end
+
+    it 'names the release version when a build record is present and sound' do
+      allow( versionator ).to receive( :build_record? ).and_return( true )
+      migrate( 0 )
+      expect( @migrator ).to have_received( :migrate ).with( anything, 'project.yml', hash_including( release_version: '1.2.3' ) )
+    end
+
+    it 'exits with the migration\'s code when it is not zero' do
+      expect { migrate( 2 ) }.to raise_error( SystemExit ) { |error| expect( error.status ).to eq( 2 ) }
+    end
+  end
+
   describe '#list_examples' do
     it 'raises when no example projects are found' do
       allow(@helper).to receive(:lookup_example_projects).and_return( [] )
@@ -444,6 +620,7 @@ end
         :rake_task_registry => double('rake_task_registry').as_null_object,
         :actionator         => double('actionator').as_null_object,
         :launchinator       => double('launchinator').as_null_object,
+        :migrator           => double('migrator').as_null_object,
         :loginator          => double('loginator').as_null_object,
       })
     end

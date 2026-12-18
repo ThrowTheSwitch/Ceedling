@@ -1,0 +1,48 @@
+---
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: FALSE
+  :use_deep_dependencies: TRUE
+  :generate_deep_dependencies: TRUE
+  :options_paths:
+    - options
+
+:environment:
+  - :rake_columns: '120'
+  - :license_server: lic.example.com
+  - :path:            # toolchain first
+      - /opt/arm/bin
+      - /usr/bin
+  - :cflags_extra:
+      - -DFOO
+      - -DBAR
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+:cmock:
+  :mock_prefix: mock_
+  :mock_path: build/mocks
+  :unity_helper: FALSE
+  :enforce_strict_ordering: TRUE
+
+:test_runner:
+  :use_param_tests: TRUE
+  :mock_prefix: mock_
+  :enforce_strict_ordering: FALSE
+
+:defines:
+  :test:
+    - TEST
+    - UNITY_SUPPORT_TEST_CASES
+
+:libraries:
+  :flag: -l${1}
+  :system:
+    - m

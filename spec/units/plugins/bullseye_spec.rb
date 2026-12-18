@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'yaml'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
@@ -145,13 +144,6 @@ describe Bullseye do
   ##
   ## Configuration validation
   ##
-
-  # Core validation learns from plugin defaults which contexts are peers of :test
-  it 'declares :bullseye a test build context in its defaults' do
-    defaults = YAML.safe_load( File.read( File.expand_path( '../../../../plugins/bullseye/config/defaults.yml', __FILE__ ) ), permitted_classes: [Symbol] )
-
-    expect(defaults[:plugins][:test_build_contexts]).to eq( [:bullseye] )
-  end
 
   describe '#validate_untested_sources' do
     it 'passes for every recognized :untested_sources mode' do

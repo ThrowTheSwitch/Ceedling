@@ -16,7 +16,7 @@ class CliHandler
 
   DOCS_SUBDIR = 'docs'
 
-  constructor :composinator, :projectinator, :cli_helper, :path_validator, :rake_task_registry, :actionator, :launchinator, :loginator
+  constructor :composinator, :projectinator, :cli_helper, :path_validator, :rake_task_registry, :actionator, :launchinator, :migrator, :loginator
 
   # Override to prevent exception handling from walking & stringifying the object variables.
   # Object variables are lengthy and produce a flood of output.
@@ -81,9 +81,7 @@ class CliHandler
       @loginator.console( msg, LogLabels::NOTICE )
     end
 
-    version = @helper.manufacture_app_version( app_cfg )
-
-    @helper.help_footer( version.ceedling_tag )
+    @helper.help_footer( @helper.docs_reference( app_cfg ) )
   end
 
 
@@ -189,6 +187,23 @@ class CliHandler
   end
 
 
+  # Hidden and in beta: migrates an older project configuration file to current syntax
+  def migrate(_env, app_cfg, options, filepath)
+    @helper.set_verbosity( options[:verbosity] )
+
+    root = app_cfg[:ceedling_root_path]
+    versionator = Versionator.new( root )
+
+    # Only a build record makes a release or prerelease; anything else names its output `migration`
+    code = @migrator.migrate( options, filepath, {
+      ceedling_root: root,
+      target_version: versionator.ceedling_tag,
+      release_version: versionator.build_record? ? versionator.ceedling_version : nil
+    } )
+    exit( code ) unless code.zero?
+  end
+
+
   def build(env:, app_cfg:, options:{}, tasks:)
     # No override, allow build verbosity to be set by config or command line
     # But, we may change verbosity just before processing the project configuration and running tasks (at bottom)
@@ -265,13 +280,14 @@ class CliHandler
     )
 
     @loginator.lazy( Verbosity::OBNOXIOUS, LogLabels::CONSTRUCT ) do 
-      <<~VERSION
-      \nApplication & Build Frameworks
-         Ceedling => #{_version.ceedling_build}
-            CMock => #{_version.cmock_tag}
-            Unity => #{_version.unity_tag}
-       CException => #{_version.cexception_tag}
-      VERSION
+      versions = _version.products + [
+        ['CMock',      _version.cmock_tag],
+        ['Unity',      _version.unity_tag],
+        ['CException', _version.cexception_tag]
+      ]
+
+      "\nApplication & Build Frameworks\n" +
+        version_lines( versions ).map { |line| " #{line}\n" }.join
     end
   
     # If no build tasks are to be invoked, then quiet down logging during configuration processing.
@@ -352,6 +368,7 @@ class CliHandler
     app_cfg.set_project_config( config )
     app_cfg.set_logging_path( @helper.process_logging_path( config ) )
     app_cfg.set_log_filepath( '' )
+    app_cfg.set_skip_tool_checks( options[:skip_tool_checks] == true )
 
     begin
       @helper.load_ceedling(
@@ -361,6 +378,8 @@ class CliHandler
       )
     ensure
       @loginator.console( "\nProject configuration processed.\n\n", LogLabels::TITLE )
+      # Says what a clean check did not prove, and that executables played no part in a failure
+      @loginator.log( "Tool executables were not checked (--skip-tool-checks).\n", Verbosity::NORMAL, LogLabels::NOTICE ) if app_cfg[:skip_tool_checks]
     end
   end
 
@@ -534,10 +553,13 @@ class CliHandler
     # Blank Ceedling version block to be built out conditionally below
     ceedling = nil
 
+    # Each block names every product the installation holds, which is Ceedling alone unless
+    # a build record says otherwise
+
     # A simple Ceedling version block because launcher and application are the same
     if Installation.new( launcher.ceedling_install_path ) == Installation.new( application.ceedling_install_path )
       ceedling = <<~CEEDLING
-      Ceedling => #{application.ceedling_build}
+      #{version_lines( application.products ).join( "\n" )}
       ----------------------
       #{application.ceedling_install_path + '/'}
       CEEDLING
@@ -545,11 +567,11 @@ class CliHandler
     # Full Ceedling version block because launcher and application are not the same
     else
       ceedling = <<~CEEDLING
-      Ceedling Launcher => #{launcher.ceedling_build}
+      #{version_lines( launcher.products, 'Launcher' ).join( "\n" )}
       ----------------------
       #{launcher.ceedling_install_path + '/'}
 
-      Ceedling App => #{application.ceedling_build}
+      #{version_lines( application.products, 'App' ).join( "\n" )}
       ----------------------
       #{application.ceedling_install_path + '/'}
       CEEDLING
@@ -564,21 +586,49 @@ class CliHandler
     BUILD_FRAMEWORKS
 
     # Assemble version details
-    version = ceedling + "\n" + build_frameworks
+    version = [ceedling, build_frameworks, license_footer( application.licenses )].compact.join( "\n" )
 
     # Add some indent
     version = version.split( "\n" ).map {|line| '  ' + line}.join( "\n" )
 
     # Add a header
-    version = "Welcome to Ceedling!\n\n" + version
+    version = "Welcome to #{application.product_name}!\n\n" + version
 
     @loginator.console( version, LogLabels::TITLE )
+
+    [launcher, application].filter_map( &:build_info_problem ).uniq.each do |problem|
+      @loginator.console( problem, LogLabels::NOTICE )
+    end
   end
 
 
   ### Private ###
 
   private
+
+  # "<name> => <detail>" for each pair, with the names right aligned. A role, such as
+  # 'Launcher', labels the first, which stands for the whole installation.
+  def version_lines(details, role=nil)
+    names = details.map( &:first )
+    names[0] = "#{names[0]} #{role}" unless role.nil?
+    width = names.map( &:length ).max
+
+    return names.zip( details.map( &:last ) ).map { |name, detail| "#{name.rjust( width )} => #{detail}" }
+  end
+
+  # Each product's license in brief, or nil when the installation states none. The text is
+  # the build record's own, so a product that packages Ceedling words its own license.
+  def license_footer(licenses)
+    return nil if licenses.empty?
+
+    return <<~LICENSES
+    Licenses
+    ----------------------
+    #{version_lines( licenses ).join( "\n" )}
+
+    The SBOM for this release is the definitive license record.
+    LICENSES
+  end
 
   # The project configuration `version` resolves which Ceedling from. A --project or
   # --mixin the user names must load. The default project file is read only when it

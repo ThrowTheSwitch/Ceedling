@@ -22,7 +22,7 @@
   :reports: []                    # User must specify a report to enable report generation
 
   :gcovr:
-    :report_root: "."             # Gcovr defaults to scanning for results starting in working directory
+    :report_root: :auto           # :auto = nearest directory holding the project and every source directory (`.` unless sources lie outside the project)
     :config_file: ~               # Specify the location of the GCOVR configuration file to use instead of settings config here
     :custom_args: []              # Optional list of one or more command line arguments to pass to gcovr (e.g. search-path limiting). Explicitly defined as default empty array to simplify option validation code
 

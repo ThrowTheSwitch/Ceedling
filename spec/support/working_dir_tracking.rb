@@ -28,6 +28,13 @@ module WorkingDirTracking
     WorkingDir.forget unless @paused
   end
 
+  # Unit specs stay off the disk, and resolving the working directory's symlinks reads the
+  # disk. So before each unit example WorkingDir holds the directory as the process names
+  # it, unresolved. A spec that needs the resolving read forgets it and stubs the read.
+  def self.remember_unresolved
+    WorkingDir.remember( Dir.pwd )
+  end
+
   module DirChdir
     def chdir(*args)
       WorkingDirTracking.forget
@@ -47,3 +54,7 @@ module WorkingDirTracking
 end
 
 Dir.singleton_class.prepend( WorkingDirTracking::DirChdir )
+
+RSpec.configure do |config|
+  config.before( :each, file_path: %r{(\A|/)spec/units/} ) { WorkingDirTracking.remember_unresolved }
+end

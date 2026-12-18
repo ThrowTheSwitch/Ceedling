@@ -10,6 +10,9 @@ source "http://rubygems.org/"
 gem "bundler", "~> 2.5"
 
 # Testing tools
+#
+# rspec, require_all, rexml, diff-lcs, minitest, and ostruct are the self-test gems.
+# Each is also a development dependency in ceedling.gemspec, with the same constraint.
 gem "rspec", "~> 3.8"
 gem "rake", ">= 12", "< 14"
 gem "require_all"
@@ -19,15 +22,28 @@ gem "require_all"
 # (same category as benchmark below), so it must be declared explicitly here too.
 gem "rexml", ">= 3.2"
 
-# Dev-only: used by DependencyTracker's :full debug tier to render human-readable
+# Test-only: CMock's own Ruby unit tests (vendor/cmock/test/unit) run on Minitest. CMock's
+# Gemfile does not govern them when its suite runs from inside Ceedling.
+#
+# Held to 5.x because Minitest 6 moved Minitest::Mock into a separate gem, and CMock's
+# test_helper.rb relies on `require 'minitest/autorun'` providing it. When bumping the
+# locked version, check its required Ruby: 5.26.2 and later no longer install on Ruby 3.0.
+gem "minitest", "~> 5.0"
+
+# Test-only: the Partials unit specs build their fixtures from OpenStruct. ostruct stopped
+# being a default gem in Ruby 3.5 (same category as benchmark below).
+gem "ostruct", ">= 0.5"
+
+# Test/dev-only: used by DependencyTracker's :full debug tier to render human-readable
 # content diffs. Soft dependency at runtime (lib/ceedling/dependencies/dependency_differ.rb
-# requires it defensively and degrades gracefully if absent) -- deliberately NOT declared in
-# ceedling.gemspec, so it is never a hard requirement for an installed release gem.
+# requires it defensively and degrades gracefully if absent) -- deliberately NOT a runtime
+# dependency in ceedling.gemspec, so it is never a hard requirement for an installed release
+# gem. It is a development dependency there because the specs exercise that tier.
 gem "diff-lcs", "~> 1.5"
 
 # Dev-only: code coverage for CI's combined unit+system test coverage report.
 # require: false since it's only ever loaded when CEEDLING_TEST_COVERAGE is set --
-# deliberately NOT declared in ceedling.gemspec, same as diff-lcs above.
+# deliberately NOT declared in ceedling.gemspec. No suite needs it in order to run.
 #
 # The version gate exists to reach a significant SimpleCov feature revision.
 # SimpleCov 1.x requires Ruby >= 3.2 and gives access to modern config method names
@@ -51,7 +67,7 @@ end
 # Dev-only: sampling call-stack profiler for ad hoc performance investigation
 # (flame graphs of a real Ceedling build/test run). Not required by any
 # runtime code path -- deliberately NOT declared in ceedling.gemspec, same
-# as diff-lcs/simplecov above. install_if: keeps it out of ordinary `bundle
+# as simplecov above. install_if: keeps it out of ordinary `bundle
 # install` (CI included) entirely -- only `rake profile:setup` installs it,
 # by setting CEEDLING_PROFILING=true first. Gating is necessary, not just
 # tidy: its native C extension fails to build on Windows
@@ -64,7 +80,7 @@ gem "stackprof", "~> 0.2", require: false, install_if: -> { ENV['CEEDLING_PROFIL
 
 # Dev-only: Ruby linting, limited to the Lint, Metrics, Security, and Performance
 # departments (see .rubocop.yml). Not required by any runtime code path --
-# deliberately NOT declared in ceedling.gemspec, same as diff-lcs/simplecov/stackprof
+# deliberately NOT declared in ceedling.gemspec, same as simplecov/stackprof
 # above. install_if: keeps these out of an ordinary `bundle install` so a developer
 # who never lints never pays to fetch them; `rake lint:setup` sets CEEDLING_LINT=true
 # and installs them on demand. Unlike CEEDLING_PROFILING, CI *does* set this variable

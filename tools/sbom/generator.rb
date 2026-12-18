@@ -8,11 +8,13 @@
 require 'securerandom'
 require 'time'
 
+require_relative 'profile'
 require_relative 'sources'
 require_relative 'gem_licenses'
 require_relative 'lockfile'
 require_relative 'submodules'
 require_relative 'inventory'
+require_relative 'record'
 require_relative 'cyclonedx'
 require_relative 'spdx'
 
@@ -24,17 +26,23 @@ require_relative 'spdx'
 module Sbom
   class Generator
 
+    class Error < RuntimeError; end
+
     FORMATS = {
       'cdx.json' => CycloneDX,
       'spdx.json' => SPDX
     }.freeze
 
     # `sources` is injectable so the wiring can be specified without a filesystem. It is
-    # the only collaborator here that reads anything.
-    def initialize(root, output_dir: nil, sources: nil)
+    # the only collaborator here that reads anything. `license_list` is injectable for the
+    # same reason, so a spec can fix its inputs without following the curated list.
+    def initialize(root, profile: Profile.new, output_dir: nil, sources: nil,
+                   license_list: GemLicenses::GEMS)
       @root = root
+      @profile = profile
       @output_dir = output_dir || root
       @sources = sources || Sources.new( root )
+      @license_list = license_list
     end
 
     # Returns the paths written. A timestamp and serial number are generated here, once,
@@ -47,39 +55,126 @@ module Sbom
       }
 
       FORMATS.map do |extension, serializer|
-        path = File.join( @output_dir, "ceedling-#{doc.root.version}.#{extension}" )
+        path = File.join( @output_dir, "#{@profile.output}-#{doc.root.version}.#{extension}" )
         File.write( path, serializer.new( doc, **stamp ).render.string )
         path
       end
     end
 
     def document
-      spec = @sources.gemspec
       lockfile = Lockfile.new( @sources.lockfile_content )
       submodules = Submodules.parse( @sources.submodule_status )
-      roots = spec.runtime_dependencies.map( &:name )
-
-      closure = lockfile.closure( roots )
 
       # Refuses to build a document whose gem licenses are stale. Raising here rather
       # than warning is what keeps an out-of-date list from reaching a release, and the
-      # message names every disagreement at once.
-      GemLicenses.verify!( closure )
+      # message names every disagreement at once. The list is Ceedling's, so it is checked
+      # against Ceedling's own gemspec, whatever the profile describes, and in both of its
+      # groups, so a stale entry fails the build that let it go stale.
+      GemLicenses.verify!( closures( lockfile, @sources.gemspec ), @license_list )
 
-      Inventory.new(
-        ceedling_version: spec.version.to_s,
-        declared: spec.runtime_dependencies.to_h { |d| [d.name, d.requirement.as_list.join( ', ' )] },
-        closure: closure,
+      # A document lists what installing the gem brings, its runtime closure, and nothing
+      # it declares only for development
+      spec = @sources.gemspec( @profile.gemspec )
+      closure = { 'runtime' => closures( lockfile, spec )['runtime'] }
+      list = { 'runtime' => document_list( closure['runtime'] ) }
+      GemLicenses.verify!( closure, list )
+
+      declared = spec.runtime_dependencies
+
+      document = Inventory.new(
+        name: @profile.name,
+        version: spec.version.to_s,
+        declared: declared.to_h { |d| [d.name, d.requirement.as_list.join( ', ' )] },
+        closure: closure['runtime'],
         submodules: submodules,
         header_versions: @sources.header_versions,
         diy_version: @sources.diy_version,
         licenses: licenses( submodules ),
-        excluded_gems: lockfile.excluded( roots ),
-        gem_licenses: GemLicenses.licenses_for( closure )
+        excluded_gems: lockfile.excluded( declared.map( &:name ) ),
+        gem_licenses: GemLicenses.licenses_for( closure, list ),
+        statements: @profile.properties
       ).document
+
+      extended( document, spec.version.to_s )
     end
 
     private
+
+    # The entries for the gems the document includes. A gem takes the entry Ceedling
+    # records for it in either group, since another gem may install what Ceedling only
+    # develops with, such as the self-test gems. The profile adds entries for gems Ceedling
+    # does not have, and cannot restate one Ceedling records, which would leave two
+    # licenses for one gem.
+    def document_list(closure)
+      ceedling = @license_list.values.reduce( {}, :merge )
+
+      repeated = @profile.gem_licenses.keys & ceedling.keys
+      unless repeated.empty?
+        raise Error, "The SBOM profile records licenses for #{repeated.sort.join( ', ' )}, " \
+                     "which Ceedling's own list already records"
+      end
+
+      ceedling.slice( *closure.keys ).merge( @profile.gem_licenses )
+    end
+
+    # The profile's components beside Ceedling's, and what its build record says of the
+    # root. A stock Ceedling record lists only Ceedling, whose plugins are its own source
+    # and whose root needs no pedigree, so only a record of more than one product is
+    # checked against the components.
+    def extended(document, version)
+      root = document.root
+      texts = {}
+
+      unless @profile.build_record.nil?
+        products = @sources.build_record( @profile.build_record )
+        Record.check_version!( products, version )
+        Record.check_plugins!( products, @profile.components ) if products.size > 1
+        root = root.with( license: Record.root_license( products ), pedigree: Record.pedigree( products ) )
+        texts = Record.license_texts( products )
+      end
+
+      unique!( Document.new(
+        root: root,
+        components: document.components + @profile.components,
+        properties: document.properties,
+        license_texts: texts,
+        organization: @profile.organization,
+        namespace: @profile.namespace
+      ) )
+    end
+
+    # Each component's reference has to be unique in both formats. A profile component at
+    # a path Ceedling already uses, such as plugins/fff, would make two of one.
+    def unique!(document)
+      everything = ([document.root] + document.all_components).flat_map do |component|
+        [component] + (component.pedigree&.ancestors || [])
+      end
+
+      repeated = everything.map( &:ref ).tally.select { |_ref, count| count > 1 }.keys
+      raise Error, "Components would share a reference: #{repeated.join( ', ' )}" unless repeated.empty?
+
+      document
+    end
+
+    # One closure for each group of Ceedling's license list, disjoint. A gem both reach is
+    # runtime, since installing the gem brings it either way.
+    def closures(lockfile, spec)
+      roots = {
+        'runtime' => spec.runtime_dependencies.map( &:name ),
+        'selftest' => spec.development_dependencies.map( &:name )
+      }
+
+      missing = lockfile.missing( roots.values.flatten )
+      unless missing.empty?
+        raise Error, "Gemfile.lock resolves no version for #{missing.join( ', ' )}, which the " \
+                     'gemspec declares. Run bundle install and commit the lockfile.'
+      end
+
+      runtime = lockfile.closure( roots['runtime'] )
+      selftest = lockfile.closure( roots['selftest'] ).reject { |name, _| runtime.key?( name ) }
+
+      { 'runtime' => runtime, 'selftest' => selftest }
+    end
 
     # Every directory whose license belongs to a component. Resolved to an SPDX
     # identifier only where the text says so plainly -- guessing an identifier from
@@ -90,9 +185,23 @@ module Sbom
         submodules.map( &:path )
 
       directories.to_h do |directory|
-        text = @sources.license_text( directory )
-        [directory, text&.include?( 'MIT' ) ? 'MIT' : nil]
+        [directory, mit?( @sources.license_text( directory ) ) ? 'MIT' : nil]
       end
+    end
+
+    # The MIT License's grant and its one condition, the two sentences that make a text
+    # that license. Searching for "MIT" instead would find it inside LIMITED and
+    # PERMITTED, which BSD, Apache and GPL texts all contain. Whitespace is collapsed
+    # because wrapping differs from copy to copy.
+    MIT_GRANT = 'permission is hereby granted, free of charge, to any person obtaining a copy'
+    MIT_CONDITION = 'the above copyright notice and this permission notice shall be included in ' \
+                    'all copies or substantial portions of the software'
+
+    def mit?(text)
+      return false if text.nil?
+
+      prose = text.downcase.gsub( /\s+/, ' ' )
+      prose.include?( MIT_GRANT ) && prose.include?( MIT_CONDITION )
     end
 
   end

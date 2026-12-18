@@ -231,7 +231,7 @@ jobs:
         if: matrix.ruby == '3.3'
         env:
           CEEDLING_TEST_FS_ROOT: /dev/shm
-        run: bundle exec rspec spec/units/filesystem --tag filesystem
+        run: bundle exec rspec spec/integration/filesystem --tag filesystem
 
       # Integration tests compose real lib/ceedling objects and shell out to real gcc,
       # but drive a single subsystem rather than a whole build. They need only gcc
@@ -273,6 +273,11 @@ jobs:
       - name: Run SBOM Generator Specs
         timeout-minutes: 15  # It has needed 2 min at most
         run: rake sbom:specs
+
+      # The build record generator's own specs, which live in tools/ for the same reason
+      - name: Run Build Record Specs
+        timeout-minutes: 15
+        run: rake build_info:specs
 
       # The CI summary's own specs, which live in tools/ for the same reason
       - name: Run CI Summary Specs
@@ -866,7 +871,7 @@ jobs:
             exit 0
           }
           $env:CEEDLING_TEST_FS_ROOT = '//localhost/C$/ceedling-fs-unc'
-          bundle exec rspec spec/units/filesystem --tag filesystem --format documentation
+          bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation
 
       # The test legs build their trees on D:, so this covers the system drive too. Runs
       # even after an earlier step fails, so one result never hides another.
@@ -876,7 +881,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force C:\ceedling-fs-c | Out-Null
           $env:CEEDLING_TEST_FS_ROOT = 'C:/ceedling-fs-c'
-          bundle exec rspec spec/units/filesystem --tag filesystem --format documentation
+          bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation
 
       # Runs even after an earlier step fails, so one result never hides another
       - name: Run Filesystem Specs on a VHD-Backed NTFS Volume
@@ -897,7 +902,7 @@ jobs:
             exit 0
           }
           $env:CEEDLING_TEST_FS_ROOT = 'T:/'
-          bundle exec rspec spec/units/filesystem --tag filesystem --format documentation
+          bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation
 
       # FAT has no links and refuses some names, and its timestamps have a 2 s resolution
       - name: Run Filesystem Specs on a Loopback FAT Volume
@@ -911,7 +916,7 @@ jobs:
             exit 0
           fi
           status=0
-          CEEDLING_TEST_FS_ROOT=/mnt/ceedling-fs bundle exec rspec spec/units/filesystem --tag filesystem --format documentation || status=$?
+          CEEDLING_TEST_FS_ROOT=/mnt/ceedling-fs bundle exec rspec spec/integration/filesystem --tag filesystem --format documentation || status=$?
           sudo umount /mnt/ceedling-fs
           exit $status
 
@@ -1043,15 +1048,19 @@ jobs:
       # check-jsonschema covers both formats with one tool, and Python is already
       # provisioned here for the documentation build. Schema URLs are pinned to the
       # specification versions the serializers target.
+      #
+      # The SPDX schema leaves rules out that SPDX's own validator, pyspdxtools, applies.
+      # It caught SPDXIDs with underscores in them, which every schema check passed.
       - name: Validate SBOMs Against Published Schemas
         run: |
-          pip install --quiet check-jsonschema
+          pip install --quiet check-jsonschema spdx-tools
           check-jsonschema \
             --schemafile https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json \
             ceedling-*.cdx.json
           check-jsonschema \
             --schemafile https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json \
             ceedling-*.spdx.json
+          pyspdxtools --infile ceedling-*.spdx.json
 
       # The gemspec rejects generated SBOMs, since they are release assets rather than
       # gem contents. Generating before this check is what makes the check meaningful.

@@ -1,0 +1,44 @@
+---
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_mocks: TRUE
+  :use_test_preprocessor: :tests
+  :ceedling_version: 1.2.3
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - inc/**
+
+:flags:
+  :test:
+    :preprocess:
+      - -P            # smaller preprocessed files
+      - -DHOST
+    :compile:
+      - -Wall
+
+:plugins:
+  :enabled:
+    - module_generator
+    - command_hooks
+    - report_build_warnings_log
+
+:module_generator:
+  :naming: :snake
+  :path_src: src/
+  :path_inc: inc/
+  :path_tst: test/
+
+:report_build_warnings_log:
+  :filename: warnings
+
+:command_hooks:
+  :post_compile_execute:
+    :executable: scripts/size.sh
+    :arguments:
+      - ${1}

@@ -27,16 +27,25 @@ module Sbom
       @root = root
     end
 
-    # Declared runtime dependencies and the gem version come from the gemspec itself
-    # rather than from parsing it, so the declaration Ceedling publishes is the one
-    # the document reports.
-    def gemspec
-      Gem::Specification.load( path( 'ceedling.gemspec' ) ) or
-        raise Error, 'ceedling.gemspec could not be loaded'
+    # Declared dependencies and the gem version come from the gemspec itself rather than
+    # from parsing it, so the declaration a gem publishes is the one the document reports.
+    def gemspec(relative = 'ceedling.gemspec')
+      Gem::Specification.load( path( relative ) ) or
+        raise Error, "#{relative} could not be loaded"
     end
 
     def lockfile_content
       read( 'Gemfile.lock' )
+    end
+
+    # The products a build record lists, held to every rule of its schema by Ceedling's own
+    # reader, which loads by itself and needs nothing else of Ceedling.
+    def build_record(relative)
+      require_relative '../../bin/build_info'
+
+      BuildInfo.read( path( relative ) ).validate!.products
+    rescue BuildInfo::Error => e
+      raise Error, "build record #{relative}: #{e.message}"
     end
 
     # `--recursive` reaches the pair of gitlinks inside CMock, which a plain

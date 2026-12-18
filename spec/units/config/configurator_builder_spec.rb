@@ -197,6 +197,11 @@ describe ConfiguratorBuilder do
     end
 
     describe '#set_rakefile_components' do
+      # One Rakefile in each role's directory, in place of the directory listing
+      before(:each) do
+        allow(RakefileComponentResolver).to receive(:gather_rakefiles) { |lib, role| ["#{lib}/rakefiles/#{role}/#{role}.rake"] }
+      end
+
       it 'loads the release Rakefiles only for a release build' do
         test_only = @builder.set_rakefile_components( 'lib', { project_release_build: false } )[:project_rakefile_component_files]
         release   = @builder.set_rakefile_components( 'lib', { project_release_build: true } )[:project_rakefile_component_files]

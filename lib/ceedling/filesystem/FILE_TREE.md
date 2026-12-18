@@ -160,7 +160,7 @@ The stand-in proves `FileTree` never classifies by `lstat`. It does not prove a 
 
 ### Real trees
 
-`spec/units/filesystem/file_tree_spec.rb` builds real trees in a temporary directory and covers:
+`spec/integration/filesystem/file_tree_spec.rb` builds real trees in a temporary directory and covers:
 - nested trees, dotfiles, and empty directories;
 - names holding glob metacharacters;
 - an unchanged file keeping its modification time, and a changed file replaced, even at the same size;
@@ -176,13 +176,13 @@ The stand-in proves `FileTree` never classifies by `lstat`. It does not prove a 
 Examples needing links skip themselves where links cannot be made. The glob-name examples write only names the filesystem accepts.
 
 Specs elsewhere cover the callers:
-- `spec/units/filesystem/file_wrapper_spec.rb` covers retries through `#sync_tree`, `#replace_file`'s writable bits and linked destinations, and `#tree_files`.
+- `spec/integration/filesystem/file_wrapper_spec.rb` covers retries through `#sync_tree`, `#replace_file`'s writable bits and linked destinations, and `#tree_files`.
 - `spec/integration/vendor_copy_transient_io_retry_spec.rb` vendors real trees through `ConfiguratorSetup`: a stray directory at any file, a misreporting `lstat`, read-only files, and faults that clear, persist, or cannot clear.
 - `spec/integration/actionator_file_operations_spec.rb` covers sorted status lines, hidden entries and the hidden directories never entered, glob-named directories, linked directories, and a misreporting `lstat`.
 
 ### Windows reparse points
 
-`spec/units/filesystem/file_tree_windows_spec.rb` runs only on Windows.
+`spec/integration/filesystem/file_tree_windows_spec.rb` runs only on Windows.
 - **Junction.** The first example makes a junction with `mklink /J` and copies through it. A canary line prints what `File.symlink?`, `lstat`, and `stat` report for the junction, without asserting any of them. On a UNC share, where Windows cannot make a junction, it skips without trying.
 - **WOF canary.** The second compresses a file with `compact /exe:lzx`, confirms its reparse tag is `0x80000017`, and prints the same canary line for the file. It then asserts the copy is a regular file of full size.
 - Each skips when its runner cannot make the reparse point. The skip names the command that failed, its exit status, and its output. A failed `compact` also reports the state of the WOF driver.
@@ -201,7 +201,7 @@ On hosted Windows runners:
 
 ### Other filesystems
 
-Every `FileTree` spec carries `filesystem: true`, so `rspec spec/units/filesystem --tag filesystem` selects them. `CEEDLING_TEST_FS_ROOT` names a directory on another filesystem, and the specs build their trees there instead of the system temporary directory.
+Every `FileTree` spec carries `filesystem: true`, so `rspec spec/integration/filesystem --tag filesystem` selects them. `CEEDLING_TEST_FS_ROOT` names a directory on another filesystem, and the specs build their trees there instead of the system temporary directory.
 
 | Filesystem | What differs | Where it runs | Status |
 | --- | --- | --- | --- |
