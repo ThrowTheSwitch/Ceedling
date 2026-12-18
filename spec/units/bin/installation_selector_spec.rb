@@ -29,6 +29,10 @@ describe InstallationSelector do
     # Baseline: no :project ↳ :which_ceedling entry found. Examples exercising that
     # config path override this with a more specific `.with(...)` stub.
     allow(@config_walkinator).to receive(:fetch_value).and_return( [nil, nil] )
+
+    # Installations compare by resolving symlinks on disk. These are paths only, each
+    # resolving to itself as a path with no symlinks would.
+    allow(File).to receive(:realpath) { |path| path }
   end
 
   it 'uses the WHICH_CEEDLING environment variable at highest priority' do
