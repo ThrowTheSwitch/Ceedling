@@ -104,6 +104,10 @@ The oracle builds its `-I` list from the project file, apart from Ceedling's con
 
 `CONTRACT_CC` picks the compiler. The default is `gcc`, which is Apple Clang on macOS and MinGW GCC on Windows. A leg's `cc` overrides it for that leg.
 
+### The directive scanner
+
+The oracle and the report find a row's directives by reading its files as the preprocessor reads directives. Comments become a space, including one that spans lines, and the lines of an `#if 0` block are skipped up to its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches, since which branch a build takes is not known from the text.
+
 ## The three columns
 
 A row has three columns, and each example checks one of them for one variant.
@@ -119,10 +123,6 @@ A row has three columns, and each example checks one of them for one variant.
   - **Met targets.** A target the build already meets fails as fixed, since its example is pending. So a target promises only behavior a change has yet to make.
 
 Recording drops a section for a variant the row no longer has, on every platform, so no stale section lingers uncompared.
-
-### The directive scanner
-
-The oracle and the report find a row's directives by reading its files as the preprocessor reads directives. Comments become a space, including one that spans lines, and the lines of an `#if 0` block are skipped up to its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches, since which branch a build takes is not known from the text.
 
 Where current and compiler both answer a resolved entry and differ, the row must declare it in `divergences`. An undeclared difference fails the row, and so does a declaration no variant shows.
 
