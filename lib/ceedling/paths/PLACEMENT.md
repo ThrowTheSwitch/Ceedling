@@ -93,12 +93,12 @@ A long base gives way to a short base marker in every build subpath below it. A 
 - **Shorter only.** A base shortens only when its marker is shorter than its build subpath. So `src` and `test` never shorten, and a base far outside the project or deep inside it does.
 - **The marker** is `_<name>_<hash>`. The name is the base's own directory name less any leading `_`, or `root` when none is left. The hash is 8 upper-case hexadecimal digits of SHA-256 of the base's release build subpath, folded as the base's key folds. So two spellings of one base give one marker, and `../../../Keil_v5/ARM/CMSIS/Include` gives a marker such as `_Include_3F2A91C0`.
 - **One table.** `Placeinator` forms the table once per run, at the run's first collection point, and every placement uses it. Test and release builds share it, so a base has one marker in both, and the release's own collection point reuses it. The table depends only on the bases' spellings, so it holds from run to run. When a base changes, the files below it take new placements, and the ledger removes the old ones as leftovers.
-- **Collisions.** Two bases whose markers would match both keep their whole build subpaths, and the pair logs once at DEBUG. So no two bases share a marker, and the build goes on.
+- **Collisions.** Two bases whose markers would match both keep their whole build subpaths, and the pair logs once at OBNOXIOUS. So no two bases share a marker, and the build goes on.
 - **Escapes.** A user directory named like a base marker gains a leading `_`, as one named like any other marker does. So no user directory's build subpath begins with a base marker.
 - **Ceedling's own files.** A base inside the running Ceedling installation's own directories, by containment, already sits below the short `_ceedling_` marker and never shortens.
 - **Test names.** A test's directories take its name, which never shortens. Progress output, results and plugin artifacts name the test by it.
 - **Joins.** The compiler reaches a generated file in an overlay by joining include text to the overlay. A join that climbs out of a shortened base takes a reach directory, and one that enters a base from outside it follows a link, as [Overlays](#overlays) says. Every other build subpath below a base is read only by Ceedling.
-- **Traceability.** `<build root>/build_bases.yml` lists each marker and its base, and `Placeinator` removes the file when no base shortens. Each marker and its base log at DEBUG.
+- **Traceability.** `<build root>/build_bases.yml` lists each marker and its base, and `Placeinator` removes the file when no base shortens. Each marker and its base log at OBNOXIOUS, a path Ceedling shortened that a user may want to trace.
 - **User patterns.** A pattern a user writes against build paths matches each path with every marker written back as its base's build subpath. ReportGenerator's `:gcov_exclude` patterns match this way, as [EDGES.md](EDGES.md#coverage-scope) says.
 
 ### Names
