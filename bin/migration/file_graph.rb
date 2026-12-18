@@ -23,7 +23,17 @@ module Migration
   # Relative paths are taken from the configuration's own directory, where Ceedling runs.
   module FileGraph
     # Where and how a name is looked for
-    Finder = Struct.new( :load_paths, :extensions, :base_dir, :file_wrapper, keyword_init: true )
+    Finder = Struct.new( :load_paths, :extensions, :base_dir, :file_wrapper, keyword_init: true ) do
+      # The paths a name could be, one per load path and extension
+      def candidates(name)
+        return load_paths.product( extensions ).map { |path, extension| File.join( path, name + extension ) }
+      end
+
+      # The first of `paths`, taken from the configuration directory, that is a file
+      def first_file(paths)
+        return paths.map { |path| File.expand_path( path, base_dir ) }.find { |path| file_wrapper.exist?( path ) && !file_wrapper.directory?( path ) }
+      end
+    end
 
     # `file_wrapper` answers whether each candidate file exists
     def self.references(data, base_dir, file_wrapper)
@@ -57,11 +67,7 @@ module Migration
     end
 
     def self.resolve(text, finder)
-      candidates = if filepath?( text ) then [text]
-                   else finder.load_paths.product( finder.extensions ).map { |path, extension| File.join( path, text + extension ) }
-                   end
-      files = finder.file_wrapper
-      return candidates.map { |path| File.expand_path( path, finder.base_dir ) }.find { |path| files.exist?( path ) && !files.directory?( path ) }
+      return finder.first_file( filepath?( text ) ? [text] : finder.candidates( text ) )
     end
 
     def self.yaml_extensions(data)

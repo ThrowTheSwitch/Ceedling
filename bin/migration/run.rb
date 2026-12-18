@@ -79,16 +79,13 @@ module Migration
     end
 
     def file_run(options, reporter)
-      loader = FileRun.loader( @yaml_wrapper )
-      return FileRun.new( app: @app, options: options, session: session( options ), loader: loader, checker: @checker, reporter: reporter,
-                         file_wrapper: @file_wrapper )
+      return FileRun.new( app: @app, options: options, session: session( options ), loader: FileRun.loader( @yaml_wrapper ), checker: @checker,
+                         reporter: reporter, file_wrapper: @file_wrapper )
     end
 
     # Migrate and write the mixins `report` enables, each printed as it finishes
     def follow(options, report, file_run, reporter)
-      build = lambda do |child_options|
-        [file_run( child_options, reporter ), planner( child_options )]
-      end
+      build = ->( child_options ) { [file_run( child_options, reporter ), planner( child_options )] }
       printer = lambda do |child|
         print_report( child, reporter )
         @log.line
