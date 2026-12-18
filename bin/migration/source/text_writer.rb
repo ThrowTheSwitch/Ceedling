@@ -31,9 +31,10 @@ module Migration
 
     # Write to a temporary file beside the destination, flush it to disk, then rename it
     # over the destination. A rename within one directory is atomic on every platform
-    # Ceedling supports. Windows refuses to rename over a file another process holds open,
-    # so there the destination is removed first and the rename retried once. Every file
-    # operation goes through `file_wrapper`.
+    # Ceedling supports. When a rename over the destination is refused, as Windows refuses
+    # one over a file another process holds open, the destination is moved aside and the
+    # rename tried once more. If that fails too the destination is put back, so a failed write
+    # never loses it. Every file operation goes through `file_wrapper`.
     def self.write(filepath, bytes, file_wrapper)
       temp = temp_path( filepath )
       file_wrapper.open( temp, 'wb' ) do |file|
@@ -50,13 +51,28 @@ module Migration
       return File.join( File.dirname( filepath ), ".#{File.basename( filepath )}.#{Process.pid}.#{rand( 1_000_000 )}.tmp" )
     end
 
+    # A refused rename with no file at the destination, or a directory there, is the error
     def self.replace(temp, filepath, file_wrapper)
       file_wrapper.rename( temp, filepath )
     rescue SystemCallError
-      file_wrapper.rm_f( filepath )
-      file_wrapper.rename( temp, filepath )
+      raise unless file_wrapper.exist?( filepath ) && !file_wrapper.directory?( filepath )
+
+      swap( temp, filepath, file_wrapper )
     end
 
-    private_class_method :encode, :temp_path, :replace
+    # Moves the destination aside, not away, so it can be put back if the rename fails again
+    def self.swap(temp, filepath, file_wrapper)
+      aside = "#{temp}.old"
+      file_wrapper.rename( filepath, aside )
+      begin
+        file_wrapper.rename( temp, filepath )
+      rescue SystemCallError
+        file_wrapper.rename( aside, filepath )
+        raise
+      end
+      file_wrapper.rm_f( aside )
+    end
+
+    private_class_method :encode, :temp_path, :replace, :swap
   end
 end

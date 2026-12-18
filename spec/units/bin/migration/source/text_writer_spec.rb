@@ -102,7 +102,22 @@ describe Migration::TextWriter do
       expect( files.paths ).to eq( [] )
     end
 
-    it 'removes the destination and retries when a rename over it is refused' do
+    it 'moves a refused destination aside, renames again, then removes it' do
+      file_wrapper = instance_double( 'FileWrapper', open: nil )
+      temp = nil
+      expect( file_wrapper ).to receive( :open ) { |filepath, _flags| temp = filepath }
+      expect( file_wrapper ).to receive( :rename ).ordered.and_raise( Errno::EACCES )
+      expect( file_wrapper ).to receive( :exist? ).with( path ).ordered.and_return( true )
+      expect( file_wrapper ).to receive( :directory? ).with( path ).ordered.and_return( false )
+      expect( file_wrapper ).to( receive( :rename ).ordered { |from, to| expect( [from, to] ).to eq( [path, "#{temp}.old"] ) } )
+      expect( file_wrapper ).to( receive( :rename ).ordered { |from, to| expect( [from, to] ).to eq( [temp, path] ) } )
+      expect( file_wrapper ).to( receive( :rm_f ).ordered { |filepath| expect( filepath ).to eq( "#{temp}.old" ) } )
+      expect( file_wrapper ).to( receive( :rm_f ).ordered { |filepath| expect( filepath ).to eq( temp ) } )
+
+      described_class.write( path, 'x'.b, file_wrapper )
+    end
+
+    it 'replaces a destination whose first rename is refused, leaving nothing else behind' do
       files.add( path, 'old' )
       calls = 0
       allow( files ).to receive( :rename ).and_wrap_original do |original, *args|
@@ -113,6 +128,26 @@ describe Migration::TextWriter do
       end
       described_class.write( path, 'new'.b, files )
       expect( files[path] ).to eq( 'new' )
+      expect( files.paths ).to eq( [path] )
+    end
+
+    it 'puts the destination back when the rename after moving it aside is refused too' do
+      files.add( path, 'old' )
+      allow( files ).to receive( :rename ).and_wrap_original do |original, from, to|
+        raise Errno::EACCES if to == path && from.end_with?( '.tmp' )
+
+        original.call( from, to )
+      end
+      expect { described_class.write( path, 'new'.b, files ) }.to raise_error( Errno::EACCES )
+      expect( files[path] ).to eq( 'old' )
+      expect( files.paths ).to eq( [path] )
+    end
+
+    it 'leaves the destination in place when it cannot be moved aside' do
+      files.add( path, 'old' )
+      allow( files ).to receive( :rename ).and_raise( Errno::EACCES )
+      expect { described_class.write( path, 'new'.b, files ) }.to raise_error( Errno::EACCES )
+      expect( files[path] ).to eq( 'old' )
       expect( files.paths ).to eq( [path] )
     end
 

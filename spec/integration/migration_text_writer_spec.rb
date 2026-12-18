@@ -43,21 +43,17 @@ describe 'ceedling migrate atomic writes (integration)' do
       expect( Dir.children( @root ) ).to eq( ['out.yml'] )
     end
 
-    # Windows refuses both the rename over a file another process holds open and its removal,
-    # which FileUtils.rm_f passes over quietly. Elsewhere, a removal that succeeds before a
-    # second refused rename loses the destination; --in-place keeps it as .bak first.
+    # Windows refuses a rename over a file another process holds open, and refuses moving
+    # it aside too
     it 'leaves a destination held open whole, and no temporary file, when it cannot be replaced' do
       write( @path, 'old' )
       allow( files ).to receive( :rename ).and_raise( Errno::EACCES )
-      allow( files ).to receive( :rm_f ).and_call_original
-      allow( files ).to receive( :rm_f ).with( @path )
       expect { described_class.write( @path, 'new'.b, files ) }.to raise_error( Errno::EACCES )
       expect( File.binread( @path ) ).to eq( 'old' )
       expect( Dir.children( @root ) ).to eq( ['out.yml'] )
     end
 
-    # As Windows refuses a rename over a file another process holds open
-    it 'removes the destination and renames again when a rename over it is refused' do
+    it 'moves the destination aside and renames again when a rename over it is refused' do
       write( @path, 'old' )
       refused = false
       allow( files ).to receive( :rename ).and_wrap_original do |original, *args|
@@ -68,6 +64,18 @@ describe 'ceedling migrate atomic writes (integration)' do
       end
       described_class.write( @path, 'new'.b, files )
       expect( File.binread( @path ) ).to eq( 'new' )
+      expect( Dir.children( @root ) ).to eq( ['out.yml'] )
+    end
+
+    it 'puts the destination back when the rename after moving it aside is refused too' do
+      write( @path, 'old' )
+      allow( files ).to receive( :rename ).and_wrap_original do |original, from, to|
+        raise Errno::EACCES if to == @path && from.end_with?( '.tmp' )
+
+        original.call( from, to )
+      end
+      expect { described_class.write( @path, 'new'.b, files ) }.to raise_error( Errno::EACCES )
+      expect( File.binread( @path ) ).to eq( 'old' )
       expect( Dir.children( @root ) ).to eq( ['out.yml'] )
     end
 
