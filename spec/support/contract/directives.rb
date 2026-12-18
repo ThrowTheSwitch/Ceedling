@@ -48,6 +48,12 @@ module Contract
     C_FILE  = /\.(c|h|hpp|hh|hxx|cpp|cc)\z/.freeze
     INCLUDE = /\A\s*#\s*include\s*(?:"([^"]+)"|<([^>]+)>|((?:TEST|MOCK)_PARTIAL_\w+)\s*\(([^)]*)\))/.freeze
 
+    CONDITIONAL = /\A\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b/.freeze
+    IF_ZERO     = /\A\s*#\s*if\s+0\s*\z/.freeze
+
+    # An `#include <…>` header name, which may hold `//` or `/*` as plain text
+    ANGLE_NAME = /\A\s*#\s*include\s*<[^>]*>/.freeze
+
     # Every directive in `tree`, a Hash of path to text, in file and line order, without
     # the framework headers
     def self.scan(tree)
@@ -56,7 +62,7 @@ module Contract
     end
 
     def self.in_file(path, text)
-      return text.each_line.filter_map do |line|
+      return live_lines( text ).filter_map do |line|
         match = INCLUDE.match( line )
         next if match.nil?
 
@@ -67,6 +73,85 @@ module Contract
           Directive.new( includer: path, spelling: match[1] || match[2], angle: !match[2].nil? )
         end
       end
+    end
+
+    # Each line as the preprocessor reads its directives: comments become a space, a
+    # block comment may span lines, and the lines of an `#if 0` block are dropped up to
+    # its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches,
+    # since which one a build takes is not known here.
+    def self.live_lines(text)
+      in_comment = false
+      dead = 0
+
+      return text.each_line.filter_map do |line|
+        code, in_comment = uncommented( line, in_comment )
+        directive = code[CONDITIONAL, 1]
+
+        if dead.positive?
+          case directive
+          when 'if', 'ifdef', 'ifndef' then dead += 1
+          when 'endif'                 then dead -= 1
+          when 'else', 'elif'          then dead = 0 if dead == 1
+          end
+          next
+        end
+
+        if IF_ZERO.match?( code )
+          dead = 1
+          next
+        end
+
+        code
+      end
+    end
+
+    # The line with its comments replaced by a space, and whether a block comment is
+    # still open at its end. Quoted text and an angle header name are kept as written.
+    def self.uncommented(line, in_comment)
+      code  = +''
+      index = 0
+      quote = nil
+
+      unless in_comment
+        literal = ANGLE_NAME.match( line )
+        unless literal.nil?
+          code << literal[0]
+          index = literal.end( 0 )
+        end
+      end
+
+      while index < line.length
+        if in_comment
+          close = line.index( '*/', index )
+          return [code, true] if close.nil?
+
+          code << ' '
+          index = close + 2
+          in_comment = false
+          next
+        end
+
+        char = line[index]
+        if quote
+          code << char
+          quote = nil if char == quote
+          index += 1
+        elsif char == '"' || char == "'"
+          quote = char
+          code << char
+          index += 1
+        elsif line[index, 2] == '/*'
+          in_comment = true
+          index += 2
+        elsif line[index, 2] == '//'
+          break
+        else
+          code << char
+          index += 1
+        end
+      end
+
+      return [code.chomp, in_comment]
     end
 
   end
