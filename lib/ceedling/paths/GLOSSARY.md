@@ -50,7 +50,7 @@ An entry yields roots. Some roots become search paths, and one compile's search 
 | search order | The search paths of one compile, in order | L U D C | search list, include path list, `-I` list (in prose) |
 | collection | The user files of one kind that Ceedling gathers at the collection point from `:paths` and `:files` | U D C | file list |
 | index | A collection's lookup table, keyed by key and by basename, built with its collection | D C | — |
-| configured order | A test's user search paths, in the order the compiler searches them. Every stage search order builds on it, and the release has its own | L U D C | `@configured_headers` snapshot |
+| configured order | A test's user search paths, in the order the compiler searches them. Every stage search order builds on it, and the release has its own | L U D C | — |
 | root order | The order of one kind's roots: `:paths` order, each glob in its expansion order, then the implicit roots. It settles a root-relative lookup's tie | U D | — |
 
 ## Kinds of file
@@ -128,7 +128,7 @@ Every artifact has an identity, and placement turns the identity into a location
 | artifact | Any file a build writes below the build root. A release artifact is the release build's final output | L U D C | build output, output file |
 | origin | The file an artifact is made from, such as a mock's mocked header, a Partial's module or an object's source. An isolation copy's origin is the user file it copies, a header or a source. A mock of a generated header, such as a Partial's interface, has a generated origin | L U D C | original, source (for artifacts) |
 | artifact kind | What an artifact is, such as a mock, stand-in, isolation copy, Partial, runner, object or executable | D C | — |
-| fingerprint | A digest of every setting that changes an artifact, supplemented where needed by build details derived from settings, such as a search order's digest or the files the artifact's pinned includes name | D C | settings hash |
+| fingerprint | A digest of every setting that changes an artifact, supplemented where needed by build details derived from settings, such as a search order's digest or the files the artifact's pinned includes name. Plugins add the settings they declare | D C | settings hash, `meta_hash` |
 | identity | An artifact's kind, origin, fingerprint and owner. Two equal identities are one artifact | D C | — |
 | placement | The location `Placeinator` gives an identity. The verb is "place" | L D C | spot, written spot |
 | owner | A test that uses an artifact, the release for a release artifact, or the build context for an untested source's object. An artifact may have several owners | D C | — |
@@ -140,7 +140,7 @@ Every artifact has an identity, and placement turns the identity into a location
 | stand-in | A placeholder header Ceedling writes in its own root, at the place a mock or Partial will take, so stage 4 can run before it exists | L D C | — |
 | isolation | Entering a user file through an isolation copy, so an `#include` the quote rule would send to an origin reaches the test's substitute | L U D C | sibling isolation (as a general term) |
 | isolation copy | A copy of a user file at its origin's build subpath in the overlay, with pinned includes, that isolation enters in the origin's place | L D C | sibling copy |
-| stale | An artifact whose fingerprint, input files or resolution records changed since it was written, or whose own file no longer matches what was written. A delta build rewrites it | L U D | out of date |
+| stale | An artifact whose fingerprint, input files or resolution records changed since it was written, an output it writes beside it is missing or changed, or whose own file no longer matches what was written. A delta build rewrites it | L U D | out of date |
 | leftover | An artifact that no owner in this build plans. Delta-build handling or a clobber removes it | L U D | stray, orphan, stale (for these) |
 
 ## Stages and the build plan
@@ -222,6 +222,8 @@ Each retired word with the term that replaces it, for a grep check. Some retired
 
 | Retired | Use |
 |---|---|
+| `@configured_headers` snapshot | collection, frozen at the collection point |
+| `meta_hash`, settings hash | fingerprint |
 | `#include` text, include spelling, header name, operand | include text |
 | `-I` list, include path list, search list | search order |
 | `-I` path, include directory, include path | search path |
