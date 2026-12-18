@@ -25,8 +25,8 @@ A route is the name a Partial directive's `#include` expands to, keyed by the di
 ```
 
 - **Lines.** Compilers differ on the `__LINE__` of a directive continued over several lines. So a route is defined under every line its directive spans. No two directives share a line, so the names never collide.
-- **Assembled directives.** A directive written inside a `#define`, as in `#define SENSOR TEST_PARTIAL_MODULE(sensor)`, expands at each `#include SENSOR`. So its route is defined under each test file line whose `#include` names that macro.
-- **The test file alone.** A route is keyed by a line of the test file, so a Partial directive in a header the test includes could match the wrong route. Ceedling's text scan of the test's headers finds such a directive, and the build stops before compiling, naming the header and its line.
+- **Assembled directives.** A directive written inside a `#define`, as in `#define SENSOR TEST_PARTIAL_MODULE(sensor)`, expands at each `#include SENSOR`. So its route is defined under each test file line whose `#include` names that macro. That one-level, object-like `#define` in the test file is the shape the text scan follows. A macro naming another macro, a function-like wrapper or a `##` paste gets no route, and `PartialRouteSpecialist` explains the failure.
+- **The test file alone.** A route is keyed by a line of the test file, so a Partial directive in a header the test includes could match the wrong route. Ceedling's text scan reads every user header the test reaches, transitively, by its resolution, leaving out `ceedling.h`, the routes header and framework headers. It skips comments and literal `#if 0` blocks, and a directive in any other `#if` branch counts. A directive it finds stops the build before compiling, naming the header and its line, and saying the directive may sit in a branch that is off. A header reached only through a stand-in or a `TEST_INCLUDE_PATH()` directory may escape the scan, a stated limit.
 - **Stage 4.** Stage 4 has its own routes header, at the top of the stand-in root, which routes each line to the Partial's blank stand-in.
 - **Rewrites.** A routes header is rewritten only when its content changes, which happens when a directive's text or line changes, or its Partial's placement moves.
 
@@ -49,7 +49,7 @@ A Partial carries its module's includes, each pinned to its resolution record's 
 | a Mock Partial | real header | interface header |
 | both | real header | interface header |
 
-- **Why the source differs.** The implementation source is its own compile, which no other Partial header enters, so the real header gives its code every declaration its module's source had. The headers are included beside other Partial headers in the test, so they take the other module's Partial header, which keeps each type defined once.
+- **Why the source differs.** The real header gives the implementation source's code every declaration its module's source had. So a call to a function a Mock Partial doesn't mock compiles, and fails at the link. The headers are included beside other Partial headers in the test, so they take the other module's Partial header, which keeps each type defined once. The implementation source also includes its own implementation header, so the other module's Partial header can enter the source's compile through it, beside the real header. A contract row with the other module as each kind, a type with no tag in its header and C17, proves the two meet with each type defined once.
 
 - **By key.** The remap compares the hit's key with each Partial module header's key. It never compares names or trailing segments.
 - **Staleness.** A Partial's fingerprint holds the files its pins name, so it regenerates whenever a pin changes. That happens when a Partial module whose header it includes joins the test, leaves it or changes between Test and Mock, and when the test gains or loses a substitute for a header it includes.
@@ -75,9 +75,9 @@ Ceedling reads each directive's module directory and module as text, from the te
 
 - **Macros are text.** `_AT(platform/linux, port)` names `platform/linux` on every toolchain, and a module named `unix` is the module `unix`.
 - **Spaces.** In an unquoted module directory or module, spaces next to each `/`, `-`, `+` and `.` drop, so `src / drivers - v2` names `src/drivers-v2` and `my - sensor` names `my-sensor`, undoing what clang-format writes. The trim runs before every rule, so a spaced `..` is still a climb.
-- **Quotes.** A module directory may be quoted. Ceedling strips one pair of double quotes and reads the text between them as written, with no C escapes and no trim, then applies the rules. So a directory whose name holds a spaced operator, as in `a - b`, is written quoted, as in `_AT("a - b", sensor)`. A module stays bare text, since its name is folded into C names.
+- **Quotes.** A module directory may be quoted. Ceedling reads it as C reads a string literal, as the other build directives' quoted text is read, by [PATHS.md](PATHS.md#intake)'s escapes: one pair of double quotes stripped, then C escapes unescaped, with no trim, then the rules. So `"src\\x"` names `src/x` and `"a\"b"` names `a"b`, and a single backslash as a separator, as in `"src\drivers"`, stops the build. A directory whose name holds a spaced operator, as in `a - b`, is written quoted, as in `_AT("a - b", sensor)`, and qualifies as written, as in `a___b`. A module stays bare text, since its name is folded into C names.
 - **Rules.** A module directory is relative, holds no `..` and is not absolute. Each refusal names the directive, its file and line, and the rule.
-- **Characters C reads.** A directory that holds a comma, a parenthesis, an apostrophe or `/*` breaks the directive's macro call before Ceedling's rules apply, so it must be quoted. A BuildStepDoctor specialist, `PartialArgumentSpecialist`, explains the compiler's error for an unquoted one.
+- **Characters C reads.** A directory that holds a comma, a parenthesis, an apostrophe, a double quote or `/*` breaks the directive's macro call before Ceedling's rules apply, so it must be quoted, with a double quote written `\"`. A BuildStepDoctor specialist, `PartialArgumentSpecialist`, explains the compiler's error for an unquoted one, and for an `#include` line whose macro holds such a directive it points at the `#define`'s line.
 
 ## A missing route
 
@@ -85,7 +85,7 @@ A directive that the text scan doesn't read has no route, and the compiler repor
 
 - **Symptoms.** GCC's `#include expects "FILENAME" or <FILENAME>` or Clang's `expected "FILENAME" or <FILENAME>`, on a line whose `#include` names a macro, in a test that includes `ceedling.h`. The line need not hold a Partial directive, since a directive another macro assembles expands where that macro is used. Clang's "expanded from macro" note names the macro.
 - **Guidance.** It quotes the line as written, and names the two usual causes: a directive assembled in a way the text scan doesn't follow, or one split in a way it doesn't follow.
-- **Stage 4.** Stage 4's directives-only run meets a missing route first. It is attended like a full expansion, so the specialist's guidance stops the build there, in place of a fallback.
+- **Stage 4.** Stage 4's directives-only run meets a missing route first. BuildStepDoctor diagnoses a failure of that run and lets stage 4 decide. Only the two Partials specialists, `PartialRouteSpecialist` and `PartialArgumentSpecialist`, examine it there. When one matches, its guidance prints and the build stops. Any other failure of that run falls back to the text scan, with its WARNING, and the other preprocessing specialists examine at stage 11, so each cause gets one message.
 
 ## Code
 
