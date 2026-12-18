@@ -112,17 +112,14 @@ describe Interview::Renderer do
       )
       renderer.question( question )
 
-      expect( output.string ).to eq( <<~TEXT )
-
-        ? Where should it go?
-          Line 58  :defines ↳ :test_widget
-          It looks like a test define.
-
-          1) Keep where it is
-          2) Move it           (recommended)
-          3) Drop
-
-      TEXT
+      expect( output.string ).to eq( [' • Where should it go?',
+                                      '   Line 58  :defines ↳ :test_widget',
+                                      '   It looks like a test define.',
+                                      '',
+                                      '   1) Keep where it is',
+                                      '   2) Move it           (recommended)',
+                                      '   3) Drop',
+                                      '', ''].join( "\n" ) )
     end
 
     it 'aligns the recommendation after wide labels by display width' do
@@ -131,28 +128,58 @@ describe Interview::Renderer do
       )
       renderer.question( question )
 
-      expect( output.string ).to include( "  1) 漢字    (recommended)\n" )
+      expect( output.string ).to include( "   1) 漢字    (recommended)\n" )
     end
 
     it 'right-aligns option numbers past nine' do
       options = (1..10).map { |n| [n.to_s, "Option #{n}"] }
       renderer.question( Interview::Choice.new( id: 'n', title: 'N?', options: options, default: '10', safe_default: '1' ) )
 
-      expect( output.string ).to include( "   1) Option 1\n" )
-      expect( output.string ).to include( "  10) Option 10  (recommended)\n" )
+      expect( output.string ).to include( "    1) Option 1\n" )
+      expect( output.string ).to include( "   10) Option 10  (recommended)\n" )
     end
 
     it 'renders a confirmation or text question without options' do
       renderer.question( Interview::Confirm.new( id: 'go', title: 'Go?', context: ['Because.'] ) )
 
-      expect( output.string ).to eq( "\n? Go?\n  Because.\n" )
+      expect( output.string ).to eq( " • Go?\n   Because.\n" )
     end
 
     it 'wraps a long title under itself' do
       narrow = Interview::Renderer.new( output: output, width: 20 )
       narrow.question( Interview::Confirm.new( id: 'go', title: 'Should this long title wrap?' ) )
 
-      expect( output.string ).to eq( "\n? Should this long\n  title wrap?\n" )
+      expect( output.string ).to eq( " • Should this long\n   title wrap?\n" )
+    end
+  end
+
+  describe '#legend' do
+    it 'names every kind of reply as a list, then a blank line' do
+      Interview::Renderer.new( output: output, width: 80 ).legend
+
+      expect( output.string ).to eq( <<~TEXT )
+        Answer each question with:
+         • y or n: yes or no; the capital letter is the default (Enter)
+         • a number: one of the listed choices
+         • ?: more about this question
+         • d: take the defaults for every remaining question
+         • q: quit
+
+      TEXT
+    end
+
+    it 'wraps a long reply under its own text' do
+      Interview::Renderer.new( output: output, width: 30 ).legend
+
+      expect( output.string ).to include( " • y or n: yes or no; the\n   capital letter is the\n" )
+    end
+  end
+
+  describe '#answered' do
+    it 'ends a question with a blank line' do
+      renderer.answered
+
+      expect( output.string ).to eq( "\n" )
     end
   end
 
@@ -161,35 +188,35 @@ describe Interview::Renderer do
       expect( output ).to receive( :flush )
       renderer.prompt( Interview::Confirm.new( id: 'go', title: 'Go?' ) )
 
-      expect( output.string ).to eq( '  [Y/n/?/d/q]: ' )
+      expect( output.string ).to eq( '   [Y/n/?/d/q]: ' )
     end
 
     it 'marks a confirmation default of no' do
       renderer.prompt( Interview::Confirm.new( id: 'go', title: 'Go?', default: false ) )
 
-      expect( output.string ).to eq( '  [y/N/?/d/q]: ' )
+      expect( output.string ).to eq( '   [y/N/?/d/q]: ' )
     end
 
     it 'names the range, controls, and recommended number for a choice' do
       renderer.prompt( Interview::Choice.new( id: 'c', title: 'C?', options: [[:a, 'A'], [:b, 'B']], default: :b, safe_default: :a ) )
 
-      expect( output.string ).to eq( '  Choice [1-2, ?=help, d=defaults for rest, q=quit] (2): ' )
+      expect( output.string ).to eq( '   Choice [1-2, ?=help, d=defaults for rest, q=quit] (2): ' )
     end
 
     it 'names a single option range as one number' do
       renderer.prompt( Interview::Choice.new( id: 'c', title: 'C?', options: [[:a, 'A']], default: :a, safe_default: :a ) )
 
-      expect( output.string ).to eq( '  Choice [1, ?=help, d=defaults for rest, q=quit] (1): ' )
+      expect( output.string ).to eq( '   Choice [1, ?=help, d=defaults for rest, q=quit] (1): ' )
     end
 
     it 'shows a text default in brackets, and none when there is none' do
       renderer.prompt( Interview::TextInput.new( id: 't', title: 'T?', default: 'build' ) )
-      expect( output.string ).to eq( '  Value (?=help, d=defaults for rest, q=quit) [build]: ' )
+      expect( output.string ).to eq( '   Value (?=help, d=defaults for rest, q=quit) [build]: ' )
 
       output.truncate( 0 )
       output.rewind
       renderer.prompt( Interview::TextInput.new( id: 't', title: 'T?' ) )
-      expect( output.string ).to eq( '  Value (?=help, d=defaults for rest, q=quit): ' )
+      expect( output.string ).to eq( '   Value (?=help, d=defaults for rest, q=quit): ' )
     end
   end
 
@@ -198,19 +225,19 @@ describe Interview::Renderer do
       renderer.help( Interview::Confirm.new( id: 'go', title: 'Go?', help: 'alpha beta gamma delta epsilon zeta' ) )
       renderer.help( Interview::Confirm.new( id: 'go', title: 'Go?' ) )
 
-      expect( output.string ).to eq( "  alpha beta gamma delta\n  epsilon zeta\n  No further help for this\n  question.\n" )
+      expect( output.string ).to eq( "   alpha beta gamma delta\n   epsilon zeta\n   No further help for this\n   question.\n" )
     end
 
     it 'marks a problem and hangs its continuation' do
       renderer.problem( 'one two three four five six' )
 
-      expect( output.string ).to eq( "  ! one two three four five\n    six\n" )
+      expect( output.string ).to eq( "   ! one two three four five\n     six\n" )
     end
 
     it 'prints a notice indented' do
       renderer.notice( 'Noted.' )
 
-      expect( output.string ).to eq( "  Noted.\n" )
+      expect( output.string ).to eq( "   Noted.\n" )
     end
   end
 end

@@ -27,7 +27,7 @@ The library divides into questions, answers, sources, a session, and a renderer,
 
 A question passes through the session to its source, and comes back as an `Answer` the session also writes into its transcript.
 
-`Session#ask` hands the question and the renderer to the current source. `ConsoleSource` renders the question, prompts, reads one line, and asks the question to `parse` it. A question raises `InvalidInput` for a reply it cannot accept, and the source prints the reason and prompts again. `ScriptedSource` asks the question to `coerce` its scripted value instead, so a script is held to the same rules as a person and a bad value raises `ArgumentError` naming the question. `DefaultsSource` returns the safe default without rendering anything.
+`Session#ask` hands the question and the renderer to the current source. `ConsoleSource` renders the question, prompts, reads one line, and asks the question to `parse` it. Before its first question it prints a legend of every kind of reply. Each question is a list item in Loginator's style (` • title`), its context and options line up under the title's text, and a blank line follows each question however it ends. A question raises `InvalidInput` for a reply it cannot accept, and the source prints the reason and prompts again. `ScriptedSource` asks the question to `coerce` its scripted value instead, so a script is held to the same rules as a person and a bad value raises `ArgumentError` naming the question. `DefaultsSource` returns the safe default without rendering anything.
 
 The transcript is the consumer's record of what happened. Each entry is a frozen Hash of `id`, `title`, `answer`, `defaulted`, and `source`, and `Session#transcript` returns a frozen copy. A consumer reports decisions from it, and reports defaulted answers as items a person may want to revisit.
 
@@ -56,7 +56,7 @@ The library holds a few rules every consumer can rely on.
 - Both defaults are valid answers. A `Choice` refuses a default that is not one of its option values, a `Confirm` refuses one that is not a boolean, and a `TextInput` refuses a default its own validator would refuse.
 - A `TextInput` with no `safe_default` answers `nil` when nobody can answer. The consumer decides what no answer means.
 - `defaulted?` is true only when a safe default was taken because nobody chose. A missing scripted answer that falls back is reported with source `:default` for the same reason.
-- Rendering measures display columns with `Unicode::DisplayWidth`, so emoji, CJK text, and the `↳` arrow wrap and align correctly. A renderer given an explicit `width` never measures the terminal, which is how the specs test layout.
+- Rendering measures display columns with `Unicode::DisplayWidth`, so emoji, CJK text, and the `↳` arrow wrap and align correctly. Each context line wraps on its own, so a paragraph belongs in one line of `context` and fills the terminal's width; a line break in `context` is kept. A renderer given an explicit `width` never measures the terminal, which is how the specs test layout.
 
 ## Using it from a new command
 

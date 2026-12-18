@@ -86,12 +86,31 @@ module Interview
     def initialize( input:, output: )
       @input  = input
       @output = output
+      @legend = false
     end
 
     def interactive?() = true
 
+    # The legend comes before the first question only, and a blank line after every
+    # question however it ends
     def answer( question, renderer )
+      legend( renderer )
       renderer.question( question )
+      return reply( question, renderer )
+    ensure
+      renderer.answered
+    end
+
+    private
+
+    def legend( renderer )
+      return if @legend
+
+      renderer.legend
+      @legend = true
+    end
+
+    def reply( question, renderer )
       invalid = 0
       loop do
         answer = attempt( question, renderer )
@@ -102,8 +121,6 @@ module Interview
         raise Aborted.new( :invalid_input, question_id: question.id ) if invalid >= MAX_INVALID
       end
     end
-
-    private
 
     # One prompt and reply. Returns nil when the reply was a request for help.
     def attempt( question, renderer )
