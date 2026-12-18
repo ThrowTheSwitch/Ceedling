@@ -124,7 +124,7 @@ Two files declare Ceedling’s Ruby dependencies.
 
 Because `Gemfile` duplicates rather than references `ceedling.gemspec`,
 keeping the two in sync for any shared dependency is a manual step.
-`spec/units/gem_dependencies_spec.rb` fails when they disagree.
+`spec/integration/gem_dependencies_spec.rb` fails when they disagree.
 
 ### The self-test gems
 

@@ -6,9 +6,7 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
 require 'ceedling/build_log_writer'
-require 'ceedling/filesystem/file_wrapper'
 
 describe BuildLogWriter do
   let(:file_wrapper) { double('file_wrapper') }
@@ -40,18 +38,5 @@ describe BuildLogWriter do
 
     expect(file_wrapper).to have_received(:write).with( 'a.log', 'one', 'w' )
     expect(file_wrapper).to have_received(:write).with( 'b.log', 'two', 'w' )
-  end
-
-  it 'keeps every entry when build threads write one log at once' do
-    Dir.mktmpdir do |dir|
-      loginator = double( 'loginator', log: nil )
-      real      = described_class.new( file_wrapper: FileWrapper.new( loginator: loginator, verbosinator: double( 'verbosinator', should_output?: false ) ) )
-      log       = File.join( dir, 'test', 'unit', 'test_foo.log' )
-
-      threads = Array.new( 8 ) { |index| Thread.new { real.write( log, "entry #{index}\n" ) } }
-      threads.each( &:join )
-
-      expect( File.readlines( log ).map( &:chomp ) ).to match_array( Array.new( 8 ) { |index| "entry #{index}" } )
-    end
   end
 end

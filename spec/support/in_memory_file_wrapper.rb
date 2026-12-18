@@ -20,7 +20,7 @@ require 'stringio'
 # Paths are expanded, so '/w/a.yml' and a path naming the same file from elsewhere are one
 # file. A file's parent directories exist once the file is added.
 class InMemoryFileWrapper
-  METHODS = %i[exist? directory? stat read_binary open rm_f rename].freeze
+  METHODS = %i[exist? directory? stat read read_binary open rm_f rename].freeze
 
   # What #stat returns: a file's size, as File::Stat gives it
   class Stat
@@ -79,6 +79,12 @@ class InMemoryFileWrapper
     return Stat.new( 0 ) if directory?( filepath )
 
     return file?( filepath ) ? Stat.new( @files[key( filepath )].bytesize ) : nil
+  end
+
+  # As text, as File.read gives it; with a length, that many bytes
+  def read(filepath, length=nil)
+    content = read_binary( filepath )
+    return length.nil? ? content.force_encoding( Encoding.default_external ) : content.byteslice( 0, length )
   end
 
   def read_binary(filepath)

@@ -45,6 +45,14 @@ shared_examples 'the file access the migration uses' do
     expect { files.read_binary( at( 'none' ) ) }.to raise_error( SystemCallError )
   end
 
+  it 'reads a file as text, or as many bytes as asked, and fails for a missing path' do
+    seed( 'c.yml', "a: 1\n" )
+    expect( files.read( at( 'c.yml' ) ) ).to eq( "a: 1\n" )
+    expect( files.read( at( 'c.yml' ) ).encoding ).to eq( Encoding.default_external )
+    expect( files.read( at( 'c.yml' ), 2 ) ).to eq( 'a:' )
+    expect { files.read( at( 'none' ) ) }.to raise_error( SystemCallError )
+  end
+
   it 'writes bytes as given, and fails in a missing directory or over a directory' do
     files.open( at( 'b.yml' ), 'wb' ) { |io| io.write( "x\r\n".b ) }
     expect( files.read_binary( at( 'b.yml' ) ) ).to eq( "x\r\n".b )
