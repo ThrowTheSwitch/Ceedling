@@ -112,11 +112,13 @@ module Migration
       return !@decision.nil?
     end
 
-    # "Line 12  :project ↳ :options_paths", for question context, using original line numbers
+    # "Line 12  :project ↳ :options_paths", for question context, using original line
+    # numbers, or the path alone for an entry the migration added
     def locate(path)
       lines = lines_of( path )
-      where = lines.nil? ? 'Added' : (lines.first == lines.last ? "Line #{lines.first}" : "Lines #{lines.first}–#{lines.last}")
-      return "#{where}  #{KeyPath.render( path )}"
+      return KeyPath.render( path ) if lines.nil?
+
+      return "#{lines.first == lines.last ? "Line #{lines.first}" : "Lines #{lines.first}–#{lines.last}"}  #{KeyPath.render( path )}"
     end
 
     # A short rendering of a value for the log

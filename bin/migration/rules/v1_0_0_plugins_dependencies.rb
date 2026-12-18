@@ -77,7 +77,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'plugins.subprojects', title: 'Convert :subprojects to the dependencies plugin?',
             context: [plan.locate( PATH ),
-                      'The subprojects plugin was replaced by dependencies. Each subproject can become a',
+                      'The subprojects plugin was replaced by dependencies. Each subproject can become a ' \
                       'dependency built by its :build_lib step; check the library name it is given.'],
             default: true, safe_default: false )
         end

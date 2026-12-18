@@ -88,7 +88,7 @@ module Migration
           return Interview::Choice.new(
             id: 'flags.per_test', title: 'Per-test flags under :flags ↳ :test',
             context: [*operations.map { |path, _hash| plan.locate( path ) },
-                      '0.31 gave each file the flags of the first key matching its name. Test filename matchers',
+                      '0.31 gave each file the flags of the first key matching its name. Test filename matchers ' \
                       'now give every file of a matching test the flags of all matching keys.'],
             options: CHOICES, default: 'convert', safe_default: 'leave' )
         end

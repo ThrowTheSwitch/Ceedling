@@ -145,7 +145,7 @@ module Migration
           return Interview::Choice.new(
             id: 'defines.per_test', title: 'Per-test symbol lists under :defines',
             context: [*keys.map { |key| plan.locate( [DEFINES, key] ) },
-                      'In 0.31 each of these replaced :defines ↳ :test for one test. Ceedling ignores them now.',
+                      'In 0.31 each of these replaced :defines ↳ :test for one test. Ceedling ignores them now. ' \
                       'Test filename matchers under :defines ↳ :test do this, but their symbols add up.'],
             options: CHOICES, default: 'exact', safe_default: 'leave' )
         end

@@ -51,7 +51,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'environment.join', title: 'Join :environment lists as 0.31 did?',
             context: [*lists.map { |index, name, _value| plan.locate( [:environment, index, name] ) },
-                      '0.31 joined these lists with nothing between items. Ceedling now joins them with',
+                      '0.31 joined these lists with nothing between items. Ceedling now joins them with ' \
                       'spaces. Joining them here into one string keeps each value as it was.'],
             default: true, safe_default: false )
         end

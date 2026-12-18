@@ -22,8 +22,9 @@ module Migration
   #  - action:    what the user still has to do (optional)
   #  - dropped / relocated: comments removed, or moved above a regenerated block, as
   #               [1-based original line or nil, comment] pairs
+  #  - verbose:   true for an event logged and counted only with --verbose
   Event = Struct.new( :label, :decision, :changed, :lines, :path, :target_path, :change, :reason, :action,
-                      :rule, :step, :dropped, :relocated, keyword_init: true ) do
+                      :rule, :step, :dropped, :relocated, :verbose, keyword_init: true ) do
 
     def display_label
       return 'DECIDED' if decision == :answered

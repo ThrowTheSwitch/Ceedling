@@ -49,7 +49,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'paths.include', title: 'Search :source directories for headers (:paths ↳ :include)?',
             context: [plan.locate( SOURCE ),
-                      '0.31 test builds found headers in :source directories. Test builds now search only',
+                      '0.31 test builds found headers in :source directories. Test builds now search only ' \
                       ':include, :test and :support. Copying these entries keeps headers found:',
                       *missing.map { |entry| "  #{entry}" }],
             default: true, safe_default: false )

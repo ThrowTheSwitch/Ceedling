@@ -100,7 +100,7 @@ module Migration
         return Interview::Confirm.new(
           id: 'tools.split_quotes', title: 'Join tool arguments that split a quoted string across entries?',
           context: splits.map { |path, span| "#{plan.locate( path + [span.first] )} through [#{span.last}]" } +
-                   ['Since 1.2.3 each argument must close the quotes it opens. Joined, the entries build the',
+                   ['Since 1.2.3 each argument must close the quotes it opens. Joined, the entries build the ' \
                     'same command line as before.'],
           default: true, safe_default: false )
       end

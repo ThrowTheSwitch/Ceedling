@@ -11,6 +11,7 @@ require 'migration_helper'
 require 'migration/report/file_report'
 require 'migration/report/report_log'
 require 'migration/report/summary'
+require 'ceedling/interview/interview'
 require 'migration/report/report_file'
 require 'migration/verify/config_checker'
 require 'migration/version_detector'
@@ -39,54 +40,83 @@ describe Migration::Summary do
      event( 'NOTICE', 12 ), event( 'UNMIGRATED', 14, decision: :defaulted, action: 'Look again.' )]
   end
 
-  it 'gives the brief figures, the action list and the verdict at NORMAL' do
+  it 'gives a banner block of counts, the action list, then the verdict on the result' do
     described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( report( events ) )
     expect( loginator.text ).to eq( <<~TEXT.chomp )
-      Migration summary ⏩️ project.yml ➡️ project.1.2.3.yml
-
-        ✏️  Changes:  2
-        ℹ️  Notices:  1
-        ⚠️  Warnings: 0
-        ❌ Errors:   0
+      --------------------
+      🟠 MIGRATION SUMMARY
+      --------------------
+      CHANGES:  2
+      NOTICES:  1
+      WARNINGS: 0
+      ERRORS:   0
 
       Action required (2):
-       • Line 9 — unmigrated :a. Fix it by hand.
-       • Line 14 — unmigrated :a. Look again.
-      🟠 Probably needs manual work before use. Some configuration could not be migrated or may be rejected; the 2 items above are yours to finish.
+       • Line 9  unmigrated :a. Fix it by hand.
+       • Line 14  unmigrated :a. Look again.
+      🟠 project.1.2.3.yml probably needs manual work before use. Some configuration could not be migrated or may be rejected; the 2 items above are yours to finish.
     TEXT
   end
 
-  it 'expands the figures at OBNOXIOUS' do
-    described_class.new( log: log, verbosity: Verbosity::OBNOXIOUS ).report( report( events ) )
-    text = loginator.text( Verbosity::OBNOXIOUS )
-    expect( text ).to include( '🧭 Source era:    Ceedling 0.31.x (fingerprints; :ceedling_version agrees)   Target: 1.2.3' )
-    expect( text ).to include( '📂 Sections:      :project (1)' )
-    expect( text ).to include( '✏️  Changes:       2 — 1 renamed · 1 removed' )
-    expect( text ).to include( '🗳️  Decisions:     0 answered · 1 defaulted' )
-    expect( text ).to include( '💬 Comments:      0 relocated · 1 dropped (line 2)' )
-    expect( text ).to include( '🚧 Unmigrated:    2 (lines 9, 14)' )
-    expect( text ).to include( '🔬 Verification:  re-parse ✅ · structure ✅ · ceedling check ✅ (tool executables not checked)' )
-    expect( text ).to include( '💾 Output:        written ⏩️ project.1.2.3.yml' )
+  it 'keeps the same four counts at OBNOXIOUS, right-aligned' do
+    many = Array.new( 10 ) { |i| event( 'RENAMED', i + 1 ) } + [event( 'NOTICE', 20 )]
+    described_class.new( log: log, verbosity: Verbosity::OBNOXIOUS ).report( report( many ) )
+    expect( loginator.text( Verbosity::OBNOXIOUS ) ).to include( "CHANGES:  10\nNOTICES:   1\nWARNINGS:  0\nERRORS:    0\n" )
+  end
+
+  it 'counts a notice logged only with --verbose only at OBNOXIOUS' do
+    quiet = [event( 'NOTICE', nil, verbose: true ), event( 'NOTICE', 3 )]
+    described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( report( quiet ) )
+    expect( loginator.text ).to include( 'NOTICES:  1' )
+
+    verbose = MigrationHelper::CapturingLoginator.new
+    described_class.new( log: Migration::ReportLog.new( loginator: verbose ), verbosity: Verbosity::OBNOXIOUS ).report( report( quiet ) )
+    expect( verbose.text( Verbosity::OBNOXIOUS ) ).to include( 'NOTICES:  2' )
+  end
+
+  it 'leaves the reference out of an action item on added text' do
+    added = event( 'ADDED', nil, action: 'Check it.' )
+    described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( report( [added] ) )
+    expect( loginator.text ).to include( ' • added :a. Check it.' )
   end
 
   it 'reads <none> with nothing to do, and green' do
     described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( report( [event( 'RENAMED', 3 )] ) )
-    expect( loginator.text ).to include( "Action required: <none>\n🟢 Very likely ready to use as is." )
+    expect( loginator.text ).to start_with( "--------------------\n🟢 MIGRATION SUMMARY\n" )
+    expect( loginator.text ).to include( "Action required: <none>\n🟢 project.1.2.3.yml is very likely ready to use as is." )
   end
 
-  it 'reports a failure as red and unwritten' do
+  it 'reports a failure as red and the result unwritten' do
     failed = report( [event( 'ERROR', 2 )], failure: 'Bad YAML.', migrated: nil, check: nil, written: false )
-    described_class.new( log: log, verbosity: Verbosity::OBNOXIOUS ).report( failed )
-    text = loginator.text( Verbosity::OBNOXIOUS )
-    expect( text ).to include( '🔬 Verification:  not reached', '💾 Output:        not written', '🔴 Not ready to use. Nothing was written. Bad YAML.' )
+    described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( failed )
+    expect( loginator.text ).to include( "🔴 MIGRATION SUMMARY\n", 'ERRORS:   1', '🔴 project.1.2.3.yml was not written. Bad YAML.' )
   end
 
-  it 'shows check problems and --ruby-replacement' do
-    check = Migration::CheckResult.new( status: :problems, problems: [['ERROR', 'x']], ruby_replacement: true )
-    described_class.new( log: log, verbosity: Verbosity::OBNOXIOUS ).report( report( [], check: check, dry_run: true, written: false ) )
-    text = loginator.text( Verbosity::OBNOXIOUS )
-    expect( text ).to include( 'ceedling check ⚠️ (1 problem) (tool executables not checked, with --ruby-replacement)' )
-    expect( text ).to include( 'not written (dry run)' )
+  it 'names the input when no result was planned' do
+    failed = report( [event( 'ERROR', nil )], output: nil, failure: 'No such file.', migrated: nil, check: nil, written: false )
+    described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( failed )
+    expect( loginator.text ).to end_with( '🔴 project.yml could not be migrated. No such file.' )
+  end
+
+  it 'puts a dry run in the conditional' do
+    described_class.new( log: log, verbosity: Verbosity::NORMAL ).report( report( [], dry_run: true, written: false ) )
+    expect( loginator.text ).to end_with( '🟢 project.1.2.3.yml would very likely be ready to use as is. All changes were automatic or answered, ' \
+                                          'and Ceedling accepted the result. (dry run: nothing written)' )
+  end
+
+  it 'closes --follow with a block of one line per file under the worst tier, then a verdict on each' do
+    child = report( [event( 'RENAMED', 3 )], input: 'm.yml', output: 'm.1.2.3.yml' )
+    described_class.new( log: log, verbosity: Verbosity::NORMAL ).combined( [report( events ), child] )
+    expect( loginator.text ).to eq( <<~TEXT.chomp )
+      ----------------------------
+      🟠 OVERALL MIGRATION SUMMARY
+      ----------------------------
+      🟠 project.1.2.3.yml CHANGES 2  NOTICES 1  WARNINGS 0  ERRORS 0
+      🟢 m.1.2.3.yml       CHANGES 1  NOTICES 0  WARNINGS 0  ERRORS 0
+
+      🟠 project.1.2.3.yml probably needs manual work before use. Some configuration could not be migrated or may be rejected; the 2 items above are yours to finish.
+      🟢 m.1.2.3.yml is very likely ready to use as is. All changes were automatic or answered, and Ceedling accepted the result.
+    TEXT
   end
 
   it 'picks the worst tier of several' do
@@ -126,6 +156,61 @@ describe Migration::ReportFile do
 end
 
 describe Migration::ReportLog do
+  let( :wrapper ) { Interview::Renderer.new( output: StringIO.new, width: 40 ) }
+
+  it 'wraps a line on the console under its hang, keeping the record whole' do
+    loginator = MigrationHelper::CapturingLoginator.new
+    log = described_class.new( loginator: loginator, wrapper: wrapper )
+    text = 'Line 3   NOTICE one two three four five six seven eight nine'
+    log.line( text, hang: 16 )
+    expect( loginator.text ).to eq( "Line 3   NOTICE one two three four five\n                six seven eight nine" )
+    expect( log.entries.last.text ).to eq( text )
+  end
+
+  it 'hangs a line with leading spaces from the margin, not from its own indent' do
+    loginator = MigrationHelper::CapturingLoginator.new
+    described_class.new( loginator: loginator, wrapper: wrapper ).line( '         ADDED one two three four five six seven', hang: 15 )
+    expect( loginator.text ).to eq( "         ADDED one two three four five\n               six seven" )
+  end
+
+  it 'hangs under the text after the first word for :lead, and wraps list items under their text' do
+    loginator = MigrationHelper::CapturingLoginator.new
+    log = described_class.new( loginator: loginator, wrapper: wrapper )
+    log.line( '🟢 a.yml is very likely ready to use as is, all of it', hang: :lead )
+    log.list( ['Line 2  alpha beta gamma delta epsilon zeta eta'], 'Action required (1):' )
+    expect( loginator.text ).to eq( "🟢 a.yml is very likely ready to use as\n   is, all of it\n" \
+                                    "Action required (1):\n • Line 2  alpha beta gamma delta\n   epsilon zeta eta" )
+  end
+
+  it 'wraps on a terminal only' do
+    terminal = double( 'terminal', tty?: true, winsize: [24, 30] )
+    loginator = MigrationHelper::CapturingLoginator.new
+    described_class.for_console( loginator: loginator, output: terminal ).line( 'word ' * 10, hang: 2 )
+    described_class.for_console( loginator: loginator, output: StringIO.new ).line( 'word ' * 10, hang: 2 )
+    expect( loginator.text.lines.length ).to eq( 3 )
+  end
+
+  it 'wraps nothing without a wrapper, without a hang, or in too little room' do
+    loginator = MigrationHelper::CapturingLoginator.new
+    long = 'word ' * 20
+    described_class.new( loginator: loginator ).line( long, hang: 4 )
+    described_class.new( loginator: loginator, wrapper: wrapper ).line( long )
+    described_class.new( loginator: loginator, wrapper: wrapper ).line( long, hang: 25 )
+    expect( loginator.text.lines.length ).to eq( 3 )
+  end
+
+  it 'draws a banner as wide as its title, its glyph left out of the record and an undecorated console' do
+    loginator = MigrationHelper::CapturingLoginator.new
+    log = described_class.new( loginator: loginator )
+    log.banner( '🟢 MIGRATION SUMMARY' )
+    expect( loginator.text ).to eq( "--------------------\n🟢 MIGRATION SUMMARY\n--------------------" )
+    expect( log.entries.last.text ).to eq( "-----------------\nMIGRATION SUMMARY\n-----------------" )
+
+    plain = MigrationHelper::CapturingLoginator.new( decorators: false )
+    described_class.new( loginator: plain ).banner( '🟢 MIGRATION SUMMARY' )
+    expect( plain.text ).to eq( "-----------------\nMIGRATION SUMMARY\n-----------------" )
+  end
+
   it 'leaves glyphs out of the console when decorations are off, but keeps them for the report file' do
     loginator = MigrationHelper::CapturingLoginator.new( decorators: false )
     log = described_class.new( loginator: loginator )

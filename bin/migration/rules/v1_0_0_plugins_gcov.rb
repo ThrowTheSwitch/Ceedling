@@ -84,7 +84,7 @@ module Migration
         def question
           return Interview::Confirm.new(
             id: 'gcov.reports', title: 'Keep making the HtmlBasic coverage report (:gcov ↳ :reports)?',
-            context: ['0.31 made an HtmlBasic coverage report when no report type was chosen. Since 1.0.0',
+            context: ['0.31 made an HtmlBasic coverage report when no report type was chosen. Since 1.0.0 ' \
                       'gcov makes only the reports :gcov ↳ :reports lists.'],
             default: true, safe_default: false )
         end
@@ -124,7 +124,7 @@ module Migration
         def question
           return Interview::Confirm.new(
             id: 'gcov.report_task', title: 'Keep making coverage reports only on request (:gcov ↳ :report_task)?',
-            context: ['0.31 made coverage reports only when `ceedling utils:gcov` ran. Since 1.0.0 they are made',
+            context: ['0.31 made coverage reports only when `ceedling utils:gcov` ran. Since 1.0.0 they are made ' \
                       'after every gcov: build, unless :report_task is TRUE, which offers `ceedling report:gcov` instead.'],
             default: true, safe_default: false )
         end

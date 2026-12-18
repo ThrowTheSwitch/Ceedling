@@ -101,7 +101,7 @@ module Migration
         def question
           return Interview::Confirm.new(
             id: 'project.use_exceptions', title: 'Keep CException enabled (:project ↳ :use_exceptions)?',
-            context: ['0.31 enabled CException in every build unless told not to. Since 1.0.0 it is off',
+            context: ['0.31 enabled CException in every build unless told not to. Since 1.0.0 it is off ' \
                       'by default. Pinning TRUE keeps builds as they were.'],
             default: true, safe_default: false )
         end
