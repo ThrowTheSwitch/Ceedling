@@ -10,6 +10,18 @@ A release has a section only if it breaks something. Each section lists what cha
 
 ---
 
+# [Unreleased]
+
+## The gcov plugin’s `:report_root` must hold every source directory
+
+`gcovr` reports only files beneath its root. A project with sources outside its own directory, such as `../shared/src/**`, had them silently left out of every [gcov](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/gcov/) report, and `gcovr` 8.9 stops such a build outright ([#1476](https://github.com/ThrowTheSwitch/Ceedling/issues/1476)).
+
+`:gcov` ↳ `:gcovr` ↳ `:report_root` now defaults to `:auto`, the nearest directory holding the project and every source directory. Projects whose sources all lie within their own directory see no change. Projects with sources beside them now get those sources in their reports, and every file name in a report begins with the directory `gcovr` reports from, as in `app/src/main.c` and `shared/src/calc.c`. Update anything that reads report file names by path.
+
+A `:report_root` set explicitly, such as `"."`, that leaves a source directory outside it now stops the build before `gcovr` runs. The message names the directories outside it and a root that holds them all. Remove the setting to let Ceedling choose, or set a root that holds every source directory.
+
+---
+
 # [1.2.3] — 2026-11-20
 
 ## Each tool argument closes its own quotes

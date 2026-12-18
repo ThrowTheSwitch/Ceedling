@@ -33,6 +33,7 @@
 # Related workflows:
 #   ci.yml       — runs on every push to any branch; no publishing
 #   release.yml  — triggered by full release tags (v*.*.*, no suffix)
+#   _deploy-docs.yml — publishes the documentation of a minor's x.y.0 pre-releases
 # -----------------------------------------------------------------------
 
 ---
@@ -71,3 +72,11 @@ jobs:
       prerelease: true
     # Pass GITHUB_TOKEN and any other secrets through to the reusable workflow
     secrets: inherit
+
+  # Job: Publish this tag's documentation to the documentation site, so the link
+  # `ceedling help` prints for this gem leads somewhere. Runs once the gem is out,
+  # since a failure here is fixed with the manual Rake task, not by withholding the gem.
+  deploy-docs:
+    name: "Deploy Documentation"
+    needs: publish
+    uses: ./.github/workflows/_deploy-docs.yml

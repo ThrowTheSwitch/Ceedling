@@ -32,6 +32,12 @@ module WorkingDir
     forget
   end
 
+  # Holds `path` as the working directory, as given and without reading the disk, until
+  # the next `forget` or `chdir`. Unit specs use this to stay off the disk.
+  def self.remember(path)
+    @lock.synchronize { @path = path.dup.freeze }
+  end
+
   # The next `path` reads the working directory again
   def self.forget
     @lock.synchronize { @path = nil }

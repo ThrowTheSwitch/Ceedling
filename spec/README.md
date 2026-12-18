@@ -1,0 +1,47 @@
+# Ceedling's specs
+
+Ceedling's own tests are RSpec specs in four tiers. A spec goes in the lowest tier that can show what it shows. This file says what each tier may touch and how to keep a spec in its tier. It is written for anyone adding or moving a spec, people and coding agents alike.
+
+| Tier | Directory | Run with | May touch |
+|---|---|---|---|
+| Unit | `spec/units/` | `rake specs:units` | Nothing outside the Ruby process: no file system, no shell, no child process |
+| Integration | `spec/integration/` | `rake specs:integration` | The real file system, in a temporary directory, and a real shell where the behavior under test needs one |
+| System | `spec/system/` | `rake specs:system` | A real Ceedling installation building real projects with real tools |
+| Contract | `spec/contract/` | `bundle exec rspec spec/contract` | Small projects built by this checkout and checked against the compiler. See [`contract/README.md`](contract/README.md) |
+
+## The unit tier
+
+A unit spec tests one object, or a few that are too small to test apart, with its collaborators replaced. A unit spec never reads or writes a file, lists a directory, asks whether a path exists, resolves a symlink, changes directory, or runs a command. That holds for files checked into `spec/` too: a unit spec never reads a fixture from disk.
+
+The reasons are speed, and that a unit failure should name the object at fault. A spec that touches the disk or the shell also tests the platform and the machine, so it belongs in the integration tier.
+
+### Keeping a spec off the disk
+
+Ceedling reaches the file system through objects that a spec can replace. Use the first of these that fits.
+
+- **`instance_double('FileWrapper')`**, when the spec is about which file calls are made and in what order. An `instance_double` refuses a method `FileWrapper` does not have, so the spec cannot drift from the real interface.
+- **`InMemoryFileWrapper`** (`spec/support/in_memory_file_wrapper.rb`), when the spec is about what ends up in the files. It keeps files and directories in memory and fails as the disk does, with `ENOENT`, `EISDIR` and the like. `spec/integration/in_memory_file_wrapper_spec.rb` runs the same examples against it and against the real `FileWrapper`, so a difference between them fails there. When an object needs a `FileWrapper` method the fake lacks, add it to the fake and to both of those specs.
+- **A stub on the class the code calls**, such as `allow( File ).to receive( :exist? )`, only for code that calls `File`, `Dir` or `FileUtils` directly and cannot take a `FileWrapper`. Prefer passing a `FileWrapper` in, as the objects in `bin/migration/` do.
+- **Text in a Ruby support file**, in place of a fixture read from disk. `spec/support/unity_output_examples.rb` and `spec/support/sanitizer_reports.rb` hold the output examples the unit specs once read from files.
+
+`WorkingDir` resolves the working directory's symlinks, which reads the disk. Before each unit example, `spec/support/working_dir_tracking.rb` sets it to the directory as the process names it, through `WorkingDir.remember`. A unit spec that needs the resolving read calls `WorkingDir.forget` and stubs `Dir.pwd` and `File.realpath`, as `spec/units/filesystem/project_paths_spec.rb` does.
+
+### Keeping a spec off the shell
+
+Ceedling runs commands through `SystemWrapper` (`shell_capture3`, `shell_backticks`, `shell_system`) and builds them through `ToolExecutor`. In a unit spec, use `instance_double('SystemWrapper')` or a `ToolExecutor` double and return the output the spec needs. An object that runs a command some other way takes the runner as an argument, as `ConfigChecker` takes `runner:`, so a spec can pass a lambda. To check how a command line is quoted, assert on the string built, or split it with `Shellwords`, rather than running it.
+
+## The integration tier
+
+An integration spec composes real objects and lets them do real work, on the disk and, where needed, in the shell. Here go:
+
+- Behavior that only the disk shows, such as an atomic rename, a directory in the way, or a file held open.
+- Several objects cooperating to produce one outcome, such as a migration run from reading the project file to writing the result and its report.
+- The real shell, when a spec can only show a behavior by running a command. Run it through the objects Ceedling uses, as `spec/integration/plugins/sanitize_spec.rb` runs a stand-in tool through `Sanitize`, `ToolExecutor` and `SystemWrapper`, rather than calling `system` from the spec.
+
+Build each spec's files in a fresh temporary directory, through `FileTreeHelper#with_tree_root` and `write` (`spec/support/file_tree_helper.rb`), and leave the repository's own files alone. `with_tree_root` honors `CEEDLING_TEST_FS_ROOT`, so CI can run the same specs on other file systems.
+
+Specs about the file system itself live in `spec/integration/filesystem/`. Those tagged `filesystem: true` also run, through `rspec spec/integration/filesystem --tag filesystem`, on the other file systems in CI. See [`lib/ceedling/filesystem/FILE_TREE.md`](../lib/ceedling/filesystem/FILE_TREE.md).
+
+## Splitting a spec across tiers
+
+Most objects need both tiers. The unit spec holds the object's logic and the order of its calls with a double or the fake. The integration spec, usually named after the same object, holds what lands on disk. Each says where the other is in its opening comment. `spec/units/bin/migration/source/text_writer_spec.rb` and `spec/integration/migration_text_writer_spec.rb` are one such pair.

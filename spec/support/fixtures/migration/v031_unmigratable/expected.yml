@@ -1,0 +1,31 @@
+---
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: :all
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+# Release and test builds share one set of warnings
+:flags:
+  :release:
+    :compile:
+      :*: &warnings
+        - -Wall
+        - -Wextra
+  :test:
+    :compile:
+      - -Wall
+      - -Wextra
+
+:plugins:
+  :enabled:
+    - "#{ENV['REPORT_PLUGIN']}"
+    - report_tests_pretty_stdout

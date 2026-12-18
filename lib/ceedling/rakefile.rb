@@ -76,6 +76,10 @@ begin
   # Build Ceedling application's objects
   @ceedling.build_everything()
 
+  # Only `ceedling check --skip-tool-checks` skips looking for tools' executables, so a
+  # build always looks. Set before setup, whose validation and plugins validate tools.
+  @ceedling[:tool_validator].skip_executable_checks = (CEEDLING_APPCFG[:skip_tool_checks] == true)
+
   # Simplify load path after construction
   $LOAD_PATH.delete( CEEDLING_APPCFG[:ceedling_lib_path] )
 

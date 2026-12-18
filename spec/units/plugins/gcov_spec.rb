@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'yaml'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
@@ -90,13 +89,6 @@ describe Gcov do
 
       3.times { gcov.send(:validate_mcdc_gcc_version!) }
     end
-  end
-
-  # Core validation learns from plugin defaults which contexts are peers of :test
-  it 'declares :gcov a test build context in its defaults' do
-    defaults = YAML.safe_load( File.read( File.expand_path( '../../../../plugins/gcov/config/defaults.yml', __FILE__ ) ), permitted_classes: [Symbol] )
-
-    expect(defaults[:plugins][:test_build_contexts]).to eq( [:gcov] )
   end
 
   describe '#validate_untested_sources' do

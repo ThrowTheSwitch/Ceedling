@@ -6,28 +6,15 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'ceedling/filesystem/file_system_wrapper'
 require 'ceedling/filesystem/working_dir'
 
+# The directory change itself is in spec/integration/filesystem/file_system_wrapper_spec.rb
 describe FileSystemWrapper do
-  around(:each) do |example|
-    Dir.mktmpdir do |dir|
-      @ws = File.realpath( dir )
-      FileUtils.mkdir_p( File.join( @ws, 'app/dep' ) )
-      Dir.chdir( File.join( @ws, 'app' ) ) { WorkingDirTracking.untracked { example.run } }
-    end
-  end
+  it 'changes directory through WorkingDir.chdir, giving it the block' do
+    allow(WorkingDir).to receive(:chdir) { |path, &block| block.call( path ) }
 
-  # A plugin can change directory through this object, and paths it resolves inside must
-  # resolve against the directory it changed to
-  it 'changes directory for the block as WorkingDir.chdir does' do
-    WorkingDir.path
-
-    inside = described_class.new.cd( 'dep' ) { WorkingDir.path }
-
-    expect(inside).to eq( File.join( @ws, 'app/dep' ) )
-    expect(WorkingDir.path).to eq( File.join( @ws, 'app' ) )
+    expect(described_class.new.cd( 'dep' ) { |path| "inside #{path}" }).to eq( 'inside dep' )
+    expect(WorkingDir).to have_received(:chdir).with( 'dep' )
   end
 end

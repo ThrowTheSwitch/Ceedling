@@ -375,11 +375,11 @@ The following is not a complete project configuration. But, for those already fa
 
   # The Gcov plugin now offers options for processing coverage for all sources in the project.
   # Untested sources can be optionally compiled with coverage for 0% coverage entries in the final report.
-  # - :warn (default) logs all untested sources that are not in a coverage report.
+  # - :list (default) logs all untested sources that are not in a coverage report.
   # - :ignore entirely omits any handling of untested sources.
   # - :compile attempts to compile all untested sources for coverage tracking.
   #   Note: Compilation may require additional defines, flags, and stand-in headers/symbols.
-  :untested_sources: :warn
+  :untested_sources: :list
 
 ```
 

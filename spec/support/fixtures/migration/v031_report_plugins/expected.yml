@@ -1,0 +1,37 @@
+---
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: :none
+  :test_file_prefix: test_
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - inc/**
+
+:plugins:
+  :load_paths:
+    - vendor/ceedling/plugins
+  :enabled:
+    - report_tests_ide_stdout   # one line per test, for the IDE
+    - report_tests_log_factory        # CI reads this
+    - report_tests_raw_output_log
+    - report_build_warnings_log
+    - report_tests_teamcity_stdout
+
+:json_tests_report:
+  :path: reports/json
+
+:report_tests_log_factory:
+  :junit:
+    :filename: ci_junit.xml
+  :reports:
+    - junit
+    - json
+    - cppunit
+...

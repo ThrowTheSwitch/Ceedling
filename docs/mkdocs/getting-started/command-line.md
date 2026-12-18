@@ -211,6 +211,11 @@ configuration (if available) and lists all build tasks from it.
 `COMMAND` is optional and produces detailed help for a specific 
 application command.
 
+Summary help ends with a link to the online documentation for your 
+installation’s version. When the installation can export its own 
+copy, the next line says so: `ceedling docs [DEST]` writes it to 
+your filesystem, matching your version exactly.
+
 | Flag | Alias | Description | Default |
 |---|---|---|---|
 | `--project` | `-p` | Loads the filepath as your base project configuration | none |
@@ -286,9 +291,19 @@ Displays version information for Ceedling and its components. Version output for
        CMock => #.#.#
        Unity => #.#.#
   CException => #.#.#
+
+  Licenses
+  ----------------------
+  Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
 ```
 
+The license section appears only for a released Ceedling. It gives Ceedling’s own license in brief. The [SBOM published with each release](https://github.com/ThrowTheSwitch/Ceedling/releases) covers everything the gem contains and depends on.
+
 If the short SHA information is unavailable such as in local development, the SHA is omitted. The source for this string is generated and captured in the Gem at the time of Ceedling’s automated build in CI.
+
+Another product can package Ceedling within its own gem. `version` then welcomes you to that product and lists it ahead of Ceedling, each with its own version, SHA, and license.
 
 `version` reads your project file when one is available. When your project selects another Ceedling installation through [_Which Ceedling_](../configuration/which-ceedling.md), `version` reports the `ceedling` command you ran and the selected installation separately, each with its own version:
 
@@ -308,9 +323,15 @@ If the short SHA information is unavailable such as in local development, the SH
        CMock => #.#.#
        Unity => #.#.#
   CException => #.#.#
+
+  Licenses
+  ----------------------
+  Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
 ```
 
-The build frameworks are always those of the Ceedling application.
+The build frameworks and licenses are always those of the Ceedling application.
 
 | Flag | Alias | Description | Default |
 |---|---|---|---|

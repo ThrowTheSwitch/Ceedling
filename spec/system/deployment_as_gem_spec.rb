@@ -33,6 +33,8 @@ ceedling_system_tests do
     describe "Version reporting" do
       test_case :can_report_version_no_git_commit_sha
       test_case :can_report_version_with_git_commit_sha
+      test_case :can_report_version_from_build_record
+      test_case :can_report_version_despite_unknown_build_record
     end
 
     describe "Project creation" do

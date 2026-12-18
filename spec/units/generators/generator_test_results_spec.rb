@@ -6,121 +6,21 @@
 # =========================================================================
 
 require 'spec_helper'
+require 'in_memory_file_wrapper'
+require 'unity_output_examples'
 require 'ceedling/filename_extension'
-require 'tmpdir'
-require 'fileutils'
 require 'ceedling/generators/generator_test_results_sanity_checker'
 require 'ceedling/generators/generator_test_results'
 require 'ceedling/yaml_wrapper'
-require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/constants'
 require 'ceedling/config/configurator'
-
-NORMAL_OUTPUT =
-  "Verbose output one\n" +
-  "Verbous output two\n" +
-  "test_example.c:257:test_one:PASS\n" +
-  "test_example.c:269:test_two:PASS\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 0 Ignored \n" +
-  "OK\n".freeze
-
-IGNORE_OUTPUT =
-  "Verbose output one\n" +
-  "Verbous output two\n" +
-  "test_example.c:257:test_one:IGNORE\n" +
-  "test_example.c:269:test_two:IGNORE\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 2 Ignored \n" +
-  "OK\n".freeze
-
-
-FAIL_OUTPUT =
-  "Verbose output one\n" +
-  "Verbous output two\n" +
-  "test_example.c:257:test_one:FAIL\n" +
-  "test_example.c:269:test_two:FAIL\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 2 Failures 0 Ignored \n" +
-  "OK\n".freeze
-
-
-MANGLED_OUTPUT =
-  "Verbose output one\n" +
-  "test_example.c:257:test_one:PASS\n" +
-  "test_example.c:269:test_tVerbous output two\n" +
-  "wo:PASS\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 0 Ignored \n" +
-  "OK\n".freeze
-
-TIMED_OUTPUT =
-  "test_example.c:257:test_one:PASS (1.5 ms)\n" +
-  "test_example.c:269:test_two:PASS (0.3 ms)\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 0 Ignored \n" +
-  "OK\n".freeze
-
-MIXED_OUTPUT =
-  "test_example.c:257:test_one:PASS\n" +
-  "test_example.c:269:test_two:FAIL: Expected 2 Was 3\n" +
-  "test_example.c:281:test_three:IGNORE\n" +
-  "test_example.c:293:test_four:PASS\n" +
-  "\n" +
-  "-----------------------\n" +
-  "4 Tests 1 Failures 1 Ignored \n" +
-  "FAIL\n".freeze
-
-# Simulates Unity built with UNITY_OUTPUT_COLOR.
-# ANSI escape codes wrap individual status tokens and the summary result token.
-COLOR_NORMAL_OUTPUT =
-  "Verbose output one\n" +
-  "Verbous output two\n" +
-  "test_example.c:257:test_one:\e[0;32mPASS\e[0m\n" +
-  "test_example.c:269:test_two:\e[0;32mPASS\e[0m\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 0 Ignored \n" +
-  "\e[0;32mOK\e[0m\n".freeze
-
-COLOR_IGNORE_OUTPUT =
-  "Verbose output one\n" +
-  "Verbous output two\n" +
-  "test_example.c:257:test_one:\e[0;33mIGNORE\e[0m\n" +
-  "test_example.c:269:test_two:\e[0;33mIGNORE\e[0m\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 2 Ignored \n" +
-  "\e[0;32mOK\e[0m\n".freeze
-
-COLOR_FAIL_OUTPUT =
-  "Verbose output one\n" +
-  "Verbous output two\n" +
-  "test_example.c:257:test_one:\e[0;31mFAIL\e[0m\n" +
-  "test_example.c:269:test_two:\e[0;31mFAIL\e[0m\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 2 Failures 0 Ignored \n" +
-  "\e[0;31mFAIL\e[0m\n".freeze
-
-# UNITY_OUTPUT_COLOR + UNITY_INCLUDE_EXEC_TIME together
-COLOR_TIMED_OUTPUT =
-  "test_example.c:257:test_one:\e[0;32mPASS\e[0m (1.5 ms)\n" +
-  "test_example.c:269:test_two:\e[0;32mPASS\e[0m (0.3 ms)\n" +
-  "\n" +
-  "-----------------------\n" +
-  "2 Tests 0 Failures 0 Ignored \n" +
-  "\e[0;32mOK\e[0m\n".freeze
 
 TEST_OUT_FILE = 'out.pass'
 TEST_OUT_FILE_FAIL = 'out.fail'
 
 
+# Result files are written and read in memory. What a written result file holds, compared
+# with the golden files in spec/support/, is in spec/integration/generator_test_results_spec.rb.
 describe GeneratorTestResults do
   before(:each) do
     # Stub logging dependencies — all log/progress calls are silently ignored in tests
@@ -149,10 +49,8 @@ describe GeneratorTestResults do
     # instance so the stubs below stay verified rather than silently unchecked.
     def @configurator.extension_testfail; end
 
-    @file_wrapper = FileWrapper.new({
-      :loginator    => @loginator,
-      :verbosinator => double('verbosinator').as_null_object
-    })
+    @results_dir = File.expand_path( '/no/such/results' )
+    @file_wrapper = InMemoryFileWrapper.new( {}, directories: [@results_dir] )
     @yaml_wrapper = YamlWrapper.new({ :file_wrapper => @file_wrapper })
     @sanity_checker = GeneratorTestResultsSanityChecker.new({
       :configurator => @configurator,
@@ -168,13 +66,8 @@ describe GeneratorTestResults do
       :file_wrapper                          => @file_wrapper
     })
 
-    @tmpdir = Dir.mktmpdir
-    @tmp_out_file = File.join(@tmpdir, TEST_OUT_FILE)
-    @tmp_out_file_fail = File.join(@tmpdir, TEST_OUT_FILE_FAIL)
-  end
-
-  after(:each) do
-    FileUtils.rm_rf(@tmpdir)
+    @tmp_out_file = File.join(@results_dir, TEST_OUT_FILE)
+    @tmp_out_file_fail = File.join(@results_dir, TEST_OUT_FILE_FAIL)
   end
 
   describe '#read_cached_results' do
@@ -230,17 +123,6 @@ describe GeneratorTestResults do
       }.to raise_error( /Could not parse/i )
     end
 
-    it 'handles a normal test output' do
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => NORMAL_OUTPUT,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file)).to eq(IO.read('spec/support/test_example.pass'))
-    end
-
     it 'returns :results key containing parsed counts' do
       result = @generate_test_results.process_and_write_results(
         { :executable => 'test_example.out',
@@ -251,75 +133,6 @@ describe GeneratorTestResults do
       )
       expect(result).to have_key(:results)
       expect(result[:results][:counts]).to include(:failed => 0)
-    end
-
-    it 'handles a normal test output with time' do
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => NORMAL_OUTPUT,
-          :time => 0.01234,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file)).to eq(IO.read('spec/support/test_example_with_time.pass'))
-    end
-
-    it 'handles a normal test output with ignores' do
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => IGNORE_OUTPUT,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file)).to eq(IO.read('spec/support/test_example_ignore.pass'))
-    end
-
-    it 'handles a normal test output with failures' do
-      allow(@configurator).to receive(:extension_testfail).and_return(FilenameExtension.new('.fail'))
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => FAIL_OUTPUT,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file_fail)).to eq(IO.read('spec/support/test_example.fail'))
-    end
-
-    it 'handles color (ANSI) test output for passing tests' do
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => COLOR_NORMAL_OUTPUT,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file)).to eq(IO.read('spec/support/test_example.pass'))
-    end
-
-    it 'handles color (ANSI) test output for ignored tests' do
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => COLOR_IGNORE_OUTPUT,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file)).to eq(IO.read('spec/support/test_example_ignore.pass'))
-    end
-
-    it 'handles color (ANSI) test output for failing tests' do
-      allow(@configurator).to receive(:extension_testfail).and_return(FilenameExtension.new('.fail'))
-      @generate_test_results.process_and_write_results(
-        { :executable => 'test_example.out',
-          :output => COLOR_FAIL_OUTPUT,
-          :result_file => @tmp_out_file,
-          :test_file => 'some/place/test_example.c'
-        }
-      )
-      expect(IO.read(@tmp_out_file_fail)).to eq(IO.read('spec/support/test_example.fail'))
     end
 
     it 'handles color (ANSI) output combined with per-test timing' do

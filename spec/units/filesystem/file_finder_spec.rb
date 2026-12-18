@@ -7,7 +7,6 @@
 
 require 'spec_helper'
 require 'ceedling/filesystem/build_roots'
-require 'tmpdir'
 require 'ceedling/filesystem/file_finder'
 require 'ceedling/filesystem/file_finder_helper'
 require 'ceedling/filesystem/test_build_layout'
@@ -775,14 +774,14 @@ describe FileFinder do
       helper = File.join( BuildSubpath::INSTALLATION_ROOT, 'plugins/fff/src/fff_unity_helper.c' )
       allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/fff_unity_helper.c', helper] )
 
-      Dir.mktmpdir do |project|
-        Dir.chdir( project ) do
-          found = @file_finder.find_build_input_file(
-            filepath: 'build/test/out/test/test_x/_t_/_ceedling_/plugins/fff/src/fff_unity_helper.o', complain: :error, context: TEST_SYM, test: 'test/test_x'
-          )
-          expect(found).to eq( helper )
-        end
-      end
+      # A project outside the installation
+      project = File.expand_path( '/project' ).sub( /\A[a-z](?=:)/ ) { |drive| drive.upcase }
+      allow(ProjectPaths).to receive(:working_dir).and_return( project )
+
+      found = @file_finder.find_build_input_file(
+        filepath: 'build/test/out/test/test_x/_t_/_ceedling_/plugins/fff/src/fff_unity_helper.o', complain: :error, context: TEST_SYM, test: 'test/test_x'
+      )
+      expect(found).to eq( helper )
     end
 
     it 'recovers a nested test\'s identity from its object\'s path, rather than its parent test\'s' do

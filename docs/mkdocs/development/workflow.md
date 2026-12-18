@@ -114,7 +114,8 @@ Two files declare Ceedling’s Ruby dependencies.
 - **`ceedling.gemspec`** is part of the Ceedling gem publication process —
   it declares the runtime dependencies that ship with every published
   `ceedling` gem, installed via `gem install ceedling` regardless of
-  Bundler.
+  Bundler. It also names the [self-test gems](#the-self-test-gems) as
+  development dependencies, which `gem install ceedling` does not install.
 - **`Gemfile`** declares dependencies for the development/contributor
   environment — running the self-test suite, generating docs, and so on.
   It duplicates `ceedling.gemspec`’s runtime dependencies by hand rather
@@ -122,7 +123,30 @@ Two files declare Ceedling’s Ruby dependencies.
   tools that real users never need.
 
 Because `Gemfile` duplicates rather than references `ceedling.gemspec`,
-keeping the two in sync for any shared runtime dependency is a manual step.
+keeping the two in sync for any shared dependency is a manual step.
+`spec/integration/gem_dependencies_spec.rb` fails when they disagree.
+
+### The self-test gems
+
+The self-test gems are the ones the packaged test suites need in order to run.
+The released gem carries Ceedling’s own specs along with the Unity and CMock
+suites, so that external tooling can validate an installation. Those suites
+cannot run with the runtime dependencies alone.
+
+`ceedling.gemspec` lists these gems with `add_development_dependency`. That list
+is the one place tooling can read them by machine. Exact versions come from
+`Gemfile.lock`, so a validated installation can use the versions CI tested.
+
+Where a gem belongs depends on who needs it.
+
+| A gem needed by… | `ceedling.gemspec` | `Gemfile` |
+|---|---|---|
+| Ceedling users | `add_dependency` | Yes |
+| The packaged test suites | `add_development_dependency` | Yes |
+| Contributors only, such as coverage, linting, and profiling | No | Yes |
+
+A gem the `Gemfile` gates with `install_if:` can never be a self-test gem. A
+development dependency has no equivalent gate, so the gate would be lost.
 
 ### When to change `Gemfile`
 
@@ -132,16 +156,23 @@ keeping the two in sync for any shared runtime dependency is a manual step.
   2. Mirror the same entry into `Gemfile`’s `# Ceedling dependencies` section
      so the development/contributor Bundler environment matches what real
      users get.
-- **Adding, removing, or updating a development/test-only tool** (e.g. an
-  RSpec helper) — change only `Gemfile`, under `# Testing tools`. These have
-  no bearing on the published gem’s dependencies and don’t belong in
-  `ceedling.gemspec`.
+- **Adding or changing a self-test gem** — a gem the packaged suites need:
+  1. Add or update it in `ceedling.gemspec` with `add_development_dependency`.
+  2. Mirror the same entry into `Gemfile` under `# Testing tools`, with a comment
+     saying which suite needs it.
+  3. Check that the version `Gemfile.lock` records installs on every Ruby
+     Ceedling supports. Bundler checks only the Ruby you run it with.
+  4. [Record its license](#recording-a-dependencys-license), and that of any
+     gem it newly brings, under `selftest`.
+- **Adding, removing, or updating a development-only tool** (e.g. a
+  profiler) — change only `Gemfile`. These have no bearing on the published
+  gem or its test suites and don’t belong in `ceedling.gemspec`.
 
 ### Choosing version constraints
 
 !!! note
-    Runtime dependency constraints declared in `ceedling.gemspec` and their
-    mirrored `Gemfile` entries should always match exactly.
+    Dependency constraints declared in `ceedling.gemspec` and their
+    mirrored `Gemfile` entries must always match exactly.
 
 This repository favors conservative version constraints.
 
@@ -239,10 +270,11 @@ instead of through a Rake task, prefix it with `bundle exec`:
 
 ### Recording a dependency’s license
 
-Changing a runtime dependency means recording its license. The generated
-[Software Bill of Materials][sbom] carries a license for every gem a user
-installs, and that comes from a curated list in `tools/sbom/gem_licenses.rb`
-rather than from `Gemfile.lock`.
+Changing a runtime dependency or a self-test gem means recording its license.
+The generated [Software Bill of Materials][sbom] carries a license for every
+gem it describes, and that comes from a curated list in
+`tools/sbom/gem_licenses.rb` rather than from `Gemfile.lock`. The list files
+each gem under one of [two groups][sbom-groups]: `runtime` or `selftest`.
 
 The list is curated because nothing else is accurate. `Gemfile.lock` records 
 no license at all. A gem’s own gemspec is unreliable, and project license 
@@ -263,10 +295,15 @@ or expression. `verified_for` is the version the license was read against.
 `rake sbom:build` refuses to run when the list and the resolved dependencies
 disagree. It reports three kinds of disagreement and names the remedy for each.
 
-- A dependency arrived with no entry. Read its license and add one.
-- An entry outlived its dependency. Remove it.
+- A dependency arrived with no entry. Read its license and add one under its
+  group.
+- An entry outlived its dependency. Remove it. A gem that moved between
+  groups shows up as both of these, so move its entry.
 - A version moved away from the one its entry was verified against. Read the
   license again, then update `license` and `verified_for` together.
+
+Both groups are checked on every generation, though Ceedling’s own
+documents list runtime gems only.
 
 That third check is why `verified_for` exists. A license cannot be re-read
 without reaching the network, so a version change stands in for “worth reading
@@ -296,6 +333,7 @@ kind upstream, and its lineage is recorded as constants in
 `tools/sbom/inventory.rb`. Changing either means updating those.
 
 [sbom]: ../project/sbom.md
+[sbom-groups]: sbom.md#the-license-list
 
 ## Running self-tests
 
@@ -317,7 +355,30 @@ local Ceedling repo, list those task like this:
  > rake -T
 ```
 
+### Test tiers
+
+Ceedling’s specs are split into tiers, and a spec goes in the lowest tier that
+can show what it shows.
+
+- **Unit** (`spec/units/`, `rake specs:units`) specs test one object with its
+  collaborators replaced. They never touch the file system or run a command:
+  no reads, writes, directory listings, existence checks or shell calls, and no
+  fixture files read from disk. Replace `FileWrapper` with an
+  `instance_double` or the in-memory `InMemoryFileWrapper` fake, and
+  `SystemWrapper` or `ToolExecutor` with doubles.
+- **Integration** (`spec/integration/`, `rake specs:integration`) specs compose
+  real objects that do real work in a temporary directory. Behavior only the
+  disk shows, objects cooperating on one outcome, and any spec that must run a
+  real command belong here.
+- **System** (`spec/system/`, `rake specs:system`) specs build real projects
+  with a deployed Ceedling and real tools.
+
+[`spec/README.md`][spec-readme] in the repository gives the rules in full, the
+mechanisms for keeping a unit spec off the disk and the shell, and examples of
+one object specified across both tiers.
+
 [RSpec]: https://rspec.info
+[spec-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/README.md
 
 ## Troubleshooting system tests
 
@@ -576,6 +637,9 @@ into the gem it describes.
 
 A local document names a development version, for the same reason a locally built
 gem does. The release version is stamped during the release build.
+
+A build that packages Ceedling inside another gem describes that gem with a
+profile. See [The SBOM tooling](sbom.md), which also covers the specs.
 
 Unpack the result to inspect it.
 

@@ -1,0 +1,29 @@
+---
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: TRUE
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+# Release and test builds share one set of warnings
+:flags:
+  :release:
+    :compile:
+      :*: &warnings
+        - -Wall
+        - -Wextra
+  :test:
+    :compile:
+      :*: *warnings
+
+:plugins:
+  :enabled:
+    - "#{ENV['REPORT_PLUGIN']}"
+    - stdout_pretty_tests_report
