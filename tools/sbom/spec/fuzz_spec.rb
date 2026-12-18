@@ -22,13 +22,13 @@ require 'json'
 
 require_relative '../generator'
 require_relative 'golden/fixture'
+require_relative '../../../spec/support/fuzz'
 
 describe 'SBOM generation under fuzzed inputs' do
 
-  def seed = Integer( ENV.fetch( 'SBOM_FUZZ_SEED', '1479' ) )
-  def runs = Integer( ENV.fetch( 'SBOM_FUZZ_RUNS', '200' ) )
+  let(:fuzz) { Fuzz.new( seed_var: 'SBOM_FUZZ_SEED', seed: 1479, runs_var: 'SBOM_FUZZ_RUNS', runs: 200 ) }
 
-  let(:random) { Random.new( seed ) }
+  let(:random) { fuzz.random }
 
   def pick(list) = list.sample( random: random )
 
@@ -100,7 +100,7 @@ describe 'SBOM generation under fuzzed inputs' do
   end
 
   it 'accepts or refuses any profile, and refuses only with a profile error' do
-    runs.times do
+    fuzz.each_run do
       data = random.rand( 8 ).zero? ? value : profile_data
 
       begin
@@ -108,16 +108,16 @@ describe 'SBOM generation under fuzzed inputs' do
       rescue Sbom::Profile::Error
         next
       rescue StandardError => e
-        raise "seed #{seed}: #{data.inspect} raised #{e.class}: #{e.message}"
+        raise "#{data.inspect} raised #{e.class}: #{e.message}"
       end
 
-      expect( [profile.name, profile.output] ).to all(match(/\A[A-Za-z0-9._-]+\z/)), "seed #{seed}: #{data.inspect}"
+      expect( [profile.name, profile.output] ).to all(match(/\A[A-Za-z0-9._-]+\z/)), "#{data.inspect}"
       expect( profile.gemspec ).to end_with('.gemspec').and(satisfy { |g| !g.start_with?( '/' ) })
     end
   end
 
   it 'lists exactly the runtime closure of any lockfile, with the list split into disjoint groups' do
-    runs.times do
+    fuzz.each_run do
       names, edges, versions = graph
       runtime_roots = names.sample( random.rand( 0..3 ), random: random )
       selftest_roots = names.sample( random.rand( 0..3 ), random: random )
@@ -147,7 +147,7 @@ describe 'SBOM generation under fuzzed inputs' do
 
       gems = document.all_components.select { |c| c.kind == 'gem' }
 
-      context = "seed #{seed}: roots #{runtime_roots.inspect} / #{selftest_roots.inspect}, graph #{edges.inspect}"
+      context = "roots #{runtime_roots.inspect} / #{selftest_roots.inspect}, graph #{edges.inspect}"
       expect( gems.map( &:name ).sort ).to eq(runtime), context
       expect( gems.map( &:name ).uniq.size ).to eq(gems.size), context
       expect( gems.map( &:version ) ).to eq(gems.map { |g| versions[g.name] }), context
@@ -155,7 +155,7 @@ describe 'SBOM generation under fuzzed inputs' do
   end
 
   it 'gives every SPDX package a valid identifier that relationships can find, or refuses' do
-    runs.times do
+    fuzz.each_run do
       names = Array.new( random.rand( 1..10 ) ) { gem_name }.uniq
 
       document = Sbom::Inventory.new(
@@ -170,12 +170,12 @@ describe 'SBOM generation under fuzzed inputs' do
       rescue Sbom::SPDX::Error => e
         # Refusing is right only when two names really do become one identifier
         collapsed = names.map { |n| n.gsub( /[^A-Za-z0-9.-]/, '-' ) }
-        expect( collapsed.uniq.size ).to be < collapsed.size, "seed #{seed}: #{names.inspect} -- #{e.message}"
+        expect( collapsed.uniq.size ).to be < collapsed.size, "#{names.inspect} -- #{e.message}"
         next
       end
 
       ids = spdx['packages'].map { |p| p['SPDXID'] }
-      context = "seed #{seed}: #{names.inspect}"
+      context = "#{names.inspect}"
 
       expect( ids ).to all(match(/\ASPDXRef-[A-Za-z0-9.-]+\z/)), context
       expect( ids.uniq.size ).to eq(ids.size), context
@@ -200,7 +200,7 @@ describe 'SBOM generation under fuzzed inputs' do
         .document.all_components.find { |c| c.path == 'vendor/diy' }.license
     end
 
-    runs.times do
+    fuzz.each_run do
       # Rewrap with random whitespace and case, around random filler that may say MIT.
       # The filler holds no word of either sentence, so it cannot mend a gap.
       words = ->(sentence) { sentence.split.map { |w| random.rand( 4 ).zero? ? w.upcase : w } }
@@ -211,13 +211,13 @@ describe 'SBOM generation under fuzzed inputs' do
       dropped = (words.call( grant ) + words.call( condition )).tap { |all| all.delete_at( random.rand( all.size ) ) }
       partial = join.call( filler.call + dropped + filler.call )
 
-      expect( license_of.call( whole ) ).to eq('MIT'), "seed #{seed}: #{whole.inspect}"
-      expect( license_of.call( partial ) ).to be_nil, "seed #{seed}: #{partial.inspect}"
+      expect( license_of.call( whole ) ).to eq('MIT'), "#{whole.inspect}"
+      expect( license_of.call( partial ) ).to be_nil, "#{partial.inspect}"
     end
   end
 
   it 'reports every way a license list and closures disagree, and nothing when they agree' do
-    runs.times do
+    fuzz.each_run do
       names = Array.new( random.rand( 0..8 ) ) { gem_name }.uniq
       closures = Sbom::GemLicenses::GEMS.keys.to_h { |c| [c, {}] }
       names.each { |n| closures[pick( closures.keys )][n] = "1.#{random.rand( 3 )}" }
@@ -226,7 +226,7 @@ describe 'SBOM generation under fuzzed inputs' do
         closure.to_h { |n, v| [n, { license: 'MIT', verified_for: v, source: 'fuzz' }] }
       end
 
-      expect( Sbom::GemLicenses.audit( closures, list ) ).to be_empty, "seed #{seed}: #{closures.inspect}"
+      expect( Sbom::GemLicenses.audit( closures, list ) ).to be_empty, "#{closures.inspect}"
 
       # Break it in one of three ways -- a gem arriving, leaving, or moving version -- and
       # the problem must name the gem. No generated name has an f in it, so this one is new.
@@ -242,7 +242,7 @@ describe 'SBOM generation under fuzzed inputs' do
       end
 
       problems = Sbom::GemLicenses.audit( broken, list )
-      expect( problems.join( "\n" ) ).to include(name), "seed #{seed}: #{broken.inspect} vs #{closures.inspect}"
+      expect( problems.join( "\n" ) ).to include(name), "#{broken.inspect} vs #{closures.inspect}"
     end
   end
 
@@ -281,14 +281,14 @@ describe 'SBOM generation under fuzzed inputs' do
   it 'turns any profile components and build record into valid documents, or refuses with a named error' do
     refusals = [Sbom::Profile::Error, Sbom::Generator::Error, Sbom::Record::Error, Sbom::SPDX::Error]
 
-    runs.times do
+    fuzz.each_run do
       components = Array.new( random.rand( 0..3 ) ) { component_data }
       plugins = components.select { |c| c['kind'] == 'plugin' }.map { |c| [c['name'], c['version']] }
       record = record_data( plugins )
       sources = Class.new( SbomGoldenFixture::Sources ) { define_method( :build_record ) { |*| record } }.new
       profile = { 'components' => components }
       profile['build_record'] = 'build_info.yml' if random.rand( 2 ).zero?
-      context = "seed #{seed}: #{profile.inspect} / #{record.map { |p| p['plugins'] }.inspect}"
+      context = "#{profile.inspect} / #{record.map { |p| p['plugins'] }.inspect}"
 
       begin
         document = Sbom::Generator.new( '/nowhere', profile: Sbom::Profile.new( profile ), sources: sources,
@@ -335,9 +335,9 @@ describe 'SBOM generation under fuzzed inputs' do
   end
 
   it 'accepts any expression the grammar builds, and refuses it with any one token taken out' do
-    runs.times do
+    fuzz.each_run do
       text = expression
-      expect( Sbom::License.expression?( text ) ).to be(true), "seed #{seed}: #{text.inspect}"
+      expect( Sbom::License.expression?( text ) ).to be(true), "#{text.inspect}"
 
       tokens = text.scan( Sbom::License::TOKEN )
       next if tokens.size < 2
@@ -345,13 +345,13 @@ describe 'SBOM generation under fuzzed inputs' do
       # An expression has one more operand than operators, and balanced parentheses. Taking
       # out any one token breaks one or the other.
       broken = tokens.dup.tap { |t| t.delete_at( random.rand( t.size ) ) }.join( ' ' )
-      expect( Sbom::License.expression?( broken ) ).to be(false), "seed #{seed}: #{text.inspect} -> #{broken.inspect}"
+      expect( Sbom::License.expression?( broken ) ).to be(false), "#{text.inspect} -> #{broken.inspect}"
     end
   end
 
   # Both formats are rendered from one model, so any document must say the same in each
   it 'renders any generated document with the same components and PURLs in both formats' do
-    runs.times do
+    fuzz.each_run do
       profile = { 'gemspec' => pick( %w[ceedling.gemspec outer.gemspec] ), 'name' => pick( %w[ceedling ex.ample a_b] ) }
       document = Sbom::Generator.new(
         '/nowhere', profile: Sbom::Profile.new( profile ), sources: SbomGoldenFixture::Sources.new,
@@ -369,8 +369,8 @@ describe 'SBOM generation under fuzzed inputs' do
       cdx_purls = ([cdx.dig( 'metadata', 'component', 'purl' )] + (cdx_components + ancestors).map { |c| c['purl'] }).compact.sort
       spdx_purls = spdx['packages'].flat_map { |p| (p['externalRefs'] || []).map { |r| r['referenceLocator'] } }.sort
 
-      expect( spdx_purls ).to eq(cdx_purls), "seed #{seed}: #{profile.inspect}"
-      expect( spdx['packages'].size ).to eq(1 + cdx_components.size + ancestors.size), "seed #{seed}: #{profile.inspect}"
+      expect( spdx_purls ).to eq(cdx_purls), "#{profile.inspect}"
+      expect( spdx['packages'].size ).to eq(1 + cdx_components.size + ancestors.size), "#{profile.inspect}"
     end
   end
 
