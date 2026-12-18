@@ -6,15 +6,17 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
+require 'file_tree_helper'
 require 'ceedling/filesystem/working_dir'
 require 'ceedling/filesystem/project_paths'
 
-describe WorkingDir do
+# WorkingDir reads and changes the process's real working directory
+describe 'WorkingDir (integration)' do
+  include FileTreeHelper
+
   around(:each) do |example|
-    Dir.mktmpdir do |dir|
-      @ws = File.realpath( dir )
+    with_tree_root do |dir|
+      @ws = dir
       FileUtils.mkdir_p( File.join( @ws, 'app/dep' ) )
       Dir.chdir( File.join( @ws, 'app' ) ) { example.run }
     end

@@ -15,7 +15,8 @@ require 'ceedling/filesystem/file_tree'
 # is not a link, like a deduplicated file. Each example skips itself when its runner cannot
 # make the reparse point, saying why, and prints a canary line recording how Ruby classifies
 # it. Hosted CI runners make no WOF file on any volume tried, so the WOF example skips there.
-describe 'FileTree on Windows reparse points', filesystem: true, if: Gem.win_platform? do
+# Only Windows' own tools make a reparse point, so these run them for real.
+describe 'FileTree on Windows reparse points (integration)', filesystem: true, if: Gem.win_platform? do
   include FileTreeHelper
 
   around(:each) do |example|
