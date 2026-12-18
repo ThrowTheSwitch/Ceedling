@@ -22,7 +22,9 @@ require 'template_render_cases'
 # frozen contract. A failure here means rendering changed, not that the fixtures
 # need refreshing, and regenerating them would destroy the only reference that
 # remains.
-describe 'Report template rendering against captured ERB output' do
+#
+# Templates and fixtures are files in the repository, so this reads them from disk.
+describe 'Report template rendering against captured ERB output (integration)' do
   # .gitattributes marks these fixtures as unconverted so their bytes survive a
   # checkout intact. A clone made before that was added keeps its converted copies,
   # because git does not re-check-out files whose content did not change, and every

@@ -17,10 +17,15 @@ require 'ceedling/c_extractor/c_extractor_code_text'
 require 'ceedling/c_extractor/c_extractor_preprocessing'
 require 'ceedling/partials/partializer_config'
 require 'ceedling/partials/partials'
+require 'ceedling/filesystem/project_paths'
 
 
 describe TestContextExtractor do
   before(:each) do
+
+    # Paths resolve without the disk, as though no symlinks lay along them. ProjectPaths'
+    # own spec covers resolving them.
+    allow(ProjectPaths).to receive(:real_absolute) { |path| ProjectPaths.absolute( path ) }
 
     ## Mock injected dependencies
 
