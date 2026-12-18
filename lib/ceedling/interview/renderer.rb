@@ -22,9 +22,21 @@ module Interview
     # Narrower than this and wrapping would put a word or two per line; overflow reads better
     MIN_ROOM = 20
 
-    INDENT = 2
+    # Question text starts after a list bullet, as Loginator writes lists, and everything
+    # under a question lines up with that text
+    INDENT = 3
 
     CONTROLS_HINT = '?=help, d=defaults for rest, q=quit'
+
+    # What every reply can be, shown once before the first question
+    LEGEND = [
+      'Answer each question with:',
+      ' • y or n: yes or no; the capital letter is the default (Enter)',
+      ' • a number: one of the listed choices',
+      ' • ?: more about this question',
+      ' • d: take the defaults for every remaining question',
+      ' • q: quit'
+    ].freeze
 
     attr_reader :output
 
@@ -37,13 +49,21 @@ module Interview
 
     def width() = @width || terminal_width
 
-    # The title, the context, and for a choice its numbered options
-    def question( question )
+    # What each reply can be, followed by a blank line
+    def legend
+      LEGEND.each { |line| emit( wrap( line, hang: INDENT - 1 ) ) }
       @output.puts
-      emit( wrap( "? #{question.title}", hang: INDENT ) )
+    end
+
+    # The title as a list item, the context under it, and for a choice its numbered options
+    def question( question )
+      emit( wrap( "• #{question.title}", indent: 1, hang: INDENT - 1 ) )
       question.context.each { |line| emit( wrap( line, indent: INDENT ) ) }
       options( question ) if question.kind == :choice
     end
+
+    # A blank line once a question is done with, so the next starts apart from it
+    def answered() = @output.puts
 
     def prompt( question )
       @output.print( Prompts.for( question ) )
@@ -54,7 +74,7 @@ module Interview
       emit( wrap( question.help || 'No further help for this question.', indent: INDENT ) )
     end
 
-    def problem( message ) = emit( wrap( "! #{message}", indent: INDENT, hang: INDENT ) )
+    def problem( message ) = emit( wrap( "! #{message}", indent: INDENT, hang: 2 ) )
 
     def notice( message ) = emit( wrap( message, indent: INDENT ) )
 
@@ -126,6 +146,8 @@ module Interview
   # The prompt line for each kind of question, which names its default and its controls
   module Prompts
 
+    LEAD = ' ' * Renderer::INDENT
+
     def self.for( question )
       return send( question.kind, question )
     end
@@ -133,17 +155,17 @@ module Interview
     def self.choice( question )
       count = question.options.size
       range = count == 1 ? '1' : "1-#{count}"
-      return "  Choice [#{range}, #{Renderer::CONTROLS_HINT}] (#{question.number_of( question.default )}): "
+      return "#{LEAD}Choice [#{range}, #{Renderer::CONTROLS_HINT}] (#{question.number_of( question.default )}): "
     end
 
     def self.confirm( question )
       marks = question.default ? 'Y/n' : 'y/N'
-      return "  [#{marks}/?/d/q]: "
+      return "#{LEAD}[#{marks}/?/d/q]: "
     end
 
     def self.text( question )
       default = question.default.nil? ? '' : " [#{question.default}]"
-      return "  Value (#{Renderer::CONTROLS_HINT})#{default}: "
+      return "#{LEAD}Value (#{Renderer::CONTROLS_HINT})#{default}: "
     end
 
   end

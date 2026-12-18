@@ -11,7 +11,7 @@ module Migration
 
   # The closed vocabulary of log labels and what each means. A log line opens with line
   # numbers, then exactly one of these, then the change, then optionally why. Labels are
-  # padded to one width so the log reads as columns.
+  # padded to the longest one a log shows, so it reads as columns.
   module Labels
     CHANGES = ['RENAMED', 'REWRITTEN', 'MOVED', 'REMOVED', 'ADDED', 'RESTRUCTURED'].freeze
 
@@ -40,10 +40,11 @@ module Migration
       return LEVELS.fetch( label )
     end
 
-    def self.pad(label)
+    # `label` padded to `width`, by default the longest label there is
+    def self.pad(label, width = WIDTH)
       raise ArgumentError.new( "Unknown migration log label '#{label}'" ) unless LEVELS.key?( label )
 
-      return label.ljust( WIDTH )
+      return label.ljust( width )
     end
   end
 end

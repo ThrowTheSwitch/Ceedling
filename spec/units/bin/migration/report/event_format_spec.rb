@@ -16,14 +16,24 @@ describe Migration::EventFormat do
     return Migration::Event.new( label: 'RENAMED', changed: true, lines: [9, 9], path: [:a], change: ':a ➡️ :b', dropped: [], relocated: [], **fields )
   end
 
-  it 'lays out line, label and change in columns' do
-    expect( described_class.line( event, width: 11 ) ).to eq( 'Line 9       RENAMED       :a ➡️ :b' )
+  it 'lays out line, label and change in columns, the label padded to the width given' do
+    expect( described_class.line( event, width: 11, label_width: 9 ) ).to eq( 'Line 9       RENAMED   :a ➡️ :b' )
+    expect( described_class.line( event, width: 11 ) ).to eq( 'Line 9       RENAMED      :a ➡️ :b' )
   end
 
-  it 'ranges multi-line spans and marks added and file-wide events' do
+  it 'gives the columns up to where the message starts' do
+    expect( described_class.prefix( event, width: 7, label_width: 7 ) ).to eq( 'Line 9   RENAMED ' )
+  end
+
+  it 'refuses a label outside the vocabulary' do
+    expect { described_class.prefix( event( label: 'BOGUS' ) ) }.to raise_error( ArgumentError, /BOGUS/ )
+  end
+
+  it 'ranges multi-line spans, leaves added text blank, and marks file-wide events' do
     expect( described_class.reference( event( lines: [22, 26] ) ) ).to eq( 'Lines 22–26' )
-    expect( described_class.reference( event( lines: nil ) ) ).to eq( 'Added' )
+    expect( described_class.reference( event( lines: nil ) ) ).to eq( '' )
     expect( described_class.reference( event( lines: nil, changed: false ) ) ).to eq( 'File' )
+    expect( described_class.line( event( label: 'ADDED', lines: nil ), width: 6, label_width: 5 ) ).to eq( '        ADDED :a ➡️ :b' )
   end
 
   it 'shows the display label for decisions' do
@@ -32,7 +42,13 @@ describe Migration::EventFormat do
 
   it 'adds where a moved entry now is, the reason, and comment notes' do
     text = described_class.line( event( label: 'MOVED', reason: 'why', dropped: [[5, '# a']], relocated: [[7, '# b'], [8, '# c']] ), now_line: 40 )
-    expect( text ).to end_with( ':a ➡️ :b (now line 40) — why; 2 comments relocated (lines 7, 8); 1 comment dropped (line 5)' )
+    expect( text ).to end_with( ':a ➡️ :b (now line 40; why; 2 comments relocated from lines 7, 8; 1 comment dropped from line 5)' )
+  end
+
+  it 'puts the reason alone in parentheses, and leaves out lines comments had none of' do
+    expect( described_class.message( event( reason: 'why' ) ) ).to eq( ':a ➡️ :b (why)' )
+    expect( described_class.message( event( dropped: [[nil, '# a']] ) ) ).to eq( ':a ➡️ :b (1 comment dropped)' )
+    expect( described_class.message( event ) ).to eq( ':a ➡️ :b' )
   end
 
   it 'leaves out a now-line that did not change' do

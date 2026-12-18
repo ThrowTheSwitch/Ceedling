@@ -129,7 +129,7 @@ module Migration
         QUESTION = 'tools.collection_paths'
         TITLE = 'Give tools each test’s own search paths?'
         REASON = 'each test executable now has its own search paths, given to the tool as a numbered argument'
-        CONTEXT = ['0.31 handed tools the whole suite’s search paths. Each test now has its own,',
+        CONTEXT = ['0.31 handed tools the whole suite’s search paths. Each test now has its own, ' \
                    'including any TEST_INCLUDE_PATH() entries, given as a numbered argument.'].freeze
 
         private
@@ -150,7 +150,7 @@ module Migration
         QUESTION = 'tools.collection_defines'
         TITLE = 'Give tools each test’s own defines?'
         REASON = 'the defines collections are gone; each test executable’s defines are given as a numbered argument'
-        CONTEXT = ['0.31’s COLLECTION_DEFINES_* and DEFINES_*_PREPROCESS no longer exist. Left as is,',
+        CONTEXT = ['0.31’s COLLECTION_DEFINES_* and DEFINES_*_PREPROCESS no longer exist. Left as is, ' \
                    'the constant’s name itself reaches the command line, as in -DCOLLECTION_DEFINES_TEST_AND_VENDOR.'].freeze
 
         private

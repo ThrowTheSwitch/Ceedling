@@ -31,19 +31,23 @@ module Migration
       return events.any? { |event| UNFINISHED.include?( event.display_label ) || event.label == 'WARNING' }
     end
 
-    def self.statement(tier, actions:, failure: nil, dry_run: false)
-      text = "#{GLYPHS[tier]} #{sentence( tier, actions, failure )}"
+    # One sentence on the file at `path`, the result planned (or the input, when no result
+    # was planned), in the conditional for a dry run
+    def self.statement(tier, path:, actions:, failure: nil, dry_run: false, planned: true)
+      return "#{GLYPHS[:red]} #{path} #{planned ? 'was not written' : 'could not be migrated'}. #{failure}".rstrip if tier == :red
+
+      text = "#{GLYPHS[tier]} #{path} #{sentence( tier, actions, dry_run )}"
       return dry_run ? "#{text} (dry run: nothing written)" : text
     end
 
-    def self.sentence(tier, actions, failure)
+    def self.sentence(tier, actions, dry_run)
       case tier
-      when :green then 'Very likely ready to use as is. All changes were automatic or answered, and Ceedling accepted the result. ' \
-                       'Tool executables were not checked on this machine.'
-      when :yellow then "Likely ready to use; review #{items( actions )}. A few choices were made cautiously on your behalf, or need a look."
-      when :orange then 'Probably needs manual work before use. Some configuration could not be migrated or may be rejected; ' \
-                        "#{actions == 1 ? 'the item above is' : "the #{actions} items above are"} yours to finish."
-      else "Not ready to use. Nothing was written. #{failure}".rstrip
+      when :green then "#{dry_run ? 'would very likely be' : 'is very likely'} ready to use as is. " \
+                       'All changes were automatic or answered, and Ceedling accepted the result.'
+      when :yellow then "#{dry_run ? 'would likely be' : 'is likely'} ready to use; review #{items( actions )}. " \
+                        'A few choices were made cautiously on your behalf, or need a look.'
+      else "#{dry_run ? 'would probably need' : 'probably needs'} manual work before use. Some configuration could not be migrated " \
+           "or may be rejected; #{actions == 1 ? 'the item above is' : "the #{actions} items above are"} yours to finish."
       end
     end
 

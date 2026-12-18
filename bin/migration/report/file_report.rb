@@ -42,8 +42,9 @@ module Migration
       return events.select( &:action? ).each_with_index.sort_by { |event, i| [event.first_line || Float::INFINITY, i] }.map( &:first )
     end
 
-    def count(*labels)
-      return events.count { |event| labels.include?( event.label ) }
+    # Events with one of `labels`, counting those logged only with --verbose when `verbose`
+    def count(*labels, verbose: true)
+      return events.count { |event| labels.include?( event.label ) && (verbose || !event.verbose) }
     end
 
     def changes

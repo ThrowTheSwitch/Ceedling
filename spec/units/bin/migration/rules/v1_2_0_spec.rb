@@ -60,28 +60,32 @@ describe Migration::V1_2_0 do
     expect( event_summary( outcome ) ).to eq( [['WARNING', 3, ':flags ↳ :release ↳ :preprocess is never used']] )
   end
 
-  context 'pins' do
-    it 'add the old default when chosen, creating the section' do
-      outcome = migrate_yaml( ":project:\n  :build_root: build\n", described_class::Build::S12_3,
-                              answers: { 'cmock.mock_name_include_folder' => true } )
-      expect( migrated_text( outcome ) ).to eq( ":project:\n  :build_root: build\n\n:cmock:\n  :mock_name_include_folder: FALSE\n" )
-      expect( event_summary( outcome ) ).to eq( [['DECIDED', nil, ':cmock ↳ :mock_name_include_folder: FALSE']] )
+  context 'settings new in 1.2.0' do
+    it 'are left to their defaults: never written in, never asked, noted only with --verbose' do
+      # With a session, a question would have been asked and recorded as a decision
+      outcome = migrate_yaml( ":project:\n  :build_root: build\n", described_class::Build::S12_3, answers: {} )
+      expect( migrated_text( outcome ) ).to eq( ":project:\n  :build_root: build\n" )
+      event = outcome.events.first
+      expect( [event.label, event.decision, event.verbose, event.action] ).to eq( ['NOTICE', nil, true, nil] )
+      expect( event.change ).to eq( ':cmock ↳ :mock_name_include_folder takes its default' )
+      expect( event.reason ).to eq( 'a mock included through a folder is named by that folder' )
     end
 
-    it 'are notices by default, and are not asked when the setting exists or mocks are off' do
+    it 'are not noted when the setting exists or mocks are off' do
       rule = described_class::Build::S12_3
-      expect( migrate_yaml( ":cmock:\n  :plugins: []\n", rule ).events.map( &:display_label ) ).to eq( ['DEFAULTED'] )
       expect( migrate_yaml( ":cmock:\n  :mock_name_include_folder: TRUE\n", rule ).events ).to be_empty
       expect( migrate_yaml( ":project:\n  :use_mocks: FALSE\n", rule ).events ).to be_empty
     end
 
-    it 'are asked of enabled plugins only' do
+    it 'are noted for enabled plugins only' do
       yaml = ":plugins:\n  :enabled:\n    - report_tests_ide_stdout\n    - report_tests_gtestlike_stdout\n    - cppcheck\n:cppcheck:\n  :reports:\n    - xml\n"
-      answers = { 'report_tests_ide_stdout.format' => true, 'report_tests_gtestlike_stdout.ignored_as_skipped' => true, 'cppcheck.xml_report_version' => true }
       rules = [described_class::Plugins::S12_4, described_class::Plugins::S12_5, described_class::Plugins::S12_11]
-      outcome = migrate_yaml( yaml, rules, answers: answers )
-      expect( migrated_text( outcome ) ).to eq( "#{yaml.sub( "    - xml\n", "    - xml\n  :xml_report_version: 3\n" )}\n" \
-                                                ":report_tests_ide_stdout:\n  :format: :legacy\n\n:report_tests_gtestlike_stdout:\n  :ignored_as_skipped: FALSE\n" )
+      outcome = migrate_yaml( yaml, rules )
+      expect( migrated_text( outcome ) ).to eq( yaml )
+      expect( outcome.events.map { |event| [event.label, event.verbose, event.change] } ).to eq(
+        [['NOTICE', true, ':report_tests_ide_stdout ↳ :format takes its default'],
+         ['NOTICE', true, ':report_tests_gtestlike_stdout ↳ :ignored_as_skipped takes its default'],
+         ['NOTICE', true, ':cppcheck ↳ :xml_report_version takes its default']] )
       expect( migrate_yaml( ":plugins:\n  :enabled:\n    - fff\n", rules ).events ).to be_empty
     end
   end

@@ -14,34 +14,25 @@ require 'ceedling/interview/interview'
 module Migration
   module V1_2_0
 
-    # 1.2.0's changes to plugin configuration: new defaults offered as pins, renamed and
+    # 1.2.0's changes to plugin configuration: new settings left to their defaults, renamed and
     # retired settings, and settings Ceedling now reads more strictly
     module Plugins
       IDE = 'report_tests_ide_stdout'
       GTEST = 'report_tests_gtestlike_stdout'
 
-      # A pin asked only of a project that enables `plugin` and leaves `path` unset
-      def self.pin_rule(id, plugin, path, old_value, question:, change:)
+      # A setting new in 1.2.0 for a project that enables `plugin` and leaves `path` unset,
+      # left to Ceedling's default
+      def self.new_default_rule(id, plugin, path, change:)
         return RuleKit.rule( id ) do |plan|
           next unless Support.plugin?( plan, plugin ) && Support.absent?( plan, path )
 
-          Support.pin( plan, path, old_value, question: question, change: change )
+          Support.new_default( plan, path, change: change )
         end
       end
 
-      S12_4 = pin_rule( 'S12-4', IDE, [IDE.to_sym, :format], :legacy, change: 'failed and ignored tests are listed as GCC diagnostics',
-                        question: Interview::Confirm.new(
-                          id: 'report_tests_ide_stdout.format', title: 'Keep the IDE report\'s earlier lines (:report_tests_ide_stdout ↳ :format: :legacy)?',
-                          context: ['Since 1.2.0 failed and ignored tests print as GCC diagnostics, which IDEs read without',
-                                    'set up. Pin :legacy only if a script or IDE setting matches the earlier lines.'],
-                          default: false, safe_default: false ) )
+      S12_4 = new_default_rule( 'S12-4', IDE, [IDE.to_sym, :format], change: 'failed and ignored tests are listed as GCC diagnostics' )
 
-      S12_5 = pin_rule( 'S12-5', GTEST, [GTEST.to_sym, :ignored_as_skipped], false, change: 'ignored tests are reported as skipped',
-                        question: Interview::Confirm.new(
-                          id: 'report_tests_gtestlike_stdout.ignored_as_skipped',
-                          title: 'Keep ignored tests out of the GTest-like report\'s skipped tests (:ignored_as_skipped: FALSE)?',
-                          context: ['Since 1.2.0 a test ignored with TEST_IGNORE() is reported as a GoogleTest skipped test.'],
-                          default: false, safe_default: false ) )
+      S12_5 = new_default_rule( 'S12-5', GTEST, [GTEST.to_sym, :ignored_as_skipped], change: 'ignored tests are reported as skipped' )
 
       # :naming had no effect before 1.2.0. Removing it keeps names as typed, as before.
       class S12_6 < Rule
@@ -121,7 +112,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'command_hooks.post_compile_execute', title: 'Change ${1} to ${2} in :command_hooks ↳ :post_compile_execute?',
             context: [plan.locate( HOOK ),
-                      'This hook was documented to get the object file as ${1}. Since 1.2.0 it gets the source',
+                      'This hook was documented to get the object file as ${1}. Since 1.2.0 it gets the source ' \
                       'file as ${1} and the object file as ${2}.'],
             default: true, safe_default: false )
         end
@@ -132,12 +123,7 @@ module Migration
         reports = Array( plan.value( [:cppcheck, :reports], [] ) ).map( &:to_s )
         next unless Support.plugin?( plan, 'cppcheck' ) && Support.absent?( plan, path ) && !(reports & ['xml', 'html']).empty?
 
-        Support.pin( plan, path, 3, change: 'XML reports are Cppcheck\'s version 2, which every release accepts',
-                                    question: Interview::Confirm.new(
-                                      id: 'cppcheck.xml_report_version', title: 'Keep Cppcheck XML reports at version 3 (:cppcheck ↳ :xml_report_version)?',
-                                      context: ['Since 1.2.0 XML reports default to version 2, since older Cppcheck releases refuse 3.',
-                                                'Pin 3 only if your Cppcheck accepts it and a tool reads version 3 reports.'],
-                                      default: false, safe_default: false ) )
+        Support.new_default( plan, path, change: 'XML reports are Cppcheck\'s version 2, which every release accepts' )
       end
 
       RULES = [S12_4, S12_5, S12_6, S12_7, S12_8, S12_9, S12_11].freeze

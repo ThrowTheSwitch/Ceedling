@@ -10,15 +10,15 @@ This directory holds the three checks between a migration and the user. The veri
 
 ## Why the check runs in a child process
 
-`ceedling check` loads the configuration the way a build does: mixins merged, defaults applied, plugins loaded, and every value validated. Running it in a separate process keeps that whole load out of the migration's own process, and checks the file exactly as a later `ceedling` command would see it. Tool executables are not checked, since the machine migrating a file is often not the one that builds with it; the statement says so. A file still holding inline Ruby is checked with `--ruby-replacement`. A file without a `:project` section, such as a mixin, is not checked.
+`ceedling check` loads the configuration the way a build does: mixins merged, defaults applied, plugins loaded, and every value validated. Running it in a separate process keeps that whole load out of the migration's own process, and checks the file exactly as a later `ceedling` command would see it. Tool executables are not checked, since the machine migrating a file is often not the one that builds with it. A file still holding inline Ruby is checked with `--ruby-replacement`. A file without a `:project` section, such as a mixin, is not checked.
 
 ## Confidence tiers
 
-The tier is set by the worst condition present, and the statement speaks of likelihood, never certainty.
+The tier is set by the worst condition present, and the statement speaks of likelihood, never certainty. It opens with the result's file, and after a dry run speaks in the conditional (`would very likely be ready to use`).
 
 | Tier | When | Statement |
 | --- | --- | --- |
-| 🟢 | Every change automatic or answered, and `ceedling check` passed | Very likely ready to use |
-| 🟡 | Items for the user to review, such as defaulted decisions | Likely ready to use, after reviewing the items |
-| 🟠 | Configuration left unmigrated, warnings, skipped files, or problems from `ceedling check` | Probably needs manual work |
-| 🔴 | An error, or a run that was stopped | Not ready to use; nothing was written |
+| 🟢 | Every change automatic or answered, and `ceedling check` passed | `<file>` is very likely ready to use as is |
+| 🟡 | Items for the user to review, such as defaulted decisions | `<file>` is likely ready to use, after reviewing the items |
+| 🟠 | Configuration left unmigrated, warnings, skipped files, or problems from `ceedling check` | `<file>` probably needs manual work |
+| 🔴 | An error, or a run that was stopped | `<file>` was not written, or the input could not be migrated when no result was planned |

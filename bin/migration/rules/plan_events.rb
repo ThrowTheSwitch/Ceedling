@@ -14,9 +14,10 @@ module Migration
   # effect, and comments dropped or relocated translated to original lines
   module PlanEvents
 
-    # Reports something with no change to the text
-    def notice(path, change, reason: nil, action: nil)
-      return record( 'NOTICE', path, change, reason: reason, action: action )
+    # Reports something with no change to the text. A `verbose` notice is logged and
+    # counted only with --verbose.
+    def notice(path, change, reason: nil, action: nil, verbose: false)
+      return record( 'NOTICE', path, change, reason: reason, action: action, verbose: verbose )
     end
 
     def warning(path, change, reason: nil, action: nil)

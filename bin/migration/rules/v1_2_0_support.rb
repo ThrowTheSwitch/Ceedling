@@ -55,15 +55,10 @@ module Migration
         keys.each { |key| plan.remove( parent + [key], reason: reason ) }
       end
 
-      # A PIN: asks whether to keep an earlier release's default by writing it out at `path`.
-      # Not pinning is both the default and the safe default, and is noted with `change`,
-      # what the new default does differently.
-      def self.pin(plan, path, old_value, question:, change:)
-        plan.decide( question ) do |pin|
-          next plan.add( path, old_value, reason: 'keeps the default of earlier releases' ) if pin
-
-          plan.notice( path, "#{KeyPath.render( path )} takes its new default", reason: change )
-        end
+      # A setting new in this release is left to Ceedling's own default, never written into
+      # the project. With --verbose a notice says what the default does, `change`.
+      def self.new_default(plan, path, change:)
+        plan.notice( path, "#{KeyPath.render( path )} takes its default", reason: change, verbose: true )
       end
     end
   end

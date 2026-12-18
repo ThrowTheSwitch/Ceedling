@@ -108,7 +108,7 @@ describe 'ceedling migrate on disk (integration)' do
 
   it 'writes the report beside the output, and finishes, saying why, when the report cannot be written' do
     expect( run( report: '' ) ).to eq( 0 )
-    expect( text( "#{output}.migration.log" ) ).to include( 'REWRITTEN', 'Migration summary:' )
+    expect( text( "#{output}.migration.log" ) ).to include( 'REWRITTEN', "-----------------\nMIGRATION SUMMARY\n-----------------\n" )
 
     expect( run( force: true, report: File.join( @dir, 'none', 'r.log' ) ) ).to eq( 0 )
     expect( loginator.text( Verbosity::ERRORS ) ).to include( 'The report could not be written: ' )

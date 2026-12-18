@@ -91,7 +91,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'unity.param_test_defines', title: 'Remove the now redundant parameterized test symbols?',
             context: [*lists.map { |path| plan.locate( path ) },
-                      ':unity ↳ :use_param_tests now defines UNITY_SUPPORT_TEST_CASES and',
+                      ':unity ↳ :use_param_tests now defines UNITY_SUPPORT_TEST_CASES and ' \
                       'UNITY_SUPPORT_VARIADIC_MACROS. Listing them too does no harm.'],
             default: true, safe_default: false )
         end

@@ -44,12 +44,30 @@ describe Migration::Confidence do
     expect( described_class.tier( events: [], check: passed, failure: 'stopped' ) ).to eq( :red )
   end
 
-  it 'speaks of likelihood and counts what is left' do
-    expect( described_class.statement( :green, actions: 0 ) ).to start_with( '🟢 Very likely ready to use as is.' )
-    expect( described_class.statement( :yellow, actions: 2 ) ).to include( 'review 2 items' )
-    expect( described_class.statement( :orange, actions: 1 ) ).to include( 'the item above is yours to finish' )
-    expect( described_class.statement( :orange, actions: 3 ) ).to include( 'the 3 items above are yours to finish' )
-    expect( described_class.statement( :red, actions: 0, failure: 'Bad YAML.' ) ).to eq( '🔴 Not ready to use. Nothing was written. Bad YAML.' )
-    expect( described_class.statement( :green, actions: 0, dry_run: true ) ).to end_with( '(dry run: nothing written)' )
+  it 'speaks of likelihood about the file at the path given, and counts what is left' do
+    expect( described_class.statement( :green, path: 'p.yml', actions: 0 ) ).to eq(
+      '🟢 p.yml is very likely ready to use as is. All changes were automatic or answered, and Ceedling accepted the result.' )
+    expect( described_class.statement( :yellow, path: 'p.yml', actions: 2 ) ).to start_with( '🟡 p.yml is likely ready to use; review 2 items.' )
+    expect( described_class.statement( :yellow, path: 'p.yml', actions: 1 ) ).to include( 'review 1 item.' )
+    expect( described_class.statement( :orange, path: 'p.yml', actions: 1 ) ).to start_with( '🟠 p.yml probably needs manual work before use.' )
+    expect( described_class.statement( :orange, path: 'p.yml', actions: 1 ) ).to include( 'the item above is yours to finish' )
+    expect( described_class.statement( :orange, path: 'p.yml', actions: 3 ) ).to include( 'the 3 items above are yours to finish' )
+  end
+
+  it 'never mentions tool executables' do
+    expect( described_class.statement( :green, path: 'p.yml', actions: 0 ) ).not_to include( 'executables' )
+  end
+
+  it 'puts a dry run in the conditional, and says nothing was written' do
+    expect( described_class.statement( :green, path: 'p.yml', actions: 0, dry_run: true ) ).to start_with( '🟢 p.yml would very likely be ready to use as is.' )
+    expect( described_class.statement( :yellow, path: 'p.yml', actions: 1, dry_run: true ) ).to start_with( '🟡 p.yml would likely be ready to use;' )
+    expect( described_class.statement( :orange, path: 'p.yml', actions: 1, dry_run: true ) ).to start_with( '🟠 p.yml would probably need manual work' )
+    expect( described_class.statement( :green, path: 'p.yml', actions: 0, dry_run: true ) ).to end_with( '(dry run: nothing written)' )
+  end
+
+  it 'says a failed result was not written, or the input could not be migrated when no result was planned' do
+    expect( described_class.statement( :red, path: 'p.yml', actions: 0, failure: 'Bad YAML.' ) ).to eq( '🔴 p.yml was not written. Bad YAML.' )
+    expect( described_class.statement( :red, path: 'in.yml', actions: 0, failure: 'Gone.', planned: false ) ).to eq( '🔴 in.yml could not be migrated. Gone.' )
+    expect( described_class.statement( :red, path: 'p.yml', actions: 0, dry_run: true ) ).to eq( '🔴 p.yml was not written.' )
   end
 end

@@ -346,7 +346,8 @@ module CeedlingTasks
 
       • `--from VERSION` sets the Ceedling version FILE was written for.
 
-      • `--verbose` also reports unchanged lines and detailed figures.
+      • `--verbose` also reports the detected source era, unchanged lines, and
+        new settings left to their defaults.
       LONGDESC
     ) )
     def migrate(filepath=DEFAULT_PROJECT_FILENAME)

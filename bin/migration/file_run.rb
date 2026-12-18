@@ -96,9 +96,14 @@ module Migration
         planner.write( bytes )
         report.written = true
       end
+      checked( report, bytes )
+    end
+
+    def checked(report, bytes)
       report.check = check( report, bytes )
       debug_command( report.check )
       report.events.concat( FileEvents.check( report.check ) )
+      report.events.concat( FileEvents.unfollowed( report.migrated.data ) ) unless @options.follow
     end
 
     def debug_command(check)

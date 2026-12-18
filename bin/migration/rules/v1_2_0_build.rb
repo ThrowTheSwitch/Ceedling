@@ -112,7 +112,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'flags.line_markers', title: 'Remove -P and --no-line-commands from test preprocessing?',
             context: lists.map { |path, _list| plan.locate( path ) } +
-                     ['Test preprocessing reads the line markers these options strip. Since 1.2.0 Ceedling',
+                     ['Test preprocessing reads the line markers these options strip. Since 1.2.0 Ceedling ' \
                       'refuses them wherever they reach it, instead of quietly missing #includes and tests.'],
             default: true, safe_default: false )
         end
@@ -132,7 +132,8 @@ module Migration
         end
       end
 
-      # A mock included through a folder is named by that folder since 1.2.0
+      # A mock included through a folder is named by that folder since 1.2.0, a new setting
+      # left to Ceedling's default
       class S12_3 < Rule
         ID = 'S12-3'
         PATH = [:cmock, :mock_name_include_folder].freeze
@@ -140,16 +141,7 @@ module Migration
         def apply(plan)
           return if plan.value( [:project, :use_mocks] ) == false || !Support.absent?( plan, PATH )
 
-          Support.pin( plan, PATH, false, question: question, change: 'a mock included through a folder is named by that folder' )
-        end
-
-        def question
-          return Interview::Confirm.new(
-            id: 'cmock.mock_name_include_folder', title: 'Keep mocks named by their header alone (:cmock ↳ :mock_name_include_folder)?',
-            context: ['Since 1.2.0 a mock included as "drivers/mock_uart.h" gets functions and an include guard',
-                      'named by its folder (drivers_mock_uart_Init()). Generated runners call the new names, so',
-                      'only tests calling a mock\'s Init(), Verify(), or Destroy() directly need this pinned.'],
-            default: false, safe_default: false )
+          Support.new_default( plan, PATH, change: 'a mock included through a folder is named by that folder' )
         end
       end
 

@@ -36,7 +36,7 @@ module Migration
     # the console interview and the child-process check, for tests.
     def initialize(app:, loginator:, yaml_wrapper:, file_wrapper:, session: nil, checker: nil, input: $stdin, output: $stdout)
       @app = app
-      @log = ReportLog.new( loginator: loginator )
+      @log = ReportLog.for_console( loginator: loginator, output: output )
       @yaml_wrapper = yaml_wrapper
       @file_wrapper = file_wrapper
       @session = session

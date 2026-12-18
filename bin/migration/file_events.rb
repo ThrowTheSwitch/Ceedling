@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'migration/report/event'
+require 'migration/file_graph'
 
 module Migration
 
@@ -41,6 +42,17 @@ module Migration
                    action: warning ? 'Correct what ceedling check reported in the migrated file.' : nil,
                    rule: 'check', dropped: [], relocated: [] )
       end
+    end
+
+    # With --verbose, a NOTICE when the configuration enables mixin files --follow would
+    # have migrated too
+    def self.unfollowed(data)
+      count = FileGraph.enabled( data ).length
+      return [] if count.zero?
+
+      event = notice( nil, "#{count} mixin file#{count == 1 ? '' : 's'} not migrated", 'use --follow to migrate them too', path: [:mixins, :enabled] )
+      event.verbose = true
+      return [event]
     end
 
     def self.notice(lines, change, reason, path: [])

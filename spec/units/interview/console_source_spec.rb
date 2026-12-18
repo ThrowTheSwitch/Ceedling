@@ -42,8 +42,25 @@ describe Interview::ConsoleSource do
     expect( result ).not_to be_defaulted
     expect( result.source ).to eq( :user )
     expect( result.question_id ).to eq( 'where' )
-    expect( output.string ).to include( '? Where?' )
-    expect( output.string ).to include( '  Choice [1-3, ?=help, d=defaults for rest, q=quit] (2): ' )
+    expect( output.string ).to include( ' • Where?' )
+    expect( output.string ).to include( '   Choice [1-3, ?=help, d=defaults for rest, q=quit] (2): ' )
+  end
+
+  it 'shows the legend before the first question only, and a blank line after each answer' do
+    source = source_for( "y\n", "n\n" )
+    source.answer( confirm, renderer )
+    source.answer( confirm, renderer )
+
+    expect( output.string.scan( 'Answer each question with:' ).length ).to eq( 1 )
+    expect( output.string ).to start_with( 'Answer each question with:' )
+    expect( output.string.index( 'Answer each' ) ).to be < output.string.index( ' • ' + confirm.title )
+    expect( output.string ).to end_with( "[Y/n/?/d/q]: \n" )
+    expect( output.string.scan( "[Y/n/?/d/q]: \n" ).length ).to eq( 2 )
+  end
+
+  it 'ends a question with a blank line however it ends' do
+    expect { answer( confirm, "q\n" ) }.to raise_error( Interview::Aborted )
+    expect( output.string ).to end_with( "[Y/n/?/d/q]: \n" )
   end
 
   it 'takes the recommendation on Enter as the person choosing it' do
@@ -129,7 +146,7 @@ describe Interview::ConsoleSource do
 
     it 'aborts when input closes, ending the prompt line' do
       expect { answer( text ) }.to raise_error( Interview::Aborted ) { |error| expect( error.reason ).to eq( :eof ) }
-      expect( output.string ).to end_with( ': ' + "\n" )
+      expect( output.string ).to end_with( ': ' + "\n\n" )
     end
 
     it 'aborts on an interrupt while waiting for input' do

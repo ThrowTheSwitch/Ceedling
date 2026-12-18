@@ -55,7 +55,7 @@ module Migration
         return Interview::Choice.new(
           id: 'project.build_root', title: 'The build root holds the project. Change :project ↳ :build_root?',
           context: [plan.locate( PATH ),
-                    'Since 1.2.2 Ceedling refuses a build root that is empty, the project directory, or above it,',
+                    'Since 1.2.2 Ceedling refuses a build root that is empty, the project directory, or above it, ' \
                     'because `clobber` empties the build root\'s test and release trees.'],
           options: [['build', "Use 'build'"], ['other', 'Enter another directory'], ['leave', 'Leave as is (refused)']],
           default: 'build', safe_default: 'leave' )

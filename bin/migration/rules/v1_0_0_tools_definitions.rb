@@ -40,7 +40,7 @@ module Migration
           return Interview::Choice.new(
             id: 'tools.quote_executable', title: "Quote the executable `#{executable}`?",
             context: [plan.locate( path ),
-                      '0.31 put quotes around an executable holding a space. Ceedling no longer does, so a',
+                      '0.31 put quotes around an executable holding a space. Ceedling no longer does, so a ' \
                       'path with spaces must be quoted in the configuration.'],
             options: [['quote', "Quote it: \"#{executable}\""], ['leave', 'Leave it (a program followed by its arguments)']],
             default: 'quote', safe_default: 'quote' )
@@ -86,7 +86,7 @@ module Migration
           return Interview::Confirm.new(
             id: 'tools.preprocessor_names', title: "Rename #{KeyPath.render( path )} to :#{new}?",
             context: [plan.locate( path ),
-                      'The test preprocessor tools were renamed in 1.0.0 and take defines as ${3} and search',
+                      'The test preprocessor tools were renamed in 1.0.0 and take defines as ${3} and search ' \
                       'paths as ${4}. Collection arguments in the definition are offered for remapping next.'],
             default: true, safe_default: false )
         end
