@@ -25,9 +25,9 @@ Configuration reads each path setting once, as written. Ruby expansion and the s
 - **Configuration values.** Each path setting, `:environment` value and plugin load path expands once, at load.
 - **Tool templates.** A tool's `:executable` and `:arguments` expand once, when the tool first builds a command line and before any value is substituted. So a template sees every constant Ceedling defines.
 - **Never a value.** A value substituted into a template, such as a path from a collection, a glob or the build plan, is never expanded. A file named `a#{x}.c` compiles under its own name.
-- **The gate.** `--ruby-replacement` enables Ruby expansion. With it off, a configuration value that holds `#{` fails at load and names the setting, and a tool template fails when the tool first builds a command line, naming the tool, so a tool the build never uses never fails. An escaped `\#{` is plain text either way, and loses its backslash.
-- **Detection.** Any `#{` counts, closed or not, so an unclosed one fails rather than passing as text.
-- **Validation.** A `#{` with no closing `}`, a Ruby syntax error and an exception the code raises each fail with one message. It names the setting, quotes the segment and gives Ruby's own message. No Ruby backtrace reaches the user.
+- **The gate.** `--ruby-replacement` enables Ruby expansion. With it off, a configuration value that holds `#{` fails at load and names the setting. So does the `:executable` or `:arguments` of every tool the build will run: core's tools for the task, and the tools a plugin declares for it. The message names the setting and the text. A tool the build won't run is not checked, so an unused optional tool never fails, and a plugin tool missing from the list fails when it first builds a command line. A required tool's `:executable` that holds `#{` fails at load through ToolValidator. An escaped `\#{` is plain text either way, and loses its backslash.
+- **Detection.** Any `#{` counts, closed or not, so an unclosed one fails rather than passing as text, and its message says to write `\#{` for literal text.
+- **Validation.** A `#{` with no closing `}`, a Ruby syntax error and an exception the code raises each fail with one message. It names the setting, quotes the segment and gives Ruby's own message. No Ruby backtrace reaches the user. With expansion on, a template's own failure shows at its first command line, naming the tool.
 - **Quoting** inside a Ruby expansion is the author's.
 
 ### Shell operators
@@ -52,12 +52,14 @@ Ceedling escapes no path for a shell. A path that holds a shell operator is outs
 
 ### The collection point
 
-- **Once per build.** A run holds a collection point for the test family's tasks, such as test, gcov, Bullseye, sanitize and valgrind, which share it. It comes the first time one of them reads a root list or a collection. The release has its own, the first time it reads one. Every other task that reads a collection, such as a listing task or cppcheck, shares the test family's.
-- **Before it.** Rake runs a task's prerequisite tasks first, such as a Dependencies fetch and build. A task that Rake matches by a rule, such as `test:<name>` or `release:compile:<file>`, runs `:prepare` in the rule's lookup step before it reads a collection, so its fetch comes first too. Every `:pre_build` and `:pre_test_build` hook fires before the test family's collection point, and the release's `:pre_release_build` hooks fire before its own. A file any of them writes into a root is collected like any other, so `ceedling test:all release` collects what the release's hooks write.
+- **Once per build.** A run holds a collection point for the test family's tasks, such as test, gcov, Bullseye, sanitize and valgrind, which share it. It comes the first time one of them reads a root list or a collection. The release has its own, the first time it reads one. cppcheck shares the test family's.
+- **Before it.** Rake runs a task's prerequisite tasks first, such as a Dependencies fetch and build. Every `:pre_build` and `:pre_test_build` hook fires before the test family's collection point, and the release's `:pre_release_build` hooks fire before its own. A file any of them writes into a root is collected like any other, so `ceedling test:all release` collects what the release's hooks write.
+- **Single-file tasks.** `test:<name>`, `gcov:<name>`, `release:compile:<file>` and `release:assemble:<file>` check their name in the task body, against the preview, before `:prepare`. Their Rake rules match the task-name pattern alone. One match goes on to the build. A tie fails at once. No match runs `:prepare` and the family's build hook, then looks again in the frozen collection, and fails only if the name is still missing, so a file a hook writes builds by name. The build always resolves the name again in the frozen collection, which decides. A release task reads the release's collection, never the test family's.
+- **The preview.** `Collectinator` builds a throwaway collection by the same code as the build's, from the entries as they stand. It is never frozen or published and sets no collection point, and each call builds it afresh.
 - **What.** Glob expansion of every entry, the case probe for each root, each collection and its index, and the implicit roots. At the run's first collection point, `Placeinator` forms its table of shortened bases from the bases there, as [PLACEMENT.md](PLACEMENT.md#shortened-bases) says. The table depends only on the bases' spellings, so a later collection point reuses it.
 - **Test files.** A test file is in no other collection. `Collectinator` removes each file of the test collection from the source collection and the release inputs, by key. It logs the overlap once at COMPLAIN with a WARNING label, naming the entries that reach the test files.
 - **Frozen.** After a build's point, no code adds to or removes from that build's root lists or collections. A file a later stage writes is a generated file, which the build plan places.
-- **Listing tasks**, such as `files:header` and `paths:include`, reach the test family's point with nothing before it.
+- **Listing tasks**, such as `files:header` and `paths:include`, read the preview, with no dependency fetch, no build hook and no collection point, so they list what is on disk now. Under a listing task, the missing-entry WARNING's note says the task runs no fetch or hook, so a directory either one creates isn't there yet, and a build task checks again after them.
 - **Hooks.** A hook that fires before the point receives no collection.
 
 ### Roots
@@ -91,12 +93,12 @@ The Dependencies plugin adds each external dependency's entries this way. Its `:
 - **Literal values.** A `${n}` placeholder takes its value as literal text. No value is expanded, unescaped or read as a replacement pattern, so `\0`, `\&`, `\\`, `\$` and `#{` stay as they are.
 - **Lists.** A list value gives one copy of the placeholder's argument per item, joined by spaces. An empty list drops the argument.
 - **Hash arguments.** An argument such as `{"-I\"$\"" => 'COLLECTION_PATHS_INCLUDE'}` substitutes each item of the named list into its key, in the same way. The key's escapes apply once, before any item. A literal string item the author wrote in the hash is template text, which expands once with the template, while a named list's items are values.
-- **Plugin templates.** A plugin that composes a tool per test passes each generated path as a `${n}` value, never as template text, so its expansion stays once per tool.
+- **Plugin templates.** A plugin that composes a tool per test passes each generated path as a `${n}` value, never as template text, so its expansion stays once per tool. The plugin docs tell plugin authors the same, and to pass each value bare.
 - **Spelling.** A `PathRef` enters as its project-relative spelling. A path with no relative form, such as one on another Windows drive, enters as its absolute spelling.
 
 ### Quoting
 
-- **The template owns it.** Every default template quotes each placeholder that receives a path, as in `-I"${5}"` and `"${1}"`, the test linker's objects included. Callers pass values bare.
+- **The template owns it.** Every default template quotes each placeholder that receives a path, as in `-I"${5}"` and `"${1}"`, the test linker's objects included. Callers pass values bare, and a plugin that quotes a value before passing it gets doubled quotes.
 - **Validation.** ToolValidator holds a table of each default tool's path placeholders: the tools the tools reference documents, the gcov and Bullseye linkers, the gcov report and the preprocessors, which the reference then documents too. For each, it logs a COMPLAIN NOTICE for a path placeholder outside quotes, since a path that holds a space then splits. Single quotes count as quoting where the shell honors them, as `ShellQuoting` spans them.
 - **The executable** is the author's to quote. ToolValidator refuses an unquoted space in it.
 - **No escapes.** Quoting never escapes a value. A value that holds a shell operator gives unpredictable results, as [Shell operators](#shell-operators) says.
@@ -119,7 +121,7 @@ Each `:libraries` entry, under `:test`, `:release` or `:system`, is a library na
 - **A library name** is every other entry. `:flag` turns it into an argument, `-l${1}` by default. `m`, `:libm.a` and MSVC's `mylib.lib` are names.
 - **Symbols.** YAML loads an unquoted `:libm.a` as a Symbol. Intake gives it back its colon.
 - **Plugins** publish each library they build as a library path, so a versioned `libv.so.1` links as that file.
-- **`:files` ↳ `:libraries`** entries are library paths. They collect at the collection point as any `:files` entry does, and join both links.
+- **`:files` ↳ `:libraries`** entries are library paths. They collect at the collection point as any `:files` entry does, and join every link, test and release, after that link's `:libraries` keys. A library a single build needs belongs under `:libraries` ↳ `:test` or `:release`.
 - **A missing file.** A library path that names no file at the link stops the build before the linker runs, naming its entry, since the linker's own message names only the file.
 
 ### Library files
@@ -135,7 +137,7 @@ The library files a link depends on decide relinks, never what links. A library 
 
 ### Link arguments
 
-- **Order.** The link set's objects fill `${1}`. The library entries fill `${4}`, a library path as itself and a library name through `:flag`. A test link takes `:libraries` ↳ `:test`, then `:system`. A release link takes `:system`, then `:release`. Each key's entries keep their configured order, and `:files` ↳ `:libraries` entries follow them. Each library root fills `${5}` through `:path_flag`.
+- **Order.** The link set's objects fill `${1}`. The library entries fill `${4}`, a library path as itself and a library name through `:flag`. Every link orders its keys the same way: its own build's key first, then `:system`, then the `:files` ↳ `:libraries` entries. So a test link takes `:libraries` ↳ `:test`, then `:system`, and a release link takes `:release`, then `:system`. Each key's entries keep their configured order. Each library root fills `${5}` through `:path_flag`.
 - **Literal.** `:flag` and `:path_flag` substitute their value literally, as [Substitution](#substitution) says.
 - **MSVC.** With MSVC's `link`, a library name needs `:flag: '${1}.lib'` and `:path_flag: '/LIBPATH:"${1}"'`. A library path links as itself.
 
@@ -143,7 +145,7 @@ The library files a link depends on decide relinks, never what links. A library 
 
 - **The loader path.** A test executable runs with its library roots, in `-L` order, at the front of the loader path: `PATH` on Windows and `LD_LIBRARY_PATH` on Linux. The directory of each library path and each published library file follows them. The value the environment and `:environment` give comes after.
 - **macOS** adds none, since SIP strips `DYLD_LIBRARY_PATH` from the shell that runs the line. A test that loads a `.dylib` outside its own directory needs an rpath in its link flags.
-- **The crash report.** A test executable that ends without a result reports its process status. A status the loader gives for a missing shared library names that cause first: `0xC0000135` on Windows, or exit status 127 with the loader's message on Linux. Every other crash report lists a missing shared library among its possible causes.
+- **One failure report.** A test executable that ends without a result gets one report: a plugin's explanation when it gives one, else the loader report, else the generic crash report. The loader report applies only when the process status, `0xC0000135` on Windows or exit status 127 on Linux, comes with the loader's own text naming the missing library, and it names that library. A loader status with no named library gets the generic report, which lists a missing shared library among its possible causes.
 
 ## Plugins
 
@@ -166,11 +168,14 @@ Plugins follow core's rules by calling core, and no plugin holds its own copy of
 
 `CoverageScopinator` tells gcov and Bullseye which files a report covers. A file a tool reports enters through `PathRef.of` and is compared by key.
 
-- **In scope**: the user source of each object in the build plan that is a source or a support file.
-- **Out of scope**: every test file, every generated file and framework file, by the build plan's kinds, and every source a plugin entry contributed, such as an external dependency's. No filter matches a name, a prefix or a pattern. So `src/community.c`, `src/Mockups/driver.c` and `src/motor_runner.c` stay in scope.
+- **In scope**: the user source of each object in the build plan that is a source.
+- **Out of scope**: every test file, support file, generated file and framework file, by the build plan's kinds, and every source a plugin entry contributed, such as an external dependency's. Support files, under `:paths` ↳ `:support` or `:files` ↳ `:support`, are C code that extends Unity or CMock, not production code, so no tool reports them. No filter matches a name, a prefix or a pattern. So `src/community.c`, `src/Mockups/driver.c` and `src/motor_runner.c` stay in scope.
 - **Untested sources**: the source collection, less every source a link set holds, less the sources plugin entries contributed.
 - **Partials** credit their module's source, from the build plan's Partial records.
-- **Tool arguments.** Each tool's exclusion arguments list the out-of-scope files, or the generated roots that hold them, by absolute spelling. None is formed from raw path text.
+- **Tool arguments.** Each tool's exclusion arguments list the out-of-scope files, or the generated roots that hold them, in the spelling that tool matches. None is formed from raw path text.
+  - **gcovr** matches a pattern that starts with `/` against a file's absolute real path, and any other pattern against the file's path relative to the working directory, the project root, never relative to `--root`. A match anchors at the file's start only. `--filter` matches the same way. gcovr receives Ceedling's patterns before the user's, as its docs say.
+  - **ReportGenerator** matches its file filters against the path it forms by joining a `.gcov` file's `Source:` line to the first `-sourcedirs` entry that resolves it, anchored and without regard to letter case. Under `-sourcedirs:.;src`, that is `./src/uart.c`. `*` crosses `/`, and `**/` needs at least one directory.
+  - **Order.** Both tools' exclusions are order-free: any one match excludes, and in ReportGenerator an exclusion beats an inclusion.
 - **User patterns.** ReportGenerator's `:gcov_exclude` patterns are the user's own, and match each notes file's build path. `Placeinator.unshortened` writes every base marker in that path back first, as [PLACEMENT.md](PLACEMENT.md#shortened-bases) says. So a pattern that names a long base's own directories, such as `Keil_v5/.*`, still excludes the files below it.
 
 ### compile_commands.json
@@ -189,7 +194,7 @@ The Dependencies plugin fetches, builds and links external dependencies.
 - **Cleaning** removes each working path after its fallbacks, except `:deploy`. An external dependency fetched by `:none` loses only its artifact path, never its source, and one with no fetch settings keeps every path.
 - **Missing artifacts.** When an artifact is missing at its path after the build, and `dependencies/<task name>` holds it, the build stops and names `:artifact` as the fix.
 - **Entries.** Its directories and sources join configuration as [plugin entries](#plugin-entries). Each built library's directory joins `:paths` ↳ `:libraries` as a plugin entry, so it reaches `-L`, `-I` and the loader path. The library itself links as a library path, as [Library entries](#library-entries) says.
-- **`:build_lib`** compiles an external dependency's sources with every directory below its source path that holds a header, in sorted order, then the entry's own `:source` and `:include` directories, as its docs promise.
+- **`:build_lib`** compiles an external dependency's sources with its header directories as Ceedling orders them: for each header extension, the sorted paths of the headers below its source path, each directory once, then the entry's own `:source` and `:include` directories. The plugin's docs state that order.
 - **Coverage.** Its sources are out of coverage scope.
 
 ## Tasks
@@ -207,7 +212,7 @@ Tasks that take a file name look it up as [LOOKUP.md](LOOKUP.md#task-arguments) 
 
 ### Task arguments
 
-- **As typed.** The launcher doubles each `\` in a task's bracketed arguments, except one before a comma, before Rake reads them, for tasks on the command line and in `:project` ↳ `:default_tasks` alike. Rake's unescaping then hands the task its argument as typed, so `test:path[test\unit]` and `test:pattern[\.c$]` arrive intact. A `\,` still escapes a comma, so a backslash that ends an argument before a comma can't be written. A message that quotes a task quotes it as typed.
+- **As typed.** The launcher doubles each `\` in a task's bracketed arguments, except one before a comma, before Rake reads them, for tasks on the command line and in `:project` ↳ `:default_tasks` alike. Rake's unescaping then hands the task its argument as typed, so `test:path[test\unit]` and `test:pattern[\.c$]` arrive intact. A `\,` still escapes a comma, so a backslash that ends an argument before a comma can't be written. This covers every task that takes bracketed arguments, the module generator's `module:create`, `module:stub`, `module:test` and `module:destroy` included. A message that quotes a task quotes it as typed.
 - **Separators.** On Windows a path argument's `\` becomes `/` at intake, as for every path.
 
 ## The launcher
@@ -234,8 +239,8 @@ The Windows rules, each where it is described:
 
 ## Code
 
-- `lib/ceedling/paths/collectinator.rb` holds `Collectinator`, a DIY object. `roots( kind )`, `collection( kind )` and `index( kind )` build everything on the first call and return frozen values. `contributor( entry )` names a plugin entry's plugin.
-- `lib/ceedling/tools/command_line_buildinator.rb` holds `CommandLineBuildinator`, a DIY object. `build( tool, *values )` returns the command line and the executable. `ToolExecutor` runs it.
+- `lib/ceedling/paths/collectinator.rb` holds `Collectinator`, a DIY object. `roots( family, kind )`, `collection( family, kind )` and `index( family, kind )` build everything on the family's first call and return frozen values. `preview( family, kind )` builds a throwaway collection by the same code. `contributor( entry )` names a plugin entry's plugin.
+- `lib/ceedling/tools/command_line_buildinator.rb` holds `CommandLineBuildinator`, a DIY object. `build( tool, *values )` returns the command line and the executable, and every caller, core and plugins alike, calls it. `ToolExecutor` runs the line and builds none.
 - `lib/ceedling/tools/shell_quoting.rb` gains `ShellQuoting.operators( text, windows: )`, which skips Ruby expansions as `unclosed` does.
 - `lib/ceedling/ruby_expandinator.rb` holds `RubyExpandinator`. `expand( text, source: )` validates before it evaluates.
 - `lib/ceedling/paths/linkinator.rb` holds `Linkinator`, a DIY object. `arguments( link )`, `library_files( link )` and `loader_path( test )` give each part above.

@@ -69,6 +69,7 @@ Every task that takes a file name normalizes it as its task form always has, the
 
 - **Test tasks.** `test:<name>` and each plugin's test task drop one source extension from the argument, and its last segment gains the test file prefix unless it already starts with it. So `uart`, `uart.c` and `test_uart` all name `test_uart.c`, and `a/uart` names `a/test_uart.c`.
 - **Extensions.** A name without one of its kind's extensions takes each in turn, and every one that matches a file is a candidate. So two test files that differ only in extension fail and list both. `release:compile:` and `release:assemble:` names end with a source or assembly extension, as their task forms require.
+- **When.** A single-file task looks its name up against `Collectinator`'s preview first, and the build resolves it again in the frozen collection, as [EDGES.md](EDGES.md#the-collection-point) says. Each lookup follows the rules here.
 - **Absolute arguments** are exact lookups.
 - **Other arguments** are trailing matches, so an ambiguous name fails and lists its candidates.
 - **Path tasks.** `test:path[<dir>]` and each plugin's path task select a test when `Matchinator.segment_run?` finds the argument's segments, as one unbroken run, in the project-relative spelling of the test's directory. `unit`, `test/unit`, `./test/unit` and `test/unit/` all select `test/unit/test_a.c`, and none selects `test/unit_extra/test_b.c`. An absolute or climbing argument enters by `PathRef.of` and selects each test below it, by containment.

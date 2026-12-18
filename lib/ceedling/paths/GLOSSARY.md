@@ -176,7 +176,7 @@ The build plan is the source of truth. Later stages read it and never search or 
 | library search | The linker's trial of the library roots for a library name | D C | resolve (for libraries) |
 | library file | A file a link reads for a library entry: an archive, a shared library or an import library | D C | — |
 | loader path | The directories the operating system searches for an executable's shared libraries when it starts: `PATH` on Windows, `LD_LIBRARY_PATH` on Linux | L U D C | — |
-| coverage scope | The sources and support files a coverage report covers. No test file is in it | U D C | — |
+| coverage scope | The sources a coverage report covers. No test file, support file or framework file is in it | U D C | — |
 | untested source | A user source that no link set holds | L U D C | — |
 | test selection | The tests a selection task, such as `test:path` or `test:pattern`, runs | U D C | — |
 | external dependency | A library the Dependencies plugin fetches, builds and links | L U D | dependency (bare, for these) |

@@ -45,7 +45,7 @@ A header no tier answers pairs no source, as a header of types or macros needs n
 
 ### Rules on the paired source
 
-- **Mocks.** A mock removes its mocked header's paired source from the link set, by key. The rule runs after entries, so it removes an entry's source that pairs the mocked header too.
+- **Mocks.** A mock removes its mocked header's paired source from the link set, by key, with no message. The rule runs after entries. When the paired source is one the test's own `TEST_SOURCE_FILE()` names, the build stops instead, for every header extension and for a mock named with `:mock_suffix`. The error names the test, the directive, the mock and the source, and says to remove one of the two, since a mock stands in for its paired source and the test can't link both.
 - **`TEST_SOURCE_FILE()`.** A directive's source replaces the paired source of every header with its stem. This lets a test link an alternate implementation. Nothing logs, since the directive in the test names the source.
 - **Partials.** A Partial removes its module's recorded source from the link set, by key, and no other source.
 - **Support sources.** A paired source that is also a support source links once.
