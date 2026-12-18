@@ -65,6 +65,7 @@ Each artifact kind has its root. Below each root but the runners and results roo
 | preprocess roots, below `<build root>/test/preprocess/` | preprocessed files, by kind |
 | runners root, `<build root>/test/runners/` | runners, at the test's directories |
 | out root, `<build root>/<context>/out/<test>/_t_/` | objects, list files, the executable and its map |
+| untested objects, `<build root>/<context>/out/_untested_/_t_/` | untested sources' objects and list files, and below the dependencies root their dependency files |
 | dependencies root, `<build root>/<context>/dependencies/<test>/_t_/` | dependency files |
 | results root, `<build root>/<context>/results/` | results, at the test's directories |
 
@@ -81,7 +82,7 @@ Below its root, each kind takes one rule. A build subpath is `PathRef`'s view of
 - **Stand-in.** The place its mock or Partial will take, below the stand-in root.
 - **Partial.** As [PARTIALS.md](PARTIALS.md#placement) says.
 - **Preprocessed file.** Its origin's build subpath below its kind's preprocess root.
-- **Object.** Its source's build subpath. A generated source's object takes the source's subpath below its own root. An untested source's object has no test directory, so it sits at its source's build subpath just below `<build root>/<context>/out/`. Its dependency file takes the same subpath below the dependencies root, and its list file sits beside it.
+- **Object.** Its source's build subpath. A generated source's object takes the source's subpath below its own root. An untested source's object, which gcov or Bullseye compiles for a 0% report line, takes its source's build subpath below the reserved test name `_untested_`, as in `<build root>/<context>/out/_untested_/_t_/src/a/util.o`. Its dependency file takes the same subpath below the dependencies root, and its list file sits beside it. So every object follows one layout rule. `_untested_` is reserved as `_t_` and `_r_` are: a test whose path is named like it, in any case and led by any number of `_`, gains a leading `_`.
 - **Results.** The test's directories below the results root, with one exact file name per result.
 
 ### Shortened bases

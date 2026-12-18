@@ -151,6 +151,7 @@ The build plan is the source of truth. Later stages read it and never search or 
 |---|---|---|---|
 | stage | One numbered step of the test pipeline | D | step, phase |
 | build plan | The record of what one build compiles, links and places, and where each path resolved | D C | build structure, testable |
+| build context | The build a task runs, such as `test`, `release`, `gcov` or `bullseye`. It names the out, dependencies and results roots below the build root, and can own an untested source's object | D C | — |
 | stage search order | The search order a stage gives each of its compiles | D C | stage search list |
 | fallback | Preprocessing's best-effort route when a file's directives-only preprocessing fails | L U D | — |
 | delta build | A build that redoes only what changed since the last one | L U D | incremental build |
