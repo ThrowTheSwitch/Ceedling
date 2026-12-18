@@ -247,8 +247,9 @@ describe Migration::Run do
       expect( text ).to match( /SKIPPED +Mixin missing not migrated \(no file it names could be found\)/ )
       # A skipped mixin leaves the run orange
       expect( text ).to include( "----------------------------\n🟠 OVERALL MIGRATION SUMMARY\n----------------------------\n" )
-      expect( text ).to match( %r{^\S+ /w/more/extra\.1\.2\.3\.yml +CHANGES \d+  NOTICES \d+  WARNINGS \d+  ERRORS 0$} )
-      expect( text ).to match( %r{^\S+ /w/more/extra\.1\.2\.3\.yml would|^\S+ /w/more/extra\.1\.2\.3\.yml is} )
+      extra = Regexp.escape( File.join( @dir, 'more', 'extra.1.2.3.yml' ) )
+      expect( text ).to match( /^\S+ #{extra} +CHANGES \d+  NOTICES \d+  WARNINGS \d+  ERRORS 0$/ )
+      expect( text ).to match( /^\S+ #{extra} (is|would)/ )
     end
 
     it 'leaves the names alone in place, and writes nothing in a dry run' do
@@ -266,7 +267,7 @@ describe Migration::Run do
       expect( migrated ).to include( "- more/extra.1.2.3.yml\n    - more/second.yml\n" )
       text = loginator.text( Verbosity::NORMAL )
       expect( text ).to match( %r{SKIPPED +Mixin more/second\.yml not migrated \(YAML syntax error} )
-      expect( text ).to match( %r{^🔴 /w/more/second\.1\.2\.3\.yml was not written\. YAML syntax error} )
+      expect( text ).to match( /^🔴 #{Regexp.escape( File.join( @dir, 'more', 'second.1.2.3.yml' ) )} was not written\. YAML syntax error/ )
     end
 
     it 'skips a mixin whose output exists and may not be overwritten, writing no mixin over it' do
