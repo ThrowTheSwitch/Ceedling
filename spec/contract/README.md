@@ -2,7 +2,17 @@
 
 The contract tier states what Ceedling does with a project's files and configuration, and what the compiler does with the same files. Each row is a small project. A runner builds it with this checkout's own Ceedling and reports what happened at each stage, and an oracle asks the compiler which file each `#include` enters. The two answers sit side by side in the row's recorded file, so a change to path handling shows as a diff of `recorded/`.
 
-Run the tier with `bundle exec rspec spec/contract`. It needs the compiler as `gcc`, as Ceedling's defaults do.
+Run the tier with `rake specs:contract`, which `rake specs:all` also runs. It needs the compiler as `gcc`, as Ceedling's defaults do.
+
+## Coverage
+
+SimpleCov reports Ceedling's coverage in three tiers and a combined total.
+
+- **Units** test one piece of the code with doubles.
+- **Integration** runs pieces of the code against the real file system, shell or toolchain.
+- **System** runs Ceedling whole against a project.
+
+Each contract row runs `bin/ceedling` whole, so the rows count in the system tier and the combined total. With `CEEDLING_TEST_COVERAGE=system`, the runner loads `spec/support/system/simplecov_boot.rb` in each Ceedling run, and each run writes its own result set under `coverage/raw/`, which `rake coverage:report` merges. The harness's own specs in `spec/contract/harness/` test code under `spec/`, which SimpleCov leaves out, so they count in no tier.
 
 ## Layout
 

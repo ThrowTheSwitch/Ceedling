@@ -7,7 +7,7 @@ Ceedling's own tests are RSpec specs in four tiers. A spec goes in the lowest ti
 | Unit | `spec/units/` | `rake specs:units` | Nothing outside the Ruby process: no file system, no shell, no child process |
 | Integration | `spec/integration/` | `rake specs:integration` | The real file system, in a temporary directory, and a real shell where the behavior under test needs one |
 | System | `spec/system/` | `rake specs:system` | A real Ceedling installation building real projects with real tools |
-| Contract | `spec/contract/` | `bundle exec rspec spec/contract` | Small projects built by this checkout and checked against the compiler. See [`contract/README.md`](contract/README.md) |
+| Contract | `spec/contract/` | `rake specs:contract` | Small projects built by this checkout and checked against the compiler. See [`contract/README.md`](contract/README.md) |
 
 ## The unit tier
 

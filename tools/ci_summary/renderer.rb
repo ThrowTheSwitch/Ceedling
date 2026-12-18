@@ -22,7 +22,7 @@ module CiSummary
   module Renderer
 
     REFERENCE_LEG   = 'Linux 3.3'
-    SUITES          = %w[units integration system].freeze
+    SUITES          = %w[units integration contract system].freeze
     COVERAGE_SUITES = %w[units integration system combined].freeze
     TODO_COUNTS     = %w[offenses cops].freeze
     FAILED          = %w[failure cancelled timed_out].freeze

@@ -57,7 +57,7 @@ def repo_only!(task)
         "The released gem ships this Rakefile but none of the development files " \
         "this task needs.\n" \
         "Tasks that do work from an installed gem: specs:units, specs:integration, " \
-        "specs:system, and coverage:report."
+        "specs:contract, specs:system, and coverage:report."
 end
 
 ##
@@ -92,6 +92,15 @@ RSpec::Core::RakeTask.new('specs:integration') do |t|
   t.rspec_opts = rspec_opts_for( 'integration' )
 end
 
+# Contract rows build small projects with this checkout's own Ceedling and check each
+# against its recording and the compiler (spec/contract/README.md). Each row runs
+# bin/ceedling whole, so the rows count as system coverage.
+desc "Run contract rows only"
+RSpec::Core::RakeTask.new('specs:contract') do |t|
+  t.pattern    = 'spec/contract/**/*_spec.rb'
+  t.rspec_opts = rspec_opts_for( 'contract' )
+end
+
 desc "Run system specs only"
 RSpec::Core::RakeTask.new('specs:system') do |t|
   t.pattern    = 'spec/system/**/*_spec.rb'
@@ -99,8 +108,8 @@ RSpec::Core::RakeTask.new('specs:system') do |t|
 end
 
 # Ordered fastest to slowest so a failure surfaces as early as possible.
-desc "Run all specs: units, then integration, then system (non-debug)"
-task 'specs:all' => ['specs:units', 'specs:integration', 'specs:system']
+desc "Run all specs: units, integration, contract rows, then system (non-debug)"
+task 'specs:all' => ['specs:units', 'specs:integration', 'specs:contract', 'specs:system']
 
 # CI batch debug mode: run all system specs, keeping only failure artifacts.
 # Passing project directories are deleted immediately; passing logs are never written.
@@ -144,15 +153,17 @@ end
 # Formats four HTML reports -- units alone, integration alone, system alone, and all
 # combined -- from the raw coverage data that CEEDLING_TEST_COVERAGE test runs
 # accumulate (see .simplecov and spec/support/system/simplecov_boot.rb). Run after
-# `specs:units`, `specs:integration`, and `specs:system`/`specs:system:debug` have
-# completed with that env var set -- this task only reads back what they already
-# wrote, it doesn't run any specs itself. Sources, one per report:
+# `specs:units`, `specs:integration`, `specs:contract`, and
+# `specs:system`/`specs:system:debug` have completed with that env var set -- this
+# task only reads back what they already wrote, it doesn't run any specs itself.
+# Sources, one per report:
 #   units       -- coverage/.resultset.json, written directly by the one unit-test
 #                  process (spec_helper.rb)
 #   integration -- coverage/raw/integration/.resultset.json, written directly by the
 #                  one integration-test process (spec_helper.rb, its own coverage_dir)
 #   system      -- coverage/raw/system-<pid>-<timestamp>/.resultset.json, one small
-#                  file per system-test child process (simplecov_boot.rb). Each
+#                  file per system-test or contract-row child process
+#                  (simplecov_boot.rb). Each
 #                  process gets its own file rather than all sharing one growing
 #                  coverage/.resultset.json -- sharing one file means every single
 #                  process's exit re-reads, re-merges, and rewrites the *entire*

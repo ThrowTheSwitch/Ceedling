@@ -162,8 +162,10 @@ describe CiSummary::Renderer do
     expect(markdown).to include( "| offenses | 759 | — |\n" )
   end
 
+  # A leg with no contract results, such as one from before the suite counted, shows a dash
   it 'lists every leg in a collapsed matrix' do
-    expect(render).to include( "| Windows 3.4 | 4405 / 0 / 0 | 348 / 0 / 16 | 880 / 0 / 9 |\n" )
+    expect(render).to include( "| Leg | units | integration | contract | system |\n" )
+    expect(render).to include( "| Windows 3.4 | 4405 / 0 / 0 | 348 / 0 / 16 | — | 880 / 0 / 9 |\n" )
   end
 
 end
