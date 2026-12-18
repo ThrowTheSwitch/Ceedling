@@ -355,7 +355,30 @@ local Ceedling repo, list those task like this:
  > rake -T
 ```
 
+### Test tiers
+
+Ceedling’s specs are split into tiers, and a spec goes in the lowest tier that
+can show what it shows.
+
+- **Unit** (`spec/units/`, `rake specs:units`) specs test one object with its
+  collaborators replaced. They never touch the file system or run a command:
+  no reads, writes, directory listings, existence checks or shell calls, and no
+  fixture files read from disk. Replace `FileWrapper` with an
+  `instance_double` or the in-memory `InMemoryFileWrapper` fake, and
+  `SystemWrapper` or `ToolExecutor` with doubles.
+- **Integration** (`spec/integration/`, `rake specs:integration`) specs compose
+  real objects that do real work in a temporary directory. Behavior only the
+  disk shows, objects cooperating on one outcome, and any spec that must run a
+  real command belong here.
+- **System** (`spec/system/`, `rake specs:system`) specs build real projects
+  with a deployed Ceedling and real tools.
+
+[`spec/README.md`][spec-readme] in the repository gives the rules in full, the
+mechanisms for keeping a unit spec off the disk and the shell, and examples of
+one object specified across both tiers.
+
 [RSpec]: https://rspec.info
+[spec-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/README.md
 
 ## Troubleshooting system tests
 
