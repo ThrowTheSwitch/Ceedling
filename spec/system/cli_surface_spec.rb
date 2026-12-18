@@ -145,7 +145,7 @@ ceedling_system_tests do
           # The harness drops non-ASCII text, such as the key path arrows
           expect(output).to match(/REWRITTEN\s+:project\W+:use_test_preprocessor/)
           expect(output).to match(/RENAMED\s+:plugins\W+:enabled\W+\[0\]\W+stdout_pretty_tests_report/)
-          expect(output).to match(/Migration summary/)
+          expect(output).to match(/MIGRATION SUMMARY/)
 
           migrated = Dir['old.*.yml']
           expect(migrated.length).to eq(1)
