@@ -1,0 +1,35 @@
+---
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: FALSE
+  :test_file_prefix: test_
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - inc/**
+
+:plugins:
+  :load_paths:
+    - vendor/ceedling/plugins
+  :enabled:
+    - stdout_ide_tests_report   # one line per test, for the IDE
+    - junit_tests_report        # CI reads this
+    - json_tests_report
+    - xml_tests_report
+    - raw_output_report
+    - warnings_report
+    - teamcity_tests_report
+    - colour_report
+
+# The CI server looks for this exact name
+:junit_tests_report:
+  :artifact_filename: ci_junit.xml
+
+:json_tests_report:
+  :path: reports/json
+...

@@ -6,32 +6,27 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'ceedling/config/build_root_policy'
+require 'ceedling/filesystem/project_paths'
 
 # The path handling audit around GH #1370: clobber empties the build root's test and release
 # trees, so a build root holding the project's own files is refused however it is spelled
 describe BuildRootPolicy do
-  around(:each) do |example|
-    Dir.mktmpdir do |dir|
-      @ws = File.realpath( dir )
-      FileUtils.mkdir_p( File.join( @ws, 'proj', 'src' ) )
-      Dir.chdir( File.join( @ws, 'proj' ) ) { example.run }
-    end
+  # The project directory, with no symlink along any path, in place of the disk. A build
+  # root spelled through a symlink is in spec/integration/build_root_policy_spec.rb.
+  before(:each) do
+    allow(ProjectPaths).to receive(:working_dir).and_return( File.expand_path( '/ws/proj' ) )
+    allow(ProjectPaths).to receive(:real_absolute) { |path| ProjectPaths.absolute( path ) }
   end
 
   it 'accepts a build root of its own' do
     expect(BuildRootPolicy.problem( 'build' )).to be_nil
   end
 
-  # macOS spells /tmp/proj as /private/tmp/proj, and a project reached through any symlink
-  # has two spellings
-  it 'refuses the project directory or a directory above it, but no directory below it, spelled through a symlink', unless: Gem.win_platform? do
-    File.symlink( File.join( @ws, 'proj' ), File.join( @ws, 'link' ) )
-
-    expect(BuildRootPolicy.problem( File.join( @ws, 'link' ) )).to eq( 'is the project directory or holds it' )
-    expect(BuildRootPolicy.problem( File.join( @ws, 'link', 'src' ) )).to be_nil
+  it 'refuses the project directory or a directory above it, but no directory below it' do
+    expect(BuildRootPolicy.problem( '.' )).to eq( 'is the project directory or holds it' )
+    expect(BuildRootPolicy.problem( File.expand_path( '/ws' ) )).to eq( 'is the project directory or holds it' )
+    expect(BuildRootPolicy.problem( 'src' )).to be_nil
   end
 
   it 'names each :paths and :files entry that adds to a build from within the build root' do

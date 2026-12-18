@@ -325,8 +325,93 @@ describe Valgrind do
 
   # Running under Valgrind is a controlled termination, named by the first memory error
   describe '#explain_test_crash' do
+    # Real Valgrind 3.24 output for a test that dereferences NULL, trimmed to what the plugin
+    # reads: its header, first error, termination notice, and summary, and in XML the two
+    # errors with fewer frames. spec/integration/plugins/valgrind_spec.rb reads the captured
+    # reports in spec/support/fixtures/valgrind_reports/ whole.
     def fixture(name)
-      File.read( File.expand_path( "../../../support/fixtures/valgrind_reports/#{name}", __FILE__ ) )
+      return { 'sigsegv.log' => sigsegv_log, 'sigsegv.xml' => sigsegv_xml }.fetch( name )
+    end
+
+    def sigsegv_log
+      return <<~'LOG'
+        ==319== Memcheck, a memory error detector
+        ==319== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.
+        ==319== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+        ==319== Command: build/valgrind/out/test_nosanitize_crash_sigsegv/test_nosanitize_crash_sigsegv.out
+        ==319== Parent PID: 315
+        ==319== 
+        ==319== Invalid read of size 4
+        ==319==    at 0x1091B0: test_add_numbers_will_fail (test_nosanitize_crash_sigsegv.c:32)
+        ==319==    by 0x1092E9: run_test (test_nosanitize_crash_sigsegv_runner.c:76)
+        ==319==    by 0x10945A: main (test_nosanitize_crash_sigsegv_runner.c:123)
+        ==319==  Address 0x0 is not stack'd, malloc'd or (recently) free'd
+        ==319== 
+        ==319== 
+        ==319== Process terminating with default action of signal 11 (SIGSEGV)
+        ==319==  Access not within mapped region at address 0x0
+        ==319==    at 0x1091B0: test_add_numbers_will_fail (test_nosanitize_crash_sigsegv.c:32)
+        ==319==    by 0x1092E9: run_test (test_nosanitize_crash_sigsegv_runner.c:76)
+        ==319==    by 0x10945A: main (test_nosanitize_crash_sigsegv_runner.c:123)
+        ==319== 
+        ==319== ERROR SUMMARY: 2 errors from 2 contexts (suppressed: 0 from 0)
+      LOG
+    end
+
+    def sigsegv_xml
+      return <<~'XML'
+        <?xml version="1.0"?>
+
+        <valgrindoutput>
+
+        <protocolversion>4</protocolversion>
+        <protocoltool>memcheck</protocoltool>
+
+        <error>
+          <unique>0x0</unique>
+          <tid>1</tid>
+          <kind>InvalidRead</kind>
+          <what>Invalid read of size 4</what>
+          <stack>
+            <frame>
+              <ip>0x1091B0</ip>
+              <fn>test_add_numbers_will_fail</fn>
+              <dir>/project/test</dir>
+              <file>test_nosanitize_crash_sigsegv.c</file>
+              <line>32</line>
+            </frame>
+            <frame>
+              <ip>0x1092E9</ip>
+              <fn>run_test</fn>
+              <dir>/project/build/test/runners</dir>
+              <file>test_nosanitize_crash_sigsegv_runner.c</file>
+              <line>76</line>
+            </frame>
+          </stack>
+          <auxwhat>Address 0x0 is not stack'd, malloc'd or (recently) free'd</auxwhat>
+        </error>
+        <error>
+          <unique>0x1</unique>
+          <tid>1</tid>
+          <kind>Leak_StillReachable</kind>
+          <xwhat>
+            <text>4,096 bytes in 1 blocks are still reachable in loss record 1 of 1</text>
+            <leakedbytes>4096</leakedbytes>
+            <leakedblocks>1</leakedblocks>
+          </xwhat>
+          <stack>
+            <frame>
+              <ip>0x4844818</ip>
+              <fn>malloc</fn>
+              <dir>./coregrind/m_replacemalloc</dir>
+              <file>vg_replace_malloc.c</file>
+              <line>446</line>
+            </frame>
+          </stack>
+        </error>
+
+        </valgrindoutput>
+      XML
     end
 
     def explain(report, project_config: {}, context: VALGRIND_SYM, crash_notice: true, exists: true)

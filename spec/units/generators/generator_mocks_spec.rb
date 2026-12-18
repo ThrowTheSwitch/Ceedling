@@ -118,13 +118,15 @@ describe GeneratorMocks do
 
   end
 
+  # A real CMock looks on disk for the Unity it uses, so building one is covered in
+  # spec/integration/generators/generator_mocks_spec.rb
   describe '#manufacture' do
     it 'builds a CMock instance from the given configuration' do
       config = { mock_path: 'out' }
+      cmock  = instance_double( CMock )
+      expect( CMock ).to receive( :new ).with( config ).and_return( cmock )
 
-      cmock = @mocks.manufacture( config )
-
-      expect( cmock ).to be_a( CMock )
+      expect( @mocks.manufacture( config ) ).to be( cmock )
     end
   end
 

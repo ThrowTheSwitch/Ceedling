@@ -6,8 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'yaml'
 require 'build_info'
 
@@ -23,6 +21,9 @@ require 'versionator'
 # it runs, which may be damaged, hand edited, or written by a newer Ceedling. Whatever the file
 # holds, reading it may refuse it but must never fail any other way, and everything taken from
 # it for the console must be one printable line.
+#
+# The record's file is stood in for, so every run reads what File.read would give for the
+# bytes written, without the disk.
 #
 # The inputs are random but repeatable. Set BUILD_INFO_FUZZ_SEED to try others, and
 # BUILD_INFO_FUZZ_RUNS for more of them. A failure names the seed that found it.
@@ -45,14 +46,18 @@ describe 'Reading a fuzzed build record' do
 
   let(:random) { Random.new( seed ) }
 
-  around(:each) do |example|
-    Dir.mktmpdir do |root|
-      @root = root
-      File.write( File.join( root, GIT_COMMIT_SHA_FILENAME ), "abc1234\n" )
-      FileUtils.mkdir_p( File.join( root, 'lib' ) )
-      File.write( File.join( root, 'lib', 'version.rb' ), "module Ceedling; module Version; TAG = '1.2.4'; end; end\n" )
-      example.run
-    end
+  let(:root) { File.expand_path( '/ceedling' ) }
+
+  before(:each) do
+    allow(Installation).to receive(:new).with( root ).and_return( instance_double( Installation, version: '1.2.4', root: root ) )
+    allow(File).to receive(:exist?).with( File.join( root, GIT_COMMIT_SHA_FILENAME ) ).and_return( true )
+    allow(File).to receive(:read).with( File.join( root, GIT_COMMIT_SHA_FILENAME ) ).and_return( "abc1234\n" )
+    allow(File).to receive(:exist?).with( File.join( root, BuildInfo::FILENAME ) ).and_return( true )
+  end
+
+  # The record's file holds these bytes, as File.read in UTF-8 gives them
+  def write_record(bytes)
+    allow(File).to receive(:read).with( File.join( root, BuildInfo::FILENAME ), encoding: 'UTF-8' ) { bytes.dup.force_encoding( 'UTF-8' ) }
   end
 
   def text
@@ -144,7 +149,7 @@ describe 'Reading a fuzzed build record' do
       content = random.rand( 4 ).zero? ? record : damaged( record )
       content['format_revision'] = [anything, text].sample( random: random ) if random.rand( 10 ).zero?
       written = file_text( content )
-      File.binwrite( File.join( @root, BuildInfo::FILENAME ), written )
+      write_record( written )
 
       yield written
     rescue RSpec::Expectations::ExpectationNotMetError => e
@@ -154,7 +159,7 @@ describe 'Reading a fuzzed build record' do
 
   # The record, or nil when it is refused
   def read
-    return BuildInfo.find( @root )
+    return BuildInfo.find( root )
   rescue BuildInfo::Error
     return nil
   end
@@ -167,13 +172,13 @@ describe 'Reading a fuzzed build record' do
 
   it 'always gives the installation a printable name' do
     each_case do
-      expect( BuildInfo.product_name( @root ) ).to satisfy( 'be one printable line' ) { |name| printable?( name ) }
+      expect( BuildInfo.product_name( root ) ).to satisfy( 'be one printable line' ) { |name| printable?( name ) }
     end
   end
 
   it 'reports a version with only printable lines, and says why it left a record out' do
     each_case do
-      versionator = Versionator.new( @root )
+      versionator = Versionator.new( root )
 
       versionator.products.each do |name, build|
         expect( name ).to satisfy( 'be one printable line' ) { |value| printable?( value ) }
@@ -205,9 +210,9 @@ describe 'Reading a fuzzed build record' do
         entry['license']['summary'] = 'MIT License' unless printable?( entry['license']['summary'] )
         entry['supported'] = { 'ruby' => [], 'platforms' => [] }
       end
-      File.write( File.join( @root, BuildInfo::FILENAME ), YAML.dump( content ), encoding: 'UTF-8' )
+      write_record( YAML.dump( content ) )
 
-      info = BuildInfo.find( @root )
+      info = BuildInfo.find( root )
 
       expect( info.to_h ).to eq( content ), "seed #{seed} wrote:\n#{YAML.dump( content )}"
       expect( info.problems ).to be_empty, "seed #{seed} wrote:\n#{YAML.dump( content )}"

@@ -1313,6 +1313,10 @@ describe TestBuildExecutor do
       allow(@dependinator).to receive(:stale?).and_return( false )
       allow(@file_wrapper).to receive(:touch)
 
+      # A stale prior result to clear, listed in place of the results directory
+      @stale_results = ['build/test/results/a_test.pass']
+      allow(Dir).to receive(:glob).with( File.join( 'build/test/results', 'a_test.*' ) ).and_return( @stale_results )
+
       @testable = TestInvokerTypes::Testable.new(
         :name         => 'a_test',
         :filepath     => 'test/TestFoo.c',
@@ -1327,7 +1331,7 @@ describe TestBuildExecutor do
     it "runs the test fixture when stage 16 rebuilt the executable, first clearing any stale prior result" do
       @testable.executable_rebuilt = true
       allow(@file_wrapper).to receive(:rm_f)
-      expect(@file_wrapper).to receive(:rm_f).with( Dir.glob( File.join( 'build/test/results', 'a_test.*' ) ) )
+      expect(@file_wrapper).to receive(:rm_f).with( @stale_results )
       expect(@generator).to receive(:generate_test_results).with( hash_including( skipped: false ) )
 
       @executor.stage_execute( @state )
@@ -1367,7 +1371,7 @@ describe TestBuildExecutor do
       @testable.executable_rebuilt = false
       allow(@configurator).to receive(:force_test_rerun).and_return( true )
       allow(@file_wrapper).to receive(:rm_f)
-      expect(@file_wrapper).to receive(:rm_f).with( Dir.glob( File.join( 'build/test/results', 'a_test.*' ) ) )
+      expect(@file_wrapper).to receive(:rm_f).with( @stale_results )
       expect(@generator).to receive(:generate_test_results).with( hash_including( skipped: false ) )
 
       @executor.stage_execute( @state )
@@ -1377,7 +1381,7 @@ describe TestBuildExecutor do
       @testable.executable_rebuilt = false
       allow(@configurator).to receive(:unity_shuffle_tests).and_return( true )
       allow(@file_wrapper).to receive(:rm_f)
-      expect(@file_wrapper).to receive(:rm_f).with( Dir.glob( File.join( 'build/test/results', 'a_test.*' ) ) )
+      expect(@file_wrapper).to receive(:rm_f).with( @stale_results )
       expect(@generator).to receive(:generate_test_results).with( hash_including( skipped: false ) )
 
       @executor.stage_execute( @state )
@@ -1543,7 +1547,7 @@ describe TestBuildExecutor do
       allow(@dependinator).to receive(:stale?).with(@fixture_target).and_return( true )
       allow(@file_wrapper).to receive(:rm_f)
 
-      expect(@file_wrapper).to receive(:rm_f).with( Dir.glob( File.join( 'build/test/results', 'a_test.*' ) ) )
+      expect(@file_wrapper).to receive(:rm_f).with( @stale_results )
       expect(@generator).to receive(:generate_test_results).with( hash_including( skipped: false ) )
       expect(@dependinator).to receive(:mark_fresh).with(@fixture_target)
 

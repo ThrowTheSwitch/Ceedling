@@ -82,7 +82,7 @@ Ceedling projects start with a YAML configuration file. A variety of conventions
   #   - Never add a gem the Gemfile gates with `install_if:`. A development dependency
   #     has no equivalent gate.
   #   - Each entry is mirrored in the Gemfile with the same constraint, which
-  #     spec/units/gem_dependencies_spec.rb enforces. The Gemfile says what needs each.
+  #     spec/integration/gem_dependencies_spec.rb enforces. The Gemfile says what needs each.
   s.add_development_dependency "rspec", "~> 3.8"
   s.add_development_dependency "require_all"
   s.add_development_dependency "rexml", ">= 3.2"

@@ -27,6 +27,11 @@ describe CeedlingAppConfig do
     it 'defaults force_test_rerun to false' do
       expect(@app_cfg[:force_test_rerun]).to eq( false )
     end
+
+    # Only `ceedling check` may skip looking for tools' executables
+    it 'defaults skip_tool_checks to false' do
+      expect(@app_cfg[:skip_tool_checks]).to eq( false )
+    end
   end
 
   describe '#set_paths' do
@@ -110,6 +115,11 @@ describe CeedlingAppConfig do
     it '#set_force_test_rerun updates :force_test_rerun' do
       @app_cfg.set_force_test_rerun( true )
       expect(@app_cfg[:force_test_rerun]).to eq( true )
+    end
+
+    it '#set_skip_tool_checks updates :skip_tool_checks' do
+      @app_cfg.set_skip_tool_checks( true )
+      expect(@app_cfg[:skip_tool_checks]).to eq( true )
     end
 
     it '#set_build_tasks updates :build_tasks? and #build_tasks?' do

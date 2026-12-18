@@ -1,0 +1,42 @@
+---
+:project:
+  :build_root: build
+  :use_exceptions: TRUE
+  :use_test_preprocessor: TRUE
+  :release_build: TRUE
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - src/**
+
+:defines:
+  :test:
+    - TEST
+    - UNIT_TESTING
+  :test_main:
+    - TEST_MAIN_ONLY
+  :release:
+    - NDEBUG
+    - FIRMWARE_VERSION=3
+
+:flags:
+  :release:
+    :compile:
+      :*:            # every release file
+        - -O2
+        - -Wall
+    :link:
+      :*:
+        - -Wl,--gc-sections
+  :test:
+    :compile:
+      :test_main:    # the one test that needs its own flags
+        - -O0
+        - -DSLOW_PATH
+      :*:
+        - -O0
+        - -g

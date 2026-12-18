@@ -16,7 +16,7 @@ class CliHandler
 
   DOCS_SUBDIR = 'docs'
 
-  constructor :composinator, :projectinator, :cli_helper, :path_validator, :rake_task_registry, :actionator, :launchinator, :loginator
+  constructor :composinator, :projectinator, :cli_helper, :path_validator, :rake_task_registry, :actionator, :launchinator, :migrator, :loginator
 
   # Override to prevent exception handling from walking & stringifying the object variables.
   # Object variables are lengthy and produce a flood of output.
@@ -187,6 +187,23 @@ class CliHandler
   end
 
 
+  # Hidden and in beta: migrates an older project configuration file to current syntax
+  def migrate(_env, app_cfg, options, filepath)
+    @helper.set_verbosity( options[:verbosity] )
+
+    root = app_cfg[:ceedling_root_path]
+    versionator = Versionator.new( root )
+
+    # Only a build record makes a release or prerelease; anything else names its output `migration`
+    code = @migrator.migrate( options, filepath, {
+      ceedling_root: root,
+      target_version: versionator.ceedling_tag,
+      release_version: versionator.build_record? ? versionator.ceedling_version : nil
+    } )
+    exit( code ) unless code.zero?
+  end
+
+
   def build(env:, app_cfg:, options:{}, tasks:)
     # No override, allow build verbosity to be set by config or command line
     # But, we may change verbosity just before processing the project configuration and running tasks (at bottom)
@@ -351,6 +368,7 @@ class CliHandler
     app_cfg.set_project_config( config )
     app_cfg.set_logging_path( @helper.process_logging_path( config ) )
     app_cfg.set_log_filepath( '' )
+    app_cfg.set_skip_tool_checks( options[:skip_tool_checks] == true )
 
     begin
       @helper.load_ceedling(
@@ -360,6 +378,8 @@ class CliHandler
       )
     ensure
       @loginator.console( "\nProject configuration processed.\n\n", LogLabels::TITLE )
+      # Says what a clean check did not prove, and that executables played no part in a failure
+      @loginator.log( "Tool executables were not checked (--skip-tool-checks).\n", Verbosity::NORMAL, LogLabels::NOTICE ) if app_cfg[:skip_tool_checks]
     end
   end
 

@@ -6,35 +6,41 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
-require 'ceedling/filesystem/file_wrapper'
+require 'in_memory_file_wrapper'
 require 'ceedling/filesystem/file_path_collection_utils'
+require 'ceedling/filesystem/project_paths'
 require 'ceedling/filename_extension'
 require 'ceedling/library_resolver'
 require 'ceedling/defaults'
 
 # GH #1368: a link tracked its libraries only by their -l and -L arguments, so a library
 # rebuilt under the same name relinked nothing. The resolver finds the files they name.
+#
+# Library files are held in memory, relative to the working directory. Search paths here are
+# plain directories, which collect as themselves; decorated and globbed search paths are
+# collected from a real tree in spec/integration/library_resolver_spec.rb.
 describe LibraryResolver do
-  around(:each) do |example|
-    Dir.mktmpdir do |dir|
-      Dir.chdir( dir ) { example.run }
-    end
-  end
-
   before(:each) do
     stub_const( 'EXTENSION_LIBRARIES', FilenameExtension.new( ['.a', '.so'] ) )
+    allow(ProjectPaths).to receive(:working_dir).and_return( Dir.pwd )
 
-    file_wrapper = FileWrapper.new( {:loginator => double('loginator').as_null_object, :verbosinator => double('verbosinator').as_null_object} )
+    @files = InMemoryFileWrapper.new
+    collection_utils = instance_double('FilePathCollectionUtils')
+    allow(collection_utils).to receive(:collect_paths) { |paths| paths || [] }
+    allow(collection_utils).to receive(:shortest_path_from_working) { |path| ProjectPaths.relative( path ) }
+
     @resolver = described_class.new( {
-      :file_wrapper               => file_wrapper,
-      :file_path_collection_utils => FilePathCollectionUtils.new( {:file_wrapper => file_wrapper} )
+      :file_wrapper               => @files,
+      :file_path_collection_utils => collection_utils
     } )
   end
 
   def make(*files)
-    files.each { |file| FileUtils.mkdir_p( File.dirname( file ) ); File.write( file, '' ) }
+    files.each { |file| @files.add( file, '' ) }
+  end
+
+  def mkdir_p(dirs)
+    Array( dirs ).each { |dir| @files.mkdir( dir ) }
   end
 
   def resolve(entries, search_paths: ['vendor/lib'], files: [])
@@ -78,12 +84,6 @@ describe LibraryResolver do
     expect( resolve( ['dup'], search_paths: ['one', 'two'] ) ).to eq( ['one/libdup.a', 'two/libdup.a'] )
   end
 
-  it 'expands decorated and globbed search paths' do
-    make( 'deps/a/liba.a', 'deps/b/libb.a', 'deps/skip/libs.a' )
-
-    expect( resolve( ['a', 'b', 's'], search_paths: ['+:deps/**', '-:deps/skip'] ) ).to eq( ['deps/a/liba.a', 'deps/b/libb.a'] )
-  end
-
   it 'finds nothing for a library only the toolchain\'s own search paths hold, so it never reads as changed' do
     expect( resolve( ['m', 'missing.a', ':libnone.so'] ) ).to eq( [] )
   end
@@ -116,17 +116,9 @@ describe LibraryResolver do
   # The path handling audit around GH #1370: a library search path is configured like any
   # other, with decorators and globs, and the linker reads neither
   describe '#search_path_arguments' do
-    it 'gives the linker the directories a decorated, globbed library path names' do
-      FileUtils.mkdir_p( ['vendor/a', 'vendor/skip'] )
-      stub_const( 'PATHS_LIBRARIES', ['+:vendor/**', '-:vendor/skip'] )
-      stub_const( 'LIBRARIES_PATH_FLAG', '-L${1}' )
-
-      expect( @resolver.search_path_arguments ).to eq( ['-Lvendor', '-Lvendor/a'] )
-    end
-
     # Quoted like every other default path argument, so a path with a space survives the shell
     it 'quotes each directory under the default flag template' do
-      FileUtils.mkdir_p( 'vendor/third party/lib' )
+      mkdir_p( 'vendor/third party/lib' )
       stub_const( 'PATHS_LIBRARIES', ['vendor/third party/lib'] )
       stub_const( 'LIBRARIES_PATH_FLAG', DEFAULT_CEEDLING_PROJECT_CONFIG[:libraries][:path_flag] )
 
@@ -135,7 +127,7 @@ describe LibraryResolver do
 
     # A plugin's library directories join :paths ↳ :libraries once configuration is done
     it 'includes the directories a plugin adds to the library paths' do
-      FileUtils.mkdir_p( ['vendor/lib', 'build/deps'] )
+      mkdir_p( ['vendor/lib', 'build/deps'] )
       stub_const( 'PATHS_LIBRARIES', ['vendor/lib'] )
       stub_const( 'LIBRARIES_PATH_FLAG', '-L${1}' )
       PATHS_LIBRARIES << 'build/deps'

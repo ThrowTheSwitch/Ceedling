@@ -6,9 +6,8 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'rake'
+require 'in_memory_file_wrapper'
 
 # bin/versionator.rb (pulled in transitively by cli_helper.rb) uses bare `require`
 # statements (`require 'exceptions'`, `require 'constants'`, `require 'version'`)
@@ -24,7 +23,6 @@ require 'cli_helper'
 require 'app_cfg'
 require 'ceedling/ruby_expandinator'
 require 'ceedling/config/config_walkinator'
-require 'ceedling/filesystem/file_wrapper'
 # CliHelper#test_task? references RakeTaskRegistry::TAG_TEST, but only
 # bin/cli_handler.rb requires this file in the real bootstrap (loaded before
 # cli_helper.rb's methods are ever called) -- required directly here since this
@@ -163,28 +161,25 @@ describe CliHelper do
   end
 
   describe '#docs_reference' do
-    around(:each) do |example|
-      Dir.mktmpdir do |root|
-        @root = root
-        FileUtils.mkdir_p( File.join( root, 'lib' ) )
-        File.write( File.join( root, 'lib', 'version.rb' ), "module Ceedling; module Version; TAG = '1.3.0.dev'; end; end\n" )
-        example.run
-      end
+    before(:each) do
+      @root = File.expand_path( '/ceedling' )
+      @directories = []
+      allow(Versionator).to receive(:new).with( @root, nil ).and_return( double( 'versionator', ceedling_version: '1.3.0.dev' ) )
     end
 
     def reference
-      allow(@file_wrapper).to receive(:directory?) { |path| File.directory?( path ) }
+      allow(@file_wrapper).to receive(:directory?) { |path| @directories.include?( path ) }
       return @cli_helper.docs_reference( { :ceedling_root_path => @root } )
     end
 
     it 'gives a checkout\'s Markdown source as its offline manual' do
-      FileUtils.mkdir_p( File.join( @root, 'docs', 'mkdocs' ) )
+      @directories << File.join( @root, 'docs', 'mkdocs' )
 
       expect( reference.offline ).to eq( "[1.3.0.dev] Offline manual: '#{File.join( File.absolute_path( @root ), 'docs', 'mkdocs', '' )}' (Markdown source)" )
     end
 
     it 'offers the export command for an installation with a bundle' do
-      FileUtils.mkdir_p( File.join( @root, DOCS_SITE_LOCAL_PATH ) )
+      @directories << File.join( @root, DOCS_SITE_LOCAL_PATH )
 
       expect( reference.offline ).to eq( '[1.3.0.dev] Offline manual: `ceedling docs [DEST]` (may differ from the online manual)' )
     end
@@ -201,16 +196,14 @@ describe CliHelper do
     LEGACY_PAGES = %w[BreakingChanges.md CODE_OF_CONDUCT.md CONTRIBUTING.md CeedlingPacket.md CeedlingUpgrade.md
                       Changelog.md PluginDevelopmentGuide.md ReleaseNotes.md ThrowTheSwitchCodingStandard.md]
 
-    around(:each) do |example|
-      Dir.mktmpdir { |dir| @docs = dir; example.run }
-    end
-
     before(:each) do
+      @docs = File.expand_path( '/project/docs' )
+      @files = InMemoryFileWrapper.new
       @actions = double('actionator')
       @removed = []
       allow(@actions).to receive(:remove_directory) { |path| @removed << path }
       @helper = described_class.new({
-        :file_wrapper       => FileWrapper.new( {:loginator => @loginator, :verbosinator => double('verbosinator').as_null_object} ),
+        :file_wrapper       => @files,
         :actionator         => @actions,
         :config_walkinator  => @config_walkinator,
         :path_validator     => @path_validator,
@@ -225,7 +218,7 @@ describe CliHelper do
     def make(*entries)
       entries.each do |entry|
         path = File.join( @docs, entry )
-        entry.end_with?( '/' ) ? FileUtils.mkdir_p( path ) : (FileUtils.mkdir_p( File.dirname( path ) ); File.write( path, '' ))
+        entry.end_with?( '/' ) ? @files.mkdir( path ) : @files.add( path, '' )
       end
     end
 
@@ -236,10 +229,10 @@ describe CliHelper do
     describe '#exported_docs?' do
       it 'finds an export of 1.1.0 or later by its framework or bundle directories' do
         %w[ceedling/ unity/ cmock/ c_exception/].each do |entry|
-          Dir.mktmpdir do |dir|
-            FileUtils.mkdir_p( File.join( dir, entry ) )
-            expect(@helper.exported_docs?( dir )).to be( true ), entry
-          end
+          # Each in a docs/ of its own
+          dir = File.expand_path( "/#{entry.chomp( '/' )}_export/docs" )
+          @files.mkdir( File.join( dir, entry ) )
+          expect(@helper.exported_docs?( dir )).to be( true ), entry
         end
       end
 
@@ -361,41 +354,40 @@ describe CliHelper do
   end
 
   describe '#process_log_filepath' do
-    around(:each) do |example|
-      Dir.mktmpdir do |dir|
-        @tmpdir = dir
-        example.run
-      end
+    before(:each) do
+      @logs = File.expand_path( '/project/build/logs' )
     end
 
     it 'returns an empty string when logging is explicitly disabled' do
-      result = @cli_helper.process_log_filepath( @tmpdir, false, 'ignored.log' )
+      result = @cli_helper.process_log_filepath( @logs, false, 'ignored.log' )
 
       expect(result).to eq( '' )
     end
 
     it 'returns an empty string when neither --log nor --logfile is set' do
-      result = @cli_helper.process_log_filepath( @tmpdir, nil, '' )
+      result = @cli_helper.process_log_filepath( @logs, nil, '' )
 
       expect(result).to eq( '' )
     end
 
     it 'uses the explicit --logfile path when one is given, creating its directory' do
-      logfile = File.join( @tmpdir, 'nested', 'custom.log' )
-      expect(@file_wrapper).to receive(:mkdir).with( File.join( @tmpdir, 'nested' ) )
+      logfile = File.join( @logs, 'nested', 'custom.log' )
+      allow(@file_wrapper).to receive(:exist?).with( File.join( @logs, 'nested' ) ).and_return( false )
+      expect(@file_wrapper).to receive(:mkdir).with( File.join( @logs, 'nested' ) )
 
-      result = @cli_helper.process_log_filepath( @tmpdir, nil, logfile )
+      result = @cli_helper.process_log_filepath( @logs, nil, logfile )
 
       expect(result).to eq( File.expand_path( logfile ) )
     end
 
     it 'falls back to the default logfile path under logging_path when --log is enabled with no --logfile' do
-      # @tmpdir itself already exists, so no mkdir call is expected here.
+      # The logging path already exists, so no mkdir call is expected here.
+      allow(@file_wrapper).to receive(:exist?).with( @logs ).and_return( true )
       expect(@file_wrapper).to_not receive(:mkdir)
 
-      result = @cli_helper.process_log_filepath( @tmpdir, true, '' )
+      result = @cli_helper.process_log_filepath( @logs, true, '' )
 
-      expect(result).to eq( File.expand_path( File.join( @tmpdir, DEFAULT_CEEDLING_LOGFILE ) ) )
+      expect(result).to eq( File.expand_path( File.join( @logs, DEFAULT_CEEDLING_LOGFILE ) ) )
     end
   end
 

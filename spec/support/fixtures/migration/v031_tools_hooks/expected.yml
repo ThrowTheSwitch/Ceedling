@@ -1,0 +1,55 @@
+---
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: :all
+  :test_file_prefix: test_
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+:tools:
+  # Cross compiler for the host-side tests
+  :test_compiler:
+    :executable: '"C:\Program Files\ARM\bin\armcc.exe"'
+    :arguments:
+      - -c ${1}
+      - -I"$": COLLECTION_PATHS_TEST_SUPPORT_SOURCE_INCLUDE_VENDOR
+      - -I"$": COLLECTION_PATHS_TEST_TOOLCHAIN_INCLUDE
+      - -D$: COLLECTION_DEFINES_TEST_AND_VENDOR
+      - -o ${2}
+  :test_includes_preprocessor:
+    :executable: gcc
+    :arguments:
+      - -E
+      - -MM
+      - ${1}
+
+:plugins:
+  :enabled:
+    - command_hooks
+    - beep
+    - module_generator
+    - fff
+
+:module_generator:
+  :path_src: src/
+  :path_tst: test/
+  :path_inc: src/
+
+:command_hooks:
+  :pre_test:
+    :executable: ruby
+    :arguments:
+      - scripts/prepare.rb
+      - ${1}
+
+:beep:
+  :on_done: :bell
+  :on_error: :tput

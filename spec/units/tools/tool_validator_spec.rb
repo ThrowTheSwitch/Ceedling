@@ -191,6 +191,57 @@ describe ToolValidator do
     end
   end
 
+  # `ceedling check --skip-tool-checks` checks a configuration on a machine without its
+  # toolchain, so only the search for an executable's file is skipped
+  describe 'skipping executable checks' do
+    it 'searches for the executable by default' do
+      expect(@file_wrapper).to receive(:exist?).at_least(:once)
+      expect( validate( tool('cross-gcc') ) ).to be(false)
+    end
+
+    it 'presumes the executable present without searching for it' do
+      @tool_validator.skip_executable_checks = true
+
+      expect(@file_wrapper).to_not receive(:exist?)
+      expect(@system_wrapper).to_not receive(:search_paths)
+      expect( validate( tool('cross-gcc'), boom: true ) ).to be(true)
+    end
+
+    it 'logs each skipped search at DEBUG' do
+      @tool_validator.skip_executable_checks = true
+
+      expect(@loginator).to receive(:log).with(
+        'tools ↳ my_tool ↳ :executable ➡️ `cross-gcc` not searched for (--skip-tool-checks)', Verbosity::DEBUG
+      )
+      validate( tool('cross-gcc'), name: 'tools ↳ my_tool' )
+    end
+
+    it 'still fails a tool missing its :executable' do
+      @tool_validator.skip_executable_checks = true
+
+      expect { validate( tool(nil), boom: true ) }.to raise_error(CeedlingException, /missing :executable/)
+    end
+
+    it 'still checks quoting' do
+      @tool_validator.skip_executable_checks = true
+
+      expect { validate( tool('cross-gcc', :arguments => ['-I"src']), boom: true ) }.to raise_error(CeedlingException, /leaves a " quote unclosed/)
+      expect { validate( tool('"/opt/cross gcc'), boom: true ) }.to raise_error(CeedlingException, /quote unclosed/)
+    end
+
+    it 'still checks :stderr_redirect' do
+      @tool_validator.skip_executable_checks = true
+
+      expect { validate( tool('cross-gcc', :stderr_redirect => :bogus), boom: true ) }.to raise_error(CeedlingException, /:bogus/)
+    end
+
+    it 'still checks a Ruby expansion in :executable' do
+      @tool_validator.skip_executable_checks = true
+
+      expect { validate( tool('#{1+1}'), boom: true ) }.to raise_error(CeedlingException, /my_tool/)
+    end
+  end
+
   describe ':stderr_redirect' do
     before(:each) { exists( '/usr/bin/gcc' ) }
 

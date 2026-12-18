@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
 require 'build_info'
 
 describe BuildInfo do
@@ -39,42 +38,45 @@ describe BuildInfo do
     return record( product( 'Outer', '2.0.0', **outer ), product( 'Ceedling', '1.2.4', **inner ) )
   end
 
-  describe '.find' do
-    around(:each) do |example|
-      Dir.mktmpdir { |root| @root = root; example.run }
-    end
+  # The record's file as File gives it, on no disk: nil for none, or its text
+  def stub_record(root, text)
+    filepath = File.join( root, described_class::FILENAME )
+    allow(File).to receive(:exist?).with( filepath ).and_return( !text.nil? )
+    allow(File).to receive(:read).with( filepath, encoding: 'UTF-8' ).and_return( text.dup.force_encoding( 'UTF-8' ) ) unless text.nil?
+  end
 
-    def write(text)
-      File.write( File.join( @root, described_class::FILENAME ), text )
-    end
+  describe '.find' do
+    let(:root) { File.expand_path( '/ceedling' ) }
 
     it 'finds nothing in an installation without a record' do
-      expect( described_class.find( @root ) ).to be_nil
+      stub_record( root, nil )
+
+      expect( described_class.find( root ) ).to be_nil
     end
 
     it 'reads the record in an installation\'s root' do
-      write( YAML.dump( two_products ) )
+      stub_record( root, YAML.dump( two_products ) )
 
-      expect( described_class.find( @root ).products.map { |p| p['name'] } ).to eq( ['Outer', 'Ceedling'] )
+      expect( described_class.find( root ).products.map { |p| p['name'] } ).to eq( ['Outer', 'Ceedling'] )
     end
 
     it 'refuses a file that is not YAML' do
-      write( "products: [\n" )
+      stub_record( root, "products: [\n" )
 
-      expect { described_class.find( @root ) }.to raise_error( described_class::Error, /could not be read/ )
+      expect { described_class.find( root ) }.to raise_error( described_class::Error, /could not be read/ )
     end
 
-    it 'reads text that is not ASCII as UTF-8' do
-      content = two_products( { license: { 'id' => '', 'summary' => 'Licence © Société' } } )
-      File.binwrite( File.join( @root, described_class::FILENAME ), YAML.dump( content ).encode( 'UTF-8' ) )
+    it 'refuses a file it cannot read, saying why' do
+      stub_record( root, '' )
+      allow(File).to receive(:read).and_raise( Errno::EACCES, File.join( root, described_class::FILENAME ) )
 
-      expect( described_class.find( @root ).product_licenses.first ).to eq( ['Outer', 'Licence © Société'] )
+      expect { described_class.find( root ) }.to raise_error( described_class::Error, /could not be read: Permission denied/ )
     end
 
     it 'refuses an empty file' do
-      write( '' )
+      stub_record( root, '' )
 
-      expect { described_class.find( @root ) }.to raise_error( described_class::Error, /not a build record/ )
+      expect { described_class.find( root ) }.to raise_error( described_class::Error, /not a build record/ )
     end
   end
 
@@ -149,23 +151,22 @@ describe BuildInfo do
   end
 
   describe '.product_name' do
-    it 'is the first product\'s name, without surrounding space' do
-      Dir.mktmpdir do |root|
-        content = two_products
-        content['products'][0]['name'] = ' Outer '
-        File.write( File.join( root, described_class::FILENAME ), YAML.dump( content ) )
+    let(:root) { File.expand_path( '/ceedling' ) }
 
-        expect( described_class.product_name( root ) ).to eq( 'Outer' )
-      end
+    it 'is the first product\'s name, without surrounding space' do
+      content = two_products
+      content['products'][0]['name'] = ' Outer '
+      stub_record( root, YAML.dump( content ) )
+
+      expect( described_class.product_name( root ) ).to eq( 'Outer' )
     end
 
     it 'is Ceedling with no record, or with one it cannot read' do
-      Dir.mktmpdir do |root|
-        expect( described_class.product_name( root ) ).to eq( 'Ceedling' )
+      stub_record( root, nil )
+      expect( described_class.product_name( root ) ).to eq( 'Ceedling' )
 
-        File.write( File.join( root, described_class::FILENAME ), 'format_revision: 99' )
-        expect( described_class.product_name( root ) ).to eq( 'Ceedling' )
-      end
+      stub_record( root, 'format_revision: 99' )
+      expect( described_class.product_name( root ) ).to eq( 'Ceedling' )
     end
   end
 

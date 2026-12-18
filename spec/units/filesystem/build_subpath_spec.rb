@@ -6,29 +6,19 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
-require 'fileutils'
 require 'ceedling/filesystem/build_subpath'
 require 'ceedling/filesystem/build_roots'
 
 # GH #1370 and the path handling audit around it: a build file placed by text could land
-# outside the build directory
+# outside the build directory. The project's working directory is stubbed, outside the
+# installation, so nothing here reads the disk. That INSTALLATION_ROOT names the running
+# installation is in spec/integration/filesystem/build_subpath_spec.rb.
 describe BuildSubpath do
   WINDOWS_ONLY_BUILD = { if: Gem.win_platform? }.freeze
 
-  around(:each) do |example|
-    Dir.mktmpdir do |dir|
-      @ws = File.realpath( dir )
-      FileUtils.mkdir_p( File.join( @ws, 'app' ) )
-      Dir.chdir( File.join( @ws, 'app' ) ) { example.run }
-    end
-  end
-
-  # Every other example reads INSTALLATION_ROOT itself, so only this one shows it names the
-  # running installation
-  it 'names the running installation, which holds what Ceedling ships' do
-    expect(File.file?( File.join( BuildSubpath::INSTALLATION_ROOT, 'lib', 'ceedling', 'filesystem', 'build_subpath.rb' ) )).to be( true )
-    BuildSubpath::INSTALLED_DIRS.each { |dir| expect(File.directory?( dir )).to be( true ), dir }
+  before(:each) do
+    @ws = File.expand_path( '/ws' ).sub( /\A[a-z](?=:)/ ) { |drive| drive.upcase }
+    allow(ProjectPaths).to receive(:working_dir).and_return( File.join( @ws, 'app' ) )
   end
 
   describe '.encode and .decode' do
@@ -107,7 +97,7 @@ describe BuildSubpath do
       file = File.join( BuildSubpath::INSTALLATION_ROOT, 'plugins/fff/src' )
 
       expect(BuildSubpath.encode( file )).to eq( '_ceedling_/plugins/fff/src' )
-      expect(File.expand_path( BuildSubpath.decode( '_ceedling_/plugins/fff/src' ) )).to eq( file )
+      expect(File.expand_path( BuildSubpath.decode( '_ceedling_/plugins/fff/src' ), ProjectPaths.working_dir )).to eq( file )
     end
 
     # A project may itself sit inside a Ceedling checkout, as the system specs' projects do.
@@ -121,13 +111,13 @@ describe BuildSubpath do
     end
 
     it 'places a file of the running Ceedling inside the project by its path from the project root' do
-      Dir.chdir( BuildSubpath::INSTALLATION_ROOT ) do
-        expect(BuildSubpath.encode( 'plugins/fff/src' )).to eq( 'plugins/fff/src' )
-      end
+      allow(ProjectPaths).to receive(:working_dir).and_return( BuildSubpath::INSTALLATION_ROOT )
+
+      expect(BuildSubpath.encode( 'plugins/fff/src' )).to eq( 'plugins/fff/src' )
     end
 
     it 'places a path on another drive below `_abs_`, and reads it back', **WINDOWS_ONLY_BUILD do
-      other = Dir.pwd.start_with?( 'C' ) ? 'D' : 'C'
+      other = @ws.start_with?( 'C' ) ? 'D' : 'C'
 
       expect(BuildSubpath.encode( "#{other}:/x/inc" )).to eq( "_abs_/#{other}/x/inc" )
       expect(BuildSubpath.decode( "_abs_/#{other}/x/inc" )).to eq( "#{other}:/x/inc" )

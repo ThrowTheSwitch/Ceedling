@@ -34,6 +34,11 @@ class Versionator
   # Why a build record the installation carries went unused, if one did
   attr_reader :build_info_problem
 
+  # Whether the installation carries a build record that could be read, as a release does
+  def build_record?
+    return @build_record
+  end
+
   # Ceedling's own version. The tag is the installed product's, which differs when another
   # product packages Ceedling and stamps its own version.
   attr_reader :ceedling_version
@@ -46,6 +51,7 @@ class Versionator
     # A release carries a build record naming its products. Anything else, a checkout
     # included, is Ceedling alone.
     record = read_record( ceedling_root_path )
+    @build_record = !record.nil?
     @products = record.nil? ? [[BuildInfo::DEFAULT_PRODUCT_NAME, @ceedling_build]] : record.product_builds
     @licenses = record.nil? ? [] : record.product_licenses
     @ceedling_version = read_ceedling_version( record )
