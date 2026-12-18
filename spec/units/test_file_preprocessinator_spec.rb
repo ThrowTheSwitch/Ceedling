@@ -10,6 +10,7 @@ require 'ceedling/filename_extension'
 require 'ceedling/exceptions'
 require 'ceedling/test_invoker/test_file_preprocessinator'
 require 'ceedling/test_invoker/test_invoker_types'
+require 'sequential_batchinator'
 
 describe TestFilePreprocessinator do
   before(:each) do
@@ -20,9 +21,7 @@ describe TestFilePreprocessinator do
     @test_context_extractor = double( "TestContextExtractor" )
     @dependinator           = double( "Dependinator" )
 
-    allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
     allow(@configurator).to receive(:test_build_preprocess_force_fallback).and_return( false )
     allow(@configurator).to receive(:project_build_vendor_ceedling_path).and_return( 'build/vendor/ceedling' )
     allow(@reportinator).to receive(:generate_module_progress).and_return( '' )
@@ -182,9 +181,7 @@ describe TestFilePreprocessinator do
   # reruns the step, as a compile's .d file makes a compile rerun
   context "#preprocess (dependencies)" do
     before(:each) do
-      allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-        things.each { |k, v| block.call(k, v) }
-      end
+      allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
       allow(@configurator).to receive(:test_build_preprocess_directives_only_available).and_return( false )
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return( 'build/preprocess/files/TestFoo.c' )
       allow(@test_context_extractor).to receive(:lookup_all_header_includes_list).and_return( [] )

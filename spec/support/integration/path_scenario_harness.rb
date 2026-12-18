@@ -21,20 +21,13 @@ require 'fileutils'
 require 'configurator_integration_helper'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/test_build_layout'
-require 'ceedling/filesystem/file_finder'
-require 'ceedling/filesystem/file_finder_helper'
 require 'ceedling/test_invoker/test_build_setup'
 require 'ceedling/test_invoker/test_invoker_types'
+require 'file_finder_factory'
+require 'sequential_batchinator'
 
 module PathScenarioHarness
   include ConfiguratorIntegrationHelpers
-
-  # Runs each test of a batch in turn, in place of the thread pool
-  class SerialBatchinator
-    def exec(things:, **_options)
-      things.each { |thing| yield thing }
-    end
-  end
 
   # A root spelled each way a project file might, for one place in the workspace
   ROOT_SPELLINGS = {
@@ -101,14 +94,14 @@ module PathScenarioHarness
 
     collaborators = TestBuildSetup.constructor_keys.to_h { |key| [key, double( key.to_s )] }
     setup = TestBuildSetup.new( collaborators.merge(
-      configurator: configurator, file_wrapper: file_wrapper, file_path_utils: file_path_utils, batchinator: SerialBatchinator.new
+      configurator: configurator, file_wrapper: file_wrapper, file_path_utils: file_path_utils, batchinator: SequentialBatchinator.new
     ) )
     state = TestInvokerTypes::PipelineState.new( tests: configurator.collection_all_tests, testables: {}, context: :test, options: [], lock: Mutex.new )
     setup.stage_prepare_build_paths( state )
 
-    finder = FileFinder.new(
-      configurator: configurator, file_finder_helper: FileFinderHelper.new( loginator: double( 'loginator', log: nil ) ),
-      file_path_utils: file_path_utils, file_wrapper: file_wrapper, yaml_wrapper: nil, test_build_layout: layout
+    finder = FileFinderFactory.build(
+      configurator: configurator, loginator: double( 'loginator', log: nil ), file_wrapper: file_wrapper,
+      file_path_utils: file_path_utils, test_build_layout: layout
     )
 
     return { configurator: configurator, state: state, paths: file_path_utils, finder: finder }

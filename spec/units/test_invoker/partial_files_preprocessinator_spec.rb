@@ -9,6 +9,7 @@ require 'spec_helper'
 require 'ceedling/test_invoker/partial_files_preprocessinator'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/partials/partials'
+require 'sequential_batchinator'
 
 describe PartialFilesPreprocessinator do
   let(:target)         { 'build/preprocess/files/a_test/src/Foo.h' }
@@ -41,7 +42,7 @@ describe PartialFilesPreprocessinator do
     allow(@reportinator).to receive(:generate_skip_summary).and_return( nil )
     allow(@loginator).to receive(:log)
 
-    allow(@batchinator).to receive(:exec) { |things:, **, &block| things.each { |thing| block.call( thing ) } }
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
 
     allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return( target )
     allow(@file_path_utils).to receive(:form_preprocessed_file_raw_directives_only_filepath).and_return( raw_directives )

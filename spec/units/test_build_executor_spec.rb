@@ -15,6 +15,7 @@ require 'ceedling/partials/partials'
 require 'ceedling/test_context_extractor'
 require 'ceedling/quote_include_isolator'
 require 'ceedling/test_invoker/test_substitutions'
+require 'sequential_batchinator'
 
 PROJECT_BUILD_VENDOR_UNITY_PATH = 'build/vendor/unity' unless defined?(PROJECT_BUILD_VENDOR_UNITY_PATH)
 UNITY_C_FILE = 'unity.c' unless defined?(UNITY_C_FILE)
@@ -162,9 +163,7 @@ describe TestBuildExecutor do
   # stubbed to synchronously yield every `things` entry to the given block,
   # matching its real per-item iteration contract without pulling in Parallel.
   def stub_batchinator_exec
-    allow(@batchinator).to receive(:exec) do |things:, **, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
   end
 
   context "#compile_test_component" do

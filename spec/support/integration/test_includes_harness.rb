@@ -21,8 +21,6 @@
 
 require 'spec_integration_helper'
 require 'ceedling/filename_extension'
-require 'ceedling/filesystem/file_finder'
-require 'ceedling/filesystem/file_finder_helper'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/includes/include_pathinator'
 require 'ceedling/test_context_extractor'
@@ -35,6 +33,8 @@ require 'ceedling/test_invoker/test_includes_extractinator'
 require 'ceedling/test_invoker/test_bare_includes_extractinator'
 require 'ceedling/test_invoker/test_includes_preprocessinator'
 require 'ceedling/test_invoker/test_includes_reconcilinator'
+require 'file_finder_factory'
+require 'sequential_batchinator'
 
 module IntegrationSpecHelpers
 
@@ -150,12 +150,6 @@ module IntegrationSpecHelpers
     def mark_fresh(_target); end
   end
 
-  class SequentialBatchinator
-    def exec(things:, **_options)
-      things.each { |key, value| yield key, value }
-    end
-  end
-
   # Runs stages 2 through 4 for one test file and reports what the build would use
   class TestIncludesHarness
     attr_reader :context_extractor
@@ -233,9 +227,9 @@ module IntegrationSpecHelpers
     private
 
     def file_finder
-      finder = FileFinder.new(
-        configurator: @cfg, file_finder_helper: FileFinderHelper.new( loginator: NULL ),
-        file_path_utils: @fpu, file_wrapper: @file_wrapper, yaml_wrapper: NULL, test_build_layout: @layout
+      finder = FileFinderFactory.build(
+        configurator: @cfg, loginator: NULL, file_wrapper: @file_wrapper, file_path_utils: @fpu,
+        test_build_layout: @layout, yaml_wrapper: NULL
       )
       return finder
     end

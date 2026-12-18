@@ -16,24 +16,17 @@ require 'spec_helper'
 require 'configurator_integration_helper'
 require 'ceedling/parsing_parcels'
 require 'ceedling/includes/include_factory'
-require 'ceedling/filesystem/file_finder'
-require 'ceedling/filesystem/file_finder_helper'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/test_context_extractor'
 require 'ceedling/test_invoker/test_source_file_directive_resolver'
 require 'ceedling/test_invoker/test_build_setup'
 require 'ceedling/test_invoker/test_invoker_types'
+require 'file_finder_factory'
+require 'sequential_batchinator'
 
 describe 'TEST_SOURCE_FILE() checks (integration)' do
   include ConfiguratorIntegrationHelpers
-
-  # Runs each test of a batch in turn, in place of the thread pool
-  class TestSourceFileChecksBatchinator
-    def exec(things:, **_options)
-      things.each { |key, value| yield key, value }
-    end
-  end
 
   def test_file(entries)
     lines = entries.map { |entry| "TEST_SOURCE_FILE(\"#{entry}\")\n" }.join
@@ -73,9 +66,9 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
 
     layout          = TestBuildLayout.new( configurator: configurator, file_wrapper: file_wrapper )
     file_path_utils = FilePathUtils.new( configurator: configurator, file_wrapper: file_wrapper, test_build_layout: layout )
-    file_finder     = FileFinder.new(
-      configurator: configurator, file_finder_helper: FileFinderHelper.new( loginator: loginator ),
-      file_path_utils: file_path_utils, file_wrapper: file_wrapper, yaml_wrapper: graph[:yaml_wrapper], test_build_layout: layout
+    file_finder     = FileFinderFactory.build(
+      configurator: configurator, loginator: loginator, file_wrapper: file_wrapper, file_path_utils: file_path_utils,
+      test_build_layout: layout, yaml_wrapper: graph[:yaml_wrapper]
     )
     extractor = TestContextExtractor.new(
       configurator: configurator, parsing_parcels: ParsingParcels.new, include_factory: IncludeFactory.new( configurator: configurator, test_build_layout: layout ),
@@ -150,7 +143,7 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
     in_temp_project( project_files.merge( 'test/unit/test_m3.c' => test_file( ['nowhere.c'] ) ) ) do
       o = objects
       setup = TestBuildSetup.new( TestBuildSetup.constructor_keys.to_h { |key| [key, double( key.to_s ).as_null_object] }.merge(
-        configurator: o[:configurator], batchinator: TestSourceFileChecksBatchinator.new, test_context_extractor: o[:extractor],
+        configurator: o[:configurator], batchinator: SequentialBatchinator.new, test_context_extractor: o[:extractor],
         file_path_utils: o[:file_path_utils], file_finder: o[:file_finder], test_source_file_directive_resolver: o[:resolver],
         file_wrapper: FileWrapper.new( loginator: double( 'loginator', log: nil ), verbosinator: double( 'verbosinator', should_output?: false ) ),
         dependinator: double( 'dependinator', register: nil, stale?: true, mark_fresh: nil ),
