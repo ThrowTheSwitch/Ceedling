@@ -21,13 +21,14 @@ module Migration
                         keyword_init: true ) do
 
     # From the command's Thor options, with symbol or string keys
-    def self.build(options, filepath)
+    # `file_wrapper` checks that the input exists
+    def self.build(options, filepath, file_wrapper)
       get = ->(key) { options[key] || options[key.to_s] }
       report = get.call( :report )
       built = new( input: filepath, output: get.call( :output ), report: report == true ? '' : report, verbosity: get.call( :verbosity ),
                    from: Options.era( get.call( :from ) ),
                    **%i[in_place force dry_run follow yes].to_h { |flag| [flag, get.call( flag ) == true] } )
-      return built.validate!
+      return built.validate!( file_wrapper )
     end
 
     # The era --from names, or nil when it was not given
@@ -40,9 +41,9 @@ module Migration
       raise UsageError.new( "--from #{from} is not a version this command migrates from (#{Registry::ERAS.join( ', ' )})" )
     end
 
-    def validate!
+    def validate!(file_wrapper)
       raise UsageError.new( '--output and --in-place cannot be used together' ) if in_place && !output.nil?
-      raise UsageError.new( "#{input} was not found" ) unless File.file?( input )
+      raise UsageError.new( "#{input} was not found" ) unless file_wrapper.exist?( input ) && !file_wrapper.directory?( input )
 
       return self
     end

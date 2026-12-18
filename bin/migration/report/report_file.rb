@@ -20,8 +20,8 @@ module Migration
       return "#{lines.join( "\n" ).rstrip}\n"
     end
 
-    def self.write(path, text)
-      TextWriter.write( path, text.encode( Encoding::UTF_8 ).b )
+    def self.write(path, text, file_wrapper)
+      TextWriter.write( path, text.encode( Encoding::UTF_8 ).b, file_wrapper )
     end
 
     def self.interview(transcript)

@@ -598,6 +598,19 @@ describe FileWrapper do
     end
   end
 
+  # #mv would move a file into a destination directory; #rename must not
+  describe '#rename' do
+    it 'renames with File.rename, not FileUtils.mv' do
+      allow(File).to receive(:rename)
+      allow(FileUtils).to receive(:mv)
+
+      @file_wrapper.rename('/a.tmp', '/a.yml')
+
+      expect(File).to have_received(:rename).with('/a.tmp', '/a.yml')
+      expect(FileUtils).not_to have_received(:mv)
+    end
+  end
+
   describe '#exist_with_retry?' do
     before(:each) do
       allow(@file_wrapper).to receive(:sleep)

@@ -14,7 +14,7 @@ require 'migration/report/summary'
 require 'migration/report/report_file'
 require 'migration/verify/config_checker'
 require 'migration/version_detector'
-require 'tmpdir'
+require 'in_memory_file_wrapper'
 
 describe Migration::Summary do
   include MigrationHelper
@@ -119,11 +119,9 @@ describe Migration::ReportFile do
   end
 
   it 'writes UTF-8 with LF endings' do
-    Dir.mktmpdir do |dir|
-      path = File.join( dir, 'r.log' )
-      described_class.write( path, "a ↳ b\n" )
-      expect( File.binread( path ) ).to eq( "a ↳ b\n".b )
-    end
+    files = InMemoryFileWrapper.new( directories: ['/w'] )
+    described_class.write( '/w/r.log', "a ↳ b\n".encode( Encoding::UTF_16LE ), files )
+    expect( files['/w/r.log'] ).to eq( "a ↳ b\n".b )
   end
 end
 

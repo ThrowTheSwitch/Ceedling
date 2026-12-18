@@ -32,28 +32,29 @@ module Migration
     # Write to a temporary file beside the destination, flush it to disk, then rename it
     # over the destination. A rename within one directory is atomic on every platform
     # Ceedling supports. Windows refuses to rename over a file another process holds open,
-    # so there the destination is removed first and the rename retried once.
-    def self.write(filepath, bytes)
+    # so there the destination is removed first and the rename retried once. Every file
+    # operation goes through `file_wrapper`.
+    def self.write(filepath, bytes, file_wrapper)
       temp = temp_path( filepath )
-      File.open( temp, 'wb' ) do |file|
+      file_wrapper.open( temp, 'wb' ) do |file|
         file.write( bytes )
         file.flush
         file.fsync
       end
-      replace( temp, filepath )
+      replace( temp, filepath, file_wrapper )
     ensure
-      File.delete( temp ) if temp && File.exist?( temp )
+      file_wrapper.rm_f( temp ) if temp
     end
 
     def self.temp_path(filepath)
       return File.join( File.dirname( filepath ), ".#{File.basename( filepath )}.#{Process.pid}.#{rand( 1_000_000 )}.tmp" )
     end
 
-    def self.replace(temp, filepath)
-      File.rename( temp, filepath )
+    def self.replace(temp, filepath, file_wrapper)
+      file_wrapper.rename( temp, filepath )
     rescue SystemCallError
-      File.delete( filepath ) if File.exist?( filepath )
-      File.rename( temp, filepath )
+      file_wrapper.rm_f( filepath )
+      file_wrapper.rename( temp, filepath )
     end
 
     private_class_method :encode, :temp_path, :replace

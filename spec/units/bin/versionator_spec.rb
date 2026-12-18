@@ -118,6 +118,7 @@ describe Versionator do
       expect(versionator.product_name).to eq( 'Ceedling' )
       expect(versionator.ceedling_version).to eq( '2.0.0' )
       expect(versionator.build_info_problem).to be_nil
+      expect(versionator.build_record?).to be( false )
     end
 
     it 'comes from the build record, installed product first' do
@@ -129,6 +130,7 @@ describe Versionator do
       expect(versionator.licenses).to eq( [['Outer', 'Commercial license'], ['Ceedling', 'MIT License']] )
       expect(versionator.product_name).to eq( 'Outer' )
       expect(versionator.ceedling_build).to eq( '2.0.0-abc1234' )
+      expect(versionator.build_record?).to be( true )
     end
 
     # A product that packages Ceedling stamps its own version into lib/version.rb
@@ -161,6 +163,7 @@ describe Versionator do
       expect(versionator.licenses).to be_empty
       expect(versionator.ceedling_version).to eq( '2.0.0' )
       expect(versionator.build_info_problem).to include( File.join( @root, BuildInfo::FILENAME ), "revision '2'" )
+      expect(versionator.build_record?).to be( false )
     end
   end
 

@@ -85,7 +85,7 @@ module Migration
     def self.referenced(report)
       return report.references.map { |text, fate| "#{text} #{fate}" }.join( ' · ' ) if report.followed
 
-      count = report.migrated.nil? ? 0 : FileGraph.references( report.migrated.data, '.' ).length
+      count = report.migrated.nil? ? 0 : FileGraph.enabled( report.migrated.data ).length
       return nil if count.zero?
 
       return "#{count} mixin file#{count == 1 ? '' : 's'} not migrated (use --follow)"

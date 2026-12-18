@@ -21,7 +21,6 @@ $: << File.join(here, '../../../lib')
 # order only ever bites a spec harness requiring cli_handler.rb directly.
 require 'ceedling/constants'
 require 'version' # The launcher's own version, which #version reports for this repository
-require 'tmpdir'
 require 'cli_handler'
 require 'app_cfg'
 require 'path_validator'
@@ -529,16 +528,10 @@ end
   end
 
   describe '#migrate' do
-    let( :versionator ) { double( 'versionator', ceedling_tag: '1.2.3-beta', ceedling_version: '1.2.3', build_info_problem: nil ) }
-
-    around( :each ) do |example|
-      Dir.mktmpdir do |root|
-        @root = root
-        example.run
-      end
-    end
+    let( :versionator ) { double( 'versionator', ceedling_tag: '1.2.3-beta', ceedling_version: '1.2.3', build_record?: false ) }
 
     before( :each ) do
+      @root = '/ceedling'
       allow( Versionator ).to receive( :new ).with( @root ).and_return( versionator )
     end
 
@@ -556,7 +549,7 @@ end
     end
 
     it 'names the release version when a build record is present and sound' do
-      File.write( File.join( @root, BuildInfo::FILENAME ), '' )
+      allow( versionator ).to receive( :build_record? ).and_return( true )
       migrate( 0 )
       expect( @migrator ).to have_received( :migrate ).with( anything, 'project.yml', hash_including( release_version: '1.2.3' ) )
     end
