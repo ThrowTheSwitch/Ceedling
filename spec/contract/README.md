@@ -105,19 +105,21 @@ The oracle answers one question per directive: given this includer, this spellin
 
 - It writes the row's files into a scratch workspace, away from the build.
 - For each directive it writes a one-line probe file holding that `#include` into the includer's directory. It runs `gcc -E -H` on it with `-I` from the `:test`, `:support`, `:include` and `:libraries` paths, in that order, with globs expanded as Ceedling documents them. A glob that starts outside the build root leaves out the directories inside it, as Ceedling does. It is the only build-root rule the oracle models. Ceedling also never collects its reserved build directories from a glob inside the build root. The oracle leaves that rule out, since user paths inside the build root are unsupported.
+- A test file's `TEST_INCLUDE_PATH()` directories come ahead of the configured paths, for the directives the test file itself holds only. A real build searches them for the includes in the headers the test reaches too, so a row whose header includes through such a directory is not modelled.
+- The compiler never sees a `TEST_INCLUDE_PATH()` directive, so the oracle reads its argument by Ceedling's own spelling rule. C escapes are undone, a `\` reads as `/`, and a trailing `/` drops.
 - The first depth-1 `-H` entry is the answer. A missing file is `missing`. The quote rule and the angle-bracket skip come from the compiler unaided. GCC prints an include that climbs with `..` as it joined the path, and MinGW prints it collapsed, so a `..` after a named directory collapses in the answer.
 - A Partials directive names a module, not a file. The compiler expands the macro with Ceedling's own `ceedling.h` and the row's test defines, and the answer is what the expanded `<dir>/<module>.h` resolves to from the includer's directory.
 - Unity, CMock, CException and `ceedling.h` includes are left out, since every build supplies them.
 
 The oracle checks its own answers. An angle include answered from its includer's directory, which no search path names, raises an error, as does a probe with neither an entry nor a missing-file error.
 
-The oracle builds its `-I` list from the project file, apart from Ceedling's configurator, so every variant also checks that the two agree. Each build compares the oracle's order with each test's search paths at stage 5. Both keep only the directories with a header at or below them, since no other directory can answer an include. `.` counts for `"src/drivers/bar.h"` though it holds no header itself. Both sides leave out Ceedling's own paths: those under `build/`, those in this checkout (`%{ceedling}`) and `<system>`. Ceedling's side also leaves out its derived paths. A difference fails the row and names both orders, and so do two empty lists, which would prove nothing. A test whose build stopped before stage 5 has no search paths, so it is skipped.
+The oracle builds its `-I` list from the project file, apart from Ceedling's configurator, so every variant also checks that the two agree. Each build compares the oracle's order, with the test's own `TEST_INCLUDE_PATH()` directories first, with each test's search paths at stage 5. Both keep only the directories with a header at or below them, since no other directory can answer an include. `.` counts for `"src/drivers/bar.h"` though it holds no header itself. Both sides leave out Ceedling's own paths: those under `build/`, those in this checkout (`%{ceedling}`) and `<system>`. Ceedling's side also leaves out its derived paths. A difference fails the row and names both orders, and so do two empty lists, which would prove nothing. A test whose build stopped before stage 5 has no search paths, so it is skipped.
 
 `CONTRACT_CC` picks the compiler. The default is `gcc`, which is Apple Clang on macOS and MinGW GCC on Windows. A leg's `cc` overrides it for that leg.
 
 ### The directive scanner
 
-The oracle and the report find a row's directives by reading its files as the preprocessor reads directives. Comments become a space, including one that spans lines, and the lines of an `#if 0` block are skipped up to its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches, since which branch a build takes is not known from the text.
+The oracle and the report find a row's directives by reading its files as the preprocessor reads directives. The oracle reads a test file's `TEST_INCLUDE_PATH()` directives the same way. Comments become a space, including one that spans lines, and the lines of an `#if 0` block are skipped up to its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches, since which branch a build takes is not known from the text.
 
 ## The three columns
 

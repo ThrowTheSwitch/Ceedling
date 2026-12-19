@@ -65,11 +65,14 @@ module Contract
     INCLUDE_PATH = /\bTEST_INCLUDE_PATH\s*\(\s*"((?:[^"\\]|\\.)*)"\s*\)/.freeze
 
     # The directories each test file names with TEST_INCLUDE_PATH(), as a Hash of path to
-    # directories in the order the file writes them. A backslash separates as a slash does,
-    # and a trailing slash drops, as a project file's paths do.
+    # directories in the order the file writes them. Only live code counts, as for an
+    # `#include`. A backslash separates as a slash does, and a trailing slash drops, as a
+    # project file's paths do.
     def self.include_paths(tree)
       found = tree.select { |path, _| C_FILE.match?( path ) }.transform_values do |text|
-        text.scan( INCLUDE_PATH ).map { |(literal)| Normalizer.unescape_c( literal ).tr( '\\', '/' ).chomp( '/' ) }
+        live_lines( text ).join( "\n" ).scan( INCLUDE_PATH ).map do |(literal)|
+          Normalizer.unescape_c( literal ).tr( '\\', '/' ).chomp( '/' )
+        end
       end
       return found.reject { |_, dirs| dirs.empty? }
     end
