@@ -1,0 +1,1466 @@
+---
+id: RES-025
+compiler:
+- test/test_guards.c "a.h": src/a.h
+  test/test_guards.c "not_a.h": src/not_a.h
+  test/test_guards.c "b.h": src/b.h
+current:
+  linux:
+    all/defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_guards.c for include path build directive macros...
+          - Parsing test_guards.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_guards.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_guards.c...
+          - Parsing test_guards.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_guards.c...
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h": src/a.h
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h": src/b.h
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/raw/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/full_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/test/test_guards.c
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_guards:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+        mocks_read: {}
+    all/fallback_defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_guards.c for include path build directive macros...
+          - Parsing test_guards.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_guards.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_guards.c...
+          - Parsing test_guards.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_guards.c...
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h": src/a.h
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h": src/b.h
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_guards/_t_/fallback_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/full_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/test/test_guards.c
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    all/undefined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_guards.c for include path build directive macros...
+          - Parsing test_guards.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_guards.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_guards.c...
+          - Parsing test_guards.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_guards.c...
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h": src/not_a.h
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/raw/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/full_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/test/test_guards.c
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_guards:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+        mocks_read: {}
+    mocks/defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes...'
+          - Parsing test_guards.c for build directive macros...
+          - Parsing test_guards.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed: []
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback_defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes...'
+          - Parsing test_guards.c for build directive macros...
+          - Parsing test_guards.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed: []
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/undefined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes...'
+          - Parsing test_guards.c for build directive macros...
+          - Parsing test_guards.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed: []
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes...'
+          - Parsing test_guards.c for build directive macros...
+          - Parsing test_guards.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed: []
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback_defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes...'
+          - Parsing test_guards.c for build directive macros...
+          - Parsing test_guards.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed: []
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/undefined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes...'
+          - Parsing test_guards.c for build directive macros...
+          - Parsing test_guards.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed: []
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_guards.c for include path build directive macros...
+          - Parsing test_guards.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_guards.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_guards.c...
+          - Parsing test_guards.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_guards.c...
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h": src/a.h
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h": src/b.h
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/raw/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/full_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/test/test_guards.c
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_guards:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+        mocks_read: {}
+    tests/fallback_defined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_guards.c for include path build directive macros...
+          - Parsing test_guards.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_guards.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_guards.c...
+          - Parsing test_guards.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_guards.c...
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h": src/a.h
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h": src/b.h
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_guards/_t_/fallback_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/full_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/test/test_guards.c
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/a.h
+            path: src/a.h
+          - raw: src/b.h
+            path: src/b.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/undefined:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guards.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_guards.c for include path build directive macros...
+          - Parsing test_guards.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guards.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_guards.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_guards.c...
+          - Parsing test_guards.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_guards.c...
+          Test Runners:
+          - Generating runner for test_guards.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_guards.c...
+          - Compiling test/test_guards::test_guards_runner.c...
+          - Compiling test/test_guards::unity.c...
+          Building Test Executables:
+          - Linking test_guards.out...
+          Executing:
+          - Running test_guards.out...
+      resolved:
+        test/test_guards.c "a.h" source: []
+        test/test_guards.c "b.h" source: []
+        test/test_guards.c "not_a.h": src/not_a.h
+        test/test_guards.c "not_a.h" source: []
+      search_paths:
+        tests:
+          test/test_guards:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guards/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_guards test/test_guards.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - build/test/mocks/test/test_guards/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_guards build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_guards/_t_/test_guards.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_guards_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/raw/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/directives_only/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/full_expansion/test/test_guards.c
+        - build/test/preprocess/files/test/test_guards/_t_/test/test_guards.c
+        objects:
+          test/test_guards build/test/runners/test/test_guards_runner.c: build/test/out/test/test_guards/_t_/test_guards_runner.o
+          test/test_guards build/vendor/unity/src/unity.c: build/test/out/test/test_guards/_t_/unity.o
+          test/test_guards test/test_guards.c: build/test/out/test/test_guards/_t_/test/test_guards.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_guards_runner.c
+      link_set:
+        build/test/out/test/test_guards/_t_/test_guards.out:
+        - test/test_guards.c
+        - build/test/runners/test/test_guards_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_guards test/test_guards.c:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          test/test_guards build/test/runners/test/test_guards_runner.c:
+          - raw: build/test/runners/test/test_guards_runner.c
+            path: build/test/runners/test/test_guards_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+          test/test_guards build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_guards:
+          - raw: test/test_guards.c
+            path: test/test_guards.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/not_a.h
+            path: src/not_a.h
+        mocks_read: {}

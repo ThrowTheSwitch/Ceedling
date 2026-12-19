@@ -1,0 +1,579 @@
+---
+id: RES-016
+compiler:
+- src/value.c "value.h": src/value.h
+  src/value.c "shared.h": "../shared/shared.h"
+  test/test_value.c "value.h": src/value.h
+  test/test_value.c "shared.h": "../shared/shared.h"
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_value.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_value.c for include path build directive macros...
+          - Parsing test_value.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_value.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_value.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_value.c...
+          - Parsing test_value.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_value.c...
+          Test Runners:
+          - Generating runner for test_value.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_value.c...
+          - Compiling test/test_value::value.c...
+          - Compiling test/test_value::test_value_runner.c...
+          - Compiling test/test_value::unity.c...
+          Building Test Executables:
+          - Linking test_value.out...
+          Executing:
+          - Running test_value.out...
+      resolved:
+        test/test_value.c "shared.h" source: []
+        test/test_value.c "value.h": src/value.h
+        test/test_value.c "value.h" source:
+        - src/value.c
+      search_paths:
+        tests:
+          test/test_value:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_value/_t_
+            - src
+            - "../shared"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_value test/test_value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value src/value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_value/_t_/test_value.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_value_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_value/_t_/directives_only/raw/test/test_value.c
+        - build/test/preprocess/files/test/test_value/_t_/directives_only/test/test_value.c
+        - build/test/preprocess/files/test/test_value/_t_/full_expansion/test/test_value.c
+        - build/test/preprocess/files/test/test_value/_t_/test/test_value.c
+        objects:
+          test/test_value build/test/runners/test/test_value_runner.c: build/test/out/test/test_value/_t_/test_value_runner.o
+          test/test_value build/vendor/unity/src/unity.c: build/test/out/test/test_value/_t_/unity.o
+          test/test_value src/value.c: build/test/out/test/test_value/_t_/src/value.o
+          test/test_value test/test_value.c: build/test/out/test/test_value/_t_/test/test_value.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_value_runner.c
+      link_set:
+        build/test/out/test/test_value/_t_/test_value.out:
+        - test/test_value.c
+        - src/value.c
+        - build/test/runners/test/test_value_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_value test/test_value.c:
+          - raw: test/test_value.c
+            path: test/test_value.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value src/value.c:
+          - raw: src/value.c
+            path: src/value.c
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - raw: build/test/runners/test/test_value_runner.c
+            path: build/test/runners/test/test_value_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_value:
+          - raw: test/test_value.c
+            path: test/test_value.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+        mocks_read: {}
+    mocks:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_value.c for user & system #includes...'
+          - Parsing test_value.c for build directive macros...
+          - Parsing test_value.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_value.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_value.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_value.c...
+          - Compiling test/test_value::value.c...
+          - Compiling test/test_value::test_value_runner.c...
+          - Compiling test/test_value::unity.c...
+          Building Test Executables:
+          - Linking test_value.out...
+          Executing:
+          - Running test_value.out...
+      resolved:
+        test/test_value.c "shared.h" source: []
+        test/test_value.c "value.h" source:
+        - src/value.c
+      search_paths:
+        tests:
+          test/test_value:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_value/_t_
+            - src
+            - "../shared"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_value test/test_value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value src/value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_value/_t_/test_value.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_value_runner.c
+        preprocessed: []
+        objects:
+          test/test_value build/test/runners/test/test_value_runner.c: build/test/out/test/test_value/_t_/test_value_runner.o
+          test/test_value build/vendor/unity/src/unity.c: build/test/out/test/test_value/_t_/unity.o
+          test/test_value src/value.c: build/test/out/test/test_value/_t_/src/value.o
+          test/test_value test/test_value.c: build/test/out/test/test_value/_t_/test/test_value.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_value_runner.c
+      link_set:
+        build/test/out/test/test_value/_t_/test_value.out:
+        - test/test_value.c
+        - src/value.c
+        - build/test/runners/test/test_value_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_value test/test_value.c:
+          - raw: test/test_value.c
+            path: test/test_value.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value src/value.c:
+          - raw: src/value.c
+            path: src/value.c
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - raw: build/test/runners/test/test_value_runner.c
+            path: build/test/runners/test/test_value_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_value.c for user & system #includes...'
+          - Parsing test_value.c for build directive macros...
+          - Parsing test_value.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_value.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_value.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_value.c...
+          - Compiling test/test_value::value.c...
+          - Compiling test/test_value::test_value_runner.c...
+          - Compiling test/test_value::unity.c...
+          Building Test Executables:
+          - Linking test_value.out...
+          Executing:
+          - Running test_value.out...
+      resolved:
+        test/test_value.c "shared.h" source: []
+        test/test_value.c "value.h" source:
+        - src/value.c
+      search_paths:
+        tests:
+          test/test_value:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_value/_t_
+            - src
+            - "../shared"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_value test/test_value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value src/value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_value/_t_/test_value.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_value_runner.c
+        preprocessed: []
+        objects:
+          test/test_value build/test/runners/test/test_value_runner.c: build/test/out/test/test_value/_t_/test_value_runner.o
+          test/test_value build/vendor/unity/src/unity.c: build/test/out/test/test_value/_t_/unity.o
+          test/test_value src/value.c: build/test/out/test/test_value/_t_/src/value.o
+          test/test_value test/test_value.c: build/test/out/test/test_value/_t_/test/test_value.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_value_runner.c
+      link_set:
+        build/test/out/test/test_value/_t_/test_value.out:
+        - test/test_value.c
+        - src/value.c
+        - build/test/runners/test/test_value_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_value test/test_value.c:
+          - raw: test/test_value.c
+            path: test/test_value.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value src/value.c:
+          - raw: src/value.c
+            path: src/value.c
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - raw: build/test/runners/test/test_value_runner.c
+            path: build/test/runners/test/test_value_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_value.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_value.c for include path build directive macros...
+          - Parsing test_value.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_value.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_value.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_value.c...
+          - Parsing test_value.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_value.c...
+          Test Runners:
+          - Generating runner for test_value.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_value.c...
+          - Compiling test/test_value::value.c...
+          - Compiling test/test_value::test_value_runner.c...
+          - Compiling test/test_value::unity.c...
+          Building Test Executables:
+          - Linking test_value.out...
+          Executing:
+          - Running test_value.out...
+      resolved:
+        test/test_value.c "shared.h" source: []
+        test/test_value.c "value.h": src/value.h
+        test/test_value.c "value.h" source:
+        - src/value.c
+      search_paths:
+        tests:
+          test/test_value:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_value/_t_
+            - src
+            - "../shared"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_value test/test_value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value src/value.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - build/test/mocks/test/test_value/_t_
+          - src
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_value build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_value/_t_/test_value.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_value_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_value/_t_/directives_only/raw/test/test_value.c
+        - build/test/preprocess/files/test/test_value/_t_/directives_only/test/test_value.c
+        - build/test/preprocess/files/test/test_value/_t_/full_expansion/test/test_value.c
+        - build/test/preprocess/files/test/test_value/_t_/test/test_value.c
+        objects:
+          test/test_value build/test/runners/test/test_value_runner.c: build/test/out/test/test_value/_t_/test_value_runner.o
+          test/test_value build/vendor/unity/src/unity.c: build/test/out/test/test_value/_t_/unity.o
+          test/test_value src/value.c: build/test/out/test/test_value/_t_/src/value.o
+          test/test_value test/test_value.c: build/test/out/test/test_value/_t_/test/test_value.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_value_runner.c
+      link_set:
+        build/test/out/test/test_value/_t_/test_value.out:
+        - test/test_value.c
+        - src/value.c
+        - build/test/runners/test/test_value_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_value test/test_value.c:
+          - raw: test/test_value.c
+            path: test/test_value.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value src/value.c:
+          - raw: src/value.c
+            path: src/value.c
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/test/runners/test/test_value_runner.c:
+          - raw: build/test/runners/test/test_value_runner.c
+            path: build/test/runners/test/test_value_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+          test/test_value build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_value:
+          - raw: test/test_value.c
+            path: test/test_value.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/value.h
+            path: src/value.h
+          - raw: "../shared/shared.h"
+            path: "../shared/shared.h"
+        mocks_read: {}

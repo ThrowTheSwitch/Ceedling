@@ -1,0 +1,1444 @@
+---
+id: RES-013
+compiler:
+- src/drivers/foo.c "foo.h": src/drivers/foo.h
+  test/test_drivers.c "drivers/foo.h": src/drivers/foo.h
+  test/test_drivers.c "drivers/mock_foo.h": missing
+current:
+  linux:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_drivers.c for include path build directive macros...
+          - Parsing test_drivers.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_drivers.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_drivers::foo.h...
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_drivers.c...
+          - Parsing test_drivers.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_drivers.c...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h": src/drivers/foo.h
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/raw/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/raw/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/test/test_drivers.c
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_drivers:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        mocks_read:
+          test/test_drivers:
+            build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h: stand-in
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_drivers.c for include path build directive macros...
+          - Parsing test_drivers.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_drivers.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_drivers::foo.h...
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_drivers.c...
+          - Parsing test_drivers.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_drivers.c...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h": src/drivers/foo.h
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_drivers/_t_/fallback_expansion/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/test/test_drivers.c
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes...'
+          - Parsing test_drivers.c for build directive macros...
+          - Parsing test_drivers.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_drivers::foo.h...
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/raw/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes...'
+          - Parsing test_drivers.c for build directive macros...
+          - Parsing test_drivers.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_drivers::foo.h...
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_drivers/_t_/src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes...'
+          - Parsing test_drivers.c for build directive macros...
+          - Parsing test_drivers.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed: []
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes...'
+          - Parsing test_drivers.c for build directive macros...
+          - Parsing test_drivers.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed: []
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_drivers.c for include path build directive macros...
+          - Parsing test_drivers.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_drivers.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_drivers.c...
+          - Parsing test_drivers.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_drivers.c...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h": src/drivers/foo.h
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/raw/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/directives_only/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/test/test_drivers.c
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_drivers:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        mocks_read:
+          test/test_drivers:
+            build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h: stand-in
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drivers.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_drivers.c for include path build directive macros...
+          - Parsing test_drivers.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drivers.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_drivers.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_drivers::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_drivers.c...
+          - Parsing test_drivers.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_drivers.c...
+          Test Runners:
+          - Generating runner for test_drivers.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drivers.c...
+          - Compiling test/test_drivers::mock_foo.c...
+          - Compiling test/test_drivers::test_drivers_runner.c...
+          - Compiling test/test_drivers::unity.c...
+          - Compiling test/test_drivers::cmock.c...
+          Building Test Executables:
+          - Linking test_drivers.out...
+          Executing:
+          - Running test_drivers.out...
+      resolved:
+        test/test_drivers.c "drivers/foo.h": src/drivers/foo.h
+        test/test_drivers.c "drivers/foo.h" source:
+        - src/drivers/foo.c
+        test/test_drivers.c "drivers/mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_drivers:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drivers/_t_
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_drivers/_t_/drivers
+            - build/test/mocks/test/test_drivers/_t_
+        compile:
+          test/test_drivers test/test_drivers.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - build/test/mocks/test/test_drivers/_t_
+          - build/test/mocks/test/test_drivers/_t_/drivers
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_drivers/_t_/test_drivers.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drivers_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_drivers/_t_/fallback_expansion/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/full_expansion/test/test_drivers.c
+        - build/test/preprocess/files/test/test_drivers/_t_/test/test_drivers.c
+        objects:
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c: build/test/out/test/test_drivers/_t_/drivers/mock_foo.o
+          test/test_drivers build/test/runners/test/test_drivers_runner.c: build/test/out/test/test_drivers/_t_/test_drivers_runner.o
+          test/test_drivers build/vendor/cmock/src/cmock.c: build/test/out/test/test_drivers/_t_/cmock.o
+          test/test_drivers build/vendor/unity/src/unity.c: build/test/out/test/test_drivers/_t_/unity.o
+          test/test_drivers test/test_drivers.c: build/test/out/test/test_drivers/_t_/test/test_drivers.o
+        mock_headers:
+          drivers/mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_drivers_runner.c
+      link_set:
+        build/test/out/test/test_drivers/_t_/test_drivers.out:
+        - test/test_drivers.c
+        - build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+        - build/test/runners/test/test_drivers_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_drivers test/test_drivers.c:
+          - raw: test/test_drivers.c
+            path: test/test_drivers.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_drivers build/test/runners/test/test_drivers_runner.c:
+          - raw: build/test/runners/test/test_drivers_runner.c
+            path: build/test/runners/test/test_drivers_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_drivers/_t_/drivers/mock_foo.h
+          test/test_drivers build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_drivers build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
