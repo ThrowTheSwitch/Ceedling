@@ -8,6 +8,7 @@
 require 'spec_helper'
 require 'ceedling/batchinator'
 require 'ceedling/constants'
+require 'fuzz'
 require 'sequential_batchinator'
 
 # The serial stand-in for Batchinator that specs hand to the objects under test. It must
@@ -16,7 +17,7 @@ require 'sequential_batchinator'
 #
 # The fuzz group's inputs are random but repeatable. Set SEQUENTIAL_BATCHINATOR_FUZZ_SEED
 # to try others, and SEQUENTIAL_BATCHINATOR_FUZZ_RUNS for more of them. A failure names
-# the seed that found it.
+# the seed and run that found it.
 describe SequentialBatchinator do
   let(:serial) { SequentialBatchinator.new }
 
@@ -122,15 +123,8 @@ describe SequentialBatchinator do
   end
 
   describe 'fuzzed batches' do
-    def seed
-      return Integer( ENV.fetch( 'SEQUENTIAL_BATCHINATOR_FUZZ_SEED', '1481' ) )
-    end
-
-    def runs
-      return Integer( ENV.fetch( 'SEQUENTIAL_BATCHINATOR_FUZZ_RUNS', '200' ) )
-    end
-
-    let(:random) { Random.new( seed ) }
+    let(:fuzz) { Fuzz.new( seed_var: 'SEQUENTIAL_BATCHINATOR_FUZZ_SEED', seed: 1481, runs_var: 'SEQUENTIAL_BATCHINATOR_FUZZ_RUNS', runs: 200 ) }
+    let(:random) { fuzz.random }
 
     # Items a build hands over, as paths, names, pairs, and keyed Hashes
     def item
@@ -173,11 +167,11 @@ describe SequentialBatchinator do
     end
 
     it 'runs, returns and stops as Batchinator does' do
-      runs.times do |run|
+      fuzz.each_run do
         batch = things
         work  = script( batch.size )
 
-        expect( outcome( serial, batch, work ) ).to eq( outcome( real, batch, work ) ), "run #{run} of seed #{seed}"
+        expect( outcome( serial, batch, work ) ).to eq( outcome( real, batch, work ) ), "for the batch #{batch.inspect}"
       end
     end
   end
