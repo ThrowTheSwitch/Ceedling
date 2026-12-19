@@ -1,0 +1,1249 @@
+---
+id: LINK-002
+compiler:
+- src/drv/x.c "x.h": include/drv/x.h
+  test/test_x.c "x.h": include/drv/x.h
+current:
+  linux:
+    all/absolute:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h": include/drv/x.h
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/raw/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/full_expansion/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/test/test_x.c
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_x:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+        mocks_read: {}
+    all/dot:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h": include/drv/x.h
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/raw/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/full_expansion/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/test/test_x.c
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_x:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+        mocks_read: {}
+    all/plain:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h": include/drv/x.h
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/raw/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/full_expansion/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/test/test_x.c
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_x:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+        mocks_read: {}
+    none/absolute:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes...'
+          - Parsing test_x.c for build directive macros...
+          - Parsing test_x.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed: []
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/dot:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes...'
+          - Parsing test_x.c for build directive macros...
+          - Parsing test_x.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed: []
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/plain:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes...'
+          - Parsing test_x.c for build directive macros...
+          - Parsing test_x.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed: []
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/absolute:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h": include/drv/x.h
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/raw/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/full_expansion/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/test/test_x.c
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_x:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+        mocks_read: {}
+    tests/dot:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h": include/drv/x.h
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/raw/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/full_expansion/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/test/test_x.c
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_x:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+        mocks_read: {}
+    tests/plain:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          Test Runners:
+          - Generating runner for test_x.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          Executing:
+          - Running test_x.out...
+      resolved:
+        test/test_x.c "x.h": include/drv/x.h
+        test/test_x.c "x.h" source:
+        - src/drv/x.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - include
+            - include/drv
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/drv/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - include
+          - include/drv
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/raw/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/directives_only/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/full_expansion/test/test_x.c
+        - build/test/preprocess/files/test/test_x/_t_/test/test_x.c
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/drv/x.c: build/test/out/test/test_x/_t_/src/drv/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/drv/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x src/drv/x.c:
+          - raw: src/drv/x.c
+            path: src/drv/x.c
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_x:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drv/x.h
+            path: include/drv/x.h
+        mocks_read: {}
