@@ -722,36 +722,6 @@ ceedling_system_tests do
       end
     end
 
-    # A mock of foox.hpp stands in for that header only. The source of foox.h still links.
-    [:none, :tests].each do |preprocessor|
-      it "links the source of a header the test includes beside a mock of a header with another extension under :use_test_preprocessor #{preprocessor}" do
-        in_project do
-          write( 'src/drivers/foox.hpp', "#ifndef FOOX_H\n#define FOOX_H\n#define FOOX_K 1\nint foox_read(void);\n#endif\n" )
-          write( 'src/drivers/foox.h', "#ifndef FOOX_C_H\n#define FOOX_C_H\nint foox_c_api(void);\n#endif\n" )
-          write( 'src/drivers/foox.c', "#include \"foox.h\"\nint foox_c_api(void) { return 5; }\n" )
-          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/foox.h\"\n#include \"drivers/mock_foox.hpp\"\n" \
-                                  "void test_k(void) { TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(5, foox_c_api()); }\n" )
-          configure( ['src/**'], preprocessor, { :extension => { :header => ['.h', '.hpp'] } } )
-          build_passing
-        end
-      end
-    end
-
-    # A mock of foox.h stands in for the header foox.c implements, though the test includes foox.hpp
-    [:none, :tests].each do |preprocessor|
-      it "links no source for a mocked header beside a real header with another extension under :use_test_preprocessor #{preprocessor}" do
-        in_project do
-          write( 'src/drivers/foox.hpp', "#ifndef FOOX_HPP\n#define FOOX_HPP\n#define FOOX_K 1\n#endif\n" )
-          write( 'src/drivers/foox.h', "#ifndef FOOX_H\n#define FOOX_H\nint foox_c_api(void);\n#endif\n" )
-          write( 'src/drivers/foox.c', "#include \"foox.h\"\nint foox_c_api(void) { return 5; }\n" )
-          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/foox.hpp\"\n#include \"drivers/mock_foox.h\"\n" \
-                                  "void test_k(void) { foox_c_api_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(3, foox_c_api()); }\n" )
-          configure( ['src/**'], preprocessor, { :extension => { :header => ['.h', '.hpp'] } } )
-          build_passing
-        end
-      end
-    end
-
     # A mock of a header with another extension leaves the same-named source in place, however
     # the test reaches the .h header that source implements
     it "links a named source beside a mock of a header with another extension whose stem another header shares" do
@@ -764,18 +734,6 @@ ceedling_system_tests do
                                 "TEST_SOURCE_FILE(\"src/drivers/foox.c\")\n" \
                                 "void test_k(void) { TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(5, foox_c_api()); }\n" )
         configure( ['src/**'], :none, { :extension => { :header => ['.h', '.hpp'] } } )
-        build_passing
-      end
-    end
-
-    # The source of a header the test both includes and mocks stays out of the link
-    it "links no source for a header the test includes and mocks under :use_test_preprocessor none" do
-      in_project do
-        write( 'src/drivers/foo.h', "int foo_read(void);\n" )
-        write( 'src/drivers/foo.c', "#include \"foo.h\"\nint foo_read(void) { return 5; }\n" )
-        write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/foo.h\"\n#include \"drivers/mock_foo.h\"\n" \
-                                "void test_k(void) { foo_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, foo_read()); }\n" )
-        configure( ['src/**'], :none )
         build_passing
       end
     end

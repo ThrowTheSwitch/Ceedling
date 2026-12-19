@@ -53,9 +53,10 @@ module Contract
         TreeWriter.write( scratch, tree )
         normalizer = Normalizer.new( scratch )
         includes   = search_order( scratch )
+        ahead      = include_paths( scratch, tree )
 
         Directives.scan( tree ).each do |directive|
-          answers[directive.key] ||= answer( scratch, normalizer, includes, directive )
+          answers[directive.key] ||= answer( scratch, normalizer, ahead.fetch( directive.includer, [] ) + includes, directive )
         end
       end
       return answers
@@ -67,6 +68,16 @@ module Contract
         TreeWriter.write( scratch, tree )
         normalizer = Normalizer.new( scratch )
         return search_order( scratch ).map { |dir| normalizer.path( dir ) }.uniq
+      end
+    end
+
+    # The directories each test file's TEST_INCLUDE_PATH() directives name, normalized, by
+    # the test's path. The compiler searches them ahead of the configured paths.
+    def test_include_paths(tree)
+      Workspace.create do |scratch|
+        TreeWriter.write( scratch, tree )
+        normalizer = Normalizer.new( scratch )
+        return include_paths( scratch, tree ).transform_values { |dirs| dirs.map { |dir| normalizer.path( dir ) }.uniq }
       end
     end
 
@@ -93,6 +104,11 @@ module Contract
     end
 
     private
+
+    # Each test file's TEST_INCLUDE_PATH() directories, as the scratch workspace spells them
+    def include_paths(scratch, tree)
+      return Directives.include_paths( tree ).transform_values { |dirs| dirs.map { |dir| scratch.expand( dir ) } }
+    end
 
     def answer(scratch, normalizer, includes, directive)
       return partial_answer( scratch, normalizer, includes, directive ) if directive.partial?

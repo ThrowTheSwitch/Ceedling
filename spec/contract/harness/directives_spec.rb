@@ -92,6 +92,20 @@ describe Contract::Directives do
     expect( described_class.scan( tree ).map( &:key ) ).to eq( ['test/test_a.c "a.h"'] )
   end
 
+  it 'reads TEST_INCLUDE_PATH() only from live code, not from comments or an #if 0 block' do
+    text = <<~C
+      // TEST_INCLUDE_PATH("line")
+      /* TEST_INCLUDE_PATH("block") */
+      #if 0
+      TEST_INCLUDE_PATH("dead")
+      #endif
+      TEST_INCLUDE_PATH("live")
+    C
+    tree = { 'test/test_a.c' => text, 'test/test_b.c' => "// TEST_INCLUDE_PATH(\"x\")\n" }
+
+    expect( described_class.include_paths( tree ) ).to eq( 'test/test_a.c' => ['live'] )
+  end
+
   # Retained fuzz group: whatever comments and dead blocks surround them, the scanner
   # finds exactly the live #include lines, in order.
   describe 'under fuzzed layouts' do

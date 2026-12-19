@@ -27,6 +27,9 @@ divergences:
   - at: resolved test/test_foox.c "drivers/mock_foox.hpp"
     kind: convention
     note: A mock include names the mocked header, which the compiler never sees
+# This target predates LINK-008, which promises a stop for the same case: a mock removing
+# the source the test's own TEST_SOURCE_FILE() entry names. The change that makes that stop
+# rewrites this target to match.
 target:
   none:
     - outcome:

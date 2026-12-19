@@ -50,20 +50,6 @@ ceedling_system_tests do
     end
   end
 
-  it "G4: links the source beside a header below a `./` include root" do
-    in_app do
-      write( 'include/drv/x.h', "int x_value(void);\n" )
-      write( 'src/drv/x.c', "#include \"x.h\"\nint x_value(void) { return 7; }\n" )
-      write( 'test/test_x.c', UNITY_TEST_PREAMBLE + "#include \"x.h\"\nvoid test_value(void) { TEST_ASSERT_EQUAL_INT(7, x_value()); }\n" )
-      @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => :all }, :paths => { :include => ['./include/**'] } } )
-
-      output = @c.ceedling_build_exec( "test:all" )
-
-      expect(@c.last_exit_status).to eq(0), output
-      expect(output).to match(/PASSED:\s+1/)
-    end
-  end
-
   # The mock search path for the header's mirrored directory reaches the #include as written.
   # Test preprocessing finds and places the mock by the #include anchored to the test file's
   # directory, as the text scan does.

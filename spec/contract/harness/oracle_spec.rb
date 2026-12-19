@@ -51,6 +51,24 @@ describe Contract::Oracle do
     expect( answers ).to eq( 'test/test_a.c "nothing.h"' => 'missing', 'test/test_a.c <stddef.h>' => '<system>' )
   end
 
+  it "searches a test file's TEST_INCLUDE_PATH() directories ahead of the configured paths" do
+    tree = {
+      'other_inc/dup.h'  => "int a;\n",
+      'src/dup.h'        => "int b;\n",
+      'test/test_a.c'    => "TEST_INCLUDE_PATH( \"./other_inc/\" )\n#include \"dup.h\"\n",
+      'test/test_b.c'    => "#include \"dup.h\"\n"
+    }
+    answers = oracle.resolve( tree )
+    expect( answers['test/test_a.c "dup.h"'] ).to eq( 'other_inc/dup.h' )
+    expect( answers['test/test_b.c "dup.h"'] ).to eq( 'src/dup.h' )
+    expect( oracle.test_include_paths( tree ) ).to eq( 'test/test_a.c' => ['other_inc'] )
+  end
+
+  it 'reads a TEST_INCLUDE_PATH() directory written with backslashes and %{app}' do
+    tree = { 'test/test_a.c' => "TEST_INCLUDE_PATH(\"a\\\\b\")\nTEST_INCLUDE_PATH(\"%{app}/c\")\n" }
+    expect( oracle.test_include_paths( tree ) ).to eq( 'test/test_a.c' => ['a/b', 'c'] )
+  end
+
   it 'normalizes the ./ a -I . search adds' do
     tree = {
       'src/drivers/bar.h' => "#include \"foo.h\"\n",

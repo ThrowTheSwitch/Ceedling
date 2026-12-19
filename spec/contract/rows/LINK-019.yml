@@ -1,0 +1,24 @@
+id: LINK-019
+title: TEST_INCLUDE_PATH() directories written with ./, backslashes, a trailing slash and an absolute path
+modes: [none, tests, all]
+tree:
+  src/unused.c: |
+    int unused_value(void) { return 0; }
+  include/dir/a.h: |
+    #define A_VALUE 1
+  include/other/b.h: |
+    #define B_VALUE 2
+  inc/c.h: |
+    #define C_VALUE 3
+  test/test_spellings.c: |
+    #include "unity.h"
+    TEST_INCLUDE_PATH("./include/dir")
+    TEST_INCLUDE_PATH("include\\other/")
+    TEST_INCLUDE_PATH("%{app}/inc")
+    #include "a.h"
+    #include "b.h"
+    #include "c.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_values(void) { TEST_ASSERT_EQUAL_INT(6, A_VALUE + B_VALUE + C_VALUE); }
+target: ~

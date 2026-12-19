@@ -11,16 +11,13 @@ require 'spec_system_helper'
 ## Parent Directory (..) References
 ## =================================
 ##
-## TEST_SOURCE_FILE() resolves against a test file's own directory, as a compiler
-## resolves a quoted #include. A ".." in it reaches a sibling directory as a real
-## filesystem path does. A `ceedling test:` task name is relative to the working
-## directory instead, so a ".." in it names a place outside the project.
+## A `ceedling test:` task name is relative to the working directory, so a ".."
+## in it names a place outside the project. Contract rows cover a ".." in an
+## #include and in TEST_SOURCE_FILE().
 ##
 ## Test assets: assets/fixtures/parent_directory_references/
 ##   - common/helper.h, common/helper.c: declares/defines helper_value() returning 111
 ##   - unit/test_dotdot_include.c: #include "../common/helper.h", asserts 111
-##   - alpha/extra.c: extra_value() returning 222, no corresponding header
-##   - unit/test_dotdot_source.c: TEST_SOURCE_FILE("../alpha/extra.c"), asserts 222
 ##
 
 ceedling_system_tests do
@@ -33,30 +30,6 @@ ceedling_system_tests do
         copy_fixture("parent_directory_references/common/helper.c", 'test/common')
         copy_fixture("parent_directory_references/unit/test_dotdot_include.c", 'test/unit')
       end
-    end
-
-    def copy_dotdot_source_assets
-      in_project do
-        copy_fixture("parent_directory_references/alpha/extra.c", 'test/alpha')
-        copy_fixture("parent_directory_references/unit/test_dotdot_source.c", 'test/unit')
-      end
-    end
-
-    # =========================================================================
-    describe "A test file with a TEST_SOURCE_FILE() entry naming a sibling directory via .." do
-    # =========================================================================
-
-      before { copy_dotdot_source_assets }
-
-      it "compiles, links, and passes, resolving the directive against the test file's own directory" do
-        in_project do
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-        end
-      end
-
     end
 
     # =========================================================================

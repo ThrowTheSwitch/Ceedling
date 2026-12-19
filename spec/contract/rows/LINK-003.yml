@@ -1,0 +1,23 @@
+id: LINK-003
+title: A source below a glob-middle source root that mirrors its header's path below a glob-middle include root
+modes: [none, tests, all]
+tree:
+  components/foo/include/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_value(void);
+    #endif
+  components/foo/src/foo.c: |
+    #include "foo.h"
+    int foo_value(void) { return 3; }
+  test/test_foo.c: |
+    #include "unity.h"
+    #include "foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_value(void) { TEST_ASSERT_EQUAL_INT(3, foo_value()); }
+project:
+  :paths:
+    :include: ['components/*/include']
+    :source: ['components/*/src']
+target: ~
