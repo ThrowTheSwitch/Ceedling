@@ -71,7 +71,7 @@ module Contract
         Workspace.create do |workspace|
           tree    = @row.tree.dup
           project = project_for( variant, workspace, probe_root )
-          oracle  = Oracle.new( project: project, cc: variant.leg.cc || Contract.cc )
+          oracle  = Oracle.new( project: project_for( variant, workspace, probe_root, expanded: false ), cc: variant.leg.cc || Contract.cc )
           objects = {}
 
           TreeWriter.write( workspace, tree )
@@ -95,7 +95,10 @@ module Contract
     end
 
     # The project configuration a variant builds with, before it is written as YAML
-    def project_for(variant, workspace, probe_root)
+    #
+    # The oracle takes it unexpanded, since it expands `%{app}` and `%{far}` for its own
+    # scratch workspace.
+    def project_for(variant, workspace, probe_root, expanded: true)
       project = merge( BASE_PROJECT, @row.project )
       project = merge( project, variant.leg.project )
       project = merge( project, { project: { use_test_preprocessor: variant.mode.to_sym } } )
@@ -116,7 +119,7 @@ module Contract
         display_raw_test_results: true
       )
 
-      return expand( project, workspace )
+      return expanded ? expand( project, workspace ) : project
     end
 
     # The variables each `bin/ceedling` run adds to this process's environment. A run that

@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'yaml'
 require 'contract/contract'
 require 'contract/directives'
 require 'contract/normalizer'
@@ -317,11 +318,21 @@ module Contract
       result['objects']      = Array( @probe['compiles'] ).map { |item| ["#{item['module_name']} #{norm( item['source'] )}", norm( item['object'] )] }.sort.to_h
       result['mock_headers'] = mock_headers.sort.to_h
       result['isolation']    = isolation
+      result['build_roots']  = build_roots unless build_roots.empty?
       result['generated']    = {
         'mocks'   => Array( @probe['mocks'] ).map { |mock| norm( mock['header_file'] ) }.uniq.sort,
         'runners' => Array( @probe['runners'] ).map { |runner| norm( runner['runner_file'] ) }.uniq.sort
       }
       return result
+    end
+
+    # The roots a build shortened, as `build/build_roots.yml` lists them: each marker and
+    # the root it stands for. Empty when the build shortened none.
+    def build_roots
+      file = File.join( @workspace.app, 'build', 'build_roots.yml' )
+      return {} unless File.file?( file )
+
+      return (YAML.safe_load( File.read( file ) ) || {}).to_h { |marker, root| [norm( marker ), norm( root )] }.sort.to_h
     end
 
     def mock_kind(path)

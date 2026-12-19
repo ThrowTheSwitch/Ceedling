@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'pathname'
 require 'contract/contract'
 
 module Contract
@@ -23,6 +24,10 @@ module Contract
     # Dir.mktmpdir names, as Ruby forms them
     TMPNAME = /d\d{8}-\d+-[0-9a-z]+/.freeze
 
+    # A build directory that stands for a shortened root, `_<name>_<8 hex digits>`. The
+    # digits hash the root's spelling, which holds a far directory's temporary name.
+    MARKER = %r{(?<![^/])(_[^/]+_)[0-9A-F]{8}(?![^/])}.freeze
+
     def initialize(workspace)
       @app   = Normalizer.slashed( workspace.app )
       @roots = [
@@ -31,6 +36,7 @@ module Contract
         [workspace.root, '../'],
         [CHECKOUT,       '%{ceedling}/']
       ].map { |dir, prefix| [Normalizer.slashed( dir ), prefix] }
+      @climbs = climbs( workspace.app )
     end
 
     # One path in the comparable spelling
@@ -39,10 +45,11 @@ module Contract
       return text if text.empty?
 
       # A climb out of the project into the checkout or the far directory is spelled as
-      # those roots are, since its length depends on where the workspace sits
+      # those roots are, since its length depends on where the workspace sits. A climb
+      # that returns to the project is spelled from the project root.
       if text.start_with?( '../' )
         expanded = Normalizer.slashed( File.expand_path( text, @app ) )
-        text = expanded if @roots.any? { |dir, prefix| prefix.start_with?( '%' ) && Normalizer.within?( expanded, dir ) }
+        text = expanded if @roots.any? { |dir, prefix| (prefix.empty? || prefix.start_with?( '%' )) && Normalizer.within?( expanded, dir ) }
       end
 
       if Normalizer.absolute?( text )
@@ -52,7 +59,7 @@ module Contract
         text = prefix + text[root.length..-1].delete_prefix( '/' )
       end
 
-      return Normalizer.clean( text ).gsub( TMPNAME, '<tmp>' )
+      return Normalizer.mask_markers( Normalizer.clean( text ).gsub( TMPNAME, '<tmp>' ) )
     end
 
     # A path with the workspace and checkout prefixes replaced, its separators and `./`
@@ -64,7 +71,10 @@ module Contract
           text = text.gsub( "#{spelling}/", prefix ).gsub( "#{spelling}\\", prefix.tr( '/', '\\' ) ).gsub( spelling, prefix.chomp( '/' ) )
         end
       end
-      return text.gsub( TMPNAME, '<tmp>' )
+      @climbs.each do |climb, prefix|
+        text = text.gsub( "#{climb}/", prefix ).gsub( climb, prefix.chomp( '/' ) )
+      end
+      return Normalizer.mask_markers( text.gsub( TMPNAME, '<tmp>' ) )
     end
 
     # Free text, such as an error line, with every workspace path made relative. Times
@@ -83,7 +93,26 @@ module Contract
         .sub( /\A(ld: )?Undefined symbols( for architecture \w+)?:/, 'Undefined symbols:' )
     end
 
+    private
+
+    # The spelling of each far or checkout root as a climb from the project root, which a
+    # raw path may hold in place of the root's absolute spelling
+    def climbs(app)
+      return @roots.filter_map do |dir, prefix|
+        next unless prefix.start_with?( '%' )
+
+        [Normalizer.slashed( Pathname.new( dir ).relative_path_from( Pathname.new( app ) ).to_s ), prefix]
+      rescue ArgumentError
+        nil
+      end
+    end
+
     # -------------------------------------------------------------------------
+
+    # A marker's digits replaced, so a root's marker names it without the hash of its spelling
+    def self.mask_markers(text)
+      return text.gsub( MARKER, '\\1<hash>' )
+    end
 
     def self.slashed(path)
       return path.tr( '\\', '/' )

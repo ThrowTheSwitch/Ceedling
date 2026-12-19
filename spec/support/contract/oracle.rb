@@ -193,14 +193,17 @@ module Contract
     end
 
     # Ceedling's glob conventions: `x/**` is x and every directory below it, `x/*` is x
-    # and its immediate subdirectories, and a `-:` entry removes what it names
+    # and its immediate subdirectories, and a `-:` entry removes what it names. A glob
+    # that starts outside the build root never yields a directory inside it.
     def expand(scratch, entries)
       paths = []
+      build = File.expand_path( (@project.dig( :project, :build_root ) || 'build').to_s, scratch.app )
       entries.each do |entry|
-        entry    = scratch.expand( entry.to_s )
+        entry    = Normalizer.slashed( scratch.expand( entry.to_s ) )
         subtract = entry.start_with?( '-:' )
         entry    = entry.sub( /\A[-+]:/, '' )
         found    = expand_one( scratch, entry )
+        found    = found.reject { |path| within?( File.expand_path( path, scratch.app ), build ) } unless within?( File.expand_path( entry.sub( %r{/\*\*?\z}, '' ), scratch.app ), build )
 
         if subtract
           paths.reject! { |path| found.any? { |gone| path == gone || path.start_with?( "#{gone}/" ) } }
@@ -209,6 +212,10 @@ module Contract
         end
       end
       return paths.uniq
+    end
+
+    def within?(path, dir)
+      return path == dir || path.start_with?( "#{dir.chomp( '/' )}/" )
     end
 
     def expand_one(scratch, entry)

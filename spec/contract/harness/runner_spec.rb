@@ -45,6 +45,18 @@ describe Contract::Runner do
     end
   end
 
+  it "leaves %{app} and %{far} unexpanded for the oracle, which expands them for its own workspace" do
+    spelled = row( 'project' => { paths: { include: ['%{app}/src', '%{far}/inc'] } } )
+    Contract::Workspace.create do |workspace|
+      runner = described_class.new( spelled )
+      built  = runner.project_for( spelled.variants.first, workspace, '/probe' )
+      asked  = runner.project_for( spelled.variants.first, workspace, '/probe', expanded: false )
+
+      expect( built[:paths][:include] ).to eq( [File.join( workspace.app, 'src' ), File.join( workspace.far, 'inc' )] )
+      expect( asked[:paths][:include] ).to eq( ['%{app}/src', '%{far}/inc'] )
+    end
+  end
+
   # GCC 13 warns about an implicit declaration and GCC 14 rejects it, so without the flag a
   # row's outcome would depend on the compiler's version
   it "adds the implicit-declaration error after a row's own compile flags" do
