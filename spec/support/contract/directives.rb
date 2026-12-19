@@ -48,11 +48,11 @@ module Contract
     C_FILE  = /\.(c|h|hpp|hh|hxx|cpp|cc)\z/.freeze
     INCLUDE = /\A\s*#\s*include\s*(?:"([^"]+)"|<([^>]+)>|((?:TEST|MOCK)_PARTIAL_\w+)\s*\(([^)]*)\))/.freeze
 
-    CONDITIONAL = /\A\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b/.freeze
+    CONDITIONAL = /\A\s*#\s*(if|ifdef|ifndef|elif|elifdef|elifndef|else|endif)\b/.freeze
     IF_ZERO     = /\A\s*#\s*if\s+0\s*\z/.freeze
 
-    # An `#include <…>` header name, which may hold `//` or `/*` as plain text
-    ANGLE_NAME = /\A\s*#\s*include\s*<[^>]*>/.freeze
+    # The text before an `#include <…>` header name, which may hold `//` or `/*` as plain text
+    BEFORE_ANGLE_NAME = /\A\s*#\s*include\s*\z/.freeze
 
     # Every directive in `tree`, a Hash of path to text, in file and line order, without
     # the framework headers
@@ -75,15 +75,16 @@ module Contract
       end
     end
 
-    # Each line as the preprocessor reads its directives: comments become a space, a
-    # block comment may span lines, and the lines of an `#if 0` block are dropped up to
-    # its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches,
+    # Each line as the preprocessor reads its directives: a backslash at a line's end joins
+    # it to the next, comments become a space, a block comment may span lines, and the
+    # lines of an `#if 0` block are dropped up to its `#else`, `#elif` or `#endif`, or
+    # C23's `#elifdef` or `#elifndef`. Every other conditional keeps all its branches,
     # since which one a build takes is not known here.
     def self.live_lines(text)
       in_comment = false
       dead = 0
 
-      return text.each_line.filter_map do |line|
+      return text.gsub( /\\\r?\n/, '' ).each_line.filter_map do |line|
         code, in_comment = uncommented( line, in_comment )
         directive = code[CONDITIONAL, 1]
 
@@ -91,7 +92,7 @@ module Contract
           case directive
           when 'if', 'ifdef', 'ifndef' then dead += 1
           when 'endif'                 then dead -= 1
-          when 'else', 'elif'          then dead = 0 if dead == 1
+          when 'else', 'elif', 'elifdef', 'elifndef' then dead = 0 if dead == 1
           end
           next
         end
@@ -106,19 +107,12 @@ module Contract
     end
 
     # The line with its comments replaced by a space, and whether a block comment is
-    # still open at its end. Quoted text and an angle header name are kept as written.
+    # still open at its end. Quoted text, up to a quote no backslash escapes, and an
+    # angle header name are kept as written.
     def self.uncommented(line, in_comment)
       code  = +''
       index = 0
       quote = nil
-
-      unless in_comment
-        literal = ANGLE_NAME.match( line )
-        unless literal.nil?
-          code << literal[0]
-          index = literal.end( 0 )
-        end
-      end
 
       while index < line.length
         if in_comment
@@ -133,9 +127,19 @@ module Contract
 
         char = line[index]
         if quote
+          if char == '\\'
+            code << line[index, 2]
+            index += 2
+            next
+          end
+
           code << char
           quote = nil if char == quote
           index += 1
+        elsif char == '<' && BEFORE_ANGLE_NAME.match?( code )
+          close = line.index( '>', index ) || (line.length - 1)
+          code << line[index..close]
+          index = close + 1
         elsif char == '"' || char == "'"
           quote = char
           code << char

@@ -70,12 +70,16 @@ module Contract
       return merged.merge( 'current' => data['current'] )
     end
 
-    # The row's column comes from a leg that changes nothing the oracle reads, when one
-    # ran. Each leg that does change it keeps a column of its own only where its answers
-    # differ, and a leg that could not run here keeps what was recorded.
+    # The row's column comes from its first leg that changes nothing the oracle reads, or
+    # its first leg when every leg does. Where that leg could not run, the recorded column
+    # stays, so which platform recorded last never changes it. Each leg that changes what
+    # the oracle reads keeps a column of its own only where its answers differ, and a leg
+    # that could not run here keeps what was recorded.
     def merge_compiler(data, ran)
-      shared = ran.find { |result| !result.variant.leg.oracle_inputs? } || ran.first
-      data['compiler'] = Recorder.compiler_column( shared )
+      lead   = row.legs.find { |leg| !leg.oracle_inputs? } || row.legs.first
+      shared = ran.find { |result| result.variant.leg.name == lead.name }
+      data['compiler'] = Recorder.compiler_column( shared ) unless shared.nil?
+      data['compiler'] ||= Recorder.compiler_column( ran.first )
 
       own = data['compiler_legs'] || {}
       ran.select { |result| result.variant.leg.oracle_inputs? && !result.variant.leg.default? }
