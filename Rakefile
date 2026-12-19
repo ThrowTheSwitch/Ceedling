@@ -877,6 +877,91 @@ task 'lint:todo' => 'lint:setup' do
 end
 
 ##
+## Mutation testing tasks
+##
+## mutant changes a subject's code one small way at a time and reruns the unit specs
+## that name it. A change no spec notices points at a spec gap or at code nothing needs.
+## It is advisory and on demand: CI never runs it, and no score gates anything. See
+## spec/README.md, "Mutation testing". The gems are declared only in their own Gemfile,
+## tools/mutation/Gemfile, which adds them to the main one, so the main Gemfile and its
+## lockfile never name them. `mutation:setup` installs them on demand.
+##
+
+# Selects mutant's own Gemfile in a child process. See unbundled_sh for why the child.
+MUTATION_ENV = { 'BUNDLE_GEMFILE' => File.join( __dir__, 'tools', 'mutation', 'Gemfile' ) }.freeze
+
+def mutation_sh(cmd, &block)
+  unbundled_sh( MUTATION_ENV, cmd, &block )
+end
+
+desc "Ensure mutation testing gems (mutant, mutant-rspec) are installed"
+task 'mutation:setup' do
+  repo_only!( 'mutation:setup' )
+
+  # mutant runs each mutation in a forked process, which Windows does not have
+  if Gem.win_platform?
+    raise "Mutation testing is not available on Windows -- mutant needs fork()."
+  end
+
+  # mutant and several of its dependencies need Ruby 3.3 or later
+  if RUBY_VERSION < '3.3'
+    raise "Mutation testing needs Ruby 3.3 or later, mutant's own floor. This is Ruby #{RUBY_VERSION}."
+  end
+
+  puts "Probing for mutant..."
+
+  available = mutation_sh( 'bundle exec mutant --version' ) do |cmd|
+    system( cmd, out: File::NULL, err: File::NULL )
+  end
+
+  if available
+    puts "mutant is available."
+    next
+  end
+
+  puts "mutant not found -- installing now via 'bundle install'..."
+
+  begin
+    mutation_sh( 'bundle install' ) { |cmd| sh cmd }
+  rescue StandardError
+    raise "mutant installation failed -- some of its dependencies build native " \
+          "extensions, which need Ruby's headers (e.g. the 'ruby-dev'/'ruby-devel' " \
+          "package on Linux). See the error above for details."
+  end
+
+  puts "mutant installed."
+end
+
+# The subject is a mutant expression, such as `CIdentifier`, `CIdentifier.fold` or
+# `Migration*`. The file is what loads it, as a lib/ or bin/ code `require` names it.
+# The specs default to the whole unit tier, from which mutant picks the example groups
+# whose descriptions name the subject.
+desc "Mutation-test a subject against its unit specs (e.g., rake \"mutation:run[CIdentifier,ceedling/c_identifier]\")"
+task 'mutation:run', [:subject, :file, :specs] => 'mutation:setup' do |_t, args|
+  subject = args[:subject] || raise( "A subject is required, e.g. 'CIdentifier' or 'CIdentifier.fold'" )
+  file    = args[:file]    || raise( "The file that loads the subject is required, e.g. 'ceedling/c_identifier'" )
+  specs   = args[:specs]   || 'spec/units'
+
+  # --usage opensource is mutant's free license for public open-source repositories
+  command = [
+    'bundle exec mutant run --usage opensource',
+    '--include lib --include bin',
+    "--require #{file}",
+    "--integration rspec --integration-argument #{specs}",
+    "-- '#{subject}'"
+  ].join( ' ' )
+
+  # mutant exits non-zero when any mutation survives, which is the signal wanted here,
+  # so the message says so rather than implying the tool broke
+  mutation_sh( command ) do |cmd|
+    sh( cmd, verbose: false ) do |ok, res|
+      next if ok
+      raise "mutant reported surviving mutations or failed to run (exit #{res.exitstatus})"
+    end
+  end
+end
+
+##
 ## Documentation tasks
 ##
 

@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'spec_helper'
+require 'fuzz'
 require 'yaml'
 require 'build_info'
 
@@ -26,15 +27,9 @@ require 'versionator'
 # bytes written, without the disk.
 #
 # The inputs are random but repeatable. Set BUILD_INFO_FUZZ_SEED to try others, and
-# BUILD_INFO_FUZZ_RUNS for more of them. A failure names the seed that found it.
+# BUILD_INFO_FUZZ_RUNS for more of them. A failure names the seed and run that found it.
 describe 'Reading a fuzzed build record' do
-  def seed
-    return Integer( ENV.fetch( 'BUILD_INFO_FUZZ_SEED', '1475' ) )
-  end
-
-  def runs
-    return Integer( ENV.fetch( 'BUILD_INFO_FUZZ_RUNS', '300' ) )
-  end
+  let(:fuzz) { Fuzz.new( seed_var: 'BUILD_INFO_FUZZ_SEED', seed: 1475, runs_var: 'BUILD_INFO_FUZZ_RUNS', runs: 300 ) }
 
   # Text YAML reads as something other than a string, text a terminal acts on, and text
   # that looks like a record's own values
@@ -44,7 +39,7 @@ describe 'Reading a fuzzed build record' do
     '{', '&x', '*x', '!tag', '#c', "'", '"', '\\', '1.2.4', 'linux', 'linux-arm64', '3.3', 'MIT License'
   ] end
 
-  let(:random) { Random.new( seed ) }
+  let(:random) { fuzz.random }
 
   let(:root) { File.expand_path( '/ceedling' ) }
 
@@ -145,7 +140,7 @@ describe 'Reading a fuzzed build record' do
   end
 
   def each_case
-    runs.times do |run|
+    fuzz.each_run do
       content = random.rand( 4 ).zero? ? record : damaged( record )
       content['format_revision'] = [anything, text].sample( random: random ) if random.rand( 10 ).zero?
       written = file_text( content )
@@ -153,7 +148,7 @@ describe 'Reading a fuzzed build record' do
 
       yield written
     rescue RSpec::Expectations::ExpectationNotMetError => e
-      raise e.exception( "#{e.message}\n\nRun #{run + 1} of seed #{seed} wrote:\n#{written.inspect}" )
+      raise e.exception( "#{e.message}\n\nThe run wrote:\n#{written.inspect}" )
     end
   end
 
@@ -203,7 +198,7 @@ describe 'Reading a fuzzed build record' do
   end
 
   it 'reads back a valid record exactly as it was written, whatever its text looks like' do
-    runs.times do
+    fuzz.each_run do
       content = record
       content['products'].each do |entry|
         ['name', 'version'].each { |key| entry[key] = 'Product' unless printable?( entry[key] ) }
@@ -214,8 +209,8 @@ describe 'Reading a fuzzed build record' do
 
       info = BuildInfo.find( root )
 
-      expect( info.to_h ).to eq( content ), "seed #{seed} wrote:\n#{YAML.dump( content )}"
-      expect( info.problems ).to be_empty, "seed #{seed} wrote:\n#{YAML.dump( content )}"
+      expect( info.to_h ).to eq( content ), "The run wrote:\n#{YAML.dump( content )}"
+      expect( info.problems ).to be_empty, "The run wrote:\n#{YAML.dump( content )}"
     end
   end
 end
