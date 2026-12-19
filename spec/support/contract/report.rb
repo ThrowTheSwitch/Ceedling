@@ -26,8 +26,9 @@ module Contract
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
 
-    # The progress line for each test executable Ceedling runs
-    RUNNING = /\ARunning \S+\.\.\.\z/.freeze
+    # The progress lines Executing logs after a test summary: each executable Ceedling runs,
+    # alone or under Valgrind, and a delta build's reuse of cached results
+    RUNNING = /\A(Running \S+( under Valgrind)?|Skipping test execution for .+)\.\.\.\z/.freeze
 
     # The summary line Unity prints for each test executable it runs
     UNITY_SUMMARY = /\A(\d+) Tests (\d+) Failures (\d+) Ignored\s*\z/.freeze
@@ -128,8 +129,9 @@ module Contract
     # underlines, or a line ending `...` that stands alone between blank lines. A test
     # summary, which a dashed line opens, and the build failure summary belong to no stage.
     # Unity prints a summary after each executable, so the next executable's `Running`
-    # line resumes the stage the summary paused. Other lines after a summary, such as a
-    # coverage tool's compiles with no heading of their own, belong to no stage.
+    # line, or the line reusing cached results, resumes the stage the summary paused. Other
+    # lines after a summary, such as a coverage tool's compiles with no heading of their
+    # own, belong to no stage.
     def log_stages
       lines   = log_lines
       stages  = {}
