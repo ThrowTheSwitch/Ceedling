@@ -16,15 +16,8 @@ require 'spec_system_helper'
 ## paths must all agree on where each mock lives (the path handling audit around GH #1370).
 ##
 
-MOCK_FOLDER_PREAMBLE = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n"
-
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "mock_folders"
-
-  def write(path, content)
-    FileUtils.mkdir_p( File.dirname( path ) )
-    File.write( path, content )
-  end
 
   def build(include_paths, preprocessor: :none)
     @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :paths => { :include => include_paths } } )
@@ -38,7 +31,7 @@ ceedling_system_tests do
     in_project do
       write( 'inc/a/foo.h', "int a_read(void);\n" )
       write( 'inc/b/foo.h', "int b_read(void);\n" )
-      write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n" \
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n" \
                               "void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); TEST_ASSERT_EQUAL_INT(11, a_read() + b_read()); }\n" )
 
       build( ['inc', 'inc/a', 'inc/b'] )
@@ -49,7 +42,7 @@ ceedling_system_tests do
     in_project do
       write( 'inc/a/foo.h', "int a_read(void);\n" )
       write( 'inc/b/foo.h', "int b_read(void);\n" )
-      write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n" \
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n" \
                               "void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); TEST_ASSERT_EQUAL_INT(11, a_read() + b_read()); }\n" )
 
       build( ['inc'] )
@@ -60,7 +53,7 @@ ceedling_system_tests do
   it "builds a mock whose #include folder shares the test's own name" do
     in_project do
       write( 'inc/test_c/foo.h', "int foo_read(void);\n" )
-      write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"test_c/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"test_c/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
 
       build( ['inc', 'inc/test_c'] )
     end
@@ -70,7 +63,7 @@ ceedling_system_tests do
     in_project do
       @c.merge_project_yml_for_test( { :cmock => { :mock_name_include_folder => false } } )
       write( 'inc/a/foo.h', "int foo_read(void);\n" )
-      write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"inc/a/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"inc/a/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
 
       build( ['inc/**'] )
     end
@@ -83,7 +76,7 @@ ceedling_system_tests do
       write( 'inc/a/foo.h', "int a_read(void);\n" )
       write( 'inc/b/foo.h', "#define USE_B_EXTRA 1\nint b_read(void);\n" )
       write( 'inc/extra.h', "int extra(void);\n" )
-      write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n#if USE_B_EXTRA\n#include \"mock_extra.h\"\n#endif\n" \
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n#if USE_B_EXTRA\n#include \"mock_extra.h\"\n#endif\n" \
                               "void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); extra_ExpectAndReturn(1); TEST_ASSERT_EQUAL_INT(12, a_read() + b_read() + extra()); }\n" )
 
       build( ['inc/**'], preprocessor: :all )
@@ -93,7 +86,7 @@ ceedling_system_tests do
   it "leaves a mock #include in a branch that is off out of a preprocessed build" do
     in_project do
       write( 'inc/x/foo.h', "int foo_read(void);\n" )
-      write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"x/mock_foo.h\"\n#if 0\n#include \"../legacy/mock_old.h\"\n#endif\n" \
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"x/mock_foo.h\"\n#if 0\n#include \"../legacy/mock_old.h\"\n#endif\n" \
                               "void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
 
       build( ['inc/**'], preprocessor: :all )
@@ -111,7 +104,7 @@ ceedling_system_tests do
         in_project do
           @c.merge_project_yml_for_test( { :test_build => { :preprocess_force_fallback => true } } ) if fallback
           write( 'rtos/include/task.h', "int task_run(int x);\n" )
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"mock_task.h\"\n" \
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"mock_task.h\"\n" \
                                   "void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); mock_task_Verify(); }\n" )
 
           build( ['rtos/**'], preprocessor: preprocessor )
@@ -126,7 +119,7 @@ ceedling_system_tests do
         in_project do
           write( 'rtos/include/task.h', "int task_run(int x);\n" )
           write( 'rtos/other/task.h', "int other_run(int x);\n" )
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"mock_task.h\"\n#include \"other/mock_task.h\"\n" \
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"mock_task.h\"\n#include \"other/mock_task.h\"\n" \
                                   "void test_run(void) { task_run_ExpectAndReturn(1, 2); other_run_ExpectAndReturn(3, 4); " \
                                   "TEST_ASSERT_EQUAL_INT(6, task_run(1) + other_run(3)); mock_task_Verify(); other_mock_task_Verify(); }\n" )
 
@@ -139,7 +132,7 @@ ceedling_system_tests do
         in_project do
           write( 'inc/task.h', "int r_run(int x);\n" )
           write( 'inc/b/task.h', "int b_run(int x);\n" )
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"mock_task.h\"\n#include \"b/mock_task.h\"\n" \
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"mock_task.h\"\n#include \"b/mock_task.h\"\n" \
                                   "void test_run(void) { r_run_ExpectAndReturn(0, 1); b_run_ExpectAndReturn(3, 4); TEST_ASSERT_EQUAL_INT(5, r_run(0) + b_run(3)); }\n" )
 
           build( ['inc/**'], preprocessor: preprocessor )
@@ -149,7 +142,7 @@ ceedling_system_tests do
       it "gives one header one mock when two #includes name it under :use_test_preprocessor #{preprocessor}" do
         in_project do
           write( 'rtos/include/task.h', "int task_run(int x);\n" )
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"mock_task.h\"\n#include \"include/mock_task.h\"\n" \
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"mock_task.h\"\n#include \"include/mock_task.h\"\n" \
                                   "void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); include_mock_task_Verify(); }\n" )
 
           build( ['rtos/**'], preprocessor: preprocessor )
@@ -162,7 +155,7 @@ ceedling_system_tests do
       it "builds a test that names one header's mock by two folders under :use_test_preprocessor #{preprocessor}" do
         in_project do
           write( 'src/drivers/task.h', "int task_run(int x);\n" )
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"drivers/mock_task.h\"\n#include \"src/drivers/mock_task.h\"\n" \
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/mock_task.h\"\n#include \"src/drivers/mock_task.h\"\n" \
                                   "void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); }\n" )
 
           build( ['src/**'], preprocessor: preprocessor )
@@ -174,7 +167,7 @@ ceedling_system_tests do
       in_project do
         write( 'inc/x/a/foo.h', "int a_read(void);\n" )
         write( 'inc/y/b/foo.h', "int b_read(void);\n" )
-        write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n" \
+        write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n" \
                                 "void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); " \
                                 "TEST_ASSERT_EQUAL_INT(11, a_read() + b_read()); a_mock_foo_Verify(); b_mock_foo_Verify(); }\n" )
 
@@ -188,10 +181,10 @@ ceedling_system_tests do
         in_project do
           write( 'rtos/include/task.h', "int task_run(int x);\n" )
           body = "void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); }\n"
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"include/mock_task.h\"\n" + body )
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"include/mock_task.h\"\n" + body )
           build( ['rtos/**'], preprocessor: preprocessor )
 
-          write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#include \"mock_task.h\"\n" + body )
+          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"mock_task.h\"\n" + body )
           output = @c.ceedling_build_exec( "test:all" )
           expect(@c.last_exit_status).to eq(0), output
           expect(output).to match(/PASSED:\s+1/)
@@ -202,7 +195,7 @@ ceedling_system_tests do
     it "names a mock a macro in the test file names by that #include under :use_test_preprocessor all" do
       in_project do
         write( 'rtos/include/task.h', "int task_run(int x);\n" )
-        write( 'test/test_c.c', MOCK_FOLDER_PREAMBLE + "#define TASK_MOCK \"mock_task.h\"\n#include TASK_MOCK\n" \
+        write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#define TASK_MOCK \"mock_task.h\"\n#include TASK_MOCK\n" \
                                 "void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); mock_task_Verify(); }\n" )
 
         build( ['rtos/**'], preprocessor: :all )

@@ -16,14 +16,7 @@ ceedling_system_tests do
     # would instrument them a second time. See the shared context for why.
     include_context "cannot be sanitized"
 
-    before :all do
-      @c = SystemContext.new
-      @c.deploy_gem
-    end
-
-    after :all do
-      @c.done!
-    end
+    include_context "a deployed ceedling gem"
 
     before do
       @proj_name = unique_proj_name("sanitize")

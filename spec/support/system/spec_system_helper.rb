@@ -18,6 +18,7 @@ require 'deep_merge'
 require_relative 'system_test_output'
 require_relative 'gem_dir_layout'
 require_relative 'system_context'
+require_relative 'system_spec_project_helpers'
 require_relative '../../system/support/common_test_cases'
 
 module CeedlingSystemSpecHelpers
@@ -41,6 +42,7 @@ end
 # Extend RSpec's DSL to include our helper above, and add system-test failure diagnostics
 RSpec.configure do |config|
   config.extend CeedlingSystemSpecHelpers
+  config.include SystemSpecProjectHelpers, file_path: %r{spec/system/}
 
   # Announce artifact preservation policy before any test runs so the developer knows
   # what will be kept. Two debug modes are available via CEEDLING_SYSTEM_TEST_KEEP:
@@ -437,11 +439,9 @@ def leak_detection_available?
   return RUBY_PLATFORM.downcase.include?('linux') && sanitizers_available?
 end
 
-# Collapses the before(:all)/after(:all) SystemContext setup/teardown pair plus the
-# `ceedling new` scaffold call -- identical across every "Deployed as a gem" spec in
-# the path/name disambiguation cluster -- into one `include_context` line. `proj_prefix`
-# feeds `unique_proj_name`, matching each file's own former hardcoded prefix string.
-RSpec.shared_context "a fresh ceedling gem project" do |proj_prefix|
+# Gives a group a SystemContext in @c that holds the deployed gem, and removes the context
+# when the group is done. A group that names its own project includes this alone.
+RSpec.shared_context "a deployed ceedling gem" do
   before :all do
     @c = SystemContext.new
     @c.deploy_gem
@@ -450,6 +450,14 @@ RSpec.shared_context "a fresh ceedling gem project" do |proj_prefix|
   after :all do
     @c.done!
   end
+end
+
+# Collapses the deployed gem's setup and teardown plus the `ceedling new` scaffold call
+# -- identical across every "Deployed as a gem" spec in the path/name disambiguation
+# cluster -- into one `include_context` line. `proj_prefix` feeds `unique_proj_name`,
+# matching each file's own former hardcoded prefix string.
+RSpec.shared_context "a fresh ceedling gem project" do |proj_prefix|
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = unique_proj_name(proj_prefix) }
 

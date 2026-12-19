@@ -16,8 +16,6 @@ require 'spec_system_helper'
 ## pointer with its whole type. A mocked Partial hands such a prototype to CMock.
 ##
 
-PARTIALS_FP_PREAMBLE = "#include \"unity.h\"\n#include \"ceedling.h\"\n"
-
 PARTIALS_FP_HEADER = <<~C
   #ifndef TICKER_H
   #define TICKER_H
@@ -50,7 +48,7 @@ PARTIALS_FP_SOURCE = <<~C
   }
 C
 
-PARTIALS_FP_TEST = PARTIALS_FP_PREAMBLE + <<~C
+PARTIALS_FP_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(ticker)
   static int bump(int n) { return n + 1; }
   void setUp(void) {}
@@ -60,7 +58,7 @@ PARTIALS_FP_TEST = PARTIALS_FP_PREAMBLE + <<~C
   void test_hook_is_visible(void) { s_hook = bump; TEST_ASSERT_EQUAL_INT(5, ticker_fire(4)); }
 C
 
-PARTIALS_FP_MOCK_TEST = PARTIALS_FP_PREAMBLE + <<~C
+PARTIALS_FP_MOCK_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include MOCK_PARTIAL_PUBLIC_MODULE(ticker)
   static int bump(int n) { return n + 1; }
   void setUp(void) {}
@@ -78,14 +76,6 @@ ceedling_system_tests do
 
       @c.merge_project_yml_for_test( { :project => { :use_partials => true } } )
     end
-  end
-
-  def build_passing(tests)
-    output = @c.ceedling_build_exec( "test:all" )
-    expect(@c.last_exit_status).to eq(0), output
-    expect(output).to match(/PASSED:\s+#{tests}/)
-
-    return output
   end
 
   it "tests a module whose function takes a function pointer and that holds one" do

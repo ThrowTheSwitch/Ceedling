@@ -60,10 +60,8 @@ PARTIALS_MACROS_WIDGET_SOURCE = <<~C
   }
 C
 
-PARTIALS_MACROS_PREAMBLE = "#include \"unity.h\"\n#include \"ceedling.h\"\n"
-
 # Every function and variable a macro made static, and the type a macro packed
-PARTIALS_MACROS_ALL_TEST = PARTIALS_MACROS_PREAMBLE + <<~C
+PARTIALS_MACROS_ALL_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_ALL_MODULE(widget)
   void setUp(void) { counter = 0; }
   void tearDown(void) {}
@@ -75,7 +73,7 @@ PARTIALS_MACROS_ALL_TEST = PARTIALS_MACROS_PREAMBLE + <<~C
 C
 
 # The public function under test calls its private neighbors through their mocks
-PARTIALS_MACROS_MOCKED_TEST = PARTIALS_MACROS_PREAMBLE + <<~C
+PARTIALS_MACROS_MOCKED_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(widget)
   #include MOCK_PARTIAL_PRIVATE_MODULE(widget)
   void setUp(void) {}
@@ -101,14 +99,6 @@ ceedling_system_tests do
 
       @c.merge_project_yml_for_test( { :project => { :use_partials => true } } )
     end
-  end
-
-  def build_passing(tests)
-    output = @c.ceedling_build_exec( "test:all" )
-    expect(@c.last_exit_status).to eq(0), output
-    expect(output).to match(/PASSED:\s+#{tests}/)
-
-    return output
   end
 
   it "tests and mocks the functions macros make static, and exposes the variable" do

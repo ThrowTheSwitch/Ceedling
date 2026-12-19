@@ -56,8 +56,6 @@ PARTIALS_DELTA_TYPED_SOURCE = <<~C
   }
 C
 
-PARTIALS_DELTA_PREAMBLE = "#include \"unity.h\"\n#include \"ceedling.h\"\n"
-
 # A storage class from a macro in a header the module includes, which decides whether a
 # public selection holds helper()
 PARTIALS_DELTA_CONFIG_HEADER = "#ifndef CONFIG_H\n#define CONFIG_H\n#define PRIVATE static\n#endif\n"
@@ -103,7 +101,7 @@ PARTIALS_DELTA_STATEFUL_SOURCE = <<~C
 C
 
 # Each type is reached through the variable, its members and values, and the name ceedling.h gives it
-PARTIALS_DELTA_STATEFUL_TEST = PARTIALS_DELTA_PREAMBLE + <<~C
+PARTIALS_DELTA_STATEFUL_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(engine)
   void setUp(void) { s_ctx.count = 0; s_state = IDLE; }
   void tearDown(void) {}
@@ -122,7 +120,7 @@ PARTIALS_DELTA_STATEFUL_TEST = PARTIALS_DELTA_PREAMBLE + <<~C
 C
 
 # Only engine_get(), which the public selection holds
-PARTIALS_DELTA_PUBLIC_TEST = PARTIALS_DELTA_PREAMBLE + <<~C
+PARTIALS_DELTA_PUBLIC_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(engine)
   void setUp(void) {}
   void tearDown(void) {}
@@ -130,7 +128,7 @@ PARTIALS_DELTA_PUBLIC_TEST = PARTIALS_DELTA_PREAMBLE + <<~C
 C
 
 # helper() too, which only the whole module's selection holds
-PARTIALS_DELTA_ALL_TEST = PARTIALS_DELTA_PREAMBLE + <<~C
+PARTIALS_DELTA_ALL_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_ALL_MODULE(engine)
   void setUp(void) {}
   void tearDown(void) {}
@@ -141,7 +139,7 @@ C
 # A plain header mocked beside a Partial, so mock preprocessing has one header to work on
 PARTIALS_DELTA_CLOCK_HEADER = "#ifndef CLOCK_H\n#define CLOCK_H\nint clock_now(void);\n#endif\n"
 
-PARTIALS_DELTA_MOCKED_TEST = PARTIALS_DELTA_PREAMBLE + <<~C
+PARTIALS_DELTA_MOCKED_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include "mock_clock.h"
   #include MOCK_PARTIAL_PUBLIC_MODULE(engine)
   void setUp(void) {}
@@ -160,14 +158,6 @@ ceedling_system_tests do
 
       @c.merge_project_yml_for_test( { :project => { :use_partials => true } } )
     end
-  end
-
-  def build_passing(tests)
-    output = @c.ceedling_build_exec( "test:all" )
-    expect(@c.last_exit_status).to eq(0), output
-    expect(output).to match(/PASSED:\s+#{tests}/)
-
-    return output
   end
 
   it "regenerates a Partial when the test's selection changes, without a clobber" do

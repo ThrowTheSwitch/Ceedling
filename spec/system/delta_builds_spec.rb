@@ -29,14 +29,7 @@ require 'spec_system_helper'
 # for header-only scenarios) is used specifically because it reliably shows up in
 # compiled output across toolchains.
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   # Inserts a real statement as the first line of a test file's setUp() body --
   # a functional change guaranteed to alter that test's compiled object, unlike

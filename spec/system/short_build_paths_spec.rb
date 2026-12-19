@@ -19,15 +19,8 @@ require 'yaml'
 ## nothing when nothing changed, and lists the markers in build/build_roots.yml.
 ##
 
-SHORT_ROOTS_TEST_PREAMBLE = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n"
-
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "short_roots"
-
-  def write(path, content)
-    FileUtils.mkdir_p( File.dirname( path ) )
-    File.write( path, content )
-  end
 
   # The project, a vendor SDK in `far`, and a configuration naming both long roots
   def short_roots_project(far)
@@ -37,7 +30,7 @@ ceedling_system_tests do
     write( 'lib/vendor/acme/hal/hal.h', "int hal_value(void);\n" )
     write( 'lib/vendor/acme/hal/hal.c', "#include \"hal.h\"\n#include \"os/vendor_os.h\"\nint hal_value(void) { return VENDOR_OS_TICKS; }\n" )
     write( 'src/main.c', "#include \"hal.h\"\nint main(void) { return hal_value() - 3; }\n" )
-    write( 'test/test_hal.c', SHORT_ROOTS_TEST_PREAMBLE + "#include \"hal.h\"\nvoid test_value(void) { TEST_ASSERT_EQUAL_INT(3, hal_value()); }\n" )
+    write( 'test/test_hal.c', UNITY_TEST_PREAMBLE + "#include \"hal.h\"\nvoid test_value(void) { TEST_ASSERT_EQUAL_INT(3, hal_value()); }\n" )
 
     @c.merge_project_yml_for_test( {
       :project => { :release_build => true },
