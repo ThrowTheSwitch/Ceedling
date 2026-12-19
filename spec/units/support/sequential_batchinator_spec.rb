@@ -88,6 +88,19 @@ describe SequentialBatchinator do
       expect( serial.exec( workload: :compile, things: [1] ) { |item| item } ).to eq( [1] )
     end
 
+    # A stub that forwards to the stand-in must still catch a call the real class refuses
+    it 'refuses a call without a workload, as Batchinator#exec does' do
+      expect { serial.exec( things: [1] ) { |item| item } }.to raise_error( ::ArgumentError, /workload/ )
+    end
+
+    it 'refuses a workload Batchinator#exec does not know' do
+      expect { serial.exec( workload: :link, things: [1] ) { |item| item } }.to raise_error( ::ArgumentError, 'Unrecognized batch workload type: link' )
+    end
+
+    it 'refuses an option Batchinator#exec does not take' do
+      expect { serial.exec( workload: :test, things: [1], threads: 2 ) { |item| item } }.to raise_error( ::ArgumentError, /threads/ )
+    end
+
     it 'raises the first error and starts no item after it' do
       ran = []
 
