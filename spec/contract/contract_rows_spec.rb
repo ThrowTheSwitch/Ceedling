@@ -49,6 +49,7 @@ describe 'Contract rows' do
         merged = @recorder.merged( platform, @results.values )
         @recorder.write( merged ) if Contract.recording?
         @recorder.write( merged, File.join( Contract.out_dir, "#{row.id}.yml" ) ) if Contract.recording? || @state[:mismatch]
+        @recorder.write_logs( @results.values, Contract.out_dir ) if @state[:mismatch]
       end
 
       # The variant's result, skipping the example where the row or the leg cannot run

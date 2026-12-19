@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'spec_helper'
+require 'fuzz'
 require 'contract/directives'
 
 describe Contract::Directives do
@@ -94,13 +95,12 @@ describe Contract::Directives do
   # Retained fuzz group: whatever comments and dead blocks surround them, the scanner
   # finds exactly the live #include lines, in order.
   describe 'under fuzzed layouts' do
-    def seed = Integer( ENV.fetch( 'CONTRACT_DIRECTIVES_FUZZ_SEED', '1488' ) )
-    def runs = Integer( ENV.fetch( 'CONTRACT_DIRECTIVES_FUZZ_RUNS', '200' ) )
+    let(:fuzz) { Fuzz.new( seed_var: 'CONTRACT_DIRECTIVES_FUZZ_SEED', seed: 1488, runs_var: 'CONTRACT_DIRECTIVES_FUZZ_RUNS', runs: 200 ) }
 
     it 'finds every live #include and no dead one' do
-      random = Random.new( seed )
+      random = fuzz.random
 
-      runs.times do |run|
+      fuzz.each_run do
         lines = []
         live  = []
         random.rand( 1..12 ).times do |n|
@@ -114,7 +114,7 @@ describe Contract::Directives do
         end
 
         found = described_class.in_file( 'src/f.c', lines.join( "\n" ) + "\n" ).map( &:spelling )
-        expect( found ).to eq( live ), "seed #{seed}, run #{run + 1}:\n#{lines.join( "\n" )}"
+        expect( found ).to eq( live ), "for the layout:\n#{lines.join( "\n" )}"
       end
     end
   end

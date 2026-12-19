@@ -6,25 +6,19 @@
 # =========================================================================
 
 require 'spec_helper'
+require 'fuzz'
 require 'system_spec_project_helpers'
 
 # Specs for the pure steps of the helpers system specs share. A double stands in for the
 # SystemContext, so nothing here touches the file system or a shell.
 #
 # The fuzz groups use random but repeatable inputs. Set SYSTEM_HELPERS_FUZZ_SEED to try
-# others, and SYSTEM_HELPERS_FUZZ_RUNS for more of them. A failure names the seed.
+# others, and SYSTEM_HELPERS_FUZZ_RUNS for more of them. A failure names the seed and run.
 describe SystemSpecProjectHelpers do
   include SystemSpecProjectHelpers
 
-  def seed
-    return Integer( ENV.fetch( 'SYSTEM_HELPERS_FUZZ_SEED', '3041' ) )
-  end
-
-  def runs
-    return Integer( ENV.fetch( 'SYSTEM_HELPERS_FUZZ_RUNS', '200' ) )
-  end
-
-  let(:random) { Random.new( seed ) }
+  let(:fuzz) { Fuzz.new( seed_var: 'SYSTEM_HELPERS_FUZZ_SEED', seed: 3041, runs_var: 'SYSTEM_HELPERS_FUZZ_RUNS', runs: 200 ) }
+  let(:random) { fuzz.random }
 
   let(:context) { double( 'SystemContext' ) }
 
@@ -112,18 +106,18 @@ describe SystemSpecProjectHelpers do
       ] end
 
       it 'passes exactly when the summary holds the expected count' do
-        runs.times do |run|
+        fuzz.each_run do
           expected = random.rand( 0..200 )
           found    = random.rand( 0..200 )
           output   = noise.sample( random: random ) + summary( expected + found, found ) + noise.sample( random: random )
           stub_build( output )
 
           if found == expected
-            expect { build_passing( expected ) }.to_not raise_error, "run #{run}, seed #{seed}"
+            expect { build_passing( expected ) }.to_not raise_error, "for the output #{output.inspect}"
           else
             expect { build_passing( expected ) }.to raise_error(
               RSpec::Expectations::ExpectationNotMetError, /expected PASSED: #{expected}, found PASSED: #{found}\b/i
-            ), "run #{run}, seed #{seed}"
+            ), "for the output #{output.inspect}"
           end
         end
       end
@@ -164,7 +158,7 @@ describe SystemSpecProjectHelpers do
       ] end
 
       it 'merges the paths it is given, in order, after one reset' do
-        runs.times do |run|
+        fuzz.each_run do
           paths = Array.new( random.rand( 0..6 ) ) { awkward.sample( random: random ) }
           calls = []
           allow(context).to receive(:remove_project_yml_option_for_test) { |*keys| calls << [:remove, keys] }
@@ -172,7 +166,7 @@ describe SystemSpecProjectHelpers do
 
           configure_include_paths( *paths )
 
-          expect(calls).to eq( [[:remove, [:paths, :include]], [:merge, { :paths => { :include => paths } }]] ), "run #{run}, seed #{seed}"
+          expect(calls).to eq( [[:remove, [:paths, :include]], [:merge, { :paths => { :include => paths } }]] ), "for the paths #{paths.inspect}"
         end
       end
     end

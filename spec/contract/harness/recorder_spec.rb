@@ -150,6 +150,46 @@ describe Contract::Recorder do
         expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
       end
     end
+
+    it "names a leg's raw output files without the slash in its key" do
+      Dir.mktmpdir do |dir|
+        built = result( 'none/moved', report, moved )
+        built.builds.first.output = "moved\n"
+
+        written = described_class.new( row, dir: dir ).write_logs( [built], dir )
+        expect( written.map { |path| File.basename( path ) } ).to eq( ['RES-902-none-moved-1.log'] )
+      end
+    end
+  end
+
+  # A mismatch keeps Ceedling's whole output beside the observed report, so a run that
+  # differs only once can still be read afterward
+  it "writes each build's raw output, one file per variant and build, skipping a variant that did not run" do
+    Dir.mktmpdir do |dir|
+      built = result( 'none', report, compiler )
+      built.builds.first.output = "first\r\n"
+      built.builds << Contract::Runner::Build.new( task: 'test:all', report: report, compiler: compiler, output: "second\n" )
+      skipped = Contract::Runner::Result.new( variant: row.variants.last, builds: [], seconds: 0.0, skipped: 'no tool' )
+
+      written = described_class.new( row, dir: dir ).write_logs( [built, skipped], File.join( dir, 'out' ) )
+
+      expect( written.map { |path| File.basename( path ) } ).to eq( ['RES-901-none-1.log', 'RES-901-none-2.log'] )
+      expect( File.binread( written.first ) ).to eq( "first\r\n" )
+      expect( File.binread( written.last ) ).to eq( "second\n" )
+    end
+  end
+
+  # CONTRACT_OUT persists between local runs, so a log from an earlier, longer run of the
+  # row must not sit beside this run's as though it were new
+  it "removes the row's logs from an earlier run, and keeps other rows' logs" do
+    Dir.mktmpdir do |dir|
+      File.write( File.join( dir, 'RES-901-none-3.log' ), 'stale' )
+      File.write( File.join( dir, 'RES-9010-none-1.log' ), 'other row' )
+
+      described_class.new( row, dir: dir ).write_logs( [result( 'none', report, compiler )], dir )
+
+      expect( Dir.children( dir ).sort ).to eq( ['RES-901-none-1.log', 'RES-9010-none-1.log'] )
+    end
   end
 
   it 'drops a recorded section for a variant the row no longer has, on every platform' do
