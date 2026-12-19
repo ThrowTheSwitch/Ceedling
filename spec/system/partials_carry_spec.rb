@@ -19,8 +19,6 @@ require 'spec_system_helper'
 ## so a prototype left behind can't pass as a warning.
 ##
 
-PARTIALS_CARRY_PREAMBLE = "#include \"unity.h\"\n#include \"ceedling.h\"\n"
-
 # An inline function lives in a header that isn't the module's. The module's source declares it
 # `extern inline`, which makes that source's object hold the external definition.
 PARTIALS_CARRY_API_HEADER = <<~C
@@ -53,7 +51,7 @@ PARTIALS_CARRY_INLINE_SOURCE = <<~C
   }
 C
 
-PARTIALS_CARRY_INLINE_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_INLINE_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(engine)
   #include MOCK_PARTIAL_PRIVATE_MODULE(port)
   #include "engine_api.h"
@@ -97,7 +95,7 @@ PARTIALS_CARRY_HELPER_SOURCE = <<~C
   int board_engine_count(void) { return board_count + 1; }
 C
 
-PARTIALS_CARRY_HELPER_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_HELPER_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(board_engine)
   TEST_PARTIAL_CONFIG(board_engine, -board_engine_poll)
 
@@ -134,7 +132,7 @@ PARTIALS_CARRY_ONCE_SOURCE = <<~C
   int once_get(int v) { return clamp(v) + ONCE_BIAS; }
 C
 
-PARTIALS_CARRY_ONCE_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_ONCE_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(once)
   void setUp(void) {}
   void tearDown(void) {}
@@ -157,7 +155,7 @@ PARTIALS_CARRY_BLINK_SOURCE = <<~C
   int blink_on(void) { gpio_set(13, GPIO_OUT); return 1; }
 C
 
-PARTIALS_CARRY_BLINK_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_BLINK_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(blink)
   #include MOCK_PARTIAL_PUBLIC_MODULE(gpio)
   void setUp(void) {}
@@ -183,7 +181,7 @@ PARTIALS_CARRY_HW_ENGINE_SOURCE = <<~C
   int engine_get(void) { return port_read() + 1; }
 C
 
-PARTIALS_CARRY_HW_ENGINE_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_HW_ENGINE_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(engine)
   #include MOCK_PARTIAL_PRIVATE_MODULE_AT(hw, port)
   void setUp(void) {}
@@ -201,7 +199,7 @@ PARTIALS_CARRY_VALVE_SOURCE = <<~C
   int valve_open(void) { return valve_base() + 1; }
 C
 
-PARTIALS_CARRY_VALVE_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_VALVE_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(valve)
   #include MOCK_PARTIAL_PRIVATE_MODULE(valve)
   void setUp(void) {}
@@ -237,7 +235,7 @@ PARTIALS_CARRY_SENSOR_MANAGER_SOURCE = <<~C
   }
 C
 
-PARTIALS_CARRY_SENSOR_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_SENSOR_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(sensor_manager)
   #include MOCK_PARTIAL_PRIVATE_MODULE(sensor_interface)
   MOCK_PARTIAL_CONFIG(sensor_interface, -sensor_twice)
@@ -261,7 +259,7 @@ PARTIALS_CARRY_PINS_HEADER = <<~C
   #endif
 C
 
-PARTIALS_CARRY_LED_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_LED_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(led)
   #include MOCK_PARTIAL_PUBLIC_MODULE(pins)
   void setUp(void) {}
@@ -280,7 +278,7 @@ PARTIALS_CARRY_ONCE_PORT_HEADER = <<~C
   int oport_read(void);
 C
 
-PARTIALS_CARRY_ONCE_PORT_TEST = PARTIALS_CARRY_PREAMBLE + <<~C
+PARTIALS_CARRY_ONCE_PORT_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   #include TEST_PARTIAL_PUBLIC_MODULE(oengine)
   #include MOCK_PARTIAL_PUBLIC_MODULE(oport)
   void setUp(void) {}
@@ -301,14 +299,6 @@ ceedling_system_tests do
         :flags   => { :test => { :compile => { '*' => ['-Werror=implicit-function-declaration'] } } }
       } )
     end
-  end
-
-  def build_passing(tests)
-    output = @c.ceedling_build_exec( "test:all" )
-    expect(@c.last_exit_status).to eq(0), output
-    expect(output).to match(/PASSED:\s+#{tests}/)
-
-    return output
   end
 
   it "links a test calling an inline function the module defines externally" do
@@ -438,7 +428,7 @@ ceedling_system_tests do
       File.write( 'src/engine.h', "#ifndef ENGINE_H\n#define ENGINE_H\nint engine_get(void);\n#endif\n" )
       File.write( 'src/engine.c', engine_c )
       extra.each { |path, text| File.write( path, text ) }
-      File.write( 'test/test_engine.c', PARTIALS_CARRY_PREAMBLE + test + "void setUp(void) {}\nvoid tearDown(void) {}\n" )
+      File.write( 'test/test_engine.c', PARTIALS_TEST_PREAMBLE + test + "void setUp(void) {}\nvoid tearDown(void) {}\n" )
     end
 
     # A mock of public functions alone reads only the header, which declares what it subtracts.

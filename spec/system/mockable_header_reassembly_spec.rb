@@ -120,8 +120,8 @@ ceedling_system_tests do
                                    "static inline int motor_peek(void) { return 0; }\nhw_t motor_run(app_t a);\n#endif\n" )
         File.write( 'test/test_motor.c', "#include \"unity.h\"\n#include \"mock_motor.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
                                          "void test_run(void) { motor_run_ExpectAndReturn(1, 9); TEST_ASSERT_EQUAL_INT(9, motor_run(1)); }\n" )
-        @c.remove_project_yml_option_for_test( :paths, :include )
-        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :paths => { :include => ['src/hw/', 'lib/', 'test/stubs'] } } )
+        configure_include_paths( 'src/hw/', 'lib/', 'test/stubs' )
+        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor } } )
 
         output = @c.ceedling_build_exec( "test:all" )
         expect(@c.last_exit_status).to eq(0), output
@@ -144,9 +144,8 @@ ceedling_system_tests do
                                    "static inline int motor_peek(void) { return 0; }\nhw_t motor_run(int a);\n#endif\n" )
         File.write( 'test/test_motor.c', "#include \"unity.h\"\n#include \"mock_motor.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
                                          "void test_run(void) { motor_run_ExpectAndReturn(1, 9); TEST_ASSERT_EQUAL_INT(9, motor_run(1)); }\n" )
-        @c.remove_project_yml_option_for_test( :paths, :include )
-        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :paths => { :include => ['src/hw/', 'src/', 'lib/', 'test/stubs'] },
-                                         :cmock => { :treat_inlines => :include } } )
+        configure_include_paths( 'src/hw/', 'src/', 'lib/', 'test/stubs' )
+        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :cmock => { :treat_inlines => :include } } )
 
         output = @c.ceedling_build_exec( "test:all" )
         expect(@c.last_exit_status).to eq(0), output
@@ -167,9 +166,9 @@ ceedling_system_tests do
                                    "static inline int motor_peek(void) { return 0; }\nint motor_run(int a);\n#endif\n" )
         File.write( 'test/test_motor.c', "#include \"unity.h\"\n#include \"mock_motor.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
                                          "void test_run(void) { motor_run_ExpectAndReturn(1, 9); TEST_ASSERT_EQUAL_INT(9, motor_run(1)); }\n" )
-        @c.remove_project_yml_option_for_test( :paths, :include )
-        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :paths => { :include => ['src/hw/', 'lib/', 'test/stubs'] },
-                                         :cmock => { :treat_inlines => :include }, :test_build => { :preprocess_force_fallback => true } } )
+        configure_include_paths( 'src/hw/', 'lib/', 'test/stubs' )
+        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :cmock => { :treat_inlines => :include },
+                                         :test_build => { :preprocess_force_fallback => true } } )
 
         output = @c.ceedling_build_exec( "test:all" )
         expect(@c.last_exit_status).to eq(0), output

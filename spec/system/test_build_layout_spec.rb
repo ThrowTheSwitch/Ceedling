@@ -18,8 +18,6 @@ require 'json'
 ## `_t_`, so the two never share one.
 ##
 
-LAYOUT_TEST_PREAMBLE = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n"
-
 # The directories below which each test's own files lie, one directory per test
 LAYOUT_PER_TEST_BASES = %w[
   build/test/mocks build/test/partials build/test/preprocess/includes build/test/preprocess/files
@@ -28,11 +26,6 @@ LAYOUT_PER_TEST_BASES = %w[
 
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "test_layout"
-
-  def write(path, content)
-    FileUtils.mkdir_p( File.dirname( path ) )
-    File.write( path, content )
-  end
 
   def build(task)
     output = @c.ceedling_build_exec( task )
@@ -47,13 +40,13 @@ ceedling_system_tests do
 
   # The test whose name continues test/test_c, beside test_c's own folder test_x
   def write_nested_test(body = "void test_b(void) {}\n")
-    write( 'test/test_c/test_x.c', LAYOUT_TEST_PREAMBLE + body )
+    write( 'test/test_c/test_x.c', UNITY_TEST_PREAMBLE + body )
   end
 
   # test/test_c mocks a header in folder test_x
   def write_test_mocking_in_folder
     header( 'src/test_x/qux.h', 'QUX_H', 'int qux_read(void);' )
-    write( 'test/test_c.c', LAYOUT_TEST_PREAMBLE + "#include \"test_x/mock_qux.h\"\n" \
+    write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"test_x/mock_qux.h\"\n" \
                             "void test_a(void) { qux_read_ExpectAndReturn( 5 ); TEST_ASSERT_EQUAL_INT( 5, qux_read() ); }\n" )
   end
 
@@ -74,7 +67,7 @@ ceedling_system_tests do
       @c.merge_project_yml_for_test( { :project => { :use_partials => true } } )
       header( 'src/test_x/qux.h', 'QUX_H', 'int qux_read(void);' )
       write( 'src/test_x/qux.c', "#include \"qux.h\"\nstatic int helper(void) { return 7; }\nint qux_read(void) { return helper(); }\n" )
-      write( 'test/test_c.c', LAYOUT_TEST_PREAMBLE + "#include \"ceedling.h\"\n#include TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux)\n" \
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"ceedling.h\"\n#include TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux)\n" \
                               "void test_a(void) { TEST_ASSERT_EQUAL_INT( 7, helper() ); }\n" )
       build( 'test:test_c' )
 
@@ -87,8 +80,7 @@ ceedling_system_tests do
   # Two same-named headers: test_c mocks one by folder test_x, and the nested test the other bare
   it "keeps a nested test's mock apart from a same-named mock its parent places in a folder of that test's name" do
     in_project do
-      @c.remove_project_yml_option_for_test( :paths, :include )
-      @c.merge_project_yml_for_test( { :paths => { :include => ['src/'] } } )
+      configure_include_paths( 'src/' )
       write_test_mocking_in_folder
       header( 'src/qux.h', 'ROOT_QUX_H', 'int qux_other(void);' )
       write_nested_test( "#include \"mock_qux.h\"\n" \
@@ -180,7 +172,7 @@ ceedling_system_tests do
       write( 'src/test_x/qux.c', "#include \"qux.h\"\nstatic int helper(void) { return 7; }\nint qux_read(void) { return helper(); }\n" )
       header( 'src/test_x/bar.h', 'BAR_H', 'int bar_read(void);' )
       header( 'src/baz.h', 'BAZ_H', 'int baz_read(void);' )
-      write( 'test/test_c.c', LAYOUT_TEST_PREAMBLE + "#include \"ceedling.h\"\n#include \"test_x/mock_bar.h\"\n" \
+      write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"ceedling.h\"\n#include \"test_x/mock_bar.h\"\n" \
                               "#include TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux)\n" \
                               "void test_a(void) { bar_read_ExpectAndReturn( 3 ); TEST_ASSERT_EQUAL_INT( 10, helper() + bar_read() ); }\n" )
       write_nested_test( "#include \"mock_baz.h\"\n" \

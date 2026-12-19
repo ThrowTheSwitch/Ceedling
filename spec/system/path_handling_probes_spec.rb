@@ -19,8 +19,6 @@ require 'json'
 ## neighboring project.
 ##
 
-PROBE_TEST_PREAMBLE = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n"
-
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "path_probe"
 
@@ -33,11 +31,6 @@ ceedling_system_tests do
     end
   end
 
-  def write(path, content)
-    FileUtils.mkdir_p( File.dirname( path ) )
-    File.write( path, content )
-  end
-
   # The report's setup: a vendor SDK far above the project, beside a `..` root
   it "G1 (#1370): mocks a header far outside the project beside a `..` root" do
     Dir.mktmpdir do |far|
@@ -45,7 +38,7 @@ ceedling_system_tests do
       write( File.join( sdk, 'sdk.h' ), "int sdk_read(void);\n" )
 
       in_app do |parent|
-        write( 'test/test_m.c', PROBE_TEST_PREAMBLE + "#include \"mock_sdk.h\"\nvoid test_reads(void) { sdk_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, sdk_read()); }\n" )
+        write( 'test/test_m.c', UNITY_TEST_PREAMBLE + "#include \"mock_sdk.h\"\nvoid test_reads(void) { sdk_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, sdk_read()); }\n" )
         @c.merge_project_yml_for_test( { :paths => { :include => ['../**', sdk] } } )
 
         output = @c.ceedling_build_exec( "test:all" )
@@ -61,7 +54,7 @@ ceedling_system_tests do
     in_app do
       write( 'include/drv/x.h', "int x_value(void);\n" )
       write( 'src/drv/x.c', "#include \"x.h\"\nint x_value(void) { return 7; }\n" )
-      write( 'test/test_x.c', PROBE_TEST_PREAMBLE + "#include \"x.h\"\nvoid test_value(void) { TEST_ASSERT_EQUAL_INT(7, x_value()); }\n" )
+      write( 'test/test_x.c', UNITY_TEST_PREAMBLE + "#include \"x.h\"\nvoid test_value(void) { TEST_ASSERT_EQUAL_INT(7, x_value()); }\n" )
       @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => :all }, :paths => { :include => ['./include/**'] } } )
 
       output = @c.ceedling_build_exec( "test:all" )
@@ -91,7 +84,7 @@ ceedling_system_tests do
     it "G14: builds a mock #include that climbs with `..`, keeping the mock below its test's mocks directory, under :use_test_preprocessor #{preprocessor}" do
       in_app do
         write( 'inc/x/foo.h', "int foo_read(void);\n" )
-        write( 'test/test_c.c', PROBE_TEST_PREAMBLE + "#include \"../x/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
+        write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"../x/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
         @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :paths => { :include => ['inc/**'] } } )
 
         output = @c.ceedling_build_exec( "test:all" )
@@ -111,7 +104,7 @@ ceedling_system_tests do
     in_app do
       write( 'src/foo.h', "int foo(void);\n" )
       write( 'src/foo.c', "#include \"foo.h\"\nstatic int helper(void) { return 2; }\nint foo(void) { return helper() + 1; }\n" )
-      write( 'test/test_foo.c', PROBE_TEST_PREAMBLE + "#include \"foo.h\"\n#include \"foo.c\"\nvoid test_helper(void) { TEST_ASSERT_EQUAL_INT(2, helper()); TEST_ASSERT_EQUAL_INT(3, foo()); }\n" )
+      write( 'test/test_foo.c', UNITY_TEST_PREAMBLE + "#include \"foo.h\"\n#include \"foo.c\"\nvoid test_helper(void) { TEST_ASSERT_EQUAL_INT(2, helper()); TEST_ASSERT_EQUAL_INT(3, foo()); }\n" )
 
       output = @c.ceedling_build_exec( "test:all" )
 
@@ -127,7 +120,7 @@ ceedling_system_tests do
       write( 'src/calc.c', "#include \"calc.h\"\n#include \"CException.h\"\nint calc(int a) { if (a < 0) { Throw(1); } return a + 1; }\n" )
       write( 'test/support/unity_helper.h', "#define UNITY_HELPER_VALUE 1\n" )
       write( 'test/support/unity_helper.c', "int unity_helper_value(void) { return 1; }\n" )
-      write( 'test/test_calc.c', PROBE_TEST_PREAMBLE + "#include \"CException.h\"\n#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
+      write( 'test/test_calc.c', UNITY_TEST_PREAMBLE + "#include \"CException.h\"\n#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
       @c.merge_project_yml_for_test( {
         :project => { :build_root => './build', :use_exceptions => true },
         :paths   => { :support => ['test/support'] },
@@ -147,7 +140,7 @@ ceedling_system_tests do
     in_app do |parent|
       write( 'src/calc.c', "#include \"calc.h\"\nint calc(int a) { return a + 1; }\n" )
       write( 'src/calc.h', "int calc(int a);\n" )
-      write( 'test/test_calc.c', PROBE_TEST_PREAMBLE + "#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
+      write( 'test/test_calc.c', UNITY_TEST_PREAMBLE + "#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
 
       project = YAML.load_file( 'project.yml' )
       project[:project][:build_root] = 'app/build'
@@ -167,7 +160,7 @@ ceedling_system_tests do
   # Ceedling refuses a build root holding the project's own directories
   it "G16: never lets clobber empty the project's own test directory" do
     in_app do
-      write( 'test/test_keep.c', PROBE_TEST_PREAMBLE + "void test_it(void) {}\n" )
+      write( 'test/test_keep.c', UNITY_TEST_PREAMBLE + "void test_it(void) {}\n" )
       @c.merge_project_yml_for_test( { :project => { :build_root => '.' } } )
 
       output = @c.ceedling_build_exec( "clobber" )
@@ -187,7 +180,7 @@ ceedling_system_tests do
     def write_sibling_source_project(parent, gcovr = {})
       write( File.join( parent, 'shared', 'src', 'calc.c' ), "#include \"calc.h\"\nint calc(int a) { return a + 1; }\n" )
       write( File.join( parent, 'shared', 'src', 'calc.h' ), "int calc(int a);\n" )
-      write( 'test/test_calc.c', PROBE_TEST_PREAMBLE + "#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
+      write( 'test/test_calc.c', UNITY_TEST_PREAMBLE + "#include \"calc.h\"\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }\n" )
       @c.merge_project_yml_for_test( {
         :plugins => { :enabled => ['gcov'] },
         :paths   => { :source => ['../shared/src/**'], :include => ['../shared/src/**'] },

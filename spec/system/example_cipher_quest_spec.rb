@@ -26,14 +26,7 @@ require 'spec_system_helper'
 ceedling_system_tests do
   include CommonSystemTestCases
 
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = "cipher_quest" }
 

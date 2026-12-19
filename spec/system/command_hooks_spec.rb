@@ -49,14 +49,7 @@ ceedling_system_tests do
       post_build:                /\A\d+(\.\d+)?\z/
     }.freeze
 
-    before :all do
-      @c = SystemContext.new
-      @c.deploy_gem
-    end
-
-    after :all do
-      @c.done!
-    end
+    include_context "a deployed ceedling gem"
 
     before { @proj_name = unique_proj_name( 'command_hooks' ) }
 

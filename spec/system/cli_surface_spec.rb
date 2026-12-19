@@ -11,14 +11,7 @@ require 'spec_system_helper'
 # backwards-compatibility retry, the bare -T/-v/--version ARGV hacks in
 # bin/ceedling, and several commands/flags exercised nowhere else.
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = unique_proj_name("cli_surface") }
 
