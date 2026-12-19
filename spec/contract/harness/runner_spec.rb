@@ -76,6 +76,15 @@ describe Contract::Runner do
       expect( env['RUBYOPT'] ).to eq( "-rbundler/setup -r#{boot}" )
     end
 
+    # RUBYOPT splits on whitespace and has no quoting, so a boot path holding a space
+    # would make every Ceedling run fail with an invalid-switch error
+    it 'refuses a coverage boot whose path holds a space, naming the path' do
+      env = { 'CEEDLING_TEST_COVERAGE' => 'system' }
+
+      expect { runner.child_env( '/rec.yml', env, boot: '/Users/A B/ceedling/simplecov_boot.rb' ) }
+        .to raise_error( RuntimeError, %r{'/Users/A B/ceedling/simplecov_boot.rb'.*space} )
+    end
+
     ['units', 'integration', 'false', ''].each do |suite|
       it "measures nothing when the coverage suite is #{suite.inspect}" do
         env = runner.child_env( '/rec.yml', 'CEEDLING_TEST_COVERAGE' => suite, 'RUBYOPT' => '-rbundler/setup' )
