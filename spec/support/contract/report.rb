@@ -26,6 +26,9 @@ module Contract
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
 
+    # The summary line Unity prints for each test executable it runs
+    UNITY_SUMMARY = /\A(\d+) Tests (\d+) Failures (\d+) Ignored\s*\z/.freeze
+
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
     # build links objects an earlier one compiled.
@@ -74,6 +77,8 @@ module Contract
     # `stages` holds each stage heading's progress lines, so a delta build shows which
     # stages did work. Tool output and guidance text are left out of them, since their
     # wording varies by compiler and release, and the error line carries the failure.
+    # `tests` holds the counts of the tests that ran, since an exit status can't tell a test
+    # that ran from one the runner never found.
     def outcome
       stages = log_stages
       stage, error = first_error( stages, COMPILER_ERROR ) || first_error( stages, ERROR_LINE ) || [nil, nil]
@@ -83,8 +88,19 @@ module Contract
         'status' => @status.to_i.zero? ? 'pass' : 'fail',
         'stage'  => stage,
         'error'  => error,
-        'stages' => stages.transform_values { |lines| lines.select { |line| line.end_with?( '...' ) } }
+        'stages' => stages.transform_values { |lines| lines.select { |line| line.end_with?( '...' ) } },
+        'tests'  => test_counts
       }
+    end
+
+    # The tests every executable ran, summed from Unity's summary lines. Nil when no
+    # executable printed one, as in a release build or one that stopped before running.
+    def test_counts
+      summaries = log_lines.map { |line| line.match( UNITY_SUMMARY ) }.compact
+      return nil if summaries.empty?
+
+      tested, failed, ignored = [1, 2, 3].map { |group| summaries.sum { |match| match[group].to_i } }
+      return { 'tested' => tested, 'passed' => tested - failed - ignored, 'failed' => failed, 'ignored' => ignored }
     end
 
     # The first stage heading and line matching `pattern`, nil when none does
