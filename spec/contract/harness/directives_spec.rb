@@ -61,6 +61,30 @@ describe Contract::Directives do
     expect( keys( "/* #if 0 */\n#include \"kept.h\"\n" ) ).to eq( ['src/a.c "kept.h"'] )
   end
 
+  it 'ends a string or character literal only at an unescaped quote' do
+    text = "const char *s = \"\\\"/*\";\n#include \"kept1.h\"\n" \
+           "char c = '\\''; /* open\n#include \"gone.h\"\n*/\n#include \"kept2.h\"\n"
+
+    expect( keys( text ) ).to eq( ['src/a.c "kept1.h"', 'src/a.c "kept2.h"'] )
+  end
+
+  it 'reads the #elifdef and #elifndef branches of an #if 0 block' do
+    text = "#if 0\n#include \"gone.h\"\n#elifdef X\n#include \"kept1.h\"\n#endif\n" \
+           "#if 0\n#include \"gone.h\"\n#elifndef Y\n#include \"kept2.h\"\n#endif\n"
+
+    expect( keys( text ) ).to eq( ['src/a.c "kept1.h"', 'src/a.c "kept2.h"'] )
+  end
+
+  it 'joins a line that ends in a backslash with the next, before reading comments' do
+    text = "// note \\\n#include \"gone.h\"\n#include \\\n\"kept.h\"\n"
+
+    expect( keys( text ) ).to eq( ['src/a.c "kept.h"'] )
+  end
+
+  it 'keeps an angle header name as written after a comment closing on its line' do
+    expect( keys( "/* x */ #include <a//b.h>\n" ) ).to eq( ['src/a.c <a//b.h>'] )
+  end
+
   it 'scans only C files, without the framework headers' do
     tree = { 'test/test_a.c' => "#include \"unity.h\"\n#include \"a.h\"\n", 'notes.txt' => "#include \"x.h\"\n" }
 

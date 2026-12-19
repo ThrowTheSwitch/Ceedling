@@ -125,6 +125,21 @@ describe Contract::Recorder do
       end
     end
 
+    # The row's column belongs to its first leg that changes nothing the oracle reads, so
+    # recording on a platform where that leg cannot run must not replace it
+    it "keeps the row's column when the leg it comes from could not run here" do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( { 'id' => row.id, 'compiler' => [compiler], 'compiler_legs' => { 'moved' => [moved] } } )
+        skip = ->( key ) { Contract::Runner::Result.new( variant: row.variants.find { |item| item.key == key }, builds: [], seconds: 0.0, skipped: 'no tool' ) }
+        recorder.write( recorder.merged( 'linux', [skip.call( 'none/plain' ), result( 'none/moved', report, moved ), skip.call( 'none/other' )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+        expect( recorder.compiler_for( leg( 'other' ) ) ).to eq( [compiler] )
+      end
+    end
+
     it "keeps a leg's own column when the leg could not run here" do
       Dir.mktmpdir do |dir|
         recorder = described_class.new( row, dir: dir )
