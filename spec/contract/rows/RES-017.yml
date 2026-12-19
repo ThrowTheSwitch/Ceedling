@@ -1,0 +1,43 @@
+id: RES-017
+title: A header's pathless include and its include of a same-named header by directory
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The text scan stands in for the directives-only pass
+tree:
+  src/hw/config.h: |
+    #ifndef HW_CONFIG_H
+    #define HW_CONFIG_H
+    typedef int hw_t;
+    #endif
+  lib/app/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    typedef int app_t;
+    #endif
+  lib/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "config.h"
+    #include "app/config.h"
+    int motor_run(void);
+    #endif
+  lib/motor.c: |
+    #include "motor.h"
+    int motor_run(void) { hw_t h = 1; app_t a = 2; return h + a; }
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "motor.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_motor(void) { TEST_ASSERT_EQUAL(3, motor_run()); }
+project:
+  :paths:
+    :source: [lib]
+    :include: [src/hw, lib]
+target: ~

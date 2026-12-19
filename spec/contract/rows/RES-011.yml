@@ -1,0 +1,16 @@
+id: RES-011
+title: A plain include spelled by directory below a search path that doesn't list that directory
+modes: [none, mocks, tests, all]
+tree:
+  src/drivers/foo.h: |
+    #define FOO_MAGIC 7
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_magic(void) { TEST_ASSERT_EQUAL_INT(7, FOO_MAGIC); }
+project:
+  :paths:
+    :include: [src]
+target: ~

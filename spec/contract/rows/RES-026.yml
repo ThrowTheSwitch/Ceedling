@@ -1,0 +1,44 @@
+id: RES-026
+title: An #if, #elif and #else choice of includes on a macro the test file defines
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The text scan stands in for the directives-only pass
+tree:
+  src/band_lo.h: |
+    #ifndef BAND_LO_H
+    #define BAND_LO_H
+    #define BAND_LO_MACRO 1
+    #endif
+  src/band_mid.h: |
+    #ifndef BAND_MID_H
+    #define BAND_MID_H
+    #define BAND_MID_MACRO 2
+    #endif
+  src/band_hi.h: |
+    #ifndef BAND_HI_H
+    #define BAND_HI_H
+    #define BAND_HI_MACRO 3
+    #endif
+  test/test_radio.c: |
+    #include "unity.h"
+    #define BAND 2
+    #if BAND == 1
+    #include "band_lo.h"
+    #elif BAND == 2
+    #include "band_mid.h"
+    #else
+    #include "band_hi.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_radio(void) { TEST_PASS(); }
+project:
+  :paths:
+    :include: [src]
+target: ~

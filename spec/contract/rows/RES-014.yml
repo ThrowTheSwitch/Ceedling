@@ -1,0 +1,27 @@
+id: RES-014
+title: A quoted include of a header in a sibling directory through ..
+modes: [none, mocks, tests, all]
+tree:
+  test/common/helper.h: |
+    #ifndef HELPER_H
+    #define HELPER_H
+    int helper_value(void);
+    #endif
+  test/common/helper.c: |
+    #include "helper.h"
+    int helper_value(void) { return 111; }
+  test/unit/test_dotdot_include.c: |
+    #include "unity.h"
+    #include "../common/helper.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_helper(void) { TEST_ASSERT_EQUAL(111, helper_value()); }
+project:
+  :paths:
+    :test: [test/common, test/unit]
+    :source: [test/common]
+divergences:
+  - at: resolved test/unit/test_dotdot_include.c "../common/helper.h"
+    kind: convention
+    note: Ceedling collapses a .. segment, and the compiler lists the path as it joined it
+target: ~

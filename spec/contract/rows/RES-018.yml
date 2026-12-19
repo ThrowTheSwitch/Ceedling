@@ -1,0 +1,49 @@
+id: RES-018
+title: Mocks named in nested conditional branches, where only the branch that is on has a header
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The text scan stands in for the directives-only pass
+tree:
+  src/Gpt.h: |
+    #ifndef GPT_H
+    #define GPT_H
+    void Gpt_StartTimer(void);
+    #endif
+  src/Case_01.h: |
+    #ifndef CASE_01_H
+    #define CASE_01_H
+    void OS_Timer_CPU0(void);
+    #endif
+  src/Case_01.c: |
+    #include "Gpt.h"
+    #include "Case_01.h"
+    void OS_Timer_CPU0(void) { Gpt_StartTimer(); }
+  test/test_Case_01.c: |
+    #include "unity.h"
+    #include "Case_01.h"
+    #if defined (UNITTEST_HW_DEPENDANT_MOCK_NEEDED)
+      #if (TARGET_BOARD_HARDWARE == HW_TYPE_1)
+        #include "mock_Gpt_HwType1.h"
+      #else
+        #include "mock_Gpt_HwType2.h"
+      #endif
+    #else
+      #include "mock_Gpt.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_timer_starts_the_hardware_timer(void) { Gpt_StartTimer_Expect(); OS_Timer_CPU0(); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_Case_01.c "mock_Gpt.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

@@ -1,0 +1,40 @@
+id: RES-003
+title: An angle-bracket include skips its includer's directory, and a quoted one in the same header doesn't
+modes: [none, mocks, tests, all]
+tree:
+  src/drv/a.h: |
+    #ifndef A_H
+    #define A_H
+    #include "near.h"
+    #include <far.h>
+    #endif
+  src/drv/near.h: |
+    #ifndef DRV_NEAR_H
+    #define DRV_NEAR_H
+    #define NEAR_VALUE 1
+    #endif
+  src/drv/far.h: |
+    #ifndef DRV_FAR_H
+    #define DRV_FAR_H
+    #define FAR_VALUE 1
+    #endif
+  inc/near.h: |
+    #ifndef INC_NEAR_H
+    #define INC_NEAR_H
+    #define NEAR_VALUE 2
+    #endif
+  inc/far.h: |
+    #ifndef INC_FAR_H
+    #define INC_FAR_H
+    #define FAR_VALUE 2
+    #endif
+  test/test_a.c: |
+    #include "unity.h"
+    #include "drv/a.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { TEST_ASSERT_EQUAL_INT(1, NEAR_VALUE); TEST_ASSERT_EQUAL_INT(2, FAR_VALUE); }
+project:
+  :paths:
+    :include: [src, inc]
+target: ~

@@ -1,0 +1,38 @@
+id: RES-021
+title: A mock named by a macro, with its header in a subdirectory of an include root
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The text scan stands in for the directives-only pass
+tree:
+  src/drivers/widget.h: |
+    #ifndef WIDGET_H
+    #define WIDGET_H
+    int widget_read(void);
+    #endif
+  src/reader.h: |
+    #ifndef READER_H
+    #define READER_H
+    int reader(void);
+    #endif
+  src/reader.c: |
+    #include "reader.h"
+    #include "drivers/widget.h"
+    int reader(void) { return widget_read(); }
+  test/test_reader.c: |
+    #include "unity.h"
+    #include "reader.h"
+    #define WIDGET_MOCK "mock_widget.h"
+    #include WIDGET_MOCK
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_reader_returns_the_widget_reading(void) { widget_read_ExpectAndReturn( 7 ); TEST_ASSERT_EQUAL( 7, reader() ); }
+project:
+  :paths:
+    :include: [src/**]
+target: ~

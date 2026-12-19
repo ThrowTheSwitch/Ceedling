@@ -1,0 +1,37 @@
+id: RES-019
+title: A real header kept beside the include of its mock in a branch that is off
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The text scan stands in for the directives-only pass
+tree:
+  src/Gpt.h: |
+    #ifndef GPT_H
+    #define GPT_H
+    void Gpt_StartTimer(void);
+    #endif
+  src/Gpt.c: |
+    #include "Gpt.h"
+    void Gpt_StartTimer(void) {}
+  test/test_Mixed.c: |
+    #include "unity.h"
+    #include "Gpt.h"
+    #ifdef USE_GPT_MOCK
+    #include "mock_Gpt.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_real_timer(void) { Gpt_StartTimer(); TEST_PASS(); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_Mixed.c "mock_Gpt.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~
