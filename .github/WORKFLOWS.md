@@ -142,7 +142,7 @@ The required status check. It runs last, even after failures, and fails the run 
 
 ## Special matrix legs
 
-- **Linux Ruby 3.3 measures coverage.** `CEEDLING_TEST_COVERAGE` instruments the unit, integration, system, and plugin runs. `coverage:report` merges them into per-suite and combined HTML reports, uploaded as `coverage-report`, and into the summary’s coverage and line-hit data. Each report is named for the suites it merges, such as `units, integration, system (714 runs)`, rather than for each run, since the system suite records one run per child process and their names would fill every page’s footer. This leg is also the summary’s reference leg. One leg suffices because coverage of Ruby does not vary by platform, and this leg already pays for every tool install.
+- **Linux Ruby 3.3 measures coverage.** `CEEDLING_TEST_COVERAGE` instruments the unit, integration, contract, system, and plugin runs. The contract rows run `bin/ceedling` whole, so they count as system coverage. `coverage:report` merges them into per-suite and combined HTML reports, uploaded as `coverage-report`, and into the summary’s coverage and line-hit data. Each report is named for the suites it merges, such as `units, integration, system (714 runs)`, rather than for each run, since the system suite records one run per child process and their names would fill every page’s footer. This leg is also the summary’s reference leg. One leg suffices because coverage of Ruby does not vary by platform, and this leg already pays for every tool install.
 - **Linux Ruby 3.5 runs sanitizers.** System specs build and run the generated C under ASan and UBSan with leak detection (`asan_ubsan_leaks`). Fixtures that fault on purpose are excluded by name. One leg suffices because a finding in generated C appears identically everywhere, and instrumentation roughly doubles build time.
 - **Tool installs differ by OS.** Linux has every tool. Windows lacks gdb and valgrind. macOS lacks both and compiles with Apple Clang, which on current runners supports `-fdirectives-only` as GCC does. Specs that need a missing tool detect its absence and skip, and specs covering the text-scan preprocessing fallback force it so it runs on every OS.
 - **Ruby ranges differ by OS.** Linux runs 3.0–3.5, Windows 3.0–3.4, and macOS 3.1–3.5.
@@ -187,6 +187,7 @@ The required status check. It runs last, even after failures, and fails the run 
 | Task | Used by | Does |
 |---|---|---|
 | `specs:units`, `specs:integration` | Test jobs | Run the shipped unit and integration suites |
+| `specs:contract` | Test jobs | Run the shipped contract rows |
 | `specs:system:debug` | `run-system-tests` | Run system specs, keeping only failing projects |
 | `spec:system:debug:<name>` | Locale and encoding stress jobs | Run one system spec file the same way |
 | `sbom:specs`, `build_info:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |

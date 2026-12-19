@@ -372,6 +372,10 @@ can show what it shows.
   real command belong here.
 - **System** (`spec/system/`, `rake specs:system`) specs build real projects
   with a deployed Ceedling and real tools.
+- **Contract** (`spec/contract/`, `rake specs:contract`) rows build small
+  projects with the checkout’s own Ceedling and check what it did with each
+  file against what the compiler does. Each row runs Ceedling whole, so the
+  rows count as system coverage.
 
 [`spec/README.md`][spec-readme] in the repository gives the rules in full, the
 mechanisms for keeping a unit spec off the disk and the shell, and examples of
@@ -422,7 +426,7 @@ Everything retained lands under `specout/` in the repository root.
 | `specout/fail.<description>.<pid>-<timestamp>.log` | Captured console output of a failing spec |
 | `specout/pass.<description>.<pid>-<timestamp>.log` | The same for passing specs, in `all` mode only |
 
-Each log opens with the command that produced it, followed by that command's
+Each log opens with the command that produced it, followed by that command’s
 combined stdout and stderr.
 
 Each retained project directory is a complete deployment, including the vendored
@@ -442,7 +446,7 @@ the failed and overall test summaries. Full output stays in the log file.
 ### Artifacts from a failed CI run
 
 CI uploads the same directory whenever a test job fails. Download it from the
-workflow run's summary page.
+workflow run’s summary page.
 
 Artifacts are named `specout-failures-<os>-ruby-<version>`. The two specialized
 jobs add `specout-failures-locale-ruby-3.3` and
@@ -458,7 +462,7 @@ avoidable allocations and slower idioms.
 
 Style, Layout, and Naming are deliberately not enforced. Those departments encode
 taste rather than defects, and applying them would rewrite nearly every call site
-in the project to no benefit. ThrowTheSwitch's house style is described in prose
+in the project to no benefit. ThrowTheSwitch’s house style is described in prose
 in the coding standard instead.
 
 Configuration lives in `.rubocop.yml` at the root of the repository. Every
@@ -648,7 +652,7 @@ Unpack the result to inspect it.
 ```
 
 The packaged gem deliberately carries `spec/`, `Gemfile`, `Gemfile.lock`, and
-`.rspec`. External tooling runs Ceedling's own suites against the released gem
+`.rspec`. External tooling runs Ceedling’s own suites against the released gem
 as part of validating installations and environments. These files make that 
 possible.
 

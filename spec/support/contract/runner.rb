@@ -35,6 +35,9 @@ module Contract
 
     IMPLICIT_DECLARATION = '-Werror=implicit-function-declaration'.freeze
 
+    # The system specs' coverage boot, which starts SimpleCov in a child process
+    COVERAGE_BOOT = File.join( CHECKOUT, 'spec', 'support', 'system', 'simplecov_boot.rb' ).freeze
+
     # The project file every row starts from
     BASE_PROJECT = {
       project: {
@@ -113,6 +116,23 @@ module Contract
       return expand( project, workspace )
     end
 
+    # The variables each `bin/ceedling` run adds to this process's environment. A run that
+    # measures the system tier loads the system specs' coverage boot in each child, so the
+    # rows count as system coverage, and keeps any options Ruby already has. RUBYOPT has
+    # no quoting, so a boot path holding whitespace is refused here, by name.
+    def child_env(record, env = ENV, boot = COVERAGE_BOOT)
+      vars = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }
+      return vars unless env['CEEDLING_TEST_COVERAGE'] == 'system'
+
+      if boot.match?( /\s/ )
+        raise "Contract rows cannot measure coverage from '#{boot}', since its path holds a space " \
+              "and RUBYOPT cannot quote one. Run them from a checkout whose path has no spaces."
+      end
+
+      options = [env['RUBYOPT'], "-r#{boot}"].reject { |option| option.to_s.empty? }
+      return vars.merge( 'RUBYOPT' => options.join( ' ' ), 'CEEDLING_TEST_COVERAGE_ROOT' => CHECKOUT )
+    end
+
     private
 
     def now
@@ -167,9 +187,8 @@ module Contract
     # the same text.
     def ceedling(task, workspace, record)
       FileUtils.rm_f( record )
-      env = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }
       command = [RbConfig.ruby, File.join( CHECKOUT, 'bin', 'ceedling' ), task]
-      out, err, status = Open3.capture3( env, *command, chdir: workspace.app )
+      out, err, status = Open3.capture3( child_env( record ), *command, chdir: workspace.app )
       return (out + err).encode( 'UTF-8', invalid: :replace, undef: :replace ), status.exitstatus
     end
 

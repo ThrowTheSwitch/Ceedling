@@ -250,12 +250,16 @@ jobs:
       # Contract rows build small projects with this checkout's Ceedling and compare each
       # with its recording and with what the compiler resolves (spec/contract/README.md).
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
-      # platform's recorded sections can be taken from this run.
+      # platform's recorded sections can be taken from this run. Each row runs
+      # bin/ceedling whole, so on the coverage leg the rows count as system coverage,
+      # written where Generate Combined Coverage Report below merges it.
       - name: Contract rows
         timeout-minutes: 15  # Linux has needed under a minute
         env:
+          CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: bundle exec rspec spec/contract
+          CEEDLING_TEST_COVERAGE: ${{ matrix.ruby == '3.3' && 'system' || 'false' }}
+        run: rake specs:contract
 
       - name: Upload Contract Row Reports
         if: always()
@@ -390,8 +394,8 @@ jobs:
           coverage: ${{ matrix.ruby == '3.3' && 'system' || 'false' }}
 
       # Merges the resultset all prior coverage-instrumented steps accumulated (see
-      # Run Unit Tests, Run Integration Tests, Run System Tests, and Run Plugin Tests
-      # above) into per-suite HTML reports plus one combined report, and uploads them,
+      # Run Unit Tests, Run Integration Tests, Contract rows, Run System Tests, and Run
+      # Plugin Tests above) into per-suite HTML reports plus one combined report, and uploads them,
       # downloadable from this run's own Actions summary page. Ruby-3.3-only, same leg
       # those steps instrumented.
       - name: Generate Combined Coverage Report
@@ -481,8 +485,9 @@ jobs:
       - name: Contract rows
         timeout-minutes: 15  # Linux has needed under a minute
         env:
+          CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: bundle exec rspec spec/contract
+        run: rake specs:contract
 
       - name: Upload Contract Row Reports
         if: always()
@@ -610,8 +615,9 @@ jobs:
       - name: Contract rows
         timeout-minutes: 15  # Linux has needed under a minute
         env:
+          CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: bundle exec rspec spec/contract
+        run: rake specs:contract
 
       - name: Upload Contract Row Reports
         if: always()

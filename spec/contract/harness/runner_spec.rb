@@ -55,6 +55,45 @@ describe Contract::Runner do
     end
   end
 
+  # The rows run bin/ceedling whole, so their coverage counts in the system tier
+  context 'the environment of each Ceedling run' do
+    let(:runner) { described_class.new( row ) }
+    let(:boot)   { File.join( Contract::CHECKOUT, 'spec', 'support', 'system', 'simplecov_boot.rb' ) }
+
+    it 'points the probe at its record and turns decorations off' do
+      expect( runner.child_env( '/rec.yml', {} ) ).to eq( 'CONTRACT_PROBE_OUT' => '/rec.yml', 'CEEDLING_DECORATORS' => '0' )
+    end
+
+    it "loads the system tier's coverage boot and names this checkout when the system tier measures coverage" do
+      env = runner.child_env( '/rec.yml', 'CEEDLING_TEST_COVERAGE' => 'system' )
+
+      expect( env ).to include( 'RUBYOPT' => "-r#{boot}", 'CEEDLING_TEST_COVERAGE_ROOT' => Contract::CHECKOUT )
+    end
+
+    it 'keeps the options a Ruby already has, such as bundler/setup, ahead of the boot' do
+      env = runner.child_env( '/rec.yml', 'CEEDLING_TEST_COVERAGE' => 'system', 'RUBYOPT' => '-rbundler/setup' )
+
+      expect( env['RUBYOPT'] ).to eq( "-rbundler/setup -r#{boot}" )
+    end
+
+    # RUBYOPT splits on whitespace and has no quoting, so a boot path holding a space
+    # would make every Ceedling run fail with an invalid-switch error
+    it 'refuses a coverage boot whose path holds a space, naming the path' do
+      env = { 'CEEDLING_TEST_COVERAGE' => 'system' }
+
+      expect { runner.child_env( '/rec.yml', env, '/Users/A B/ceedling/simplecov_boot.rb' ) }
+        .to raise_error( RuntimeError, %r{'/Users/A B/ceedling/simplecov_boot.rb'.*space} )
+    end
+
+    ['units', 'integration', 'false', ''].each do |suite|
+      it "measures nothing when the coverage suite is #{suite.inspect}" do
+        env = runner.child_env( '/rec.yml', 'CEEDLING_TEST_COVERAGE' => suite, 'RUBYOPT' => '-rbundler/setup' )
+
+        expect( env.keys ).to contain_exactly( 'CONTRACT_PROBE_OUT', 'CEEDLING_DECORATORS' )
+      end
+    end
+  end
+
   context 'with a project that builds and passes' do
     before( :all ) do
       @result = run( row( 'modes' => ['tests'] ) )
