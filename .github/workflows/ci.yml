@@ -394,8 +394,8 @@ jobs:
           coverage: ${{ matrix.ruby == '3.3' && 'system' || 'false' }}
 
       # Merges the resultset all prior coverage-instrumented steps accumulated (see
-      # Run Unit Tests, Run Integration Tests, Run System Tests, and Run Plugin Tests
-      # above) into per-suite HTML reports plus one combined report, and uploads them,
+      # Run Unit Tests, Run Integration Tests, Contract rows, Run System Tests, and Run
+      # Plugin Tests above) into per-suite HTML reports plus one combined report, and uploads them,
       # downloadable from this run's own Actions summary page. Ruby-3.3-only, same leg
       # those steps instrumented.
       - name: Generate Combined Coverage Report

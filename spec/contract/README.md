@@ -12,7 +12,7 @@ SimpleCov reports Ceedling's coverage in three tiers and a combined total.
 - **Integration** runs pieces of the code against the real file system, shell or toolchain.
 - **System** runs Ceedling whole against a project.
 
-Each contract row runs `bin/ceedling` whole, so the rows count in the system tier and the combined total. With `CEEDLING_TEST_COVERAGE=system`, the runner loads `spec/support/system/simplecov_boot.rb` in each Ceedling run, and each run writes its own result set under `coverage/raw/`, which `rake coverage:report` merges. The harness's own specs in `spec/contract/harness/` test code under `spec/`, which SimpleCov leaves out, so they count in no tier.
+Each contract row runs `bin/ceedling` whole, so the rows count in the system tier and the combined total. With `CEEDLING_TEST_COVERAGE=system`, the runner loads `spec/support/system/simplecov_boot.rb` in each Ceedling run, and each run writes its own result set under `coverage/raw/`, which `rake coverage:report` merges. The harness's own specs in `spec/contract/harness/` test code under `spec/`, which SimpleCov leaves out. Those that build a project through the runner also run `bin/ceedling`, so those runs count in the system tier too. Coverage needs a checkout path without spaces, since `RUBYOPT` cannot quote one.
 
 ## Layout
 

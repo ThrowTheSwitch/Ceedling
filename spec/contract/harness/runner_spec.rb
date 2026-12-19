@@ -81,7 +81,7 @@ describe Contract::Runner do
     it 'refuses a coverage boot whose path holds a space, naming the path' do
       env = { 'CEEDLING_TEST_COVERAGE' => 'system' }
 
-      expect { runner.child_env( '/rec.yml', env, boot: '/Users/A B/ceedling/simplecov_boot.rb' ) }
+      expect { runner.child_env( '/rec.yml', env, '/Users/A B/ceedling/simplecov_boot.rb' ) }
         .to raise_error( RuntimeError, %r{'/Users/A B/ceedling/simplecov_boot.rb'.*space} )
     end
 
