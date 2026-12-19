@@ -100,6 +100,20 @@ describe 'Test file #include extraction (integration)' do
         end
       end
 
+      # A computed #include of a mock can't be resolved this way: no stand-in exists for it
+      # before the second pass, so that pass fails on it
+      it 'keeps a real header that a macro from another header names' do
+        tree = {
+          'src/config.h'     => "#define BOARD_HEADER \"board.h\"\n",
+          'src/board.h'      => "int board_id(void);\n",
+          'test/test_board.c' => "#include \"config.h\"\n#include BOARD_HEADER\n"
+        }
+
+        extract_in_mode( tree, 'test_board.c' ) do |harness, _testable|
+          expect(harness.includes( 'test/test_board.c' )).to eq( ['config.h', 'board.h'] )
+        end
+      end
+
       # A header only :files supplies sits in no search path's directory, so the test gets
       # the directory its #include implies, and its stand-in reaches the header through it
       it 'reaches a header no search path lists through the directory its #include implies' do
