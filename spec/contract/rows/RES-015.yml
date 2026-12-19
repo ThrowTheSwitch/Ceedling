@@ -18,6 +18,9 @@ tree:
 project:
   :paths:
     :include: [src]
+# Once the target is met, the compiler column's test/../common/helper.h and the promised
+# common/helper.h differ in spelling only. The change that meets it declares that
+# divergence, as RES-014 does.
 target:
   none:
     - outcome:
