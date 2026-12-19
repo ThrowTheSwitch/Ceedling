@@ -43,19 +43,4 @@ legs:
     project:
       :paths:
         :include: ['%{app}/local', vendor]
-target:
-  all/plain:
-    - placements:
-        partials:
-          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.c
-          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.h
-  all/dot_slash:
-    - placements:
-        partials:
-          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.c
-          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.h
-  all/absolute:
-    - placements:
-        partials:
-          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.c
-          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.h
+target: ~
