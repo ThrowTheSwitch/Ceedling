@@ -175,7 +175,8 @@ module Contract
         workspace:   workspace,
         tree:        tree,
         mock_prefix: project.dig( :cmock, :mock_prefix ).to_s,
-        objects:     objects
+        objects:     objects,
+        build_root:  project.dig( :project, :build_root ).to_s
       )
 
       return Build.new(
