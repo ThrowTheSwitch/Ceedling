@@ -2142,3 +2142,1065 @@ current:
             build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h: mock
             build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h: mock
             build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h: stand-in
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_02.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_02.c for include path build directive macros...
+          - Parsing test_Case_02.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_02.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Case_02.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Case_02::MyModuleConfig.h...
+          - Preprocessing header file for follow-on mock handling test/test_Case_02::MyModulePart1.h...
+          Mocking:
+          - Generating mock for test/test_Case_02::MyModuleConfig.h...
+          - Generating mock for test/test_Case_02::MyModulePart1.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_02.c...
+          - Parsing test_Case_02.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_02.c...
+          Test Runners:
+          - Generating runner for test_Case_02.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_02.c...
+          - Compiling test/test_Case_02::Case_02.c...
+          - Compiling test/test_Case_02::mock_MyModuleConfig.c...
+          - Compiling test/test_Case_02::mock_MyModulePart1.c...
+          - Compiling test/test_Case_02::test_Case_02_runner.c...
+          - Compiling test/test_Case_02::unity.c...
+          - Compiling test/test_Case_02::cmock.c...
+          Building Test Executables:
+          - Linking test_Case_02.exe...
+          Executing:
+          - Running test_Case_02.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_02.c "Case_02.h": src/Case_02.h
+        test/test_Case_02.c "Case_02.h" source:
+        - src/Case_02.c
+        test/test_Case_02.c "mock_MyModuleConfig.h": src/MyModuleConfig.h
+        test/test_Case_02.c "mock_MyModulePart1.h": src/MyModulePart1.h
+      search_paths:
+        tests:
+          test/test_Case_02:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_02/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_02/_t_
+        compile:
+          test/test_Case_02 test/test_Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 src/Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Case_02 build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_02/_t_/test_Case_02.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+        standins:
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_02_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/test/test_Case_02.c
+        objects:
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c: build/test/out/test/test_Case_02/_t_/mock_MyModuleConfig.o
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c: build/test/out/test/test_Case_02/_t_/mock_MyModulePart1.o
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c: build/test/out/test/test_Case_02/_t_/test_Case_02_runner.o
+          test/test_Case_02 build/vendor/cmock/src/cmock.c: build/test/out/test/test_Case_02/_t_/cmock.o
+          test/test_Case_02 build/vendor/unity/src/unity.c: build/test/out/test/test_Case_02/_t_/unity.o
+          test/test_Case_02 src/Case_02.c: build/test/out/test/test_Case_02/_t_/src/Case_02.o
+          test/test_Case_02 test/test_Case_02.c: build/test/out/test/test_Case_02/_t_/test/test_Case_02.o
+        mock_headers:
+          mock_MyModuleConfig.h: src/MyModuleConfig.h
+          mock_MyModulePart1.h: src/MyModulePart1.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModuleConfig.h
+          - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModulePart1.h
+          runners:
+          - build/test/runners/test/test_Case_02_runner.c
+      link_set:
+        build/test/out/test/test_Case_02/_t_/test_Case_02.exe:
+        - test/test_Case_02.c
+        - src/Case_02.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/runners/test/test_Case_02_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_02 test/test_Case_02.c:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 src/Case_02.c:
+          - raw: src/Case_02.c
+            path: src/Case_02.c
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - raw: build/test/runners/test/test_Case_02_runner.c
+            path: build/test/runners/test/test_Case_02_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          test/test_Case_02 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Case_02 build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Case_02:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+        mocks_read:
+          test/test_Case_02:
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h: stand-in
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_02.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_02.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_02.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Skipping mock preprocessing for 1 mock (nothing changed)...
+          - Preprocessing header file for follow-on mock handling test/test_Case_02::MyModuleConfig.h...
+          - Preprocessing header file for follow-on mock handling test/test_Case_02::MyModulePart2.h...
+          Mocking:
+          - Generating mock for test/test_Case_02::MyModuleConfig.h...
+          - Generating mock for test/test_Case_02::MyModulePart2.h...
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_02.c...
+          - Parsing test_Case_02.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_02.c...
+          Test Runners:
+          - Generating runner for test_Case_02.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_02.c...
+          - Compiling test/test_Case_02::Case_02.c...
+          - Compiling test/test_Case_02::mock_MyModuleConfig.c...
+          - Compiling test/test_Case_02::mock_MyModulePart2.c...
+          - Compiling test/test_Case_02::test_Case_02_runner.c...
+          - Skipping compilation for 3 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_Case_02.exe...
+          Executing:
+          - Running test_Case_02.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_02.c "Case_02.h": src/Case_02.h
+        test/test_Case_02.c "Case_02.h" source:
+        - src/Case_02.c
+        test/test_Case_02.c "mock_MyModuleConfig.h": src/MyModuleConfig.h
+        test/test_Case_02.c "mock_MyModulePart1.h": src/MyModulePart1.h
+        test/test_Case_02.c "mock_MyModulePart2.h": src/MyModulePart2.h
+      search_paths:
+        tests:
+          test/test_Case_02:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_02/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_02/_t_
+        compile:
+          test/test_Case_02 test/test_Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 src/Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_02/_t_/test_Case_02.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_02_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/src/MyModulePart2.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/src/MyModulePart2.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/src/MyModulePart2.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModuleConfig.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModulePart1.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModulePart2.h
+        - build/test/preprocess/files/test/test_Case_02/_t_/test/test_Case_02.c
+        objects:
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c: build/test/out/test/test_Case_02/_t_/mock_MyModuleConfig.o
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c: build/test/out/test/test_Case_02/_t_/mock_MyModulePart2.o
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c: build/test/out/test/test_Case_02/_t_/test_Case_02_runner.o
+          test/test_Case_02 src/Case_02.c: build/test/out/test/test_Case_02/_t_/src/Case_02.o
+          test/test_Case_02 test/test_Case_02.c: build/test/out/test/test_Case_02/_t_/test/test_Case_02.o
+        mock_headers:
+          mock_MyModuleConfig.h: src/MyModuleConfig.h
+          mock_MyModulePart1.h: src/MyModulePart1.h
+          mock_MyModulePart2.h: src/MyModulePart2.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModuleConfig.h
+          - build/test/preprocess/files/test/test_Case_02/_t_/src/MyModulePart2.h
+          runners:
+          - build/test/runners/test/test_Case_02_runner.c
+      link_set:
+        build/test/out/test/test_Case_02/_t_/test_Case_02.exe:
+        - test/test_Case_02.c
+        - src/Case_02.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+        - build/test/runners/test/test_Case_02_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_02 test/test_Case_02.c:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 src/Case_02.c:
+          - raw: src/Case_02.c
+            path: src/Case_02.c
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - raw: build/test/runners/test/test_Case_02_runner.c
+            path: build/test/runners/test/test_Case_02_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+        markers:
+          test/test_Case_02:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+        mocks_read:
+          test/test_Case_02:
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h: mock
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h: mock
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h: stand-in
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_02.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_02.c for include path build directive macros...
+          - Parsing test_Case_02.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_02.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Case_02.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Case_02::MyModuleConfig.h...
+          - Generating mock for test/test_Case_02::MyModulePart1.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_02.c...
+          - Parsing test_Case_02.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_02.c...
+          Test Runners:
+          - Generating runner for test_Case_02.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_02.c...
+          - Compiling test/test_Case_02::Case_02.c...
+          - Compiling test/test_Case_02::mock_MyModuleConfig.c...
+          - Compiling test/test_Case_02::mock_MyModulePart1.c...
+          - Compiling test/test_Case_02::test_Case_02_runner.c...
+          - Compiling test/test_Case_02::unity.c...
+          - Compiling test/test_Case_02::cmock.c...
+          Building Test Executables:
+          - Linking test_Case_02.exe...
+          Executing:
+          - Running test_Case_02.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_02.c "Case_02.h": src/Case_02.h
+        test/test_Case_02.c "Case_02.h" source:
+        - src/Case_02.c
+        test/test_Case_02.c "mock_MyModuleConfig.h": src/MyModuleConfig.h
+        test/test_Case_02.c "mock_MyModulePart1.h": src/MyModulePart1.h
+      search_paths:
+        tests:
+          test/test_Case_02:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_02/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_02/_t_
+        compile:
+          test/test_Case_02 test/test_Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 src/Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Case_02 build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_02/_t_/test_Case_02.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+        standins:
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_02_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/test/test_Case_02.c
+        objects:
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c: build/test/out/test/test_Case_02/_t_/mock_MyModuleConfig.o
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c: build/test/out/test/test_Case_02/_t_/mock_MyModulePart1.o
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c: build/test/out/test/test_Case_02/_t_/test_Case_02_runner.o
+          test/test_Case_02 build/vendor/cmock/src/cmock.c: build/test/out/test/test_Case_02/_t_/cmock.o
+          test/test_Case_02 build/vendor/unity/src/unity.c: build/test/out/test/test_Case_02/_t_/unity.o
+          test/test_Case_02 src/Case_02.c: build/test/out/test/test_Case_02/_t_/src/Case_02.o
+          test/test_Case_02 test/test_Case_02.c: build/test/out/test/test_Case_02/_t_/test/test_Case_02.o
+        mock_headers:
+          mock_MyModuleConfig.h: src/MyModuleConfig.h
+          mock_MyModulePart1.h: src/MyModulePart1.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/MyModuleConfig.h
+          - src/MyModulePart1.h
+          runners:
+          - build/test/runners/test/test_Case_02_runner.c
+      link_set:
+        build/test/out/test/test_Case_02/_t_/test_Case_02.exe:
+        - test/test_Case_02.c
+        - src/Case_02.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/runners/test/test_Case_02_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_02 test/test_Case_02.c:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 src/Case_02.c:
+          - raw: src/Case_02.c
+            path: src/Case_02.c
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - raw: build/test/runners/test/test_Case_02_runner.c
+            path: build/test/runners/test/test_Case_02_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          test/test_Case_02 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Case_02 build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Case_02:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+        mocks_read:
+          test/test_Case_02:
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h: stand-in
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_02.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_02.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_02.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Case_02::MyModuleConfig.h...
+          - Generating mock for test/test_Case_02::MyModulePart2.h...
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_02.c...
+          - Parsing test_Case_02.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_02.c...
+          Test Runners:
+          - Generating runner for test_Case_02.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_02.c...
+          - Compiling test/test_Case_02::Case_02.c...
+          - Compiling test/test_Case_02::mock_MyModuleConfig.c...
+          - Compiling test/test_Case_02::mock_MyModulePart2.c...
+          - Compiling test/test_Case_02::test_Case_02_runner.c...
+          - Skipping compilation for 3 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_Case_02.exe...
+          Executing:
+          - Running test_Case_02.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_02.c "Case_02.h": src/Case_02.h
+        test/test_Case_02.c "Case_02.h" source:
+        - src/Case_02.c
+        test/test_Case_02.c "mock_MyModuleConfig.h": src/MyModuleConfig.h
+        test/test_Case_02.c "mock_MyModulePart1.h": src/MyModulePart1.h
+        test/test_Case_02.c "mock_MyModulePart2.h": src/MyModulePart2.h
+      search_paths:
+        tests:
+          test/test_Case_02:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_02/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_02/_t_
+        compile:
+          test/test_Case_02 test/test_Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 src/Case_02.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - build/test/mocks/test/test_Case_02/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_02/_t_/test_Case_02.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_02_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/raw/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/directives_only/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/full_expansion/test/test_Case_02.c
+        - build/test/preprocess/files/test/test_Case_02/_t_/test/test_Case_02.c
+        objects:
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c: build/test/out/test/test_Case_02/_t_/mock_MyModuleConfig.o
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c: build/test/out/test/test_Case_02/_t_/mock_MyModulePart2.o
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c: build/test/out/test/test_Case_02/_t_/test_Case_02_runner.o
+          test/test_Case_02 src/Case_02.c: build/test/out/test/test_Case_02/_t_/src/Case_02.o
+          test/test_Case_02 test/test_Case_02.c: build/test/out/test/test_Case_02/_t_/test/test_Case_02.o
+        mock_headers:
+          mock_MyModuleConfig.h: src/MyModuleConfig.h
+          mock_MyModulePart1.h: src/MyModulePart1.h
+          mock_MyModulePart2.h: src/MyModulePart2.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/MyModuleConfig.h
+          - src/MyModulePart2.h
+          runners:
+          - build/test/runners/test/test_Case_02_runner.c
+      link_set:
+        build/test/out/test/test_Case_02/_t_/test_Case_02.exe:
+        - test/test_Case_02.c
+        - src/Case_02.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.c
+        - build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+        - build/test/runners/test/test_Case_02_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_02 test/test_Case_02.c:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 src/Case_02.c:
+          - raw: src/Case_02.c
+            path: src/Case_02.c
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          test/test_Case_02 build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c:
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          test/test_Case_02 build/test/runners/test/test_Case_02_runner.c:
+          - raw: build/test/runners/test/test_Case_02_runner.c
+            path: build/test/runners/test/test_Case_02_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+        markers:
+          test/test_Case_02:
+          - raw: test/test_Case_02.c
+            path: test/test_Case_02.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h
+          - raw: src/MyModuleConfig.h
+            path: src/MyModuleConfig.h
+          - raw: src/MyModulePart1.h
+            path: src/MyModulePart1.h
+          - raw: src/MyModulePart2.h
+            path: src/MyModulePart2.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h
+          - raw: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+            path: build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h
+          - raw: src/Case_02.h
+            path: src/Case_02.h
+        mocks_read:
+          test/test_Case_02:
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModuleConfig.h: mock
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart1.h: mock
+            build/test/mocks/test/test_Case_02/_t_/mock_MyModulePart2.h: stand-in

@@ -2014,3 +2014,1006 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+  windows:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_01.c for include path build directive macros...
+          - Parsing test_Case_01.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_01.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Case_01.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Case_01::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Case_01::Gpt.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_01.c...
+          - Parsing test_Case_01.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_01.c...
+          Test Runners:
+          - Generating runner for test_Case_01.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_01.c...
+          - Compiling test/test_Case_01::Case_01.c...
+          - Compiling test/test_Case_01::mock_Gpt.c...
+          - Compiling test/test_Case_01::test_Case_01_runner.c...
+          - Compiling test/test_Case_01::unity.c...
+          - Compiling test/test_Case_01::cmock.c...
+          Building Test Executables:
+          - Linking test_Case_01.exe...
+          Executing:
+          - Running test_Case_01.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_01.c "Case_01.h": src/Case_01.h
+        test/test_Case_01.c "Case_01.h" source:
+        - src/Case_01.c
+        test/test_Case_01.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_01/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_01/_t_
+        compile:
+          test/test_Case_01 test/test_Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 src/Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_01/_t_/test_Case_01.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_01_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_01/_t_/directives_only/raw/src/Gpt.h
+        - build/test/preprocess/files/test/test_Case_01/_t_/directives_only/raw/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/directives_only/src/Gpt.h
+        - build/test/preprocess/files/test/test_Case_01/_t_/directives_only/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Case_01/_t_/full_expansion/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/src/Gpt.h
+        - build/test/preprocess/files/test/test_Case_01/_t_/test/test_Case_01.c
+        objects:
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c: build/test/out/test/test_Case_01/_t_/mock_Gpt.o
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c: build/test/out/test/test_Case_01/_t_/test_Case_01_runner.o
+          test/test_Case_01 build/vendor/cmock/src/cmock.c: build/test/out/test/test_Case_01/_t_/cmock.o
+          test/test_Case_01 build/vendor/unity/src/unity.c: build/test/out/test/test_Case_01/_t_/unity.o
+          test/test_Case_01 src/Case_01.c: build/test/out/test/test_Case_01/_t_/src/Case_01.o
+          test/test_Case_01 test/test_Case_01.c: build/test/out/test/test_Case_01/_t_/test/test_Case_01.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Case_01/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Case_01_runner.c
+      link_set:
+        build/test/out/test/test_Case_01/_t_/test_Case_01.exe:
+        - test/test_Case_01.c
+        - src/Case_01.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Case_01_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_01 test/test_Case_01.c:
+          - raw: test/test_Case_01.c
+            path: test/test_Case_01.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 src/Case_01.c:
+          - raw: src/Case_01.c
+            path: src/Case_01.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - raw: build/test/runners/test/test_Case_01_runner.c
+            path: build/test/runners/test/test_Case_01_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Case_01:
+          - raw: test/test_Case_01.c
+            path: test/test_Case_01.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+        mocks_read:
+          test/test_Case_01:
+            build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h: stand-in
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_01.c for include path build directive macros...
+          - Parsing test_Case_01.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_01.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Case_01.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Case_01::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Case_01::Gpt.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_01.c...
+          - Parsing test_Case_01.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_01.c...
+          Test Runners:
+          - Generating runner for test_Case_01.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_01.c...
+          - Compiling test/test_Case_01::Case_01.c...
+          - Compiling test/test_Case_01::mock_Gpt.c...
+          - Compiling test/test_Case_01::test_Case_01_runner.c...
+          - Compiling test/test_Case_01::unity.c...
+          - Compiling test/test_Case_01::cmock.c...
+          Building Test Executables:
+          - Linking test_Case_01.exe...
+          Executing:
+          - Running test_Case_01.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_01.c "Case_01.h": src/Case_01.h
+        test/test_Case_01.c "Case_01.h" source:
+        - src/Case_01.c
+        test/test_Case_01.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_01/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_01/_t_
+        compile:
+          test/test_Case_01 test/test_Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 src/Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_01/_t_/test_Case_01.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_01_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_01/_t_/fallback_expansion/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Case_01/_t_/full_expansion/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/src/Gpt.h
+        - build/test/preprocess/files/test/test_Case_01/_t_/test/test_Case_01.c
+        objects:
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c: build/test/out/test/test_Case_01/_t_/mock_Gpt.o
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c: build/test/out/test/test_Case_01/_t_/test_Case_01_runner.o
+          test/test_Case_01 build/vendor/cmock/src/cmock.c: build/test/out/test/test_Case_01/_t_/cmock.o
+          test/test_Case_01 build/vendor/unity/src/unity.c: build/test/out/test/test_Case_01/_t_/unity.o
+          test/test_Case_01 src/Case_01.c: build/test/out/test/test_Case_01/_t_/src/Case_01.o
+          test/test_Case_01 test/test_Case_01.c: build/test/out/test/test_Case_01/_t_/test/test_Case_01.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Case_01/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Case_01_runner.c
+      link_set:
+        build/test/out/test/test_Case_01/_t_/test_Case_01.exe:
+        - test/test_Case_01.c
+        - src/Case_01.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Case_01_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_01 test/test_Case_01.c:
+          - raw: test/test_Case_01.c
+            path: test/test_Case_01.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 src/Case_01.c:
+          - raw: src/Case_01.c
+            path: src/Case_01.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - raw: build/test/runners/test/test_Case_01_runner.c
+            path: build/test/runners/test/test_Case_01_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: Found no file `Gpt_HwType1.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes...'
+          - Parsing test_Case_01.c for build directive macros...
+          - Parsing test_Case_01.c for test case names...
+        tests:
+      resolved:
+        test/test_Case_01.c "Case_01.h" source: []
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: Found no file `Gpt_HwType1.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes...'
+          - Parsing test_Case_01.c for build directive macros...
+          - Parsing test_Case_01.c for test case names...
+        tests:
+      resolved:
+        test/test_Case_01.c "Case_01.h" source: []
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: Found no file `Gpt_HwType1.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes...'
+          - Parsing test_Case_01.c for build directive macros...
+          - Parsing test_Case_01.c for test case names...
+        tests:
+      resolved:
+        test/test_Case_01.c "Case_01.h" source: []
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: Found no file `Gpt_HwType1.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes...'
+          - Parsing test_Case_01.c for build directive macros...
+          - Parsing test_Case_01.c for test case names...
+        tests:
+      resolved:
+        test/test_Case_01.c "Case_01.h" source: []
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_01.c for include path build directive macros...
+          - Parsing test_Case_01.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_01.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Case_01.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Case_01::Gpt.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_01.c...
+          - Parsing test_Case_01.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_01.c...
+          Test Runners:
+          - Generating runner for test_Case_01.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_01.c...
+          - Compiling test/test_Case_01::Case_01.c...
+          - Compiling test/test_Case_01::mock_Gpt.c...
+          - Compiling test/test_Case_01::test_Case_01_runner.c...
+          - Compiling test/test_Case_01::unity.c...
+          - Compiling test/test_Case_01::cmock.c...
+          Building Test Executables:
+          - Linking test_Case_01.exe...
+          Executing:
+          - Running test_Case_01.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_01.c "Case_01.h": src/Case_01.h
+        test/test_Case_01.c "Case_01.h" source:
+        - src/Case_01.c
+        test/test_Case_01.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_01/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_01/_t_
+        compile:
+          test/test_Case_01 test/test_Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 src/Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_01/_t_/test_Case_01.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_01_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_01/_t_/directives_only/raw/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/directives_only/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/full_expansion/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/test/test_Case_01.c
+        objects:
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c: build/test/out/test/test_Case_01/_t_/mock_Gpt.o
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c: build/test/out/test/test_Case_01/_t_/test_Case_01_runner.o
+          test/test_Case_01 build/vendor/cmock/src/cmock.c: build/test/out/test/test_Case_01/_t_/cmock.o
+          test/test_Case_01 build/vendor/unity/src/unity.c: build/test/out/test/test_Case_01/_t_/unity.o
+          test/test_Case_01 src/Case_01.c: build/test/out/test/test_Case_01/_t_/src/Case_01.o
+          test/test_Case_01 test/test_Case_01.c: build/test/out/test/test_Case_01/_t_/test/test_Case_01.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Case_01_runner.c
+      link_set:
+        build/test/out/test/test_Case_01/_t_/test_Case_01.exe:
+        - test/test_Case_01.c
+        - src/Case_01.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Case_01_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_01 test/test_Case_01.c:
+          - raw: test/test_Case_01.c
+            path: test/test_Case_01.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 src/Case_01.c:
+          - raw: src/Case_01.c
+            path: src/Case_01.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - raw: build/test/runners/test/test_Case_01_runner.c
+            path: build/test/runners/test/test_Case_01_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Case_01:
+          - raw: test/test_Case_01.c
+            path: test/test_Case_01.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+        mocks_read:
+          test/test_Case_01:
+            build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h: stand-in
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Case_01.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Case_01.c for include path build directive macros...
+          - Parsing test_Case_01.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Case_01.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Case_01.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Case_01::Gpt.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_Case_01.c...
+          - Parsing test_Case_01.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Case_01.c...
+          Test Runners:
+          - Generating runner for test_Case_01.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Case_01.c...
+          - Compiling test/test_Case_01::Case_01.c...
+          - Compiling test/test_Case_01::mock_Gpt.c...
+          - Compiling test/test_Case_01::test_Case_01_runner.c...
+          - Compiling test/test_Case_01::unity.c...
+          - Compiling test/test_Case_01::cmock.c...
+          Building Test Executables:
+          - Linking test_Case_01.exe...
+          Executing:
+          - Running test_Case_01.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Case_01.c "Case_01.h": src/Case_01.h
+        test/test_Case_01.c "Case_01.h" source:
+        - src/Case_01.c
+        test/test_Case_01.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Case_01:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Case_01/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Case_01/_t_
+        compile:
+          test/test_Case_01 test/test_Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 src/Case_01.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - build/test/mocks/test/test_Case_01/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Case_01/_t_/test_Case_01.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Case_01_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Case_01/_t_/fallback_expansion/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/full_expansion/test/test_Case_01.c
+        - build/test/preprocess/files/test/test_Case_01/_t_/test/test_Case_01.c
+        objects:
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c: build/test/out/test/test_Case_01/_t_/mock_Gpt.o
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c: build/test/out/test/test_Case_01/_t_/test_Case_01_runner.o
+          test/test_Case_01 build/vendor/cmock/src/cmock.c: build/test/out/test/test_Case_01/_t_/cmock.o
+          test/test_Case_01 build/vendor/unity/src/unity.c: build/test/out/test/test_Case_01/_t_/unity.o
+          test/test_Case_01 src/Case_01.c: build/test/out/test/test_Case_01/_t_/src/Case_01.o
+          test/test_Case_01 test/test_Case_01.c: build/test/out/test/test_Case_01/_t_/test/test_Case_01.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Case_01_runner.c
+      link_set:
+        build/test/out/test/test_Case_01/_t_/test_Case_01.exe:
+        - test/test_Case_01.c
+        - src/Case_01.c
+        - build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Case_01_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Case_01 test/test_Case_01.c:
+          - raw: test/test_Case_01.c
+            path: test/test_Case_01.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 src/Case_01.c:
+          - raw: src/Case_01.c
+            path: src/Case_01.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          test/test_Case_01 build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/test/runners/test/test_Case_01_runner.c:
+          - raw: build/test/runners/test/test_Case_01_runner.c
+            path: build/test/runners/test/test_Case_01_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Case_01.h
+            path: src/Case_01.h
+          - raw: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Case_01/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Case_01 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Case_01 build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

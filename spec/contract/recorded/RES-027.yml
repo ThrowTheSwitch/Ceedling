@@ -3216,3 +3216,1608 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+  windows:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_not_taken.c for include path build directive macros...
+          - Parsing test_not_taken.c for Partials directive macros...
+          - 'Parsing test_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_taken.c for include path build directive macros...
+          - Parsing test_taken.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_not_taken.c...'
+          - 'Extracting #includes from test_taken.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_not_taken.c...
+          - Parsing test_not_taken.c for test source directive macros...
+          - Preprocessing test file test_taken.c...
+          - Parsing test_taken.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_not_taken.c...
+          - Parsing test case names test_taken.c...
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h": src/feature_config.h
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h": src/feature_config.h
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h": src/feature_extra.h
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_not_taken/_t_/directives_only/raw/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/directives_only/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/full_expansion/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/directives_only/raw/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/directives_only/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/full_expansion/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/test/test_taken.c
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_not_taken:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_not_taken.c for include path build directive macros...
+          - Parsing test_not_taken.c for Partials directive macros...
+          - 'Parsing test_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_taken.c for include path build directive macros...
+          - Parsing test_taken.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_not_taken.c...'
+          - 'Extracting #includes from test_taken.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_not_taken.c...
+          - Parsing test_not_taken.c for test source directive macros...
+          - Preprocessing test file test_taken.c...
+          - Parsing test_taken.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_not_taken.c...
+          - Parsing test case names test_taken.c...
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h": src/feature_config.h
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h": src/feature_config.h
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h": src/feature_extra.h
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_not_taken/_t_/fallback_expansion/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/full_expansion/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/fallback_expansion/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/full_expansion/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/test/test_taken.c
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes...'
+          - Parsing test_not_taken.c for build directive macros...
+          - Parsing test_not_taken.c for test case names...
+          - 'Parsing test_taken.c for user & system #includes...'
+          - Parsing test_taken.c for build directive macros...
+          - Parsing test_taken.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed: []
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_more.h
+            path: src/feature_more.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes...'
+          - Parsing test_not_taken.c for build directive macros...
+          - Parsing test_not_taken.c for test case names...
+          - 'Parsing test_taken.c for user & system #includes...'
+          - Parsing test_taken.c for build directive macros...
+          - Parsing test_taken.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed: []
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_more.h
+            path: src/feature_more.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes...'
+          - Parsing test_not_taken.c for build directive macros...
+          - Parsing test_not_taken.c for test case names...
+          - 'Parsing test_taken.c for user & system #includes...'
+          - Parsing test_taken.c for build directive macros...
+          - Parsing test_taken.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed: []
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_more.h
+            path: src/feature_more.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes...'
+          - Parsing test_not_taken.c for build directive macros...
+          - Parsing test_not_taken.c for test case names...
+          - 'Parsing test_taken.c for user & system #includes...'
+          - Parsing test_taken.c for build directive macros...
+          - Parsing test_taken.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed: []
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_more.h
+            path: src/feature_more.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_not_taken.c for include path build directive macros...
+          - Parsing test_not_taken.c for Partials directive macros...
+          - 'Parsing test_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_taken.c for include path build directive macros...
+          - Parsing test_taken.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_not_taken.c...'
+          - 'Extracting #includes from test_taken.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_not_taken.c...
+          - Parsing test_not_taken.c for test source directive macros...
+          - Preprocessing test file test_taken.c...
+          - Parsing test_taken.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_not_taken.c...
+          - Parsing test case names test_taken.c...
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h": src/feature_config.h
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h": src/feature_config.h
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h": src/feature_extra.h
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_not_taken/_t_/directives_only/raw/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/directives_only/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/full_expansion/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/directives_only/raw/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/directives_only/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/full_expansion/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/test/test_taken.c
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_not_taken:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_not_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_not_taken.c for include path build directive macros...
+          - Parsing test_not_taken.c for Partials directive macros...
+          - 'Parsing test_taken.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_taken.c for include path build directive macros...
+          - Parsing test_taken.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_not_taken.c...
+          - Collecting search paths, flags, and defines for test_taken.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_not_taken.c...'
+          - 'Extracting #includes from test_taken.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_not_taken.c...
+          - Parsing test_not_taken.c for test source directive macros...
+          - Preprocessing test file test_taken.c...
+          - Parsing test_taken.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_not_taken.c...
+          - Parsing test case names test_taken.c...
+          Test Runners:
+          - Generating runner for test_not_taken.c...
+          - Generating runner for test_taken.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_not_taken.c...
+          - Compiling test_taken.c...
+          - Compiling test/test_not_taken::test_not_taken_runner.c...
+          - Compiling test/test_not_taken::unity.c...
+          - Compiling test/test_taken::test_taken_runner.c...
+          - Compiling test/test_taken::unity.c...
+          Building Test Executables:
+          - Linking test_not_taken.exe...
+          - Linking test_taken.exe...
+          Executing:
+          - Running test_not_taken.exe...
+          - Running test_taken.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_not_taken.c "feature_config.h": src/feature_config.h
+        test/test_not_taken.c "feature_config.h" source: []
+        test/test_not_taken.c "feature_more.h" source: []
+        test/test_taken.c "feature_config.h": src/feature_config.h
+        test/test_taken.c "feature_config.h" source: []
+        test/test_taken.c "feature_extra.h": src/feature_extra.h
+        test/test_taken.c "feature_extra.h" source: []
+      search_paths:
+        tests:
+          test/test_not_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_not_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_taken:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_taken/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_not_taken test/test_not_taken.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken test/test_taken.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - build/test/mocks/test/test_not_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - build/test/mocks/test/test_taken/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_taken build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_not_taken/_t_/test_not_taken.exe: []
+          build/test/out/test/test_taken/_t_/test_taken.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/test/runners/test/test_taken_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_not_taken/_t_/fallback_expansion/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/full_expansion/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_not_taken/_t_/test/test_not_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/fallback_expansion/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/full_expansion/test/test_taken.c
+        - build/test/preprocess/files/test/test_taken/_t_/test/test_taken.c
+        objects:
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c: build/test/out/test/test_not_taken/_t_/test_not_taken_runner.o
+          test/test_not_taken build/vendor/unity/src/unity.c: build/test/out/test/test_not_taken/_t_/unity.o
+          test/test_not_taken test/test_not_taken.c: build/test/out/test/test_not_taken/_t_/test/test_not_taken.o
+          test/test_taken build/test/runners/test/test_taken_runner.c: build/test/out/test/test_taken/_t_/test_taken_runner.o
+          test/test_taken build/vendor/unity/src/unity.c: build/test/out/test/test_taken/_t_/unity.o
+          test/test_taken test/test_taken.c: build/test/out/test/test_taken/_t_/test/test_taken.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_not_taken_runner.c
+          - build/test/runners/test/test_taken_runner.c
+      link_set:
+        build/test/out/test/test_not_taken/_t_/test_not_taken.exe:
+        - test/test_not_taken.c
+        - build/test/runners/test/test_not_taken_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_taken/_t_/test_taken.exe:
+        - test/test_taken.c
+        - build/test/runners/test/test_taken_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_not_taken test/test_not_taken.c:
+          - raw: test/test_not_taken.c
+            path: test/test_not_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_taken test/test_taken.c:
+          - raw: test/test_taken.c
+            path: test/test_taken.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_not_taken build/test/runners/test/test_not_taken_runner.c:
+          - raw: build/test/runners/test/test_not_taken_runner.c
+            path: build/test/runners/test/test_not_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          test/test_not_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_taken build/test/runners/test/test_taken_runner.c:
+          - raw: build/test/runners/test/test_taken_runner.c
+            path: build/test/runners/test/test_taken_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/feature_config.h
+            path: src/feature_config.h
+          - raw: src/feature_extra.h
+            path: src/feature_extra.h
+          test/test_taken build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

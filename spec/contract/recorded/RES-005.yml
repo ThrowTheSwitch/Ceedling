@@ -1352,3 +1352,676 @@ current:
           - raw: src/baz/bar.h
             path: src/baz/bar.h
         mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_bars.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_both_bars.c for include path build directive macros...
+          - Parsing test_both_bars.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_bars.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_both_bars.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_both_bars.c...
+          - Parsing test_both_bars.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_both_bars.c...
+          Test Runners:
+          - Generating runner for test_both_bars.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_bars.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::test_both_bars_runner.c...
+          - Compiling test/test_both_bars::unity.c...
+          Building Test Executables:
+          - Linking test_both_bars.exe...
+          Executing:
+          - Running test_both_bars.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_both_bars.c "baz/bar.h": src/baz/bar.h
+        test/test_both_bars.c "baz/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+        test/test_both_bars.c "foo/bar.h": src/foo/bar.h
+        test/test_both_bars.c "foo/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+      search_paths:
+        tests:
+          test/test_both_bars:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_bars/_t_
+            - src
+            - src/baz
+            - src/foo
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_bars test/test_both_bars.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/foo/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/baz/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_bars/_t_/test_both_bars.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_bars_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_both_bars/_t_/directives_only/raw/test/test_both_bars.c
+        - build/test/preprocess/files/test/test_both_bars/_t_/directives_only/test/test_both_bars.c
+        - build/test/preprocess/files/test/test_both_bars/_t_/full_expansion/test/test_both_bars.c
+        - build/test/preprocess/files/test/test_both_bars/_t_/test/test_both_bars.c
+        objects:
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c: build/test/out/test/test_both_bars/_t_/test_both_bars_runner.o
+          test/test_both_bars build/vendor/unity/src/unity.c: build/test/out/test/test_both_bars/_t_/unity.o
+          test/test_both_bars src/baz/bar.c: build/test/out/test/test_both_bars/_t_/src/baz/bar.o
+          test/test_both_bars src/foo/bar.c: build/test/out/test/test_both_bars/_t_/src/foo/bar.o
+          test/test_both_bars test/test_both_bars.c: build/test/out/test/test_both_bars/_t_/test/test_both_bars.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_bars_runner.c
+      link_set:
+        build/test/out/test/test_both_bars/_t_/test_both_bars.exe:
+        - test/test_both_bars.c
+        - src/foo/bar.c
+        - src/baz/bar.c
+        - build/test/runners/test/test_both_bars_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_bars test/test_both_bars.c:
+          - raw: test/test_both_bars.c
+            path: test/test_both_bars.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars src/foo/bar.c:
+          - raw: src/foo/bar.c
+            path: src/foo/bar.c
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          test/test_both_bars src/baz/bar.c:
+          - raw: src/baz/bar.c
+            path: src/baz/bar.c
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - raw: build/test/runners/test/test_both_bars_runner.c
+            path: build/test/runners/test/test_both_bars_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_both_bars:
+          - raw: test/test_both_bars.c
+            path: test/test_both_bars.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+        mocks_read: {}
+    mocks:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_bars.c for user & system #includes...'
+          - Parsing test_both_bars.c for build directive macros...
+          - Parsing test_both_bars.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_bars.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_both_bars.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_bars.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::test_both_bars_runner.c...
+          - Compiling test/test_both_bars::unity.c...
+          Building Test Executables:
+          - Linking test_both_bars.exe...
+          Executing:
+          - Running test_both_bars.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_both_bars.c "baz/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+        test/test_both_bars.c "foo/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+      search_paths:
+        tests:
+          test/test_both_bars:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_bars/_t_
+            - src
+            - src/baz
+            - src/foo
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_bars test/test_both_bars.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/foo/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/baz/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_bars/_t_/test_both_bars.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_bars_runner.c
+        preprocessed: []
+        objects:
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c: build/test/out/test/test_both_bars/_t_/test_both_bars_runner.o
+          test/test_both_bars build/vendor/unity/src/unity.c: build/test/out/test/test_both_bars/_t_/unity.o
+          test/test_both_bars src/baz/bar.c: build/test/out/test/test_both_bars/_t_/src/baz/bar.o
+          test/test_both_bars src/foo/bar.c: build/test/out/test/test_both_bars/_t_/src/foo/bar.o
+          test/test_both_bars test/test_both_bars.c: build/test/out/test/test_both_bars/_t_/test/test_both_bars.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_bars_runner.c
+      link_set:
+        build/test/out/test/test_both_bars/_t_/test_both_bars.exe:
+        - test/test_both_bars.c
+        - src/foo/bar.c
+        - src/baz/bar.c
+        - build/test/runners/test/test_both_bars_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_bars test/test_both_bars.c:
+          - raw: test/test_both_bars.c
+            path: test/test_both_bars.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars src/foo/bar.c:
+          - raw: src/foo/bar.c
+            path: src/foo/bar.c
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          test/test_both_bars src/baz/bar.c:
+          - raw: src/baz/bar.c
+            path: src/baz/bar.c
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - raw: build/test/runners/test/test_both_bars_runner.c
+            path: build/test/runners/test/test_both_bars_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_bars.c for user & system #includes...'
+          - Parsing test_both_bars.c for build directive macros...
+          - Parsing test_both_bars.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_bars.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_both_bars.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_bars.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::test_both_bars_runner.c...
+          - Compiling test/test_both_bars::unity.c...
+          Building Test Executables:
+          - Linking test_both_bars.exe...
+          Executing:
+          - Running test_both_bars.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_both_bars.c "baz/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+        test/test_both_bars.c "foo/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+      search_paths:
+        tests:
+          test/test_both_bars:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_bars/_t_
+            - src
+            - src/baz
+            - src/foo
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_bars test/test_both_bars.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/foo/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/baz/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_bars/_t_/test_both_bars.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_bars_runner.c
+        preprocessed: []
+        objects:
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c: build/test/out/test/test_both_bars/_t_/test_both_bars_runner.o
+          test/test_both_bars build/vendor/unity/src/unity.c: build/test/out/test/test_both_bars/_t_/unity.o
+          test/test_both_bars src/baz/bar.c: build/test/out/test/test_both_bars/_t_/src/baz/bar.o
+          test/test_both_bars src/foo/bar.c: build/test/out/test/test_both_bars/_t_/src/foo/bar.o
+          test/test_both_bars test/test_both_bars.c: build/test/out/test/test_both_bars/_t_/test/test_both_bars.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_bars_runner.c
+      link_set:
+        build/test/out/test/test_both_bars/_t_/test_both_bars.exe:
+        - test/test_both_bars.c
+        - src/foo/bar.c
+        - src/baz/bar.c
+        - build/test/runners/test/test_both_bars_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_bars test/test_both_bars.c:
+          - raw: test/test_both_bars.c
+            path: test/test_both_bars.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars src/foo/bar.c:
+          - raw: src/foo/bar.c
+            path: src/foo/bar.c
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          test/test_both_bars src/baz/bar.c:
+          - raw: src/baz/bar.c
+            path: src/baz/bar.c
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - raw: build/test/runners/test/test_both_bars_runner.c
+            path: build/test/runners/test/test_both_bars_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_bars.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_both_bars.c for include path build directive macros...
+          - Parsing test_both_bars.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_bars.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_both_bars.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_both_bars.c...
+          - Parsing test_both_bars.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_both_bars.c...
+          Test Runners:
+          - Generating runner for test_both_bars.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_bars.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::bar.c...
+          - Compiling test/test_both_bars::test_both_bars_runner.c...
+          - Compiling test/test_both_bars::unity.c...
+          Building Test Executables:
+          - Linking test_both_bars.exe...
+          Executing:
+          - Running test_both_bars.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_both_bars.c "baz/bar.h": src/baz/bar.h
+        test/test_both_bars.c "baz/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+        test/test_both_bars.c "foo/bar.h": src/foo/bar.h
+        test/test_both_bars.c "foo/bar.h" source:
+        - src/foo/bar.c
+        - src/baz/bar.c
+      search_paths:
+        tests:
+          test/test_both_bars:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_bars/_t_
+            - src
+            - src/baz
+            - src/foo
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_bars test/test_both_bars.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/foo/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars src/baz/bar.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - build/test/mocks/test/test_both_bars/_t_
+          - src
+          - src/baz
+          - src/foo
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_bars/_t_/test_both_bars.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_bars_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_both_bars/_t_/directives_only/raw/test/test_both_bars.c
+        - build/test/preprocess/files/test/test_both_bars/_t_/directives_only/test/test_both_bars.c
+        - build/test/preprocess/files/test/test_both_bars/_t_/full_expansion/test/test_both_bars.c
+        - build/test/preprocess/files/test/test_both_bars/_t_/test/test_both_bars.c
+        objects:
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c: build/test/out/test/test_both_bars/_t_/test_both_bars_runner.o
+          test/test_both_bars build/vendor/unity/src/unity.c: build/test/out/test/test_both_bars/_t_/unity.o
+          test/test_both_bars src/baz/bar.c: build/test/out/test/test_both_bars/_t_/src/baz/bar.o
+          test/test_both_bars src/foo/bar.c: build/test/out/test/test_both_bars/_t_/src/foo/bar.o
+          test/test_both_bars test/test_both_bars.c: build/test/out/test/test_both_bars/_t_/test/test_both_bars.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_bars_runner.c
+      link_set:
+        build/test/out/test/test_both_bars/_t_/test_both_bars.exe:
+        - test/test_both_bars.c
+        - src/foo/bar.c
+        - src/baz/bar.c
+        - build/test/runners/test/test_both_bars_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_bars test/test_both_bars.c:
+          - raw: test/test_both_bars.c
+            path: test/test_both_bars.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars src/foo/bar.c:
+          - raw: src/foo/bar.c
+            path: src/foo/bar.c
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          test/test_both_bars src/baz/bar.c:
+          - raw: src/baz/bar.c
+            path: src/baz/bar.c
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/test/runners/test/test_both_bars_runner.c:
+          - raw: build/test/runners/test/test_both_bars_runner.c
+            path: build/test/runners/test/test_both_bars_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+          test/test_both_bars build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_both_bars:
+          - raw: test/test_both_bars.c
+            path: test/test_both_bars.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+        mocks_read: {}
