@@ -26,6 +26,13 @@ module Contract
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
 
+    # The progress lines Executing logs after a test summary: each executable Ceedling runs,
+    # alone or under Valgrind, and a delta build's reuse of cached results
+    RUNNING = /\A(Running \S+( under Valgrind)?|Skipping test execution for .+)\.\.\.\z/.freeze
+
+    # The summary line Unity prints for each test executable it runs
+    UNITY_SUMMARY = /\A(\d+) Tests (\d+) Failures (\d+) Ignored\s*\z/.freeze
+
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
     # build links objects an earlier one compiled.
@@ -74,6 +81,8 @@ module Contract
     # `stages` holds each stage heading's progress lines, so a delta build shows which
     # stages did work. Tool output and guidance text are left out of them, since their
     # wording varies by compiler and release, and the error line carries the failure.
+    # `tests` holds the counts of the tests that ran, since an exit status can't tell a test
+    # that ran from one the runner never found.
     def outcome
       stages = log_stages
       stage, error = first_error( stages, COMPILER_ERROR ) || first_error( stages, ERROR_LINE ) || [nil, nil]
@@ -83,8 +92,20 @@ module Contract
         'status' => @status.to_i.zero? ? 'pass' : 'fail',
         'stage'  => stage,
         'error'  => error,
-        'stages' => stages.transform_values { |lines| lines.select { |line| line.end_with?( '...' ) } }
+        'stages' => stages.transform_values { |lines| lines.select { |line| line.end_with?( '...' ) } },
+        'tests'  => test_counts
       }
+    end
+
+    # The tests every executable ran, summed from Unity's summary lines. Nil when no
+    # executable ran, as in a release build, one that stopped first, or a delta build that
+    # reused cached results.
+    def test_counts
+      summaries = log_lines.map { |line| line.match( UNITY_SUMMARY ) }.compact
+      return nil if summaries.empty?
+
+      tested, failed, ignored = [1, 2, 3].map { |group| summaries.sum { |match| match[group].to_i } }
+      return { 'tested' => tested, 'passed' => tested - failed - ignored, 'failed' => failed, 'ignored' => ignored }
     end
 
     # The first stage heading and line matching `pattern`, nil when none does
@@ -107,10 +128,15 @@ module Contract
     # Each heading's progress lines. A heading is a line its own width of dashes
     # underlines, or a line ending `...` that stands alone between blank lines. A test
     # summary, which a dashed line opens, and the build failure summary belong to no stage.
+    # Unity prints a summary after each executable, so the next executable's `Running`
+    # line, or the line reusing cached results, resumes the stage the summary paused. Other
+    # lines after a summary, such as a coverage tool's compiles with no heading of their
+    # own, belong to no stage.
     def log_stages
       lines   = log_lines
       stages  = {}
       current = nil
+      paused  = nil
 
       lines.each_with_index do |line, index|
         following = lines[index + 1]
@@ -118,7 +144,7 @@ module Contract
         dashes    = line.match?( /\A-+\z/ )
 
         if line.strip == 'BUILD FAILURE SUMMARY' || line.match?( /\ACeedling (operations completed|could not complete)/ )
-          current = nil
+          current = paused = nil
           next
         end
 
@@ -127,15 +153,18 @@ module Contract
 
         if (underlined || alone) && !dashes
           current = line.strip
+          paused  = nil
           stages[current] ||= []
           next
         end
 
         next if dashes && previous.strip == current
         if dashes
+          paused  = current unless current.nil?
           current = nil
           next
         end
+        current = paused if current.nil? && !paused.nil? && line.match?( RUNNING )
         next if current.nil? || line.strip.empty?
 
         stages[current] << line.strip

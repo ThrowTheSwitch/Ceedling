@@ -42,6 +42,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_sensor.c...
+        tests:
       resolved:
         test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE_AT(src/drivers, sensor): none
         test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE_AT(src/drivers, sensor) source: src/drivers/sensor.c
@@ -174,6 +175,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_sensor.c...
+        tests:
       resolved:
         test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE_AT(src/drivers, sensor): none
         test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE_AT(src/drivers, sensor) source: src/drivers/sensor.c
@@ -306,6 +308,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_sensor.c...
+        tests:
       resolved:
         test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE_AT(src/drivers, sensor): none
         test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE_AT(src/drivers, sensor) source: src/drivers/sensor.c

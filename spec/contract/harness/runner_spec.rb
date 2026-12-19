@@ -39,7 +39,7 @@ describe Contract::Runner do
 
       expect( project[:project] ).to include( use_test_preprocessor: :none, which_ceedling: Contract::CHECKOUT, build_root: 'build' )
       expect( project[:paths] ).to eq( test: ['test/**'], source: ['src/**'], include: ['src'] )
-      expect( project[:plugins] ).to eq( load_paths: ['/probe'], enabled: ['contract_probe', 'gcov'] )
+      expect( project[:plugins] ).to eq( load_paths: ['/probe'], enabled: ['contract_probe', 'gcov'], display_raw_test_results: true )
       expect( project[:gcov] ).to eq( summaries: false )
       expect( project[:flags] ).to eq( test: { compile: ['-Werror=implicit-function-declaration'] } )
     end
@@ -107,6 +107,10 @@ describe Contract::Runner do
       expect( @report['outcome']['stages']['Building Objects'] ).to include( 'Compiling test_a.c...' )
     end
 
+    it 'reports the counts from the test summary' do
+      expect( @report['outcome']['tests'] ).to eq( 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 )
+    end
+
     it 'reports what Ceedling resolved for each test include' do
       expect( @report['resolved'] ).to include(
         'test/test_a.c "mock_b.h"' => 'src/b.h',
@@ -157,6 +161,69 @@ describe Contract::Runner do
     # A stage lists Ceedling's progress lines only. Tool output and guidance text vary by
     # compiler and wording, and the error line already carries the failure.
     expect( report['outcome']['stages'].values.flatten ).to all( end_with( '...' ) )
+    # No test ran, so the build printed no summary to count
+    expect( report['outcome'] ).to include( 'tests' => nil )
+  end
+
+  # Passed is what remains of the tests run, so only a mixed run shows it leaves out the
+  # failed and the ignored
+  it 'counts failed and ignored tests, each beside the passing ones' do
+    tests = "#include \"unity.h\"\n#include \"a.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
+            "void test_twice(void) { TEST_ASSERT_EQUAL(4, a_twice(2)); }\n" \
+            "void test_wrong(void) { TEST_ASSERT_EQUAL(5, a_twice(2)); }\n" \
+            "void test_later(void) { TEST_IGNORE(); }\n"
+    report = run( row( 'tree' => row.tree.merge( 'test/test_a.c' => tests ) ) ).builds.first.report
+
+    expect( report['outcome']['status'] ).to eq( 'fail' )
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 3, 'passed' => 1, 'failed' => 1, 'ignored' => 1 )
+  end
+
+  # Console report plugins hide Unity's own output, which the counts come from
+  it 'counts the tests where a row enables a console report plugin' do
+    report = run( row( 'plugins' => ['report_tests_pretty_stdout'] ) ).builds.first.report
+
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 )
+  end
+
+  # Bullseye compiles untested sources after the last summary, under no heading of its own
+  it 'leaves progress lines after a test summary out of Executing unless they run a test' do
+    log = ['Ceedling set up completed', '', 'Executing', '---------', 'Running test_a.out...', 'test_a.c:5:test_a:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK', 'Running test_b.out...', 'test_b.c:5:test_b:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK', 'Compiling with coverage util.c...', ''].join( "\n" )
+    report = Contract::Workspace.create do |workspace|
+      Contract::Report.build( probe: nil, output: log, status: 0, workspace: workspace, tree: {}, mock_prefix: 'mock_' )
+    end
+
+    expect( report['outcome']['stages'] ).to eq( 'Executing' => ['Running test_a.out...', 'Running test_b.out...'] )
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 )
+  end
+
+  # A delta build logs its reuse of cached results after the tests it reran, and Valgrind
+  # words its Running line its own way
+  it 'keeps the cached-results line and a Valgrind run under Executing after a summary' do
+    log = ['Ceedling set up completed', '', 'Executing', '---------', 'Running test_b.out under Valgrind...', 'test_b.c:5:test_b:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK', 'Running test_c.out under Valgrind...', 'test_c.c:5:test_c:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK',
+           'Skipping test execution for 1 test (reusing cached results)...', ''].join( "\n" )
+    report = Contract::Workspace.create do |workspace|
+      Contract::Report.build( probe: nil, output: log, status: 0, workspace: workspace, tree: {}, mock_prefix: 'mock_' )
+    end
+
+    expect( report['outcome']['stages']['Executing'] ).to eq(
+      ['Running test_b.out under Valgrind...', 'Running test_c.out under Valgrind...', 'Skipping test execution for 1 test (reusing cached results)...']
+    )
+  end
+
+  # Unity's summary after each executable must not end the stage, or a second executable
+  # that never ran would look the same as one that did
+  it 'lists every executable it ran under Executing, and sums their counts' do
+    second = "#include \"unity.h\"\n#include \"a.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
+             "void test_b(void) { TEST_ASSERT_EQUAL(8, a_twice(4)); }\n"
+    report = run( row( 'tree' => row.tree.merge( 'test/test_b.c' => second ) ) ).builds.first.report
+
+    exe = Contract.windows? ? '.exe' : '.out'
+    expect( report['outcome']['stages']['Executing'] ).to eq( ["Running test_a#{exe}...", "Running test_b#{exe}..."] )
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 )
   end
 
   it 'applies write steps between builds, and the oracle sees the tree each build saw' do

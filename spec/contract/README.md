@@ -87,7 +87,7 @@ The runner builds each variant, one mode of one leg, in a fresh temporary worksp
 
 | Section | Content |
 |---|---|
-| `outcome` | `pass` or `fail` by exit status, the first error line and the stage it fell under, and `stages`, each stage heading's progress lines. Tool output and guidance text are left out of `stages`, since their wording varies by compiler and release. |
+| `outcome` | `pass` or `fail` by exit status, the first error line and the stage it fell under, and `stages`, each stage heading's progress lines. Tool output and guidance text are left out of `stages`, since their wording varies by compiler and release. `tests` counts the tests that ran, passed, failed and were ignored, summed from each executable's Unity summary. It is null when no executable ran, as when the build stopped first or reused cached results. Every row keeps Unity's output on for it, even with a console report plugin enabled, so such a plugin's own report and a row's own `:display_raw_test_results` setting are not observed. A debug log repeats each summary, so a row keeps Ceedling's default verbosity. |
 | `resolved` | Ceedling's answer for each test-file `#include` it holds a belief about: a mock's header, a Partial's module header and source, a plain header, and the linked sources sharing that header's stem |
 | `search_paths` | Per test, the derived paths and refusals, the search paths and mock search paths at stage 5, and the final paths where isolation changed them. Per object, its compile search paths. Per executable, its link library paths. |
 | `placements` | The mocks, stand-ins, header copies, Partials, runners and preprocessed files on disk, each object compiled, each mock's header as Ceedling holds it, isolation copies, and what this build generated |

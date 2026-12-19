@@ -53,6 +53,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_log.c...
+        tests:
       resolved:
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock): src/lock/lock.h
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock) source: none
@@ -211,6 +212,7 @@ current:
           - Compiling test_log.c...
           - Compiling test/test_log::ceedling_partial_log_impl.c...
           - Compiling test/test_log::mock_ceedling_partial_lock_interface.c...
+        tests:
       resolved:
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock): src/lock/lock.h
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock) source: none
@@ -414,6 +416,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_log.c...
+        tests:
       resolved:
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock): src/lock/lock.h
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock) source: none
@@ -572,6 +575,7 @@ current:
           - Compiling test_log.c...
           - Compiling test/test_log::ceedling_partial_log_impl.c...
           - Compiling test/test_log::mock_ceedling_partial_lock_interface.c...
+        tests:
       resolved:
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock): src/lock/lock.h
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock) source: none
@@ -775,6 +779,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_log.c...
+        tests:
       resolved:
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock): src/lock/lock.h
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock) source: none
@@ -933,6 +938,7 @@ current:
           - Compiling test_log.c...
           - Compiling test/test_log::ceedling_partial_log_impl.c...
           - Compiling test/test_log::mock_ceedling_partial_lock_interface.c...
+        tests:
       resolved:
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock): src/lock/lock.h
         test/test_log.c MOCK_PARTIAL_PUBLIC_MODULE(lock) source: none

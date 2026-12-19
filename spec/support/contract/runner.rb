@@ -107,10 +107,13 @@ module Contract
         project = merge( project, { flags: { test: { compile: Array( compile ) + [IMPLICIT_DECLARATION] } } } )
       end
 
+      # A console report plugin turns Unity's own output off, and the report counts tests
+      # from that output, so every row keeps it
       plugins = project[:plugins] || {}
       project[:plugins] = plugins.merge(
-        load_paths: [probe_root] + Array( plugins[:load_paths] ),
-        enabled:    ['contract_probe'] + @row.plugins + variant.leg.plugins + Array( plugins[:enabled] )
+        load_paths:               [probe_root] + Array( plugins[:load_paths] ),
+        enabled:                  ['contract_probe'] + @row.plugins + variant.leg.plugins + Array( plugins[:enabled] ),
+        display_raw_test_results: true
       )
 
       return expand( project, workspace )

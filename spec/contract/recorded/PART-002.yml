@@ -59,6 +59,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_unix.c...
+        tests:
       resolved:
         test/test_unix.c TEST_PARTIAL_PUBLIC_MODULE(unix): src/unix.h
         test/test_unix.c TEST_PARTIAL_PUBLIC_MODULE(unix) source: src/unix.c
