@@ -179,6 +179,19 @@ describe Contract::Recorder do
     end
   end
 
+  # CONTRACT_OUT persists between local runs, so a log from an earlier, longer run of the
+  # row must not sit beside this run's as though it were new
+  it "removes the row's logs from an earlier run, and keeps other rows' logs" do
+    Dir.mktmpdir do |dir|
+      File.write( File.join( dir, 'RES-901-none-3.log' ), 'stale' )
+      File.write( File.join( dir, 'RES-9010-none-1.log' ), 'other row' )
+
+      described_class.new( row, dir: dir ).write_logs( [result( 'none', report, compiler )], dir )
+
+      expect( Dir.children( dir ).sort ).to eq( ['RES-901-none-1.log', 'RES-9010-none-1.log'] )
+    end
+  end
+
   it 'drops a recorded section for a variant the row no longer has, on every platform' do
     Dir.mktmpdir do |dir|
       recorder = described_class.new( row, dir: dir )
