@@ -57,6 +57,23 @@ describe 'Path scenarios (integration)' do
       return [table, far, 'lib/vendor/acme/hal']
     end
 
+    it 'places build files below each root\'s marker, and finds each source from them exactly' do
+      in_workspace( files, far: { 'inc/os/cmsis_os2.h' => h( 'os' ) } ) do |ws, app|
+        scene = scenario( scenario_yaml( ws: ws, app: app, paths: paths ) )
+        table, far, hal = roots_of( scene )
+        placed = placements( scene )
+
+        expect(table.entries.map( &:first )).to contain_exactly( far, hal )
+        expect(placed[:release_objects]).to include( "build/release/out/#{table.marker_for( hal )}/hal.o", 'build/release/out/src/main.o' )
+        expect(placed[:preprocessed]).to include( end_with( "/#{table.marker_for( far )}/os/cmsis_os2.h" ) )
+        placed.each_value { |kind| expect_inside_build( kind ) }
+        expect_collections_outside_build( scene[:configurator] )
+
+        object = "build/release/out/#{table.marker_for( hal )}/hal.o"
+        expect(scene[:finder].find_build_input_file( filepath: object, complain: :error, context: RELEASE_SYM )).to eq( "#{hal}/hal.c" )
+      end
+    end
+
     it 'writes the roots it shortened to the build root, and removes the map once none is' do
       in_workspace( files, far: { 'inc/os/cmsis_os2.h' => h( 'os' ) } ) do |ws, app|
         scene = scenario( scenario_yaml( ws: ws, app: app, paths: paths ) )

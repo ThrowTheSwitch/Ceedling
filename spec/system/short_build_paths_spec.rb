@@ -62,4 +62,19 @@ ceedling_system_tests do
       end
     end
   end
+
+  it "places a release build's objects below each long root's marker" do
+    Dir.mktmpdir do |far|
+      in_project do
+        short_roots_project( far )
+
+        output = @c.ceedling_build_exec( "release" )
+        expect(@c.last_exit_status).to eq(0), output
+
+        hal_marker = YAML.safe_load( File.read( 'build/build_roots.yml' ) ).key( 'lib/vendor/acme/hal' )
+        expect(File.exist?( "build/release/out/#{hal_marker}/hal.o" )).to be( true )
+        expect(File.exist?( 'build/release/out/src/main.o' )).to be( true )
+      end
+    end
+  end
 end

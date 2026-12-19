@@ -130,6 +130,15 @@ module PathScenarioHarness
     return scene[:paths].form_mock_output_path( testable.paths[:mocks], subdir )
   end
 
+  # Every path lies within the build root, by real containment
+  def expect_inside_build(paths, build: File.expand_path( 'build' ))
+    paths.compact.each do |path|
+      expanded = File.expand_path( path )
+      expect(expanded).to start_with( build + '/' ), "#{path} lies outside #{build}/"
+      expect(path.split( %r{[\\/]} )).to_not include( '..' ), "#{path} holds `..`"
+    end
+  end
+
   # No collection holds a file under the build root
   def expect_collections_outside_build(configurator, build: File.expand_path( 'build' ))
     entries = configurator.collection_all_source + configurator.collection_all_headers + configurator.collection_all_tests
