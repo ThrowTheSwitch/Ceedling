@@ -198,6 +198,22 @@ describe Contract::Runner do
     expect( report['outcome']['tests'] ).to eq( 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 )
   end
 
+  # A delta build logs its reuse of cached results after the tests it reran, and Valgrind
+  # words its Running line its own way
+  it 'keeps the cached-results line and a Valgrind run under Executing after a summary' do
+    log = ['Ceedling set up completed', '', 'Executing', '---------', 'Running test_b.out under Valgrind...', 'test_b.c:5:test_b:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK', 'Running test_c.out under Valgrind...', 'test_c.c:5:test_c:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK',
+           'Skipping test execution for 1 test (reusing cached results)...', ''].join( "\n" )
+    report = Contract::Workspace.create do |workspace|
+      Contract::Report.build( probe: nil, output: log, status: 0, workspace: workspace, tree: {}, mock_prefix: 'mock_' )
+    end
+
+    expect( report['outcome']['stages']['Executing'] ).to eq(
+      ['Running test_b.out under Valgrind...', 'Running test_c.out under Valgrind...', 'Skipping test execution for 1 test (reusing cached results)...']
+    )
+  end
+
   # Unity's summary after each executable must not end the stage, or a second executable
   # that never ran would look the same as one that did
   it 'lists every executable it ran under Executing, and sums their counts' do
