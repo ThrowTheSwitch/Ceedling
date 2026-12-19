@@ -39,7 +39,7 @@ describe Contract::Runner do
 
       expect( project[:project] ).to include( use_test_preprocessor: :none, which_ceedling: Contract::CHECKOUT, build_root: 'build' )
       expect( project[:paths] ).to eq( test: ['test/**'], source: ['src/**'], include: ['src'] )
-      expect( project[:plugins] ).to eq( load_paths: ['/probe'], enabled: ['contract_probe', 'gcov'] )
+      expect( project[:plugins] ).to eq( load_paths: ['/probe'], enabled: ['contract_probe', 'gcov'], display_raw_test_results: true )
       expect( project[:gcov] ).to eq( summaries: false )
       expect( project[:flags] ).to eq( test: { compile: ['-Werror=implicit-function-declaration'] } )
     end
@@ -162,10 +162,11 @@ describe Contract::Runner do
     # compiler and wording, and the error line already carries the failure.
     expect( report['outcome']['stages'].values.flatten ).to all( end_with( '...' ) )
     # No test ran, so the build printed no summary to count
-    expect( report['outcome']['tests'] ).to be_nil
+    expect( report['outcome'] ).to include( 'tests' => nil )
   end
 
-  # An exit status alone can't tell a test that ran from one the runner never found
+  # Passed is what remains of the tests run, so only a mixed run shows it leaves out the
+  # failed and the ignored
   it 'counts failed and ignored tests, each beside the passing ones' do
     tests = "#include \"unity.h\"\n#include \"a.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
             "void test_twice(void) { TEST_ASSERT_EQUAL(4, a_twice(2)); }\n" \
@@ -175,6 +176,24 @@ describe Contract::Runner do
 
     expect( report['outcome']['status'] ).to eq( 'fail' )
     expect( report['outcome']['tests'] ).to eq( 'tested' => 3, 'passed' => 1, 'failed' => 1, 'ignored' => 1 )
+  end
+
+  # Console report plugins hide Unity's own output, which the counts come from
+  it 'counts the tests where a row enables a console report plugin' do
+    report = run( row( 'plugins' => ['report_tests_pretty_stdout'] ) ).builds.first.report
+
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 )
+  end
+
+  # Unity's summary after each executable must not end the stage, or a second executable
+  # that never ran would look the same as one that did
+  it 'lists every executable it ran under Executing, and sums their counts' do
+    second = "#include \"unity.h\"\n#include \"a.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
+             "void test_b(void) { TEST_ASSERT_EQUAL(8, a_twice(4)); }\n"
+    report = run( row( 'tree' => row.tree.merge( 'test/test_b.c' => second ) ) ).builds.first.report
+
+    expect( report['outcome']['stages']['Executing'] ).to eq( ['Running test_a.out...', 'Running test_b.out...'] )
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 )
   end
 
   it 'applies write steps between builds, and the oracle sees the tree each build saw' do
