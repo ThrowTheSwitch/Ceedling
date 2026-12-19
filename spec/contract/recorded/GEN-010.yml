@@ -63,6 +63,11 @@ current:
           - Linking test_hal.out...
           Executing:
           - Running test_hal.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_hal.c "hal.h": lib/vendor/acme/hal/hal.h
         test/test_hal.c "hal.h" source:
@@ -296,6 +301,7 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           Executing:
           - Skipping test execution for 1 test (reusing cached results)...
+        tests:
       resolved:
         test/test_hal.c "hal.h": lib/vendor/acme/hal/hal.h
         test/test_hal.c "hal.h" source:
@@ -381,6 +387,7 @@ current:
           Building Release Artifact:
           - Linking project.out...
           - Collecting Artifacts...
+        tests:
       resolved: {}
       search_paths:
         tests: {}
@@ -448,6 +455,7 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           - Collecting Artifacts...
           - Skipping artifact collection for 2 artifacts (nothing changed)...
+        tests:
       resolved: {}
       search_paths:
         tests: {}
@@ -505,6 +513,11 @@ current:
           - Linking test_hal.out...
           Executing:
           - Running test_hal.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_hal.c "hal.h" source:
         - lib/vendor/acme/hal/hal.c
@@ -705,6 +718,7 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           Executing:
           - Skipping test execution for 1 test (reusing cached results)...
+        tests:
       resolved:
         test/test_hal.c "hal.h" source:
         - lib/vendor/acme/hal/hal.c
@@ -766,6 +780,7 @@ current:
           Building Release Artifact:
           - Linking project.out...
           - Collecting Artifacts...
+        tests:
       resolved: {}
       search_paths:
         tests: {}
@@ -833,6 +848,860 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           - Collecting Artifacts...
           - Skipping artifact collection for 2 artifacts (nothing changed)...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_hal.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_hal.c for include path build directive macros...
+          - Parsing test_hal.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_hal.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_hal.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_hal::cmsis_os2.h...
+          Mocking:
+          - Generating mock for test/test_hal::cmsis_os2.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_hal.c...
+          - Parsing test_hal.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_hal.c...
+          Test Runners:
+          - Generating runner for test_hal.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_hal.c...
+          - Compiling test/test_hal::hal.c...
+          - Compiling test/test_hal::mock_cmsis_os2.c...
+          - Compiling test/test_hal::test_hal_runner.c...
+          - Compiling test/test_hal::unity.c...
+          - Compiling test/test_hal::cmock.c...
+          Building Test Executables:
+          - Linking test_hal.out...
+          Executing:
+          - Running test_hal.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_hal.c "hal.h": lib/vendor/acme/hal/hal.h
+        test/test_hal.c "hal.h" source:
+        - lib/vendor/acme/hal/hal.c
+        test/test_hal.c "os/mock_cmsis_os2.h": "%{far}/inc/os/cmsis_os2.h"
+      search_paths:
+        tests:
+          test/test_hal:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_hal/_t_
+            - build/test/mocks/test/test_hal/_t_/os
+            - src
+            - lib/vendor/acme/hal
+            - "%{far}/inc"
+            - "%{far}/inc/os"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_hal/_t_/os
+            - build/test/mocks/test/test_hal/_t_
+        compile:
+          test/test_hal test/test_hal.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal lib/vendor/acme/hal/hal.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal build/test/runners/test/test_hal_runner.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_hal build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_hal/_t_/test_hal.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_hal_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_hal/_t_/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/raw/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/raw/test/test_hal.c
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/test/test_hal.c
+        - build/test/preprocess/files/test/test_hal/_t_/full_expansion/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/full_expansion/test/test_hal.c
+        - build/test/preprocess/files/test/test_hal/_t_/test/test_hal.c
+        objects:
+          test/test_hal build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c: build/test/out/test/test_hal/_t_/os/mock_cmsis_os2.o
+          test/test_hal build/test/runners/test/test_hal_runner.c: build/test/out/test/test_hal/_t_/test_hal_runner.o
+          test/test_hal build/vendor/cmock/src/cmock.c: build/test/out/test/test_hal/_t_/cmock.o
+          test/test_hal build/vendor/unity/src/unity.c: build/test/out/test/test_hal/_t_/unity.o
+          test/test_hal lib/vendor/acme/hal/hal.c: build/test/out/test/test_hal/_t_/_hal_<hash>/hal.o
+          test/test_hal test/test_hal.c: build/test/out/test/test_hal/_t_/test/test_hal.o
+        mock_headers:
+          os/mock_cmsis_os2.h: "%{far}/inc/os/cmsis_os2.h"
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_hal/_t_/_inc_<hash>/os/cmsis_os2.h
+          runners:
+          - build/test/runners/test/test_hal_runner.c
+      link_set:
+        build/test/out/test/test_hal/_t_/test_hal.out:
+        - test/test_hal.c
+        - lib/vendor/acme/hal/hal.c
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+        - build/test/runners/test/test_hal_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_hal test/test_hal.c:
+          - raw: test/test_hal.c
+            path: test/test_hal.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+          test/test_hal lib/vendor/acme/hal/hal.c:
+          - raw: lib/vendor/acme/hal/hal.c
+            path: lib/vendor/acme/hal/hal.c
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: "%{far}/inc/os/vendor_os.h"
+            path: "%{far}/inc/os/vendor_os.h"
+          test/test_hal build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c:
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+          test/test_hal build/test/runners/test/test_hal_runner.c:
+          - raw: build/test/runners/test/test_hal_runner.c
+            path: build/test/runners/test/test_hal_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+          test/test_hal build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_hal build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_hal:
+          - raw: test/test_hal.c
+            path: test/test_hal.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+        mocks_read:
+          test/test_hal:
+            build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_hal.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_hal.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_hal.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Skipping mock preprocessing for 1 mock (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 6 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+      resolved:
+        test/test_hal.c "hal.h": lib/vendor/acme/hal/hal.h
+        test/test_hal.c "hal.h" source:
+        - lib/vendor/acme/hal/hal.c
+        test/test_hal.c "os/mock_cmsis_os2.h": "%{far}/inc/os/cmsis_os2.h"
+      search_paths:
+        tests:
+          test/test_hal:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_hal/_t_
+            - build/test/mocks/test/test_hal/_t_/os
+            - src
+            - lib/vendor/acme/hal
+            - "%{far}/inc"
+            - "%{far}/inc/os"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_hal/_t_/os
+            - build/test/mocks/test/test_hal/_t_
+        compile: {}
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_hal_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_hal/_t_/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/raw/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/raw/test/test_hal.c
+        - build/test/preprocess/files/test/test_hal/_t_/directives_only/test/test_hal.c
+        - build/test/preprocess/files/test/test_hal/_t_/full_expansion/_inc_<hash>/os/cmsis_os2.h
+        - build/test/preprocess/files/test/test_hal/_t_/full_expansion/test/test_hal.c
+        - build/test/preprocess/files/test/test_hal/_t_/test/test_hal.c
+        objects: {}
+        mock_headers:
+          os/mock_cmsis_os2.h: "%{far}/inc/os/cmsis_os2.h"
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_hal:
+          - raw: test/test_hal.c
+            path: test/test_hal.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+        mocks_read:
+          test/test_hal:
+            build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h: stand-in
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling hal.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          hal lib/vendor/acme/hal/hal.c:
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          hal lib/vendor/acme/hal/hal.c: build/release/out/_hal_<hash>/hal.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - lib/vendor/acme/hal/hal.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          hal lib/vendor/acme/hal/hal.c:
+          - raw: lib/vendor/acme/hal/hal.c
+            path: lib/vendor/acme/hal/hal.c
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: "%{far}/inc/os/vendor_os.h"
+            path: "%{far}/inc/os/vendor_os.h"
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Release Artifact:
+          - Skipping linking for 1 executable (nothing changed)...
+          - Collecting Artifacts...
+          - Skipping artifact collection for 2 artifacts (nothing changed)...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_hal.c for user & system #includes...'
+          - Parsing test_hal.c for build directive macros...
+          - Parsing test_hal.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_hal.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_hal::cmsis_os2.h...
+          Test Runners:
+          - Generating runner for test_hal.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_hal.c...
+          - Compiling test/test_hal::hal.c...
+          - Compiling test/test_hal::mock_cmsis_os2.c...
+          - Compiling test/test_hal::test_hal_runner.c...
+          - Compiling test/test_hal::unity.c...
+          - Compiling test/test_hal::cmock.c...
+          Building Test Executables:
+          - Linking test_hal.out...
+          Executing:
+          - Running test_hal.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_hal.c "hal.h" source:
+        - lib/vendor/acme/hal/hal.c
+        test/test_hal.c "os/mock_cmsis_os2.h": "%{far}/inc/os/cmsis_os2.h"
+      search_paths:
+        tests:
+          test/test_hal:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_hal/_t_
+            - build/test/mocks/test/test_hal/_t_/os
+            - src
+            - lib/vendor/acme/hal
+            - "%{far}/inc"
+            - "%{far}/inc/os"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_hal/_t_/os
+            - build/test/mocks/test/test_hal/_t_
+        compile:
+          test/test_hal test/test_hal.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal lib/vendor/acme/hal/hal.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal build/test/runners/test/test_hal_runner.c:
+          - build/test/mocks/test/test_hal/_t_
+          - build/test/mocks/test/test_hal/_t_/os
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_hal build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_hal build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_hal/_t_/test_hal.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_hal_runner.c
+        preprocessed: []
+        objects:
+          test/test_hal build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c: build/test/out/test/test_hal/_t_/os/mock_cmsis_os2.o
+          test/test_hal build/test/runners/test/test_hal_runner.c: build/test/out/test/test_hal/_t_/test_hal_runner.o
+          test/test_hal build/vendor/cmock/src/cmock.c: build/test/out/test/test_hal/_t_/cmock.o
+          test/test_hal build/vendor/unity/src/unity.c: build/test/out/test/test_hal/_t_/unity.o
+          test/test_hal lib/vendor/acme/hal/hal.c: build/test/out/test/test_hal/_t_/_hal_<hash>/hal.o
+          test/test_hal test/test_hal.c: build/test/out/test/test_hal/_t_/test/test_hal.o
+        mock_headers:
+          os/mock_cmsis_os2.h: "%{far}/inc/os/cmsis_os2.h"
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks:
+          - "%{far}/inc/os/cmsis_os2.h"
+          runners:
+          - build/test/runners/test/test_hal_runner.c
+      link_set:
+        build/test/out/test/test_hal/_t_/test_hal.out:
+        - test/test_hal.c
+        - lib/vendor/acme/hal/hal.c
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+        - build/test/runners/test/test_hal_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_hal test/test_hal.c:
+          - raw: test/test_hal.c
+            path: test/test_hal.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+          test/test_hal lib/vendor/acme/hal/hal.c:
+          - raw: lib/vendor/acme/hal/hal.c
+            path: lib/vendor/acme/hal/hal.c
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: "%{far}/inc/os/vendor_os.h"
+            path: "%{far}/inc/os/vendor_os.h"
+          test/test_hal build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c:
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+          test/test_hal build/test/runners/test/test_hal_runner.c:
+          - raw: build/test/runners/test/test_hal_runner.c
+            path: build/test/runners/test/test_hal_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+            path: build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+          - raw: "%{far}/inc/os/cmsis_os2.h"
+            path: "%{far}/inc/os/cmsis_os2.h"
+          test/test_hal build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_hal build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_hal.c for user & system #includes...'
+          - Parsing test_hal.c for test case names...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_hal.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 6 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+      resolved:
+        test/test_hal.c "hal.h" source:
+        - lib/vendor/acme/hal/hal.c
+        test/test_hal.c "os/mock_cmsis_os2.h": "%{far}/inc/os/cmsis_os2.h"
+      search_paths:
+        tests:
+          test/test_hal:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_hal/_t_
+            - build/test/mocks/test/test_hal/_t_/os
+            - src
+            - lib/vendor/acme/hal
+            - "%{far}/inc"
+            - "%{far}/inc/os"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_hal/_t_/os
+            - build/test/mocks/test/test_hal/_t_
+        compile: {}
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.c
+        - build/test/mocks/test/test_hal/_t_/os/mock_cmsis_os2.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_hal_runner.c
+        preprocessed: []
+        objects: {}
+        mock_headers:
+          os/mock_cmsis_os2.h: "%{far}/inc/os/cmsis_os2.h"
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling hal.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+          hal lib/vendor/acme/hal/hal.c:
+          - src
+          - lib/vendor/acme/hal
+          - "%{far}/inc"
+          - "%{far}/inc/os"
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          hal lib/vendor/acme/hal/hal.c: build/release/out/_hal_<hash>/hal.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        build_roots:
+          _hal_<hash>: lib/vendor/acme/hal
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - lib/vendor/acme/hal/hal.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          hal lib/vendor/acme/hal/hal.c:
+          - raw: lib/vendor/acme/hal/hal.c
+            path: lib/vendor/acme/hal/hal.c
+          - raw: lib/vendor/acme/hal/hal.h
+            path: lib/vendor/acme/hal/hal.h
+          - raw: "%{far}/inc/os/vendor_os.h"
+            path: "%{far}/inc/os/vendor_os.h"
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Release Artifact:
+          - Skipping linking for 1 executable (nothing changed)...
+          - Collecting Artifacts...
+          - Skipping artifact collection for 2 artifacts (nothing changed)...
+        tests:
       resolved: {}
       search_paths:
         tests: {}

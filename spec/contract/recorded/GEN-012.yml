@@ -50,6 +50,11 @@ current:
           - Linking test_drv.out...
           Executing:
           - Running test_drv.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_drv.c "drv.h" source:
         - src/_t_/drv.c
@@ -212,6 +217,282 @@ current:
           Building Release Artifact:
           - Linking project.out...
           - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          drv src/_t_/drv.c:
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          lib _up_/lib.c:
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          far ../shared/far.c:
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          drv src/_t_/drv.c: build/release/out/src/_t_/drv.o
+          far ../shared/far.c: build/release/out/_up_/shared/far.o
+          lib _up_/lib.c: build/release/out/__up_/lib.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/_t_/drv.c
+        - _up_/lib.c
+        - "../shared/far.c"
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: src/_t_/drv.h
+            path: src/_t_/drv.h
+          - raw: _up_/lib.h
+            path: _up_/lib.h
+          - raw: "../shared/far.h"
+            path: "../shared/far.h"
+          drv src/_t_/drv.c:
+          - raw: src/_t_/drv.c
+            path: src/_t_/drv.c
+          - raw: src/_t_/drv.h
+            path: src/_t_/drv.h
+          lib _up_/lib.c:
+          - raw: _up_/lib.c
+            path: _up_/lib.c
+          - raw: _up_/lib.h
+            path: _up_/lib.h
+          far ../shared/far.c:
+          - raw: "../shared/far.c"
+            path: "../shared/far.c"
+          - raw: "../shared/far.h"
+            path: "../shared/far.h"
+        markers: {}
+        mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_drv.c for user & system #includes...'
+          - Parsing test_drv.c for build directive macros...
+          - Parsing test_drv.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_drv.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_drv.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_drv.c...
+          - Compiling test/test_drv::drv.c...
+          - Compiling test/test_drv::lib.c...
+          - Compiling test/test_drv::far.c...
+          - Compiling test/test_drv::test_drv_runner.c...
+          - Compiling test/test_drv::unity.c...
+          Building Test Executables:
+          - Linking test_drv.out...
+          Executing:
+          - Running test_drv.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_drv.c "drv.h" source:
+        - src/_t_/drv.c
+        test/test_drv.c "far.h" source:
+        - "../shared/far.c"
+        test/test_drv.c "lib.h" source:
+        - _up_/lib.c
+      search_paths:
+        tests:
+          test/test_drv:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_drv/_t_
+            - src
+            - src/_t_
+            - _up_
+            - "../shared"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_drv test/test_drv.c:
+          - build/test/mocks/test/test_drv/_t_
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drv src/_t_/drv.c:
+          - build/test/mocks/test/test_drv/_t_
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drv _up_/lib.c:
+          - build/test/mocks/test/test_drv/_t_
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drv ../shared/far.c:
+          - build/test/mocks/test/test_drv/_t_
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drv build/test/runners/test/test_drv_runner.c:
+          - build/test/mocks/test/test_drv/_t_
+          - src
+          - src/_t_
+          - _up_
+          - "../shared"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_drv build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_drv/_t_/test_drv.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_drv_runner.c
+        preprocessed: []
+        objects:
+          test/test_drv ../shared/far.c: build/test/out/test/test_drv/_t_/_up_/shared/far.o
+          test/test_drv _up_/lib.c: build/test/out/test/test_drv/_t_/__up_/lib.o
+          test/test_drv build/test/runners/test/test_drv_runner.c: build/test/out/test/test_drv/_t_/test_drv_runner.o
+          test/test_drv build/vendor/unity/src/unity.c: build/test/out/test/test_drv/_t_/unity.o
+          test/test_drv src/_t_/drv.c: build/test/out/test/test_drv/_t_/src/__t_/drv.o
+          test/test_drv test/test_drv.c: build/test/out/test/test_drv/_t_/test/test_drv.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_drv_runner.c
+      link_set:
+        build/test/out/test/test_drv/_t_/test_drv.out:
+        - test/test_drv.c
+        - src/_t_/drv.c
+        - _up_/lib.c
+        - "../shared/far.c"
+        - build/test/runners/test/test_drv_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_drv test/test_drv.c:
+          - raw: test/test_drv.c
+            path: test/test_drv.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/_t_/drv.h
+            path: src/_t_/drv.h
+          - raw: _up_/lib.h
+            path: _up_/lib.h
+          - raw: "../shared/far.h"
+            path: "../shared/far.h"
+          test/test_drv src/_t_/drv.c:
+          - raw: src/_t_/drv.c
+            path: src/_t_/drv.c
+          - raw: src/_t_/drv.h
+            path: src/_t_/drv.h
+          test/test_drv _up_/lib.c:
+          - raw: _up_/lib.c
+            path: _up_/lib.c
+          - raw: _up_/lib.h
+            path: _up_/lib.h
+          test/test_drv ../shared/far.c:
+          - raw: "../shared/far.c"
+            path: "../shared/far.c"
+          - raw: "../shared/far.h"
+            path: "../shared/far.h"
+          test/test_drv build/test/runners/test/test_drv_runner.c:
+          - raw: build/test/runners/test/test_drv_runner.c
+            path: build/test/runners/test/test_drv_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/_t_/drv.h
+            path: src/_t_/drv.h
+          - raw: _up_/lib.h
+            path: _up_/lib.h
+          - raw: "../shared/far.h"
+            path: "../shared/far.h"
+          test/test_drv build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling drv.c...
+          - Compiling lib.c...
+          - Compiling far.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
       resolved: {}
       search_paths:
         tests: {}
