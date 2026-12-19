@@ -31,6 +31,25 @@ ceedling_system_tests do
     end
   end
 
+  # The report's setup: a vendor SDK far above the project, beside a `..` root
+  it "G1 (#1370): mocks a header far outside the project beside a `..` root" do
+    Dir.mktmpdir do |far|
+      sdk = File.join( File.realpath( far ), 'deep', 'sdk', 'inc' )
+      write( File.join( sdk, 'sdk.h' ), "int sdk_read(void);\n" )
+
+      in_app do |parent|
+        write( 'test/test_m.c', UNITY_TEST_PREAMBLE + "#include \"mock_sdk.h\"\nvoid test_reads(void) { sdk_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, sdk_read()); }\n" )
+        @c.merge_project_yml_for_test( { :paths => { :include => ['../**', sdk] } } )
+
+        output = @c.ceedling_build_exec( "test:all" )
+
+        expect(@c.last_exit_status).to eq(0), output
+        expect(output).to match(/PASSED:\s+1/)
+        expect(Dir.children( parent ) - ['app']).to be_empty
+      end
+    end
+  end
+
   it "G4: links the source beside a header below a `./` include root" do
     in_app do
       write( 'include/drv/x.h', "int x_value(void);\n" )

@@ -130,6 +130,13 @@ module PathScenarioHarness
     return scene[:paths].form_mock_output_path( testable.paths[:mocks], subdir )
   end
 
+  # No collection holds a file under the build root
+  def expect_collections_outside_build(configurator, build: File.expand_path( 'build' ))
+    entries = configurator.collection_all_source + configurator.collection_all_headers + configurator.collection_all_tests
+    inside  = entries.select { |entry| File.expand_path( entry ).start_with?( build + '/' ) }
+    expect(inside).to be_empty, "collected from the build root: #{inside.join( ', ' )}"
+  end
+
   # No file is collected twice, under two spellings
   def expect_one_spelling_each(configurator)
     entries = configurator.collection_all_source + configurator.collection_all_headers

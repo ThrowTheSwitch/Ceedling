@@ -100,4 +100,26 @@ describe PathMirror do
       expect( PathMirror.path_segments('drivers//uart/') ).to eq(['drivers', 'uart'])
     end
   end
+
+  # Root matching across spellings of one place (GH #1370 and the path handling audit)
+  describe 'root containment' do
+    it 'G2: mirrors below a `./`-spelled root as below the plain one' do
+      expect(PathMirror.relative_subdir( 'src/a/x.c', ['./src/**'] )).to eq( 'a' )
+    end
+
+    it 'G2: mirrors below an absolute root spelling of a relative file\'s directory' do
+      expect(PathMirror.relative_subdir( 'src/a/x.c', [File.join( Dir.pwd, 'src/**' )] )).to eq( 'a' )
+    end
+
+    it 'G2: mirrors a file spelled relatively below an absolute root outside the working directory' do
+      file = File.join( '..', '..', 'opt', 'x', 'a', 'f.c' )
+      root = File.join( File.expand_path( '../..' ), 'opt', 'x', '**' )
+
+      expect(PathMirror.relative_subdir( file, [root] )).to eq( 'a' )
+    end
+
+    it 'G3: never treats a `-:` exclusion as a root' do
+      expect(PathMirror.relative_subdir( 'src/exp/sub/x.c', ['+:src/**', '-:src/exp'] )).to eq( 'exp/sub' )
+    end
+  end
 end

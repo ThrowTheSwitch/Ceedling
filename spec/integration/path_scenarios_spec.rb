@@ -90,8 +90,7 @@ describe 'Path scenarios (integration)' do
       return [scene, relative_placements( scene )]
     end
 
-    # GEN-006 places the other spellings alike. A row cannot make a symlink.
-    [:symlink].each do |spelling|
+    (PathScenarioHarness::ROOT_SPELLINGS.keys - [:plain]).each do |spelling|
       it "places every build file as the plain spelling does, with #{spelling} roots" do
         in_workspace( files, symlink: spelling == :symlink ) do |ws, app|
           _, plain = placed_with( :plain, ws, app )
@@ -134,6 +133,26 @@ describe 'Path scenarios (integration)' do
         scene = scenario( scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['components/*/src'], include: ['components/*/include'] } ) )
 
         expect(scene[:finder].find_build_input_file( filepath: 'components/foo/include/foo.h', complain: :ignore, context: :test )).to eq( 'components/foo/src/foo.c' )
+      end
+    end
+  end
+
+  # --- G15: a root above the build root --------------------------------------------------
+
+  context 'G15: a root that holds the build root' do
+    # A release compiles every collected source, so generated mocks and runners broke it
+    it 'collects nothing from an existing build directory through a `:files` glob' do
+      files = {
+        'app/src/main.c' => c( 'main' ), 'app/src/main.h' => h( 'main' ), 'app/test/test_m.c' => TEST_C,
+        'app/build/test/mocks/test/test_m/_t_/mock_main.c' => c( 'mock' ), 'app/build/vendor/unity/src/unity.c' => c( 'unity' )
+      }
+      in_workspace( files ) do |ws, app|
+        yaml  = scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['src/**'], include: ['src/**'] }, files: { source: ['+:**/*.c'] } )
+        scene = scenario( yaml )
+
+        expect_collections_outside_build( scene[:configurator] )
+        expect(scene[:configurator].collection_release_build_input.to_a.grep( %r{\Abuild/} )).to be_empty
+        expect(scene[:configurator].collection_existing_test_build_input.to_a.grep( %r{\Abuild/test/} )).to be_empty
       end
     end
   end
