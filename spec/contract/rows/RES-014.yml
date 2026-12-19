@@ -20,8 +20,4 @@ tree:
 project:
   :paths:
     :test: [test/common, test/unit]
-divergences:
-  - at: resolved test/unit/test_dotdot_include.c "../common/helper.h"
-    kind: convention
-    note: Ceedling collapses a .. segment, and the compiler lists the path as it joined it
 target: ~
