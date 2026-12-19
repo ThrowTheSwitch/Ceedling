@@ -23,7 +23,8 @@ HEADER_SEARCH_DRIVERS_FOO = "#ifndef FOO_H\n#define FOO_H\ntypedef int foo_t;\ni
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "header_search"
 
-  # Merging adds to a list, so the new project's own include paths are removed first
+  # Merging adds to a list, so the new project's own include paths are removed first.
+  # Include paths come only through `include_paths`, since `extra` merges onto them.
   def configure(include_paths, preprocessor, extra = {})
     configure_include_paths( *include_paths )
     @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor } }.merge( extra ) )
@@ -90,7 +91,7 @@ ceedling_system_tests do
       write( 'inc/hal/foo.h', "int foo_read(void);\n" )
       write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"mock_foo.h\"\n" \
                               "void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
-      configure( ['inc/**'], :all, { :paths => { :include => ['inc/**'], :support => ['test/support'] } } )
+      configure( ['inc/**'], :all, { :paths => { :support => ['test/support'] } } )
 
       build_passing
       expect(File.read( 'build/test/mocks/test/test_c/_t_/hal/mock_foo.h' )).to include( 'foo_read' )
@@ -106,7 +107,7 @@ ceedling_system_tests do
         write( 'inc/hal/foo.h', "int foo_read(void);\n" )
         write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"hal/mock_foo.h\"\n" \
                                 "void test_reads(void) { fake_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, fake_read()); }\n" )
-        configure( ['inc/**'], preprocessor, { :paths => { :include => ['inc/**'], :support => ['test/support'] } } )
+        configure( ['inc/**'], preprocessor, { :paths => { :support => ['test/support'] } } )
 
         build_passing
       end
