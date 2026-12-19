@@ -44,6 +44,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -226,6 +231,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -352,6 +358,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -534,6 +545,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -652,6 +664,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -804,6 +821,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -896,6 +914,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -1048,6 +1071,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -1151,6 +1175,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -1333,6 +1362,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -1459,6 +1489,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -1641,6 +1676,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -1759,6 +1795,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -1911,6 +1952,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:
@@ -2003,6 +2045,11 @@ current:
           - Linking test_foo.out...
           Executing:
           - Running test_foo.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_foo.c "mock_foo.h": src/foo.h
       search_paths:
@@ -2155,6 +2202,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_foo.c...
+        tests:
       resolved:
         test/test_foo.c "mock_foo.h": src/drivers/foo.h
       search_paths:

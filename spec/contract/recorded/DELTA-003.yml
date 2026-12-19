@@ -39,6 +39,11 @@ current:
           - Linking test_bar.out...
           Executing:
           - Running test_bar.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_bar.c "mock_bar.h": src/c/bar.h
       search_paths:
@@ -215,6 +220,7 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           Executing:
           - Skipping test execution for 1 test (reusing cached results)...
+        tests:
       resolved:
         test/test_bar.c "mock_bar.h": src/c/bar.h
       search_paths:
@@ -292,6 +298,11 @@ current:
           - Linking test_bar.out...
           Executing:
           - Running test_bar.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_bar.c "mock_bar.h": src/c/bar.h
       search_paths:
@@ -468,6 +479,7 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           Executing:
           - Skipping test execution for 1 test (reusing cached results)...
+        tests:
       resolved:
         test/test_bar.c "mock_bar.h": src/c/bar.h
       search_paths:

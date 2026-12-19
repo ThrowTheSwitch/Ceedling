@@ -62,6 +62,11 @@ current:
           - Linking test_p.out...
           Executing:
           - Running test_p.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_p.c "mock_m1.h": src/m/m1.h
         test/test_p.c TEST_PARTIAL_PUBLIC_MODULE(p): src/p/p.h
@@ -322,6 +327,11 @@ current:
           - Linking test_p.out...
           Executing:
           - Running test_p.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_p.c "mock_m1.h": src/m/m1.h
         test/test_p.c "mock_m2.h": src/m/m2.h
@@ -567,6 +577,11 @@ current:
           - Linking test_p.out...
           Executing:
           - Running test_p.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_p.c "mock_m1.h": src/m/m1.h
         test/test_p.c TEST_PARTIAL_PUBLIC_MODULE(p): src/p/p.h
@@ -827,6 +842,11 @@ current:
           - Linking test_p.out...
           Executing:
           - Running test_p.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_p.c "mock_m1.h": src/m/m1.h
         test/test_p.c "mock_m2.h": src/m/m2.h
