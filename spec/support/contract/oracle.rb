@@ -197,7 +197,7 @@ module Contract
     # that starts outside the build root never yields a directory inside it.
     def expand(scratch, entries)
       paths = []
-      build = File.expand_path( (@project.dig( :project, :build_root ) || 'build').to_s, scratch.app )
+      build = File.expand_path( scratch.expand( (@project.dig( :project, :build_root ) || 'build').to_s ), scratch.app )
       entries.each do |entry|
         entry    = Normalizer.slashed( scratch.expand( entry.to_s ) )
         subtract = entry.start_with?( '-:' )
