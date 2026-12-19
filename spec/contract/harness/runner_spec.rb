@@ -221,7 +221,8 @@ describe Contract::Runner do
              "void test_b(void) { TEST_ASSERT_EQUAL(8, a_twice(4)); }\n"
     report = run( row( 'tree' => row.tree.merge( 'test/test_b.c' => second ) ) ).builds.first.report
 
-    expect( report['outcome']['stages']['Executing'] ).to eq( ['Running test_a.out...', 'Running test_b.out...'] )
+    exe = Contract.windows? ? '.exe' : '.out'
+    expect( report['outcome']['stages']['Executing'] ).to eq( ["Running test_a#{exe}...", "Running test_b#{exe}..."] )
     expect( report['outcome']['tests'] ).to eq( 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 )
   end
 
