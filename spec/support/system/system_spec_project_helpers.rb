@@ -28,7 +28,7 @@ module SystemSpecProjectHelpers
     output = @c.ceedling_build_exec( "test:all" )
     expect(@c.last_exit_status).to eq(0), output
 
-    found = output.scan( /\bPASSED:\s+(\d+)/ ).flatten.map( &:to_i )
+    found = output.to_s.scan( /\bPASSED:\s+(\d+)/ ).flatten.map( &:to_i )
     expect(found).to include( tests ), "Expected PASSED: #{tests}, found PASSED: #{found.empty? ? 'none' : found.join( ', ' )}\n#{output}"
 
     return output

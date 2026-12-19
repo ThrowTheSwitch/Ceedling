@@ -59,6 +59,13 @@ describe SystemSpecProjectHelpers do
       expect(build_passing( 2 )).to eq( summary( 2, 2 ) )
     end
 
+    it 'reads output held in an object that is not a String' do
+      wrapped = Struct.new( :text ) { def to_s = text; def to_str = text }.new( summary( 2, 2 ) )
+      stub_build( wrapped )
+
+      expect(build_passing( 2 )).to be( wrapped )
+    end
+
     it 'runs the build once, for every test' do
       stub_build( summary( 1, 1 ) )
 
