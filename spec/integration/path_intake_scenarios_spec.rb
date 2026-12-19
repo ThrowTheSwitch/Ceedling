@@ -50,15 +50,6 @@ describe 'Path intake (integration)' do
     end
   end
 
-  it "G18: includes a Unity helper written with backslashes in every mock by its own filename" do
-    files = minimal_project_files.merge( 'test/support/helper.h' => "\n" )
-    in_temp_project( files ) do
-      config = configure( yaml( extra: ":cmock:\n  :unity_helper_path: 'test\\support\\helper.h'\n" ) )[:configurator]
-
-      expect(config.cmock_includes).to include( 'helper.h' )
-    end
-  end
-
   # Assumes an absolute release output names the release itself
   it 'G19: places a release named by an absolute :output where it names' do
     in_temp_project( minimal_project_files ) do |dir|

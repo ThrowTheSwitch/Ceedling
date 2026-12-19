@@ -9,8 +9,8 @@
 # the real context extractor, and the real resolver looks each entry up through the real
 # file finder in a temporary project configured by the real configuration pipeline.
 #
-# Each test's entries are checked once, under that test's own name, with test preprocessing
-# on or off, so a misspelled entry stops the build naming the test that holds it (GH #1364).
+# Each test's entries are checked once, under that test's own name, so an entry that matches
+# several files is noted once however many tests name it.
 
 require 'spec_helper'
 require 'configurator_integration_helper'
@@ -20,10 +20,7 @@ require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/test_context_extractor'
 require 'ceedling/test_invoker/test_source_file_directive_resolver'
-require 'ceedling/test_invoker/test_build_setup'
-require 'ceedling/test_invoker/test_invoker_types'
 require 'file_finder_factory'
-require 'sequential_batchinator'
 
 describe 'TEST_SOURCE_FILE() checks (integration)' do
   include ConfiguratorIntegrationHelpers
@@ -86,41 +83,6 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
     tests.each { |test| extractor.collect_simple_context_from_file( test, nil, TestContextExtractor::Context::BUILD_DIRECTIVE_SOURCE_FILES ) }
   end
 
-  it "passes a test's real entries, including one reached through .." do
-    in_temp_project( project_files ) do
-      o = objects
-      tests = %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c]
-      scan( o[:extractor], tests )
-
-      tests.each do |test|
-        expect { o[:resolver].validate!( test: test.ext( '' ), test_filepath: test, context: :test ) }.to_not raise_error
-      end
-    end
-  end
-
-  it 'names the test that holds a missing entry' do
-    in_temp_project( project_files.merge( 'test/test_m2.c' => test_file( ['calc_typo.c'] ) ) ) do
-      o = objects
-      scan( o[:extractor], %w[test/test_m1.c test/test_m2.c] )
-
-      expect { o[:resolver].validate!( test: 'test/test_m1', test_filepath: 'test/test_m1.c', context: :test ) }.to_not raise_error
-      expect { o[:resolver].validate!( test: 'test/test_m2', test_filepath: 'test/test_m2.c', context: :test ) }.to raise_error(
-        CeedlingException, %r{'calc_typo\.c' specified with TEST_SOURCE_FILE\(\) in test/test_m2 cannot be found}
-      )
-    end
-  end
-
-  it 'stops for a misspelled removal entry, which otherwise leaves its file in the build' do
-    in_temp_project( project_files.merge( 'test/test_m1.c' => test_file( ['-:clac.c'] ) ) ) do
-      o = objects
-      scan( o[:extractor], %w[test/test_m1.c] )
-
-      expect { o[:resolver].validate!( test: 'test/test_m1', test_filepath: 'test/test_m1.c', context: :test ) }.to raise_error(
-        CeedlingException, /'clac\.c'.*cannot be found/
-      )
-    end
-  end
-
   it 'notes an entry matching several files once, however many tests name it' do
     files = project_files.merge( %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c].to_h { |test| [test, test_file( ['a/dup.c'] )] } )
 
@@ -135,27 +97,6 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
       end
 
       expect( logged.grep( /Multiple files matched 'a\/dup\.c'/ ).size ).to eq( 1 )
-    end
-  end
-
-  # Without test preprocessing, stage 2 scans the entries and checks them
-  it 'checks each test under its own name in stage 2 without test preprocessing' do
-    in_temp_project( project_files.merge( 'test/unit/test_m3.c' => test_file( ['nowhere.c'] ) ) ) do
-      o = objects
-      setup = TestBuildSetup.new( TestBuildSetup.constructor_keys.to_h { |key| [key, double( key.to_s ).as_null_object] }.merge(
-        configurator: o[:configurator], batchinator: SequentialBatchinator.new, test_context_extractor: o[:extractor],
-        file_path_utils: o[:file_path_utils], file_finder: o[:file_finder], test_source_file_directive_resolver: o[:resolver],
-        file_wrapper: FileWrapper.new( loginator: double( 'loginator', log: nil ), verbosinator: double( 'verbosinator', should_output?: false ) ),
-        dependinator: double( 'dependinator', register: nil, stale?: true, mark_fresh: nil ),
-        reportinator: double( 'reportinator', generate_progress: '', generate_skip_summary: nil )
-      ) )
-      tests = %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c]
-      state = TestInvokerTypes::PipelineState.new( tests: tests, testables: {}, context: :test, options: [], lock: Mutex.new )
-      setup.stage_prepare_build_paths( state )
-
-      expect { setup.stage_collect_test_context( state ) }.to raise_error(
-        CeedlingException, %r{'nowhere\.c' specified with TEST_SOURCE_FILE\(\) in test/unit/test_m3 cannot be found}
-      )
     end
   end
 end

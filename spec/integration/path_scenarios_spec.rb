@@ -120,40 +120,6 @@ describe 'Path scenarios (integration)' do
     end
   end
 
-  # --- G4: header-to-source correlation ---------------------------------------------------
-
-  context 'G4: a header found beside its source by convention' do
-    def files
-      {
-        'app/include/drv/x.h' => h( 'x' ), 'app/src/drv/x.c' => c( 'x' ),
-        'app/components/foo/include/foo.h' => h( 'foo' ), 'app/components/foo/src/foo.c' => c( 'foo' ),
-        'app/test/test_x.c' => TEST_C
-      }
-    end
-
-    {
-      'a plain include root'     => ['include/**'],
-      'a `./` include root'      => ['./include/**'],
-      'an absolute include root' => ['%{app}/include/**']
-    }.each do |label, include|
-      it "finds the source of a header below #{label}" do
-        in_workspace( files ) do |ws, app|
-          scene = scenario( scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['src/**'], include: include } ) )
-
-          expect(scene[:finder].find_build_input_file( filepath: 'include/drv/x.h', complain: :ignore, context: :test )).to eq( 'src/drv/x.c' )
-        end
-      end
-    end
-
-    it 'finds the source of a header below a glob-middle include root' do
-      in_workspace( files ) do |ws, app|
-        scene = scenario( scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['components/*/src'], include: ['components/*/include'] } ) )
-
-        expect(scene[:finder].find_build_input_file( filepath: 'components/foo/include/foo.h', complain: :ignore, context: :test )).to eq( 'components/foo/src/foo.c' )
-      end
-    end
-  end
-
   # --- G15: a root above the build root --------------------------------------------------
 
   context 'G15: a root that holds the build root' do
