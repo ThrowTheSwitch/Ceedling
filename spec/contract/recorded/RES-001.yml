@@ -346,6 +346,7 @@ current:
           - Compiling test/test_config::unity.c...
           Building Test Executables:
           - Linking test_config.exe...
+        tests:
       resolved:
         test/test_config.c "a.h": src/a.h
         test/test_config.c "a.h" source: []

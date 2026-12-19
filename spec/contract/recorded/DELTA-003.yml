@@ -557,6 +557,11 @@ current:
           - Linking test_bar.exe...
           Executing:
           - Running test_bar.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_bar.c "mock_bar.h": src/c/bar.h
       search_paths:
@@ -733,6 +738,7 @@ current:
           - Skipping linking for 1 executable (nothing changed)...
           Executing:
           - Skipping test execution for 1 test (reusing cached results)...
+        tests:
       resolved:
         test/test_bar.c "mock_bar.h": src/c/bar.h
       search_paths:

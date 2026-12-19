@@ -469,6 +469,11 @@ current:
           Processing Untested Sources:
           - Compiling with coverage util.c...
           - Compiling with coverage util.c...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_m.c "m.h" source:
         - src/m.c

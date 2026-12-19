@@ -31,6 +31,11 @@ current:
           - Linking test_dot.exe...
           Executing:
           - Running test_dot.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_dot.c "src/drivers/bar.h": src/drivers/bar.h
         test/test_dot.c "src/drivers/bar.h" source: []
@@ -142,6 +147,11 @@ current:
           - Linking test_dot.exe...
           Executing:
           - Running test_dot.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_dot.c "src/drivers/bar.h": src/drivers/bar.h
         test/test_dot.c "src/drivers/bar.h" source: []

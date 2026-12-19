@@ -1257,6 +1257,7 @@ current:
           - Compiling test/test_foox::cmock.c...
           Building Test Executables:
           - Linking test_foox.exe...
+        tests:
       resolved:
         test/test_foox.c "drivers/mock_foox.hpp": src/drivers/foox.hpp
       search_paths:
@@ -1461,6 +1462,7 @@ current:
           - Compiling test/test_foox::cmock.c...
           Building Test Executables:
           - Linking test_foox.exe...
+        tests:
       resolved:
         test/test_foox.c "drivers/mock_foox.hpp": src/drivers/foox.hpp
       search_paths:
@@ -1651,6 +1653,7 @@ current:
           - Compiling test/test_foox::cmock.c...
           Building Test Executables:
           - Linking test_foox.exe...
+        tests:
       resolved:
         test/test_foox.c "drivers/mock_foox.hpp": src/drivers/foox.hpp
       search_paths:

@@ -138,6 +138,7 @@ current:
           - Generating runner for test_x_runner.c...
           Determining Artifacts to Be Built...: []
           Building Objects: []
+        tests:
       resolved:
         test/test_x_runner.c "x_runner.h" source:
         - src/x_runner.c

@@ -461,6 +461,11 @@ current:
           - Linking test_helper.exe...
           Executing:
           - Running test_helper.exe...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
       resolved:
         test/test_helper.c "src/drivers/helper.h": src/drivers/helper.h
         test/test_helper.c "src/drivers/helper.h" source: []
