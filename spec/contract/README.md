@@ -106,7 +106,7 @@ The oracle answers one question per directive: given this includer, this spellin
 - It writes the row's files into a scratch workspace, away from the build.
 - For each directive it writes a one-line probe file holding that `#include` into the includer's directory. It runs `gcc -E -H` on it with `-I` from the `:test`, `:support`, `:include` and `:libraries` paths, in that order, with globs expanded as Ceedling documents them. A glob that starts outside the build root leaves out the directories inside it, as Ceedling does. It is the only build-root rule the oracle models. Ceedling also never collects its reserved build directories from a glob inside the build root. The oracle leaves that rule out, since user paths inside the build root are unsupported.
 - A test file's `TEST_INCLUDE_PATH()` directories come ahead of the configured paths, for the directives the test file itself holds only. A real build searches them for the includes in the headers the test reaches too, so a row whose header includes through such a directory is not modelled.
-- The compiler never sees a `TEST_INCLUDE_PATH()` directive, so the oracle reads its argument by Ceedling's own spelling rule. C escapes are undone, a `\` reads as `/`, and a trailing `/` drops.
+- The compiler never sees a `TEST_INCLUDE_PATH()` directive, so the oracle reads it itself. It undoes C escapes, reads a `\` as `/` and drops one trailing `/`. Ceedling reads the directive from test files only, keeps the lines of an `#if 0` block, trims spaces inside the quotes, drops every trailing `/` and undoes no escape. A row that depends on one of those differences is not modelled.
 - The first depth-1 `-H` entry is the answer. A missing file is `missing`. The quote rule and the angle-bracket skip come from the compiler unaided. GCC prints an include that climbs with `..` as it joined the path, and MinGW prints it collapsed, so a `..` after a named directory collapses in the answer.
 - A Partials directive names a module, not a file. The compiler expands the macro with Ceedling's own `ceedling.h` and the row's test defines, and the answer is what the expanded `<dir>/<module>.h` resolves to from the includer's directory.
 - Unity, CMock, CException and `ceedling.h` includes are left out, since every build supplies them.
@@ -119,7 +119,7 @@ The oracle builds its `-I` list from the project file, apart from Ceedling's con
 
 ### The directive scanner
 
-The oracle and the report find a row's directives by reading its files as the preprocessor reads directives. The oracle reads a test file's `TEST_INCLUDE_PATH()` directives the same way. Comments become a space, including one that spans lines, and the lines of an `#if 0` block are skipped up to its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches, since which branch a build takes is not known from the text.
+The oracle and the report find a row's directives by reading its files as the preprocessor reads directives. The oracle reads `TEST_INCLUDE_PATH()` directives the same way, which differs from Ceedling's reading as § The oracle says. Comments become a space, including one that spans lines, and the lines of an `#if 0` block are skipped up to its `#else`, `#elif` or `#endif`. Every other conditional keeps all its branches, since which branch a build takes is not known from the text.
 
 ## The three columns
 

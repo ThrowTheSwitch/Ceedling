@@ -722,6 +722,22 @@ ceedling_system_tests do
       end
     end
 
+    # A mock of a header with another extension leaves the same-named source in place, however
+    # the test reaches the .h header that source implements
+    it "links a named source beside a mock of a header with another extension whose stem another header shares" do
+      in_project do
+        write( 'src/drivers/foox.hpp', "#ifndef FOOX_HPP\n#define FOOX_HPP\n#define FOOX_K 1\nint foox_read(void);\n#endif\n" )
+        write( 'src/drivers/foox.h', "#ifndef FOOX_H\n#define FOOX_H\nint foox_c_api(void);\n#endif\n" )
+        write( 'src/drivers/foox.c', "#include \"foox.h\"\nint foox_c_api(void) { return 5; }\n" )
+        write( 'src/drivers/bar.h', "#ifndef BAR_H\n#define BAR_H\n#include \"foox.h\"\n#endif\n" )
+        write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/bar.h\"\n#include \"drivers/mock_foox.hpp\"\n" \
+                                "TEST_SOURCE_FILE(\"src/drivers/foox.c\")\n" \
+                                "void test_k(void) { TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(5, foox_c_api()); }\n" )
+        configure( ['src/**'], :none, { :extension => { :header => ['.h', '.hpp'] } } )
+        build_passing
+      end
+    end
+
     # Stage 4 places a stand-in for the mock under the extension the test's #include names
     it "places a stand-in for a mock of a header with another extension that the preprocessor reads under :use_test_preprocessor tests" do
       in_project do
