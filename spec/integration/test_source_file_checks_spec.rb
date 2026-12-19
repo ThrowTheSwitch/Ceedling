@@ -83,6 +83,18 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
     tests.each { |test| extractor.collect_simple_context_from_file( test, nil, TestContextExtractor::Context::BUILD_DIRECTIVE_SOURCE_FILES ) }
   end
 
+  it "passes a test's real entries, including one reached through .." do
+    in_temp_project( project_files ) do
+      o = objects
+      tests = %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c]
+      scan( o[:extractor], tests )
+
+      tests.each do |test|
+        expect { o[:resolver].validate!( test: test.ext( '' ), test_filepath: test, context: :test ) }.to_not raise_error
+      end
+    end
+  end
+
   it 'notes an entry matching several files once, however many tests name it' do
     files = project_files.merge( %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c].to_h { |test| [test, test_file( ['a/dup.c'] )] } )
 
