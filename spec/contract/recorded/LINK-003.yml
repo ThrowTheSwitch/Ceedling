@@ -94,10 +94,13 @@ current:
         objects:
           test/test_foo build/test/runners/test/test_foo_runner.c: build/test/out/test/test_foo/_t_/test_foo_runner.o
           test/test_foo build/vendor/unity/src/unity.c: build/test/out/test/test_foo/_t_/unity.o
-          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_BAB0A97C/foo.o
+          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_<hash>/foo.o
           test/test_foo test/test_foo.c: build/test/out/test/test_foo/_t_/test/test_foo.o
         mock_headers: {}
         isolation: {}
+        build_roots:
+          _include_<hash>: components/foo/include
+          _src_<hash>: components/foo/src
         generated:
           mocks: []
           runners:
@@ -228,10 +231,13 @@ current:
         objects:
           test/test_foo build/test/runners/test/test_foo_runner.c: build/test/out/test/test_foo/_t_/test_foo_runner.o
           test/test_foo build/vendor/unity/src/unity.c: build/test/out/test/test_foo/_t_/unity.o
-          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_BAB0A97C/foo.o
+          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_<hash>/foo.o
           test/test_foo test/test_foo.c: build/test/out/test/test_foo/_t_/test/test_foo.o
         mock_headers: {}
         isolation: {}
+        build_roots:
+          _include_<hash>: components/foo/include
+          _src_<hash>: components/foo/src
         generated:
           mocks: []
           runners:
@@ -365,10 +371,13 @@ current:
         objects:
           test/test_foo build/test/runners/test/test_foo_runner.c: build/test/out/test/test_foo/_t_/test_foo_runner.o
           test/test_foo build/vendor/unity/src/unity.c: build/test/out/test/test_foo/_t_/unity.o
-          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_BAB0A97C/foo.o
+          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_<hash>/foo.o
           test/test_foo test/test_foo.c: build/test/out/test/test_foo/_t_/test/test_foo.o
         mock_headers: {}
         isolation: {}
+        build_roots:
+          _include_<hash>: components/foo/include
+          _src_<hash>: components/foo/src
         generated:
           mocks: []
           runners:
@@ -512,10 +521,13 @@ current:
         objects:
           test/test_foo build/test/runners/test/test_foo_runner.c: build/test/out/test/test_foo/_t_/test_foo_runner.o
           test/test_foo build/vendor/unity/src/unity.c: build/test/out/test/test_foo/_t_/unity.o
-          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_BAB0A97C/foo.o
+          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_<hash>/foo.o
           test/test_foo test/test_foo.c: build/test/out/test/test_foo/_t_/test/test_foo.o
         mock_headers: {}
         isolation: {}
+        build_roots:
+          _include_<hash>: components/foo/include
+          _src_<hash>: components/foo/src
         generated:
           mocks: []
           runners:
@@ -646,10 +658,13 @@ current:
         objects:
           test/test_foo build/test/runners/test/test_foo_runner.c: build/test/out/test/test_foo/_t_/test_foo_runner.o
           test/test_foo build/vendor/unity/src/unity.c: build/test/out/test/test_foo/_t_/unity.o
-          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_BAB0A97C/foo.o
+          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_<hash>/foo.o
           test/test_foo test/test_foo.c: build/test/out/test/test_foo/_t_/test/test_foo.o
         mock_headers: {}
         isolation: {}
+        build_roots:
+          _include_<hash>: components/foo/include
+          _src_<hash>: components/foo/src
         generated:
           mocks: []
           runners:
@@ -783,10 +798,13 @@ current:
         objects:
           test/test_foo build/test/runners/test/test_foo_runner.c: build/test/out/test/test_foo/_t_/test_foo_runner.o
           test/test_foo build/vendor/unity/src/unity.c: build/test/out/test/test_foo/_t_/unity.o
-          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_BAB0A97C/foo.o
+          test/test_foo components/foo/src/foo.c: build/test/out/test/test_foo/_t_/_src_<hash>/foo.o
           test/test_foo test/test_foo.c: build/test/out/test/test_foo/_t_/test/test_foo.o
         mock_headers: {}
         isolation: {}
+        build_roots:
+          _include_<hash>: components/foo/include
+          _src_<hash>: components/foo/src
         generated:
           mocks: []
           runners:
