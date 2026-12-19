@@ -1,0 +1,180 @@
+---
+id: COL-001
+compiler:
+- {}
+- {}
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_m.c for user & system #includes...'
+          - Parsing test_m.c for build directive macros...
+          - Parsing test_m.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_m.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_m.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_m.c...
+          - Compiling test/test_m::test_m_runner.c...
+          - Compiling test/test_m::unity.c...
+          Building Test Executables:
+          - Linking test_m.out...
+          Executing:
+          - Running test_m.out...
+      resolved: {}
+      search_paths:
+        tests:
+          test/test_m:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m/_t_
+            - src
+            - src/exp
+            - src/exp/deep
+            - src/exp/sub
+            - src/sub
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_m test/test_m.c:
+          - build/test/mocks/test/test_m/_t_
+          - src
+          - src/exp
+          - src/exp/deep
+          - src/exp/sub
+          - src/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - build/test/mocks/test/test_m/_t_
+          - src
+          - src/exp
+          - src/exp/deep
+          - src/exp/sub
+          - src/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_m/_t_/test_m.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_m_runner.c
+        preprocessed: []
+        objects:
+          test/test_m build/test/runners/test/test_m_runner.c: build/test/out/test/test_m/_t_/test_m_runner.o
+          test/test_m build/vendor/unity/src/unity.c: build/test/out/test/test_m/_t_/unity.o
+          test/test_m test/test_m.c: build/test/out/test/test_m/_t_/test/test_m.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_m_runner.c
+      link_set:
+        build/test/out/test/test_m/_t_/test_m.out:
+        - test/test_m.c
+        - build/test/runners/test/test_m_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_m test/test_m.c:
+          - raw: test/test_m.c
+            path: test/test_m.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - raw: build/test/runners/test/test_m_runner.c
+            path: build/test/runners/test/test_m_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling x.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - src/exp
+          - src/exp/deep
+          - src/exp/sub
+          - src/sub
+          x src/sub/x.c:
+          - src
+          - src/exp
+          - src/exp/deep
+          - src/exp/sub
+          - src/sub
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+          x src/sub/x.c: build/release/out/src/sub/x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/sub/x.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          x src/sub/x.c:
+          - raw: src/sub/x.c
+            path: src/sub/x.c
+        markers: {}
+        mocks_read: {}

@@ -1,0 +1,764 @@
+---
+id: GEN-002
+compiler:
+- src/drivers/spi/config.c "drivers/spi/config.h": include/drivers/spi/config.h
+  src/drivers/uart/config.c "drivers/uart/config.h": include/drivers/uart/config.h
+  src/main.c "drivers/uart/config.h": include/drivers/uart/config.h
+  src/main.c "drivers/spi/config.h": include/drivers/spi/config.h
+  test/test_both_modules.c "drivers/uart/config.h": include/drivers/uart/config.h
+  test/test_both_modules.c "drivers/spi/config.h": include/drivers/spi/config.h
+- src/drivers/spi/config.c "drivers/spi/config.h": include/drivers/spi/config.h
+  src/drivers/uart/config.c "drivers/uart/config.h": include/drivers/uart/config.h
+  src/main.c "drivers/uart/config.h": include/drivers/uart/config.h
+  src/main.c "drivers/spi/config.h": include/drivers/spi/config.h
+  test/test_both_modules.c "drivers/uart/config.h": include/drivers/uart/config.h
+  test/test_both_modules.c "drivers/spi/config.h": include/drivers/spi/config.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_modules.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_both_modules.c for include path build directive macros...
+          - Parsing test_both_modules.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_modules.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_both_modules.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_both_modules.c...
+          - Parsing test_both_modules.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_both_modules.c...
+          Test Runners:
+          - Generating runner for test_both_modules.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_modules.c...
+          - Compiling test/test_both_modules::config.c...
+          - Compiling test/test_both_modules::config.c...
+          - Compiling test/test_both_modules::test_both_modules_runner.c...
+          - Compiling test/test_both_modules::unity.c...
+          Building Test Executables:
+          - Linking test_both_modules.out...
+          Executing:
+          - Running test_both_modules.out...
+      resolved:
+        test/test_both_modules.c "drivers/spi/config.h": include/drivers/spi/config.h
+        test/test_both_modules.c "drivers/spi/config.h" source:
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+        test/test_both_modules.c "drivers/uart/config.h": include/drivers/uart/config.h
+        test/test_both_modules.c "drivers/uart/config.h" source:
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+      search_paths:
+        tests:
+          test/test_both_modules:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_modules/_t_
+            - include
+            - include/drivers
+            - include/drivers/spi
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_modules test/test_both_modules.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules src/drivers/uart/config.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules src/drivers/spi/config.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_modules/_t_/test_both_modules.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_modules_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_both_modules/_t_/directives_only/raw/test/test_both_modules.c
+        - build/test/preprocess/files/test/test_both_modules/_t_/directives_only/test/test_both_modules.c
+        - build/test/preprocess/files/test/test_both_modules/_t_/full_expansion/test/test_both_modules.c
+        - build/test/preprocess/files/test/test_both_modules/_t_/test/test_both_modules.c
+        objects:
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c: build/test/out/test/test_both_modules/_t_/test_both_modules_runner.o
+          test/test_both_modules build/vendor/unity/src/unity.c: build/test/out/test/test_both_modules/_t_/unity.o
+          test/test_both_modules src/drivers/spi/config.c: build/test/out/test/test_both_modules/_t_/src/drivers/spi/config.o
+          test/test_both_modules src/drivers/uart/config.c: build/test/out/test/test_both_modules/_t_/src/drivers/uart/config.o
+          test/test_both_modules test/test_both_modules.c: build/test/out/test/test_both_modules/_t_/test/test_both_modules.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_modules_runner.c
+      link_set:
+        build/test/out/test/test_both_modules/_t_/test_both_modules.out:
+        - test/test_both_modules.c
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+        - build/test/runners/test/test_both_modules_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_modules test/test_both_modules.c:
+          - raw: test/test_both_modules.c
+            path: test/test_both_modules.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules src/drivers/uart/config.c:
+          - raw: src/drivers/uart/config.c
+            path: src/drivers/uart/config.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          test/test_both_modules src/drivers/spi/config.c:
+          - raw: src/drivers/spi/config.c
+            path: src/drivers/spi/config.c
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c:
+          - raw: build/test/runners/test/test_both_modules_runner.c
+            path: build/test/runners/test/test_both_modules_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_both_modules:
+          - raw: test/test_both_modules.c
+            path: test/test_both_modules.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling config.c...
+          - Compiling config.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          config src/drivers/spi/config.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          config src/drivers/uart/config.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          config src/drivers/spi/config.c: build/release/out/src/drivers/spi/config.o
+          config src/drivers/uart/config.c: build/release/out/src/drivers/uart/config.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/drivers/spi/config.c
+        - src/drivers/uart/config.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          config src/drivers/spi/config.c:
+          - raw: src/drivers/spi/config.c
+            path: src/drivers/spi/config.c
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          config src/drivers/uart/config.c:
+          - raw: src/drivers/uart/config.c
+            path: src/drivers/uart/config.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_modules.c for user & system #includes...'
+          - Parsing test_both_modules.c for build directive macros...
+          - Parsing test_both_modules.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_modules.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_both_modules.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_modules.c...
+          - Compiling test/test_both_modules::config.c...
+          - Compiling test/test_both_modules::config.c...
+          - Compiling test/test_both_modules::test_both_modules_runner.c...
+          - Compiling test/test_both_modules::unity.c...
+          Building Test Executables:
+          - Linking test_both_modules.out...
+          Executing:
+          - Running test_both_modules.out...
+      resolved:
+        test/test_both_modules.c "drivers/spi/config.h" source:
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+        test/test_both_modules.c "drivers/uart/config.h" source:
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+      search_paths:
+        tests:
+          test/test_both_modules:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_modules/_t_
+            - include
+            - include/drivers
+            - include/drivers/spi
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_modules test/test_both_modules.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules src/drivers/uart/config.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules src/drivers/spi/config.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_modules/_t_/test_both_modules.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_modules_runner.c
+        preprocessed: []
+        objects:
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c: build/test/out/test/test_both_modules/_t_/test_both_modules_runner.o
+          test/test_both_modules build/vendor/unity/src/unity.c: build/test/out/test/test_both_modules/_t_/unity.o
+          test/test_both_modules src/drivers/spi/config.c: build/test/out/test/test_both_modules/_t_/src/drivers/spi/config.o
+          test/test_both_modules src/drivers/uart/config.c: build/test/out/test/test_both_modules/_t_/src/drivers/uart/config.o
+          test/test_both_modules test/test_both_modules.c: build/test/out/test/test_both_modules/_t_/test/test_both_modules.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_modules_runner.c
+      link_set:
+        build/test/out/test/test_both_modules/_t_/test_both_modules.out:
+        - test/test_both_modules.c
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+        - build/test/runners/test/test_both_modules_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_modules test/test_both_modules.c:
+          - raw: test/test_both_modules.c
+            path: test/test_both_modules.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules src/drivers/uart/config.c:
+          - raw: src/drivers/uart/config.c
+            path: src/drivers/uart/config.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          test/test_both_modules src/drivers/spi/config.c:
+          - raw: src/drivers/spi/config.c
+            path: src/drivers/spi/config.c
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c:
+          - raw: build/test/runners/test/test_both_modules_runner.c
+            path: build/test/runners/test/test_both_modules_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling config.c...
+          - Compiling config.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          config src/drivers/spi/config.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          config src/drivers/uart/config.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          config src/drivers/spi/config.c: build/release/out/src/drivers/spi/config.o
+          config src/drivers/uart/config.c: build/release/out/src/drivers/uart/config.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/drivers/spi/config.c
+        - src/drivers/uart/config.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          config src/drivers/spi/config.c:
+          - raw: src/drivers/spi/config.c
+            path: src/drivers/spi/config.c
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          config src/drivers/uart/config.c:
+          - raw: src/drivers/uart/config.c
+            path: src/drivers/uart/config.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_both_modules.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_both_modules.c for include path build directive macros...
+          - Parsing test_both_modules.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_both_modules.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_both_modules.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_both_modules.c...
+          - Parsing test_both_modules.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_both_modules.c...
+          Test Runners:
+          - Generating runner for test_both_modules.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_both_modules.c...
+          - Compiling test/test_both_modules::config.c...
+          - Compiling test/test_both_modules::config.c...
+          - Compiling test/test_both_modules::test_both_modules_runner.c...
+          - Compiling test/test_both_modules::unity.c...
+          Building Test Executables:
+          - Linking test_both_modules.out...
+          Executing:
+          - Running test_both_modules.out...
+      resolved:
+        test/test_both_modules.c "drivers/spi/config.h": include/drivers/spi/config.h
+        test/test_both_modules.c "drivers/spi/config.h" source:
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+        test/test_both_modules.c "drivers/uart/config.h": include/drivers/uart/config.h
+        test/test_both_modules.c "drivers/uart/config.h" source:
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+      search_paths:
+        tests:
+          test/test_both_modules:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_both_modules/_t_
+            - include
+            - include/drivers
+            - include/drivers/spi
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_both_modules test/test_both_modules.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules src/drivers/uart/config.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules src/drivers/spi/config.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c:
+          - build/test/mocks/test/test_both_modules/_t_
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_both_modules build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_both_modules/_t_/test_both_modules.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_both_modules_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_both_modules/_t_/directives_only/raw/test/test_both_modules.c
+        - build/test/preprocess/files/test/test_both_modules/_t_/directives_only/test/test_both_modules.c
+        - build/test/preprocess/files/test/test_both_modules/_t_/full_expansion/test/test_both_modules.c
+        - build/test/preprocess/files/test/test_both_modules/_t_/test/test_both_modules.c
+        objects:
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c: build/test/out/test/test_both_modules/_t_/test_both_modules_runner.o
+          test/test_both_modules build/vendor/unity/src/unity.c: build/test/out/test/test_both_modules/_t_/unity.o
+          test/test_both_modules src/drivers/spi/config.c: build/test/out/test/test_both_modules/_t_/src/drivers/spi/config.o
+          test/test_both_modules src/drivers/uart/config.c: build/test/out/test/test_both_modules/_t_/src/drivers/uart/config.o
+          test/test_both_modules test/test_both_modules.c: build/test/out/test/test_both_modules/_t_/test/test_both_modules.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_both_modules_runner.c
+      link_set:
+        build/test/out/test/test_both_modules/_t_/test_both_modules.out:
+        - test/test_both_modules.c
+        - src/drivers/uart/config.c
+        - src/drivers/spi/config.c
+        - build/test/runners/test/test_both_modules_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_both_modules test/test_both_modules.c:
+          - raw: test/test_both_modules.c
+            path: test/test_both_modules.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules src/drivers/uart/config.c:
+          - raw: src/drivers/uart/config.c
+            path: src/drivers/uart/config.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          test/test_both_modules src/drivers/spi/config.c:
+          - raw: src/drivers/spi/config.c
+            path: src/drivers/spi/config.c
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules build/test/runners/test/test_both_modules_runner.c:
+          - raw: build/test/runners/test/test_both_modules_runner.c
+            path: build/test/runners/test/test_both_modules_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          test/test_both_modules build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_both_modules:
+          - raw: test/test_both_modules.c
+            path: test/test_both_modules.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling config.c...
+          - Compiling config.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          config src/drivers/spi/config.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          config src/drivers/uart/config.c:
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          config src/drivers/spi/config.c: build/release/out/src/drivers/spi/config.o
+          config src/drivers/uart/config.c: build/release/out/src/drivers/uart/config.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/drivers/spi/config.c
+        - src/drivers/uart/config.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          config src/drivers/spi/config.c:
+          - raw: src/drivers/spi/config.c
+            path: src/drivers/spi/config.c
+          - raw: include/drivers/spi/config.h
+            path: include/drivers/spi/config.h
+          config src/drivers/uart/config.c:
+          - raw: src/drivers/uart/config.c
+            path: src/drivers/uart/config.c
+          - raw: include/drivers/uart/config.h
+            path: include/drivers/uart/config.h
+        markers: {}
+        mocks_read: {}
