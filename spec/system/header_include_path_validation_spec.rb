@@ -36,10 +36,7 @@ require 'spec_system_helper'
 ## notion of a recursive search path, the compiler can only find a mock via a
 ## search path pointing directly at wherever it actually lives, so that
 ## mirrored directory is folded into the test's own search paths alongside the
-## flat per-test mock root. The first test below confirms a mock whose real
-## header lives in a subdirectory compiles correctly whether its #include is
-## bare or carries a disambiguating path -- both land at the same mirrored
-## location, since both name the same real header.
+## flat per-test mock root.
 ##
 ## Test assets: assets/fixtures/header_include_path_validation/
 ##   - drivers/foo.h, alt_drivers/foo.h: identical declarations of foo_value(void),
@@ -48,8 +45,6 @@ require 'spec_system_helper'
 ##   - bar.h: defines BAR_VALUE, a plain (non-mocked) header
 ##   - other_inc/dup.h: #define DUP_VALUE 111 -- reached only via TEST_INCLUDE_PATH()
 ##   - dup.h (copied to src/): #define DUP_VALUE 222 -- reached via :include
-##   - test_bare_mock.c: #include "mock_foo.h" (bare)
-##   - test_pathed_mock.c: #include "drivers/mock_foo.h" (disambiguating path)
 ##   - test_bogus_mock_path.c: #include "totally/bogus/dir/mock_foo.h"
 ##   - test_bogus_vanilla_path.c: #include "totally/bogus/dir/bar.h"
 ##   - test_ambiguous_mock.c: #include "mock_foo.h" (bare), ambiguous between

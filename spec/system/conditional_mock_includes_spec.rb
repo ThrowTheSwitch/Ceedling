@@ -11,23 +11,15 @@ require 'spec_system_helper'
 ## Conditional mock #includes
 ## ==========================
 ##
-## A test's mocks are the ones its build actually uses, so with test preprocessing the
-## preprocessor decides them, not a plain scan of the test file. Two shapes show it:
+## With test preprocessing, the preprocessor decides a test's mocks and test cases, and
+## a macro from a header can change them. Preprocessing is skipped when nothing it read
+## changed, so it must count those headers among what it read. Two shapes show it:
 ##
-## - A mock in an #if branch that is off, whose header does not exist (issue #1083,
-##   Case 1). Only the final branch can build in this project.
-## - A mock a macro names, whose header sits in a subdirectory. Only the preprocessor
-##   sees that #include, and the mock is generated into a mirrored directory the
-##   compiler must search.
-## - A mock chosen by a macro its other mock's header defines (issue #1083, Case 2).
-##   The macro is visible only through that header, which a mock's stand-in includes.
-##
-## Each shape's variations run in spec/integration/test_includes_extractinator_spec.rb;
-## these examples carry the reported shapes through a whole build.
-##
-## Without test preprocessing, every #include is read as written, so the missing
-## header stops the build. Fallback preprocessing, forced here so every toolchain runs
-## it, reconciles against a plain expansion as a best effort, which handles this shape.
+## - A mock chosen by a macro its other mock's header defines. The macro is visible
+##   only through that header, which the mock's stand-in includes. After only the
+##   header enables another module, the next build mocks that module too.
+## - A test case a header's macro enables. After only the header enables it, the
+##   next build runs it.
 ##
 ## Assets: assets/fixtures/tests_with_conditional_mocks/
 ##
@@ -39,13 +31,12 @@ ceedling_system_tests do
 
   CONDITIONAL_MOCKS_FIXTURE = 'tests_with_conditional_mocks'.freeze
 
-  def prepare(files, mode, fallback: false)
+  def prepare(files, mode)
     in_project do
       files.each { |file| copy_fixture( "#{CONDITIONAL_MOCKS_FIXTURE}/#{file}", File.dirname( file ) ) }
       @c.merge_project_yml_for_test(
-        :project    => { :use_test_preprocessor => mode },
-        :test_build => { :preprocess_force_fallback => fallback },
-        :cmock      => { :mock_prefix => 'mock_' }
+        :project => { :use_test_preprocessor => mode },
+        :cmock   => { :mock_prefix => 'mock_' }
       )
     end
   end

@@ -11,11 +11,10 @@ require 'spec_system_helper'
 ## Parent Directory (..) References
 ## =================================
 ##
-## Both #include directives and TEST_SOURCE_FILE() are resolved against a test
-## file's own directory, exactly as a real compiler resolves a directory-relative
-## quoted #include -- a query naming ".." to reach a sibling directory must
-## resolve the same way a real filesystem path would, under every preprocessing
-## mode a project can select.
+## TEST_SOURCE_FILE() resolves against a test file's own directory, as a compiler
+## resolves a quoted #include. A ".." in it reaches a sibling directory as a real
+## filesystem path does. A `ceedling test:` task name is relative to the working
+## directory instead, so a ".." in it names a place outside the project.
 ##
 ## Test assets: assets/fixtures/parent_directory_references/
 ##   - common/helper.h, common/helper.c: declares/defines helper_value() returning 111
