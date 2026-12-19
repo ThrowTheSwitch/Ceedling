@@ -15,6 +15,7 @@ require 'ceedling/test_invoker/test_search_paths'
 require 'ceedling/includes/header_search'
 require 'ceedling/test_invoker/mock_locator'
 require 'ceedling/test_invoker/standin_headerinator'
+require 'sequential_batchinator'
 
 describe TestIncludesExtractinator do
   before(:each) do
@@ -32,9 +33,7 @@ describe TestIncludesExtractinator do
     @file_finder             = double( "FileFinder" )
     @dependinator            = double( "Dependinator" )
 
-    allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
 
     allow(@reportinator).to receive(:generate_module_progress).and_return( '' )
     allow(@reportinator).to receive(:generate_skip_summary).and_return( nil )

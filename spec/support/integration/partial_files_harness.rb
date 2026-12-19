@@ -12,6 +12,7 @@
 
 require 'spec_integration_helper'
 require 'test_includes_harness'
+require 'sequential_batchinator'
 require 'ceedling/preprocess/c_comment_scanner'
 require 'ceedling/preprocess/preprocessinator_comment_stripper'
 require 'ceedling/preprocess/preprocessinator_reconstructor'

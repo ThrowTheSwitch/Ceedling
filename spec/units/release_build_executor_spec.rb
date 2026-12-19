@@ -11,6 +11,7 @@ require 'rake'
 require 'ceedling/release_invoker/release_build_executor'
 require 'ceedling/release_invoker/release_invoker_types'
 require 'ceedling/defaults'
+require 'sequential_batchinator'
 
 describe ReleaseBuildExecutor do
   before(:each) do
@@ -88,9 +89,7 @@ describe ReleaseBuildExecutor do
   # stubbed to synchronously yield every `things` entry to the given block,
   # matching its real per-item iteration contract without pulling in Parallel.
   def stub_batchinator_exec
-    allow(@batchinator).to receive(:exec) do |workload:, things:, &block|
-      things.each { |item| block.call(item) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
   end
 
   context "#compile_release_component (private, exercised via #compile_objects)" do

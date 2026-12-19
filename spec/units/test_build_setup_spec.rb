@@ -11,6 +11,7 @@ require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_search_paths'
 require 'ceedling/includes/header_search'
 require 'ceedling/test_invoker/mock_locator'
+require 'sequential_batchinator'
 
 describe TestBuildSetup do
   before(:each) do
@@ -30,9 +31,7 @@ describe TestBuildSetup do
     @test_runner_manager     = double( "TestRunnerManager" )
     @dependinator            = double( "Dependinator" )
 
-    allow(@batchinator).to receive(:exec) do |workload:, things:, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
 
     allow(@reportinator).to receive(:generate_module_progress).and_return( '' )
     allow(@reportinator).to receive(:generate_progress).and_return( '' )
