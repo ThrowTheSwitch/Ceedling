@@ -1,5 +1,5 @@
 id: RES-026
-title: An #if, #elif and #else choice of includes on a macro the test file defines
+title: "An #if, #elif and #else choice of includes on a macro the test file defines"
 modes: [none, mocks, tests, all]
 legs:
   directives:

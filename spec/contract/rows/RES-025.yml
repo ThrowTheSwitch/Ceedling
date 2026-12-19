@@ -1,5 +1,5 @@
 id: RES-025
-title: Includes guarded by #ifdef, #ifndef and defined() on test defines
+title: "Includes guarded by #ifdef, #ifndef and defined() on test defines"
 modes: [none, mocks, tests, all]
 legs:
   defined:
