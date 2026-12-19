@@ -50,7 +50,7 @@ Most objects need both tiers. The unit spec holds the object's logic and the ord
 
 A unit spec that a change adds or substantially rewrites carries a small fuzz group: examples that draw random but repeatable inputs and check a property that must hold for any of them. An object whose inputs leave nothing to fuzz, such as a value that only holds fields, needs none, and the change says why in one line.
 
-`Fuzz` (`spec/support/fuzz.rb`) holds a group's settings. A group names two variables, its seed and its run count, with defaults sized so the unit tier stays within 2 minutes. `fuzz.random` gives a fresh generator for the seed, and `fuzz.each_run` runs a block once per run. A failure names its seed, its run and the variable that repeats it.
+`Fuzz` (`spec/support/fuzz.rb`) holds a group's settings. A group names two variables, its seed and its run count, with defaults sized so the unit tier stays within 2 minutes. `fuzz.random` gives a fresh generator for the seed, and `fuzz.each_run` runs a block once per run. A failure names its seed, its run and the two settings that repeat it. A failure inside `aggregate_failures` keeps RSpec's own message, without them.
 
 ```ruby
 let(:fuzz) { Fuzz.new( seed_var: 'BUILD_INFO_FUZZ_SEED', seed: 1475, runs_var: 'BUILD_INFO_FUZZ_RUNS', runs: 300 ) }
