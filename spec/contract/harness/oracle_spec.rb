@@ -71,6 +71,16 @@ describe Contract::Oracle do
     end
   end
 
+  it 'reads a build root spelled with %{app} as the project spells it' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'src/x.h' => '', 'build/gen/t.h' => '' } )
+      outside = oracle( include: ['../**'], extra: { project: { build_root: '%{app}/build' } } ).search_order( workspace )
+
+      expect( outside ).to include( '../app/src' )
+      expect( outside ).to_not include( '../app/build', '../app/build/gen' )
+    end
+  end
+
   it 'searches the configured paths in order, a glob expanding to its base then every directory below' do
     Contract::Workspace.create do |workspace|
       Contract::TreeWriter.write( workspace, { 'src/b/x.h' => '', 'src/a/y/z.h' => '', 'lib/q.h' => '' } )
