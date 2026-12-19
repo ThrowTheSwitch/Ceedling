@@ -107,6 +107,10 @@ describe Contract::Runner do
       expect( @report['outcome']['stages']['Building Objects'] ).to include( 'Compiling test_a.c...' )
     end
 
+    it 'reports the counts from the test summary' do
+      expect( @report['outcome']['tests'] ).to eq( 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 )
+    end
+
     it 'reports what Ceedling resolved for each test include' do
       expect( @report['resolved'] ).to include(
         'test/test_a.c "mock_b.h"' => 'src/b.h',
@@ -157,6 +161,20 @@ describe Contract::Runner do
     # A stage lists Ceedling's progress lines only. Tool output and guidance text vary by
     # compiler and wording, and the error line already carries the failure.
     expect( report['outcome']['stages'].values.flatten ).to all( end_with( '...' ) )
+    # No test ran, so the build printed no summary to count
+    expect( report['outcome']['tests'] ).to be_nil
+  end
+
+  # An exit status alone can't tell a test that ran from one the runner never found
+  it 'counts failed and ignored tests, each beside the passing ones' do
+    tests = "#include \"unity.h\"\n#include \"a.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" \
+            "void test_twice(void) { TEST_ASSERT_EQUAL(4, a_twice(2)); }\n" \
+            "void test_wrong(void) { TEST_ASSERT_EQUAL(5, a_twice(2)); }\n" \
+            "void test_later(void) { TEST_IGNORE(); }\n"
+    report = run( row( 'tree' => row.tree.merge( 'test/test_a.c' => tests ) ) ).builds.first.report
+
+    expect( report['outcome']['status'] ).to eq( 'fail' )
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 3, 'passed' => 1, 'failed' => 1, 'ignored' => 1 )
   end
 
   it 'applies write steps between builds, and the oracle sees the tree each build saw' do
