@@ -7,6 +7,7 @@
 
 require 'open3'
 require 'fileutils'
+require 'pathname'
 require 'contract/contract'
 require 'contract/directives'
 require 'contract/normalizer'
@@ -118,7 +119,16 @@ module Contract
       end
 
       check_angle!( scratch, includes, includer_dir, spelling, found ) if angle
-      return normalizer.path( found )
+      return collapsed( normalizer.path( found ) )
+    end
+
+    # GCC prints a climbing include's path as it joined it, `src/a/../b.h`, and MinGW prints
+    # it collapsed. Each `..` after a named directory collapses, so one answer serves every
+    # platform. A leading `../` names a file beside the project, so it stays.
+    def collapsed(path)
+      return path if path.start_with?( '<' )
+
+      return Pathname.new( path ).cleanpath.to_s
     end
 
     # The first depth-1 `-H` line names the file the probe's own `#include` entered
