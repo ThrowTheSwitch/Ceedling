@@ -25,7 +25,7 @@ tree:
     #include "unity.h"
     #include "drivers/bar.h"
     #include "drivers/mock_foox.hpp"
-    TEST_SOURCE_FILE("src/drivers/foox.c")
+    TEST_SOURCE_FILE("drivers/foox.c")
     void setUp(void) {}
     void tearDown(void) {}
     void test_k(void) { TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(5, foox_c_api()); }
