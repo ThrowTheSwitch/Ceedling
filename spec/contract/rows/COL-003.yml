@@ -1,0 +1,29 @@
+id: COL-003
+title: A :files glob that reaches the build tree collects nothing from it
+modes: [none]
+tree:
+  src/main.c: |
+    int main(void) { return 0; }
+  src/main.h: |
+    #ifndef MAIN_H
+    #define MAIN_H
+    int main_value(void);
+    #endif
+  test/test_m.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  build/test/mocks/test/test_m/_t_/mock_main.c: |
+    int mock_main(void) { return 0; }
+  build/vendor/unity/src/unity.c: |
+    int unity_stand_in(void) { return 0; }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :include: [src/**]
+  :files:
+    :source: ['+:**/*.c']
+steps:
+  - build: release

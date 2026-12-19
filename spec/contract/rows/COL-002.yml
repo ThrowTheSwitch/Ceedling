@@ -1,0 +1,40 @@
+id: COL-002
+title: A root above the build root takes no search path from the build tree
+modes: [none, all]
+tree:
+  src/main.h: |
+    #ifndef MAIN_H
+    #define MAIN_H
+    int main_value(void);
+    #endif
+  src/main.c: |
+    #include "main.h"
+    int main_value(void) { return 1; }
+  test/test_m.c: |
+    #include "unity.h"
+    #include "mock_main.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) { main_value_ExpectAndReturn(1); TEST_ASSERT_EQUAL(1, main_value()); }
+  build/test/mocks/test/test_gone/_t_/mock_main.h: |
+    int stale_mock(void);
+  build/test/runners/test/test_gone_runner.c: |
+    int stale_runner(void) { return 0; }
+project:
+  :paths:
+    :include: ['../**']
+divergences:
+  - at: resolved test/test_m.c "mock_main.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_m/_t_/src/mock_main.c
+          - build/test/mocks/test/test_m/_t_/src/mock_main.h
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_m/_t_/src/mock_main.c
+          - build/test/mocks/test/test_m/_t_/src/mock_main.h

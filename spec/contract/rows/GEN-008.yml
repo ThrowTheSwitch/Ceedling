@@ -1,0 +1,61 @@
+id: GEN-008
+title: A Partial module found below two search paths takes the first, however each is spelled
+modes: [all]
+tree:
+  local/config.h: |
+    #ifndef LOCAL_CONFIG_H
+    #define LOCAL_CONFIG_H
+    int local_config(void);
+    #endif
+  local/config.c: |
+    #include "config.h"
+    int local_config(void) { return 1; }
+  vendor/config.h: |
+    #ifndef VENDOR_CONFIG_H
+    #define VENDOR_CONFIG_H
+    int vendor_config(void);
+    #endif
+  vendor/config.c: |
+    #include "config.h"
+    int vendor_config(void) { return 2; }
+  test/test_config.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE(config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_config(void) { TEST_ASSERT_EQUAL(1, local_config()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :source: [local, vendor]
+legs:
+  plain:
+    project:
+      :paths:
+        :include: [local, vendor]
+  dot_slash:
+    project:
+      :paths:
+        :include: [./local, vendor]
+  absolute:
+    project:
+      :paths:
+        :include: ['%{app}/local', vendor]
+target:
+  all/plain:
+    - placements:
+        partials:
+          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.c
+          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.h
+  all/dot_slash:
+    - placements:
+        partials:
+          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.c
+          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.h
+  all/absolute:
+    - placements:
+        partials:
+          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.c
+          - build/test/partials/test/test_config/_t_/local/ceedling_partial_config_impl.h
