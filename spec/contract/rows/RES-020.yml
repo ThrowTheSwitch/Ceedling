@@ -13,14 +13,14 @@ legs:
     project:
       :test_build:
         :preprocess_force_fallback: true
-    note: The branch is off, and the text scan stands in for the directives-only pass
+    note: The branch is off, and a plain expansion stands in for the directives-only pass
   fallback_on:
     project:
       :defines:
         :test: [LEGACY_NAMES]
       :test_build:
         :preprocess_force_fallback: true
-    note: The branch is on, and the text scan stands in for the directives-only pass
+    note: The branch is on, and a plain expansion stands in for the directives-only pass
 tree:
   src/Gpt.h: |
     #ifndef GPT_H

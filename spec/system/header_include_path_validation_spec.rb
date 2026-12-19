@@ -36,7 +36,7 @@ require 'spec_system_helper'
 ## notion of a recursive search path, the compiler can only find a mock via a
 ## search path pointing directly at wherever it actually lives, so that
 ## mirrored directory is folded into the test's own search paths alongside the
-## flat per-test mock root.
+## flat per-test mock root. Contract row RES-012 records it.
 ##
 ## Test assets: assets/fixtures/header_include_path_validation/
 ##   - drivers/foo.h, alt_drivers/foo.h: identical declarations of foo_value(void),

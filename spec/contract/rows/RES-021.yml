@@ -8,7 +8,7 @@ legs:
     project:
       :test_build:
         :preprocess_force_fallback: true
-    note: The text scan stands in for the directives-only pass
+    note: A plain expansion stands in for the directives-only pass
 tree:
   src/drivers/widget.h: |
     #ifndef WIDGET_H

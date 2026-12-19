@@ -15,7 +15,7 @@ legs:
         :test: [HAVE_A, HAVE_B]
       :test_build:
         :preprocess_force_fallback: true
-    note: The text scan stands in for the directives-only pass
+    note: A plain expansion stands in for the directives-only pass
 tree:
   src/a.h: |
     #ifndef A_H

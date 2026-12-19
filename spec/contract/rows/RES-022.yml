@@ -13,7 +13,7 @@ legs:
     project:
       :test_build:
         :preprocess_force_fallback: true
-    note: Every module's header exists, and the text scan stands in for the directives-only pass
+    note: Every module's header exists, and a plain expansion stands in for the directives-only pass
   fallback_no_part2:
     project:
       :test_build:
@@ -21,7 +21,7 @@ legs:
     steps:
       - delete: [src/MyModulePart2.h]
       - build: test:all
-    note: The module a branch that is off has no header, and the text scan stands in for the directives-only pass
+    note: The module a branch that is off has no header, and a plain expansion stands in for the directives-only pass
 tree:
   src/MyModuleConfig.h: |
     #ifndef MY_MODULE_CONFIG_H

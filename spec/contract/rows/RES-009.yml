@@ -1,5 +1,5 @@
 id: RES-009
-title: A Partial's conditional include and mock, with the text scan standing in for preprocessing
+title: A Partial's conditional include and mock, under forced fallback preprocessing
 modes: [all]
 legs:
   feature_off:
