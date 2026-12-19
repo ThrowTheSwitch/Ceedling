@@ -62,6 +62,96 @@ describe Contract::Recorder do
     end
   end
 
+  # A leg that changes what the oracle reads may resolve differently, so it can need its
+  # own compiler column. A leg that changes only the compiler never gets one, so a
+  # toolchain that resolves differently still fails the row.
+  context 'with legs' do
+    let( :row ) do
+      Contract::Loader.parse( {
+        'id'    => 'RES-902',
+        'title' => 'A row with legs',
+        'modes' => ['none'],
+        'tree'  => { 'test/test_a.c' => "#include \"a.h\"\n" },
+        'legs'  => {
+          'plain' => {},
+          'moved' => { 'project' => { paths: { include: ['lib'] } } },
+          'other' => { 'cc' => 'clang' }
+        }
+      }, source: 'spec' )
+    end
+
+    let( :moved ) { { 'test/test_a.c "a.h"' => 'lib/a.h' } }
+
+    def leg( name )
+      return row.legs.find { |item| item.name == name }
+    end
+
+    it 'records its own column for a leg whose search paths resolve differently' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( recorder.merged( 'linux', [result( 'none/plain', report, compiler ), result( 'none/moved', report, moved )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'plain' ) ) ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+      end
+    end
+
+    it 'records no column of its own for a leg that resolves as the shared column does' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        merged   = recorder.merged( 'linux', [result( 'none/plain', report, compiler ), result( 'none/moved', report, compiler )] )
+
+        expect( merged.keys ).to eq( ['id', 'compiler', 'current'] )
+      end
+    end
+
+    it 'never records a column of its own for a leg that changes only the compiler' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( recorder.merged( 'linux', [result( 'none/plain', report, compiler ), result( 'none/other', report, moved )] ) )
+
+        expect( recorder.compiler_for( leg( 'other' ) ) ).to eq( [compiler] )
+      end
+    end
+
+    it 'takes the shared column from a leg that changes nothing the oracle reads' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( recorder.merged( 'linux', [result( 'none/moved', report, moved ), result( 'none/plain', report, compiler )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+      end
+    end
+
+    # The row's column belongs to its first leg that changes nothing the oracle reads, so
+    # recording on a platform where that leg cannot run must not replace it
+    it "keeps the row's column when the leg it comes from could not run here" do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( { 'id' => row.id, 'compiler' => [compiler], 'compiler_legs' => { 'moved' => [moved] } } )
+        skip = ->( key ) { Contract::Runner::Result.new( variant: row.variants.find { |item| item.key == key }, builds: [], seconds: 0.0, skipped: 'no tool' ) }
+        recorder.write( recorder.merged( 'linux', [skip.call( 'none/plain' ), result( 'none/moved', report, moved ), skip.call( 'none/other' )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+        expect( recorder.compiler_for( leg( 'other' ) ) ).to eq( [compiler] )
+      end
+    end
+
+    it "keeps a leg's own column when the leg could not run here" do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( { 'id' => row.id, 'compiler' => [compiler], 'compiler_legs' => { 'moved' => [moved] } } )
+        skipped = Contract::Runner::Result.new( variant: row.variants.find { |item| item.key == 'none/moved' }, builds: [], seconds: 0.0, skipped: 'no tool' )
+        recorder.write( recorder.merged( 'linux', [result( 'none/plain', report, compiler ), skipped] ) )
+
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+      end
+    end
+  end
+
   it 'drops a recorded section for a variant the row no longer has, on every platform' do
     Dir.mktmpdir do |dir|
       recorder = described_class.new( row, dir: dir )

@@ -32,7 +32,19 @@ module Contract
     def default?
       return name.nil?
     end
+
+    # Whether the leg changes what the oracle reads apart from the compiler: the files
+    # its own steps write, or project settings the oracle resolves with. Such a leg may
+    # resolve differently, so it may keep its own compiler column.
+    def oracle_inputs?
+      return true unless steps.nil?
+
+      return ORACLE_SETTINGS.any? { |keys| !project.dig( *keys ).nil? }
+    end
   end
+
+  # The project settings the oracle reads
+  ORACLE_SETTINGS = [[:paths], [:defines, :test], [:extension, :header], [:cmock, :mock_prefix]].freeze
 
   # One mode of one leg
   Variant = Struct.new( :mode, :leg, keyword_init: true ) do

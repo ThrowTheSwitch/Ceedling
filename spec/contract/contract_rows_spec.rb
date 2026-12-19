@@ -87,7 +87,7 @@ describe 'Contract rows' do
             next if Contract.recording?
 
             checked do
-              recorded = @recorder.compiler
+              recorded = @recorder.compiler_for( variant.leg )
               raise Contract::Mismatch, "no compiler column is recorded. Record it with CONTRACT_RECORD=1." if recorded.nil?
 
               Contract::Check.equal!( recorded, Contract::Recorder.compiler_column( result ), "#{row.id} #{variant.key} compiler column" )
