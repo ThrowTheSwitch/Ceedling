@@ -93,20 +93,6 @@ module Contract
         .sub( /\A(ld: )?Undefined symbols( for architecture \w+)?:/, 'Undefined symbols:' )
     end
 
-    private
-
-    # The spelling of each far or checkout root as a climb from the project root, which a
-    # raw path may hold in place of the root's absolute spelling
-    def climbs(app)
-      return @roots.filter_map do |dir, prefix|
-        next unless prefix.start_with?( '%' )
-
-        [Normalizer.slashed( Pathname.new( dir ).relative_path_from( Pathname.new( app ) ).to_s ), prefix]
-      rescue ArgumentError
-        nil
-      end
-    end
-
     # -------------------------------------------------------------------------
 
     # A marker's digits replaced, so a root's marker names it without the hash of its spelling
@@ -222,6 +208,20 @@ module Contract
         when 't' then "\t"
         else Regexp.last_match( 1 )
         end
+      end
+    end
+
+    private
+
+    # The spelling of each far or checkout root as a climb from the project root, which a
+    # raw path may hold in place of the root's absolute spelling
+    def climbs(app)
+      return @roots.filter_map do |dir, prefix|
+        next unless prefix.start_with?( '%' )
+
+        [Normalizer.slashed( Pathname.new( dir ).relative_path_from( Pathname.new( app ) ).to_s ), prefix]
+      rescue ArgumentError
+        nil
       end
     end
 
