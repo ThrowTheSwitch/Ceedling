@@ -94,7 +94,8 @@ module Contract
     end
 
     # The tests every executable ran, summed from Unity's summary lines. Nil when no
-    # executable printed one, as in a release build or one that stopped before running.
+    # executable ran, as in a release build, one that stopped first, or a delta build that
+    # reused cached results.
     def test_counts
       summaries = log_lines.map { |line| line.match( UNITY_SUMMARY ) }.compact
       return nil if summaries.empty?
@@ -123,10 +124,13 @@ module Contract
     # Each heading's progress lines. A heading is a line its own width of dashes
     # underlines, or a line ending `...` that stands alone between blank lines. A test
     # summary, which a dashed line opens, and the build failure summary belong to no stage.
+    # Unity prints a summary after each executable, so the next progress line after one
+    # resumes the stage it paused.
     def log_stages
       lines   = log_lines
       stages  = {}
       current = nil
+      paused  = nil
 
       lines.each_with_index do |line, index|
         following = lines[index + 1]
@@ -134,7 +138,7 @@ module Contract
         dashes    = line.match?( /\A-+\z/ )
 
         if line.strip == 'BUILD FAILURE SUMMARY' || line.match?( /\ACeedling (operations completed|could not complete)/ )
-          current = nil
+          current = paused = nil
           next
         end
 
@@ -143,15 +147,18 @@ module Contract
 
         if (underlined || alone) && !dashes
           current = line.strip
+          paused  = nil
           stages[current] ||= []
           next
         end
 
         next if dashes && previous.strip == current
         if dashes
+          paused  = current unless current.nil?
           current = nil
           next
         end
+        current = paused if current.nil? && !paused.nil? && line.end_with?( '...' )
         next if current.nil? || line.strip.empty?
 
         stages[current] << line.strip
