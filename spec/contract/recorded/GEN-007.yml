@@ -968,3 +968,484 @@ current:
           - raw: inc/sub/./bar.h
             path: inc/sub/bar.h
         mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dots.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dots.c for include path build directive macros...
+          - Parsing test_dots.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dots.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dots.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dots.c...
+          - Parsing test_dots.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dots.c...
+          Test Runners:
+          - Generating runner for test_dots.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dots.c...
+          - Compiling test/test_dots::foo.c...
+          - Compiling test/test_dots::bar.c...
+          - Compiling test/test_dots::test_dots_runner.c...
+          - Compiling test/test_dots::unity.c...
+          Building Test Executables:
+          - Linking test_dots.exe...
+          Executing:
+          - Running test_dots.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dots.c "./foo.h": inc/foo.h
+        test/test_dots.c "./foo.h" source:
+        - src/foo.c
+        test/test_dots.c "sub/./bar.h": inc/sub/bar.h
+        test/test_dots.c "sub/./bar.h" source:
+        - src/sub/bar.c
+      search_paths:
+        tests:
+          test/test_dots:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dots/_t_
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dots test/test_dots.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots src/foo.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots src/sub/bar.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots build/test/runners/test/test_dots_runner.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dots/_t_/test_dots.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dots_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dots/_t_/directives_only/raw/test/test_dots.c
+        - build/test/preprocess/files/test/test_dots/_t_/directives_only/test/test_dots.c
+        - build/test/preprocess/files/test/test_dots/_t_/full_expansion/test/test_dots.c
+        - build/test/preprocess/files/test/test_dots/_t_/test/test_dots.c
+        objects:
+          test/test_dots build/test/runners/test/test_dots_runner.c: build/test/out/test/test_dots/_t_/test_dots_runner.o
+          test/test_dots build/vendor/unity/src/unity.c: build/test/out/test/test_dots/_t_/unity.o
+          test/test_dots src/foo.c: build/test/out/test/test_dots/_t_/src/foo.o
+          test/test_dots src/sub/bar.c: build/test/out/test/test_dots/_t_/src/sub/bar.o
+          test/test_dots test/test_dots.c: build/test/out/test/test_dots/_t_/test/test_dots.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dots_runner.c
+      link_set:
+        build/test/out/test/test_dots/_t_/test_dots.exe:
+        - test/test_dots.c
+        - src/foo.c
+        - src/sub/bar.c
+        - build/test/runners/test/test_dots_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dots test/test_dots.c:
+          - raw: test/test_dots.c
+            path: test/test_dots.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/./foo.h
+            path: inc/foo.h
+          - raw: inc/sub/./bar.h
+            path: inc/sub/bar.h
+          test/test_dots src/foo.c:
+          - raw: src/foo.c
+            path: src/foo.c
+          - raw: inc/foo.h
+            path: inc/foo.h
+          test/test_dots src/sub/bar.c:
+          - raw: src/sub/bar.c
+            path: src/sub/bar.c
+          - raw: inc/sub/bar.h
+            path: inc/sub/bar.h
+          test/test_dots build/test/runners/test/test_dots_runner.c:
+          - raw: build/test/runners/test/test_dots_runner.c
+            path: build/test/runners/test/test_dots_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/foo.h
+            path: inc/foo.h
+          - raw: inc/sub/bar.h
+            path: inc/sub/bar.h
+          test/test_dots build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dots:
+          - raw: test/test_dots.c
+            path: test/test_dots.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/./foo.h
+            path: inc/foo.h
+          - raw: inc/sub/./bar.h
+            path: inc/sub/bar.h
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dots.c for user & system #includes...'
+          - Parsing test_dots.c for build directive macros...
+          - Parsing test_dots.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dots.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_dots.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dots.c...
+          - Compiling test/test_dots::foo.c...
+          - Compiling test/test_dots::bar.c...
+          - Compiling test/test_dots::test_dots_runner.c...
+          - Compiling test/test_dots::unity.c...
+          Building Test Executables:
+          - Linking test_dots.exe...
+          Executing:
+          - Running test_dots.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dots.c "./foo.h" source:
+        - src/foo.c
+        test/test_dots.c "sub/./bar.h" source:
+        - src/sub/bar.c
+      search_paths:
+        tests:
+          test/test_dots:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dots/_t_
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dots test/test_dots.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots src/foo.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots src/sub/bar.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots build/test/runners/test/test_dots_runner.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dots/_t_/test_dots.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dots_runner.c
+        preprocessed: []
+        objects:
+          test/test_dots build/test/runners/test/test_dots_runner.c: build/test/out/test/test_dots/_t_/test_dots_runner.o
+          test/test_dots build/vendor/unity/src/unity.c: build/test/out/test/test_dots/_t_/unity.o
+          test/test_dots src/foo.c: build/test/out/test/test_dots/_t_/src/foo.o
+          test/test_dots src/sub/bar.c: build/test/out/test/test_dots/_t_/src/sub/bar.o
+          test/test_dots test/test_dots.c: build/test/out/test/test_dots/_t_/test/test_dots.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dots_runner.c
+      link_set:
+        build/test/out/test/test_dots/_t_/test_dots.exe:
+        - test/test_dots.c
+        - src/foo.c
+        - src/sub/bar.c
+        - build/test/runners/test/test_dots_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dots test/test_dots.c:
+          - raw: test/test_dots.c
+            path: test/test_dots.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/./foo.h
+            path: inc/foo.h
+          - raw: inc/sub/./bar.h
+            path: inc/sub/bar.h
+          test/test_dots src/foo.c:
+          - raw: src/foo.c
+            path: src/foo.c
+          - raw: inc/foo.h
+            path: inc/foo.h
+          test/test_dots src/sub/bar.c:
+          - raw: src/sub/bar.c
+            path: src/sub/bar.c
+          - raw: inc/sub/bar.h
+            path: inc/sub/bar.h
+          test/test_dots build/test/runners/test/test_dots_runner.c:
+          - raw: build/test/runners/test/test_dots_runner.c
+            path: build/test/runners/test/test_dots_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/foo.h
+            path: inc/foo.h
+          - raw: inc/sub/bar.h
+            path: inc/sub/bar.h
+          test/test_dots build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dots.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dots.c for include path build directive macros...
+          - Parsing test_dots.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dots.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dots.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dots.c...
+          - Parsing test_dots.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dots.c...
+          Test Runners:
+          - Generating runner for test_dots.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dots.c...
+          - Compiling test/test_dots::foo.c...
+          - Compiling test/test_dots::bar.c...
+          - Compiling test/test_dots::test_dots_runner.c...
+          - Compiling test/test_dots::unity.c...
+          Building Test Executables:
+          - Linking test_dots.exe...
+          Executing:
+          - Running test_dots.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dots.c "./foo.h": inc/foo.h
+        test/test_dots.c "./foo.h" source:
+        - src/foo.c
+        test/test_dots.c "sub/./bar.h": inc/sub/bar.h
+        test/test_dots.c "sub/./bar.h" source:
+        - src/sub/bar.c
+      search_paths:
+        tests:
+          test/test_dots:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dots/_t_
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dots test/test_dots.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots src/foo.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots src/sub/bar.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots build/test/runners/test/test_dots_runner.c:
+          - build/test/mocks/test/test_dots/_t_
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dots build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dots/_t_/test_dots.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dots_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dots/_t_/directives_only/raw/test/test_dots.c
+        - build/test/preprocess/files/test/test_dots/_t_/directives_only/test/test_dots.c
+        - build/test/preprocess/files/test/test_dots/_t_/full_expansion/test/test_dots.c
+        - build/test/preprocess/files/test/test_dots/_t_/test/test_dots.c
+        objects:
+          test/test_dots build/test/runners/test/test_dots_runner.c: build/test/out/test/test_dots/_t_/test_dots_runner.o
+          test/test_dots build/vendor/unity/src/unity.c: build/test/out/test/test_dots/_t_/unity.o
+          test/test_dots src/foo.c: build/test/out/test/test_dots/_t_/src/foo.o
+          test/test_dots src/sub/bar.c: build/test/out/test/test_dots/_t_/src/sub/bar.o
+          test/test_dots test/test_dots.c: build/test/out/test/test_dots/_t_/test/test_dots.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dots_runner.c
+      link_set:
+        build/test/out/test/test_dots/_t_/test_dots.exe:
+        - test/test_dots.c
+        - src/foo.c
+        - src/sub/bar.c
+        - build/test/runners/test/test_dots_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dots test/test_dots.c:
+          - raw: test/test_dots.c
+            path: test/test_dots.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/./foo.h
+            path: inc/foo.h
+          - raw: inc/sub/./bar.h
+            path: inc/sub/bar.h
+          test/test_dots src/foo.c:
+          - raw: src/foo.c
+            path: src/foo.c
+          - raw: inc/foo.h
+            path: inc/foo.h
+          test/test_dots src/sub/bar.c:
+          - raw: src/sub/bar.c
+            path: src/sub/bar.c
+          - raw: inc/sub/bar.h
+            path: inc/sub/bar.h
+          test/test_dots build/test/runners/test/test_dots_runner.c:
+          - raw: build/test/runners/test/test_dots_runner.c
+            path: build/test/runners/test/test_dots_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/foo.h
+            path: inc/foo.h
+          - raw: inc/sub/bar.h
+            path: inc/sub/bar.h
+          test/test_dots build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dots:
+          - raw: test/test_dots.c
+            path: test/test_dots.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: inc/./foo.h
+            path: inc/foo.h
+          - raw: inc/sub/./bar.h
+            path: inc/sub/bar.h
+        mocks_read: {}

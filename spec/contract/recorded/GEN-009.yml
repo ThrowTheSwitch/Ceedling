@@ -1554,3 +1554,778 @@ current:
           test/test_m:
             build/test/mocks/test/test_m/_t_/mock_cmsis.h: stand-in
             build/test/mocks/test/test_m/_t_/mock_sdk.h: stand-in
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_m.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_m.c for include path build directive macros...
+          - Parsing test_m.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_m.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_m.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_m::sdk.h...
+          - Preprocessing header file for follow-on mock handling test/test_m::cmsis.h...
+          Mocking:
+          - Generating mock for test/test_m::sdk.h...
+          - Generating mock for test/test_m::cmsis.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_m.c...
+          - Parsing test_m.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_m.c...
+          Test Runners:
+          - Generating runner for test_m.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_m.c...
+          - Compiling test/test_m::mock_sdk.c...
+          - Compiling test/test_m::mock_cmsis.c...
+          - Compiling test/test_m::test_m_runner.c...
+          - Compiling test/test_m::unity.c...
+          - Compiling test/test_m::cmock.c...
+          Building Test Executables:
+          - Linking test_m.exe...
+          Executing:
+          - Running test_m.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_m.c "mock_cmsis.h": "../vendor/inc/cmsis.h"
+        test/test_m.c "mock_sdk.h": "%{far}/inc/sdk.h"
+      search_paths:
+        tests:
+          test/test_m:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m/_t_
+            - ".."
+            - "."
+            - "../vendor"
+            - src
+            - test
+            - "../vendor/inc"
+            - "%{far}/inc"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_m/_t_
+        compile:
+          test/test_m test/test_m.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_m build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_m/_t_/test_m.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.c
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.h
+        - build/test/mocks/test/test_m/_t_/mock_sdk.c
+        - build/test/mocks/test/test_m/_t_/mock_sdk.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_m_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_m/_t_/_inc_<hash>/sdk.h
+        - build/test/preprocess/files/test/test_m/_t_/_up_/vendor/inc/cmsis.h
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/_inc_<hash>/sdk.h
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/_up_/vendor/inc/cmsis.h
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/raw/_inc_<hash>/sdk.h
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/raw/_up_/vendor/inc/cmsis.h
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/raw/test/test_m.c
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/test/test_m.c
+        - build/test/preprocess/files/test/test_m/_t_/full_expansion/_inc_<hash>/sdk.h
+        - build/test/preprocess/files/test/test_m/_t_/full_expansion/_up_/vendor/inc/cmsis.h
+        - build/test/preprocess/files/test/test_m/_t_/full_expansion/test/test_m.c
+        - build/test/preprocess/files/test/test_m/_t_/test/test_m.c
+        objects:
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c: build/test/out/test/test_m/_t_/mock_cmsis.o
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c: build/test/out/test/test_m/_t_/mock_sdk.o
+          test/test_m build/test/runners/test/test_m_runner.c: build/test/out/test/test_m/_t_/test_m_runner.o
+          test/test_m build/vendor/cmock/src/cmock.c: build/test/out/test/test_m/_t_/cmock.o
+          test/test_m build/vendor/unity/src/unity.c: build/test/out/test/test_m/_t_/unity.o
+          test/test_m test/test_m.c: build/test/out/test/test_m/_t_/test/test_m.o
+        mock_headers:
+          mock_cmsis.h: "../vendor/inc/cmsis.h"
+          mock_sdk.h: "%{far}/inc/sdk.h"
+        isolation: {}
+        build_roots:
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_m/_t_/_inc_<hash>/sdk.h
+          - build/test/preprocess/files/test/test_m/_t_/_up_/vendor/inc/cmsis.h
+          runners:
+          - build/test/runners/test/test_m_runner.c
+      link_set:
+        build/test/out/test/test_m/_t_/test_m.exe:
+        - test/test_m.c
+        - build/test/mocks/test/test_m/_t_/mock_sdk.c
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.c
+        - build/test/runners/test/test_m_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_m test/test_m.c:
+          - raw: test/test_m.c
+            path: test/test_m.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c:
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.c
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c:
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.c
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - raw: build/test/runners/test/test_m_runner.c
+            path: build/test/runners/test/test_m_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_m:
+          - raw: test/test_m.c
+            path: test/test_m.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+        mocks_read:
+          test/test_m:
+            build/test/mocks/test/test_m/_t_/mock_cmsis.h: stand-in
+            build/test/mocks/test/test_m/_t_/mock_sdk.h: stand-in
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_m.c for user & system #includes...'
+          - Parsing test_m.c for build directive macros...
+          - Parsing test_m.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_m.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_m::sdk.h...
+          - Generating mock for test/test_m::cmsis.h...
+          Test Runners:
+          - Generating runner for test_m.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_m.c...
+          - Compiling test/test_m::mock_sdk.c...
+          - Compiling test/test_m::mock_cmsis.c...
+          - Compiling test/test_m::test_m_runner.c...
+          - Compiling test/test_m::unity.c...
+          - Compiling test/test_m::cmock.c...
+          Building Test Executables:
+          - Linking test_m.exe...
+          Executing:
+          - Running test_m.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_m.c "mock_cmsis.h": "../vendor/inc/cmsis.h"
+        test/test_m.c "mock_sdk.h": "%{far}/inc/sdk.h"
+      search_paths:
+        tests:
+          test/test_m:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m/_t_
+            - ".."
+            - "."
+            - "../vendor"
+            - src
+            - test
+            - "../vendor/inc"
+            - "%{far}/inc"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_m/_t_
+        compile:
+          test/test_m test/test_m.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_m build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_m/_t_/test_m.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.c
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.h
+        - build/test/mocks/test/test_m/_t_/mock_sdk.c
+        - build/test/mocks/test/test_m/_t_/mock_sdk.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_m_runner.c
+        preprocessed: []
+        objects:
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c: build/test/out/test/test_m/_t_/mock_cmsis.o
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c: build/test/out/test/test_m/_t_/mock_sdk.o
+          test/test_m build/test/runners/test/test_m_runner.c: build/test/out/test/test_m/_t_/test_m_runner.o
+          test/test_m build/vendor/cmock/src/cmock.c: build/test/out/test/test_m/_t_/cmock.o
+          test/test_m build/vendor/unity/src/unity.c: build/test/out/test/test_m/_t_/unity.o
+          test/test_m test/test_m.c: build/test/out/test/test_m/_t_/test/test_m.o
+        mock_headers:
+          mock_cmsis.h: "../vendor/inc/cmsis.h"
+          mock_sdk.h: "%{far}/inc/sdk.h"
+        isolation: {}
+        build_roots:
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks:
+          - "%{far}/inc/sdk.h"
+          - "../vendor/inc/cmsis.h"
+          runners:
+          - build/test/runners/test/test_m_runner.c
+      link_set:
+        build/test/out/test/test_m/_t_/test_m.exe:
+        - test/test_m.c
+        - build/test/mocks/test/test_m/_t_/mock_sdk.c
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.c
+        - build/test/runners/test/test_m_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_m test/test_m.c:
+          - raw: test/test_m.c
+            path: test/test_m.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c:
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.c
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c:
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.c
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - raw: build/test/runners/test/test_m_runner.c
+            path: build/test/runners/test/test_m_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_m.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_m.c for include path build directive macros...
+          - Parsing test_m.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_m.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_m.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_m::sdk.h...
+          - Generating mock for test/test_m::cmsis.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_m.c...
+          - Parsing test_m.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_m.c...
+          Test Runners:
+          - Generating runner for test_m.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_m.c...
+          - Compiling test/test_m::mock_sdk.c...
+          - Compiling test/test_m::mock_cmsis.c...
+          - Compiling test/test_m::test_m_runner.c...
+          - Compiling test/test_m::unity.c...
+          - Compiling test/test_m::cmock.c...
+          Building Test Executables:
+          - Linking test_m.exe...
+          Executing:
+          - Running test_m.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_m.c "mock_cmsis.h": "../vendor/inc/cmsis.h"
+        test/test_m.c "mock_sdk.h": "%{far}/inc/sdk.h"
+      search_paths:
+        tests:
+          test/test_m:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m/_t_
+            - ".."
+            - "."
+            - "../vendor"
+            - src
+            - test
+            - "../vendor/inc"
+            - "%{far}/inc"
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_m/_t_
+        compile:
+          test/test_m test/test_m.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - build/test/mocks/test/test_m/_t_
+          - ".."
+          - "."
+          - "../vendor"
+          - src
+          - test
+          - "../vendor/inc"
+          - "%{far}/inc"
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_m build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_m/_t_/test_m.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.c
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.h
+        - build/test/mocks/test/test_m/_t_/mock_sdk.c
+        - build/test/mocks/test/test_m/_t_/mock_sdk.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_m_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/raw/test/test_m.c
+        - build/test/preprocess/files/test/test_m/_t_/directives_only/test/test_m.c
+        - build/test/preprocess/files/test/test_m/_t_/full_expansion/test/test_m.c
+        - build/test/preprocess/files/test/test_m/_t_/test/test_m.c
+        objects:
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c: build/test/out/test/test_m/_t_/mock_cmsis.o
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c: build/test/out/test/test_m/_t_/mock_sdk.o
+          test/test_m build/test/runners/test/test_m_runner.c: build/test/out/test/test_m/_t_/test_m_runner.o
+          test/test_m build/vendor/cmock/src/cmock.c: build/test/out/test/test_m/_t_/cmock.o
+          test/test_m build/vendor/unity/src/unity.c: build/test/out/test/test_m/_t_/unity.o
+          test/test_m test/test_m.c: build/test/out/test/test_m/_t_/test/test_m.o
+        mock_headers:
+          mock_cmsis.h: "../vendor/inc/cmsis.h"
+          mock_sdk.h: "%{far}/inc/sdk.h"
+        isolation: {}
+        build_roots:
+          _inc_<hash>: "%{far}/inc"
+        generated:
+          mocks:
+          - "%{far}/inc/sdk.h"
+          - "../vendor/inc/cmsis.h"
+          runners:
+          - build/test/runners/test/test_m_runner.c
+      link_set:
+        build/test/out/test/test_m/_t_/test_m.exe:
+        - test/test_m.c
+        - build/test/mocks/test/test_m/_t_/mock_sdk.c
+        - build/test/mocks/test/test_m/_t_/mock_cmsis.c
+        - build/test/runners/test/test_m_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_m test/test_m.c:
+          - raw: test/test_m.c
+            path: test/test_m.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/test/mocks/test/test_m/_t_/mock_sdk.c:
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.c
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          test/test_m build/test/mocks/test/test_m/_t_/mock_cmsis.c:
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.c
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/test/runners/test/test_m_runner.c:
+          - raw: build/test/runners/test/test_m_runner.c
+            path: build/test/runners/test/test_m_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+          test/test_m build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_m:
+          - raw: test/test_m.c
+            path: test/test_m.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_m/_t_/mock_sdk.h
+            path: build/test/mocks/test/test_m/_t_/mock_sdk.h
+          - raw: "%{far}/inc/sdk.h"
+            path: "%{far}/inc/sdk.h"
+          - raw: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+            path: build/test/mocks/test/test_m/_t_/mock_cmsis.h
+          - raw: "../vendor/inc/cmsis.h"
+            path: "../vendor/inc/cmsis.h"
+        mocks_read:
+          test/test_m:
+            build/test/mocks/test/test_m/_t_/mock_cmsis.h: stand-in
+            build/test/mocks/test/test_m/_t_/mock_sdk.h: stand-in
