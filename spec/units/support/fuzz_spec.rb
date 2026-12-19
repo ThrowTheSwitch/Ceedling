@@ -47,9 +47,10 @@ describe Fuzz do
     expect( seen ).to eq( [1, 2, 3, 4] )
   end
 
-  it 'labels a run with its seed, its number and the variable that repeats it' do
-    expect( fuzz.label( 12 ) ).to eq( 'Fuzz seed 1475, run 12 of 300 (X_FUZZ_SEED=1475 repeats it)' )
-    expect( fuzz.label ).to eq( 'Fuzz seed 1475 (X_FUZZ_SEED=1475 repeats it)' )
+  # A stress run sets a large run count, so repeating its failure needs both variables
+  it 'labels a run with its seed, its number and the variables that repeat it' do
+    expect( fuzz.label( 12 ) ).to eq( 'Fuzz seed 1475, run 12 of 300 (X_FUZZ_SEED=1475 X_FUZZ_RUNS=300 repeat it)' )
+    expect( fuzz.label ).to eq( 'Fuzz seed 1475 (X_FUZZ_SEED=1475 X_FUZZ_RUNS=300 repeat it)' )
   end
 
   it "adds a failing run's label to a failed expectation" do
@@ -58,14 +59,23 @@ describe Fuzz do
     end
 
     expect( &failing ).to raise_error( RSpec::Expectations::ExpectationNotMetError ) do |error|
-      expect( error.message ).to start_with( 'Fuzz seed 1475, run 2 of 3 (X_FUZZ_SEED=1475 repeats it): ' )
+      expect( error.message ).to start_with( 'Fuzz seed 1475, run 2 of 3 (X_FUZZ_SEED=1475 X_FUZZ_RUNS=3 repeat it): ' )
     end
   end
 
   it "adds a failing run's label to an error, keeping its class" do
     failing = -> { fuzz.each_run { |run| raise KeyError, 'no such key' if run == 5 } }
 
-    expect( &failing ).to raise_error( KeyError, 'Fuzz seed 1475, run 5 of 300 (X_FUZZ_SEED=1475 repeats it): no such key' )
+    expect( &failing ).to raise_error( KeyError, 'Fuzz seed 1475, run 5 of 300 (X_FUZZ_SEED=1475 X_FUZZ_RUNS=300 repeat it): no such key' )
+  end
+
+  # A double's expectation fails with an error outside StandardError
+  it "adds a failing run's label to a failed expectation on a double" do
+    store = double( 'store' )
+    allow( store ).to receive( :read ).with( 'a' ).and_return( 1 )
+    failing = -> { fuzz.each_run { |run| store.read( run == 3 ? 'b' : 'a' ) } }
+
+    expect( &failing ).to raise_error( RSpec::Mocks::MockExpectationError, /\AFuzz seed 1475, run 3 of 300 / )
   end
 
   # Retained fuzz group: whatever seed and run count a developer sets, the helper reads
