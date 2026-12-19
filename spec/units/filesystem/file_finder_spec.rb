@@ -184,16 +184,6 @@ describe FileFinder do
       expect(bare_subdir).to eq(pathed_subdir)
     end
 
-    # GH #1370: a `..` root "contained" a header far above it, so its mock left the build directory
-    it 'places a mock of a header far above a `..` root flat, below the root that truly holds it' do
-      allow(@configurator).to receive(:collection_all_headers).and_return( ['../../../opt/sdk/inc/sdk.h'] )
-      allow(@configurator).to receive(:paths_include).and_return( ['../**', File.expand_path( '../../../opt/sdk/inc' )] )
-      allow(@configurator).to receive(:collection_mirror_roots_headers).and_return( ['..', '../../../opt/sdk/inc'] )
-
-      _source, subdir = @file_finder.resolve_mock('Mocksdk.h')
-      expect(subdir).to eq('')
-    end
-
     # GH #1370 audit (G4): a glob in the middle of a root names one root per directory
     it 'places a mock below the directory a glob-middle root names, not below the glob\'s base' do
       allow(@configurator).to receive(:collection_all_headers).and_return( ['components/foo/include/foo.h'] )

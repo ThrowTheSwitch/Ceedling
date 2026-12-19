@@ -89,10 +89,6 @@ describe BuildSubpath do
       expect(BuildSubpath.encode( file )).to eq( '_ceedling_/plugins/fff/src' )
     end
 
-    it 'places an absolute path below the project as a relative one' do
-      expect(BuildSubpath.encode( File.join( @ws, 'app/src/x' ) )).to eq( 'src/x' )
-    end
-
     it 'places a file of the running Ceedling outside the project below `_ceedling_`, and reads it back' do
       file = File.join( BuildSubpath::INSTALLATION_ROOT, 'plugins/fff/src' )
 
@@ -163,11 +159,6 @@ describe BuildSubpath do
       expect(BuildSubpath.encode( "#{external_root}/_t_/os", roots: table )).to eq( "#{external}/__t_/os" )
       expect(BuildSubpath.encode( "#{external_root}/_t_/os", roots: table, release: true )).to eq( "#{external}/_t_/os" )
       expect(BuildSubpath.decode( "#{external}/_t_/os", roots: table, release: true )).to eq( "#{external_root}/_t_/os" )
-    end
-
-    it 'places a file below a root that is not shortened as it always has' do
-      expect(BuildSubpath.encode( 'src/drv', roots: table )).to eq( 'src/drv' )
-      expect(BuildSubpath.encode( '../shared/src', roots: table )).to eq( '_up_/shared/src' )
     end
 
     it 'still places a file of the running Ceedling below `_ceedling_`' do

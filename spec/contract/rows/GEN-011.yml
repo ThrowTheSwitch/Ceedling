@@ -1,0 +1,62 @@
+id: GEN-011
+title: Sources and headers in a sibling directory place apart inside the build root
+modes: [none, all]
+tree:
+  ../shared/src/main.c: |
+    #include "a/util.h"
+    int main(void) { return a_util() - 1; }
+  ../shared/src/a/util.h: |
+    #ifndef A_UTIL_H
+    #define A_UTIL_H
+    int a_util(void);
+    #endif
+  ../shared/src/a/util.c: |
+    #include "util.h"
+    int a_util(void) { return 1; }
+  ../shared/src/b/util.h: |
+    #ifndef B_UTIL_H
+    #define B_UTIL_H
+    int b_util(void);
+    #endif
+  ../shared/src/b/util.c: |
+    #include "util.h"
+    int b_util(void) { return 2; }
+  ../shared/src/c/drv.h: |
+    #ifndef C_DRV_H
+    #define C_DRV_H
+    int drv_read(void);
+    #endif
+  test/test_u.c: |
+    #include "unity.h"
+    #include "a/util.h"
+    #include "b/util.h"
+    #include "c/mock_drv.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_all(void) { drv_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL(1, a_util()); TEST_ASSERT_EQUAL(2, b_util()); TEST_ASSERT_EQUAL(3, drv_read()); }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: ['../shared/src/**']
+    :include: ['../shared/src/**']
+steps:
+  - build: test:all
+  - build: release
+divergences:
+  - at: resolved test/test_u.c "c/mock_drv.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/_src_<hash>/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/_src_<hash>/c/mock_drv.h
+    - {}
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/_src_<hash>/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/_src_<hash>/c/mock_drv.h
+    - {}

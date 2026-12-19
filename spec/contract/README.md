@@ -38,6 +38,7 @@ A row's ID names a behavior area and a number, such as `ISO-001`. An ID is perma
 | `PART` | Partials |
 | `LINK` | The link set and header-to-source pairing |
 | `GEN` | Generated-file identity and placement |
+| `COL` | Collection: which files the configured paths and globs gather |
 | `ISO` | Header isolation |
 | `DELTA` | Delta builds |
 | `COV` | Coverage plugins |
@@ -72,7 +73,7 @@ divergences:                        # where Ceedling differs from the compiler, 
 target: ~                           # the redesign's promised behavior, when written
 ```
 
-- **`tree`** holds every file the project needs, so `#include` spellings appear inside sources, headers and test files alike. A path starting `../` lands beside the project, and one starting `%{far}/` lands in a directory far outside it. `%{far}` also expands inside file text and the project configuration.
+- **`tree`** holds every file the project needs, so `#include` spellings appear inside sources, headers and test files alike. A path starting `../` lands beside the project, and one starting `%{far}/` lands in a directory far outside it. `%{far}` also expands inside file text and the project configuration, and so does `%{app}`, the project's own directory, which lets a row spell a root absolutely. The oracle expands both in its own scratch workspace. A backslash in a configured path reads as a separator.
 - **`modes`** lists the `:use_test_preprocessor` values the row runs: `none`, `mocks`, `tests` and `all`. Partials force `all`, so a row with `:use_partials` lists only `all`.
 - **`project`** is merged over a base project. The base sets the build root to `build`, mocking on with the `mock_` prefix, backtraces off, `:test` paths `test/**`, `:source` paths `src/**`, and `:which_ceedling` to this checkout. Hashes merge key by key. A list replaces the base's list.
 - **`steps`** run in order. `build` runs a task and reports it. `write` adds or replaces files, `delete` removes files or directories, and `clobber` runs `ceedling clobber`. A row with steps is a delta-build row, and its report holds one entry per build step.
@@ -90,27 +91,27 @@ The runner builds each variant, one mode of one leg, in a fresh temporary worksp
 | `outcome` | `pass` or `fail` by exit status, the first error line and the stage it fell under, and `stages`, each stage heading's progress lines. Tool output and guidance text are left out of `stages`, since their wording varies by compiler and release. `tests` counts the tests that ran, passed, failed and were ignored, summed from each executable's Unity summary. It is null when no executable ran, as when the build stopped first or reused cached results. Every row keeps Unity's output on for it, even with a console report plugin enabled, so such a plugin's own report and a row's own `:display_raw_test_results` setting are not observed. A debug log repeats each summary, so a row keeps Ceedling's default verbosity. |
 | `resolved` | Ceedling's answer for each test-file `#include` it holds a belief about: a mock's header, a Partial's module header and source, a plain header, and the linked sources sharing that header's stem |
 | `search_paths` | Per test, the derived paths and refusals, the search paths and mock search paths at stage 5, and the final paths where isolation changed them. Per object, its compile search paths. Per executable, its link library paths. |
-| `placements` | The mocks, stand-ins, header copies, Partials, runners and preprocessed files on disk, each object compiled, each mock's header as Ceedling holds it, isolation copies, and what this build generated |
+| `placements` | The mocks, stand-ins, header copies, Partials, runners and preprocessed files on disk, each object compiled, each mock's header as Ceedling holds it, isolation copies, what this build generated, and the shortened roots the build root's `build_roots.yml` lists when it exists |
 | `link_set` | Each linked executable's objects, mapped back to their sources |
 | `entered` | The headers each compiled object's `.d` file lists, and the files each test's directives-only preprocessing entered by its line markers, raw beside normalized. `mocks_read` says whether that preprocessing found a generated mock or a stand-in at each mock's path. |
 
 A resolved entry is keyed by its includer and directive, as `test/test_a.c "a.h"`, `test/test_a.c <a.h>` or `test/test_a.c TEST_PARTIAL_MODULE(a)`. A Partial's source and a header's paired sources add ` source` to the key. Without test preprocessing a plain `#include` holds only its text, so only its paired sources are reported.
 
-Every path is normalized before it is compared. It is relative to the project root, with forward slashes and no `.` segments. A file beside the project keeps its `../`, a far file starts `%{far}/`, a file in this checkout starts `%{ceedling}/`, whether written absolutely or as a climb from the project, and any other file outside the workspace is `<system>`. A temporary directory name a build makes is `<tmp>`. In log text, times and linker section offsets are masked, typographic quotes become plain ones, and a diagnostic's trailing option tag, such as `[-Wimplicit-function-declaration]`, is dropped.
+Every path is normalized before it is compared. It is relative to the project root, with forward slashes and no `.` segments. A file beside the project keeps its `../`, a far file starts `%{far}/`, a file in this checkout starts `%{ceedling}/`, whether written absolutely or as a climb from the project, and any other file outside the workspace is `<system>`. A temporary directory name a build makes is `<tmp>`. A marker directory a long root shortens to, `_<name>_<8 hex digits>`, keeps its name and shows `<hash>` for the digits, since a far root's hash follows its temporary path. In log text, times and linker section offsets are masked, typographic quotes become plain ones, and a diagnostic's trailing option tag, such as `[-Wimplicit-function-declaration]`, is dropped.
 
 ## The oracle
 
 The oracle answers one question per directive: given this includer, this spelling and the configured search order, which file does the compiler enter? The compiler answers it, not a rule in Ruby.
 
 - It writes the row's files into a scratch workspace, away from the build.
-- For each directive it writes a one-line probe file holding that `#include` into the includer's directory. It runs `gcc -E -H` on it with `-I` from the `:test`, `:support`, `:include` and `:libraries` paths, in that order, with globs expanded as Ceedling documents them.
+- For each directive it writes a one-line probe file holding that `#include` into the includer's directory. It runs `gcc -E -H` on it with `-I` from the `:test`, `:support`, `:include` and `:libraries` paths, in that order, with globs expanded as Ceedling documents them. A glob that starts outside the build root leaves out the directories inside it, as Ceedling does. It is the only build-root rule the oracle models. Ceedling also never collects its reserved build directories from a glob inside the build root. The oracle leaves that rule out, since user paths inside the build root are unsupported.
 - The first depth-1 `-H` entry is the answer. A missing file is `missing`. The quote rule and the angle-bracket skip come from the compiler unaided.
 - A Partials directive names a module, not a file. The compiler expands the macro with Ceedling's own `ceedling.h` and the row's test defines, and the answer is what the expanded `<dir>/<module>.h` resolves to from the includer's directory.
 - Unity, CMock, CException and `ceedling.h` includes are left out, since every build supplies them.
 
 The oracle checks its own answers. An angle include answered from its includer's directory, which no search path names, raises an error, as does a probe with neither an entry nor a missing-file error.
 
-The oracle builds its `-I` list from the project file, apart from Ceedling's configurator, so every variant also checks that the two agree. Each build compares the oracle's order with each test's search paths at stage 5. Both keep only the directories with a header at or below them, since no other directory can answer an include. `.` counts for `"src/drivers/bar.h"` though it holds no header itself. Ceedling's generated paths under `build/`, its vendored paths and its derived paths are left out. A difference fails the row and names both orders, and so do two empty lists, which would prove nothing. A test whose build stopped before stage 5 has no search paths, so it is skipped.
+The oracle builds its `-I` list from the project file, apart from Ceedling's configurator, so every variant also checks that the two agree. Each build compares the oracle's order with each test's search paths at stage 5. Both keep only the directories with a header at or below them, since no other directory can answer an include. `.` counts for `"src/drivers/bar.h"` though it holds no header itself. Both sides leave out Ceedling's own paths: those under `build/`, those in this checkout (`%{ceedling}`) and `<system>`. Ceedling's side also leaves out its derived paths. A difference fails the row and names both orders, and so do two empty lists, which would prove nothing. A test whose build stopped before stage 5 has no search paths, so it is skipped.
 
 `CONTRACT_CC` picks the compiler. The default is `gcc`, which is Apple Clang on macOS and MinGW GCC on Windows. A leg's `cc` overrides it for that leg.
 

@@ -42,6 +42,34 @@ describe Contract::Normalizer do
     expect( beside.path( '../shared/b.h' ) ).to eq( '../shared/b.h' )
   end
 
+  # A climb expands to an absolute path, which on Windows carries a drive, so the workspace
+  # is expanded too, as a real one is
+  it 'names a climb that returns to the project from its root, as an absolute path would be' do
+    root     = File.expand_path( '/tmp/ws' )
+    expanded = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) ) )
+
+    expect( expanded.path( '../app/src/main.h' ) ).to eq( 'src/main.h' )
+    expect( expanded.path( '../app' ) ).to eq( '.' )
+  end
+
+  it 'names a raw climb into the far directory by %{far}, as an absolute path would be' do
+    root   = File.join( Dir.tmpdir, 'ws' )
+    beside = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.join( Dir.tmpdir, 'far-x', 'deep', 'sdk' ) ) )
+
+    expect( beside.raw( '../../far-x/deep/sdk/inc/sdk.h' ) ).to eq( '%{far}/inc/sdk.h' )
+    expect( beside.raw( "#{Dir.tmpdir}/far-x/deep/sdk/inc/sdk.h" ) ).to eq( '%{far}/inc/sdk.h' )
+  end
+
+  # The digits hash the root's spelling, and a far root's spelling holds a temporary name
+  it "masks the digits of a shortened root's marker, and no other directory name" do
+    expect( normalizer.path( 'build/test/out/test/test_a/_t_/_inc_3F2A91C0/os/x.o' ) ).to eq( 'build/test/out/test/test_a/_t_/_inc_<hash>/os/x.o' )
+    expect( normalizer.path( '/tmp/ws/app/build/release/out/_hal_00AB12CD/hal.o' ) ).to eq( 'build/release/out/_hal_<hash>/hal.o' )
+    expect( normalizer.raw( '_inc_3F2A91C0/os/x.h' ) ).to eq( '_inc_<hash>/os/x.h' )
+    expect( normalizer.path( 'src/_up_/x.c' ) ).to eq( 'src/_up_/x.c' )
+    expect( normalizer.path( 'src/_x_3F2A91C0z/x.c' ) ).to eq( 'src/_x_3F2A91C0z/x.c' )
+    expect( normalizer.path( 'build/_t_/__t_/_ceedling_/a.c' ) ).to eq( 'build/_t_/__t_/_ceedling_/a.c' )
+  end
+
   it 'writes typographic quotes in free text as plain ones, since the compiler picks them by locale' do
     expect( normalizer.text( "src/a.c:2:33: error: ‘y’ undeclared" ) ).to eq( "src/a.c:2:33: error: 'y' undeclared" )
     expect( normalizer.text( "note: in expansion of macro “X”" ) ).to eq( 'note: in expansion of macro "X"' )

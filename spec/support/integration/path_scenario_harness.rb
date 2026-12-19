@@ -139,12 +139,6 @@ module PathScenarioHarness
     end
   end
 
-  # Distinct inputs map to distinct build files
-  def expect_distinct(paths, label)
-    duplicates = paths.compact.group_by { |path| File.expand_path( path ) }.select { |_, group| group.size > 1 }.keys
-    expect(duplicates).to be_empty, "#{label} collide: #{duplicates.join( ', ' )}"
-  end
-
   # No collection holds a file under the build root
   def expect_collections_outside_build(configurator, build: File.expand_path( 'build' ))
     entries = configurator.collection_all_source + configurator.collection_all_headers + configurator.collection_all_tests

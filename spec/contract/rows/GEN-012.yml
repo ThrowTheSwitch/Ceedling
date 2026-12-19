@@ -1,0 +1,50 @@
+id: GEN-012
+title: Directories named like a build marker place apart from it
+modes: [none]
+tree:
+  src/main.c: |
+    #include "drv.h"
+    #include "lib.h"
+    #include "far.h"
+    int main(void) { return drv_value() + lib_value() + far_value() - 6; }
+  src/_t_/drv.h: |
+    #ifndef DRV_H
+    #define DRV_H
+    int drv_value(void);
+    #endif
+  src/_t_/drv.c: |
+    #include "drv.h"
+    int drv_value(void) { return 1; }
+  _up_/lib.h: |
+    #ifndef LIB_H
+    #define LIB_H
+    int lib_value(void);
+    #endif
+  _up_/lib.c: |
+    #include "lib.h"
+    int lib_value(void) { return 2; }
+  ../shared/far.h: |
+    #ifndef FAR_H
+    #define FAR_H
+    int far_value(void);
+    #endif
+  ../shared/far.c: |
+    #include "far.h"
+    int far_value(void) { return 3; }
+  test/test_drv.c: |
+    #include "unity.h"
+    #include "drv.h"
+    #include "lib.h"
+    #include "far.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_all(void) { TEST_ASSERT_EQUAL(1, drv_value()); TEST_ASSERT_EQUAL(2, lib_value()); TEST_ASSERT_EQUAL(3, far_value()); }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: [src/**, _up_, '../shared']
+    :include: [src/**, _up_, '../shared']
+steps:
+  - build: test:all
+  - build: release

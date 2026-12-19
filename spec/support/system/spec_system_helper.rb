@@ -223,20 +223,16 @@ end
 # so the namespaced headers below it are actually collected. A non-recursive entry
 # collects none of them and no module resolves.
 #
-# `partials` and `preprocess` are the two settings that change how same-named modules
-# are handled, so each caller states what it is exercising.
-def copy_same_named_modules(*drivers, partials: false, preprocess: nil)
+# `partials` turns on Partials, which change how same-named modules are handled.
+def copy_same_named_modules(*drivers, partials: false)
   in_project do
     drivers.each do |driver|
       copy_fixture("same_named_modules/include/drivers/#{driver}/config.h", "include/drivers/#{driver}")
       copy_fixture("same_named_modules/src/drivers/#{driver}/config.c", "src/drivers/#{driver}")
     end
 
-    project = { :use_partials => partials }
-    project[:use_test_preprocessor] = preprocess unless preprocess.nil?
-
     @c.merge_project_yml_for_test(
-      :project => project,
+      :project => { :use_partials => partials },
       :paths   => { :include => ['include/**'] }
     )
   end

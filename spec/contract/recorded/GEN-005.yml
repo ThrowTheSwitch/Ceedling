@@ -1,0 +1,680 @@
+---
+id: GEN-005
+compiler:
+- src/legacy/util.c "util.h": src/legacy/util.h
+  src/main.c "util.h": src/util.h
+  src/util.c "util.h": src/util.h
+  test/test_u.c "util.h": src/util.h
+  test/test_u.c "legacy/util.h": src/legacy/util.h
+- src/legacy/util.c "util.h": src/legacy/util.h
+  src/main.c "util.h": src/util.h
+  src/util.c "util.h": src/util.h
+  test/test_u.c "util.h": src/util.h
+  test/test_u.c "legacy/util.h": src/legacy/util.h
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_u.c for user & system #includes...'
+          - Parsing test_u.c for build directive macros...
+          - Parsing test_u.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_u.c...
+          - Determining Files to Be Generated...
+          Test Runners:
+          - Generating runner for test_u.c...
+          - Determining Artifacts to Be Built...
+          Building Objects:
+          - Compiling test_u.c...
+          - Compiling test/test_u::util.c...
+          - Compiling test/test_u::util.c...
+          - Compiling test/test_u::test_u_runner.c...
+          - Compiling test/test_u::unity.c...
+          Building Test Executables:
+          - Linking test_u.out...
+          Executing:
+          - Running test_u.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_u.c "legacy/util.h" source:
+        - src/util.c
+        - src/legacy/util.c
+        test/test_u.c "util.h" source:
+        - src/util.c
+        - src/legacy/util.c
+      search_paths:
+        tests:
+          test/test_u:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_u/_t_
+            - src
+            - src/legacy
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_u test/test_u.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u src/util.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u src/legacy/util.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u build/test/runners/test/test_u_runner.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_u/_t_/test_u.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_u_runner.c
+        preprocessed: []
+        objects:
+          test/test_u build/test/runners/test/test_u_runner.c: build/test/out/test/test_u/_t_/test_u_runner.o
+          test/test_u build/vendor/unity/src/unity.c: build/test/out/test/test_u/_t_/unity.o
+          test/test_u src/legacy/util.c: build/test/out/test/test_u/_t_/src/legacy/util.o
+          test/test_u src/util.c: build/test/out/test/test_u/_t_/src/util.o
+          test/test_u test/test_u.c: build/test/out/test/test_u/_t_/test/test_u.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_u_runner.c
+      link_set:
+        build/test/out/test/test_u/_t_/test_u.out:
+        - test/test_u.c
+        - src/util.c
+        - src/legacy/util.c
+        - build/test/runners/test/test_u_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_u test/test_u.c:
+          - raw: test/test_u.c
+            path: test/test_u.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/util.h
+            path: src/util.h
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u src/util.c:
+          - raw: src/util.c
+            path: src/util.c
+          - raw: src/util.h
+            path: src/util.h
+          test/test_u src/legacy/util.c:
+          - raw: src/legacy/util.c
+            path: src/legacy/util.c
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u build/test/runners/test/test_u_runner.c:
+          - raw: build/test/runners/test/test_u_runner.c
+            path: build/test/runners/test/test_u_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/util.h
+            path: src/util.h
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling util.c...
+          - Compiling util.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - src/legacy
+          util src/util.c:
+          - src
+          - src/legacy
+          util src/legacy/util.c:
+          - src
+          - src/legacy
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+          util src/legacy/util.c: build/release/out/src/legacy/util.o
+          util src/util.c: build/release/out/src/util.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/util.c
+        - src/legacy/util.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: src/util.h
+            path: src/util.h
+          util src/util.c:
+          - raw: src/util.c
+            path: src/util.c
+          - raw: src/util.h
+            path: src/util.h
+          util src/legacy/util.c:
+          - raw: src/legacy/util.c
+            path: src/legacy/util.c
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_u.c for user & system #includes...'
+          - Parsing test_u.c for build directive macros...
+          - Parsing test_u.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_u.c...
+          - Determining Files to Be Generated...
+          Test Runners:
+          - Generating runner for test_u.c...
+          - Determining Artifacts to Be Built...
+          Building Objects:
+          - Compiling test_u.c...
+          - Compiling test/test_u::util.c...
+          - Compiling test/test_u::util.c...
+          - Compiling test/test_u::test_u_runner.c...
+          - Compiling test/test_u::unity.c...
+          Building Test Executables:
+          - Linking test_u.out...
+          Executing:
+          - Running test_u.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_u.c "legacy/util.h" source:
+        - src/util.c
+        - src/legacy/util.c
+        test/test_u.c "util.h" source:
+        - src/util.c
+        - src/legacy/util.c
+      search_paths:
+        tests:
+          test/test_u:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_u/_t_
+            - src
+            - src/legacy
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_u test/test_u.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u src/util.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u src/legacy/util.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u build/test/runners/test/test_u_runner.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_u/_t_/test_u.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_u_runner.c
+        preprocessed: []
+        objects:
+          test/test_u build/test/runners/test/test_u_runner.c: build/test/out/test/test_u/_t_/test_u_runner.o
+          test/test_u build/vendor/unity/src/unity.c: build/test/out/test/test_u/_t_/unity.o
+          test/test_u src/legacy/util.c: build/test/out/test/test_u/_t_/src/legacy/util.o
+          test/test_u src/util.c: build/test/out/test/test_u/_t_/src/util.o
+          test/test_u test/test_u.c: build/test/out/test/test_u/_t_/test/test_u.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_u_runner.c
+      link_set:
+        build/test/out/test/test_u/_t_/test_u.out:
+        - test/test_u.c
+        - src/util.c
+        - src/legacy/util.c
+        - build/test/runners/test/test_u_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_u test/test_u.c:
+          - raw: test/test_u.c
+            path: test/test_u.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/util.h
+            path: src/util.h
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u src/util.c:
+          - raw: src/util.c
+            path: src/util.c
+          - raw: src/util.h
+            path: src/util.h
+          test/test_u src/legacy/util.c:
+          - raw: src/legacy/util.c
+            path: src/legacy/util.c
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u build/test/runners/test/test_u_runner.c:
+          - raw: build/test/runners/test/test_u_runner.c
+            path: build/test/runners/test/test_u_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/util.h
+            path: src/util.h
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling util.c...
+          - Compiling util.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - src/legacy
+          util src/util.c:
+          - src
+          - src/legacy
+          util src/legacy/util.c:
+          - src
+          - src/legacy
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+          util src/legacy/util.c: build/release/out/src/legacy/util.o
+          util src/util.c: build/release/out/src/util.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/util.c
+        - src/legacy/util.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: src/util.h
+            path: src/util.h
+          util src/util.c:
+          - raw: src/util.c
+            path: src/util.c
+          - raw: src/util.h
+            path: src/util.h
+          util src/legacy/util.c:
+          - raw: src/legacy/util.c
+            path: src/legacy/util.c
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_u.c for user & system #includes...'
+          - Parsing test_u.c for build directive macros...
+          - Parsing test_u.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_u.c...
+          - Determining Files to Be Generated...
+          Test Runners:
+          - Generating runner for test_u.c...
+          - Determining Artifacts to Be Built...
+          Building Objects:
+          - Compiling test_u.c...
+          - Compiling test/test_u::util.c...
+          - Compiling test/test_u::util.c...
+          - Compiling test/test_u::test_u_runner.c...
+          - Compiling test/test_u::unity.c...
+          Building Test Executables:
+          - Linking test_u.exe...
+          Executing:
+          - Running test_u.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_u.c "legacy/util.h" source:
+        - src/util.c
+        - src/legacy/util.c
+        test/test_u.c "util.h" source:
+        - src/util.c
+        - src/legacy/util.c
+      search_paths:
+        tests:
+          test/test_u:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_u/_t_
+            - src
+            - src/legacy
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_u test/test_u.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u src/util.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u src/legacy/util.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u build/test/runners/test/test_u_runner.c:
+          - build/test/mocks/test/test_u/_t_
+          - src
+          - src/legacy
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_u build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_u/_t_/test_u.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_u_runner.c
+        preprocessed: []
+        objects:
+          test/test_u build/test/runners/test/test_u_runner.c: build/test/out/test/test_u/_t_/test_u_runner.o
+          test/test_u build/vendor/unity/src/unity.c: build/test/out/test/test_u/_t_/unity.o
+          test/test_u src/legacy/util.c: build/test/out/test/test_u/_t_/src/legacy/util.o
+          test/test_u src/util.c: build/test/out/test/test_u/_t_/src/util.o
+          test/test_u test/test_u.c: build/test/out/test/test_u/_t_/test/test_u.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_u_runner.c
+      link_set:
+        build/test/out/test/test_u/_t_/test_u.exe:
+        - test/test_u.c
+        - src/util.c
+        - src/legacy/util.c
+        - build/test/runners/test/test_u_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_u test/test_u.c:
+          - raw: test/test_u.c
+            path: test/test_u.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/util.h
+            path: src/util.h
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u src/util.c:
+          - raw: src/util.c
+            path: src/util.c
+          - raw: src/util.h
+            path: src/util.h
+          test/test_u src/legacy/util.c:
+          - raw: src/legacy/util.c
+            path: src/legacy/util.c
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u build/test/runners/test/test_u_runner.c:
+          - raw: build/test/runners/test/test_u_runner.c
+            path: build/test/runners/test/test_u_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/util.h
+            path: src/util.h
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+          test/test_u build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling util.c...
+          - Compiling util.c...
+          Building Release Artifact:
+          - Linking project.exe...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - src/legacy
+          util src/util.c:
+          - src
+          - src/legacy
+          util src/legacy/util.c:
+          - src
+          - src/legacy
+        link:
+          build/release/project.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+          util src/legacy/util.c: build/release/out/src/legacy/util.o
+          util src/util.c: build/release/out/src/util.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.exe:
+        - src/main.c
+        - src/util.c
+        - src/legacy/util.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: src/util.h
+            path: src/util.h
+          util src/util.c:
+          - raw: src/util.c
+            path: src/util.c
+          - raw: src/util.h
+            path: src/util.h
+          util src/legacy/util.c:
+          - raw: src/legacy/util.c
+            path: src/legacy/util.c
+          - raw: src/legacy/util.h
+            path: src/legacy/util.h
+        markers: {}
+        mocks_read: {}

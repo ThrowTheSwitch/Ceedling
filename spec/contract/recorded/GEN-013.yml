@@ -1,0 +1,570 @@
+---
+id: GEN-013
+compiler:
+- src/calc.c "calc.h": src/calc.h
+  test/test_calc.c "calc.h": src/calc.h
+current:
+  linux:
+    none/above:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'ERROR: :project >> :build_root => ''..'' is the project directory or holds it. Give the build its own directory, such as ''build''.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none/beside:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_calc.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc.c...
+          - Compiling test/test_calc::calc.c...
+          - Compiling test/test_calc::test_calc_runner.c...
+          - Compiling test/test_calc::unity.c...
+          Building Test Executables:
+          - Linking test_calc.out...
+          Executing:
+          - Running test_calc.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc.c "calc.h" source:
+        - src/calc.c
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - out/build/test/mocks/test/test_calc/_t_
+            - src
+            - out/build/vendor/unity/src
+            - out/build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc test/test_calc.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc src/calc.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc out/build/test/runners/test/test_calc_runner.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc out/build/vendor/unity/src/unity.c:
+          - out/build/vendor/unity/src
+        link:
+          out/build/test/out/test/test_calc/_t_/test_calc.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - out/build/test/runners/test/test_calc_runner.c
+        preprocessed: []
+        objects:
+          test/test_calc out/build/test/runners/test/test_calc_runner.c: out/build/test/out/test/test_calc/_t_/test_calc_runner.o
+          test/test_calc out/build/vendor/unity/src/unity.c: out/build/test/out/test/test_calc/_t_/unity.o
+          test/test_calc src/calc.c: out/build/test/out/test/test_calc/_t_/src/calc.o
+          test/test_calc test/test_calc.c: out/build/test/out/test/test_calc/_t_/test/test_calc.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - out/build/test/runners/test/test_calc_runner.c
+      link_set:
+        out/build/test/out/test/test_calc/_t_/test_calc.out:
+        - test/test_calc.c
+        - src/calc.c
+        - out/build/test/runners/test/test_calc_runner.c
+        - out/build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc test/test_calc.c:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc src/calc.c:
+          - raw: src/calc.c
+            path: src/calc.c
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc out/build/test/runners/test/test_calc_runner.c:
+          - raw: out/build/test/runners/test/test_calc_runner.c
+            path: out/build/test/runners/test/test_calc_runner.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc out/build/vendor/unity/src/unity.c:
+          - raw: out/build/vendor/unity/src/unity.c
+            path: out/build/vendor/unity/src/unity.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/project_dir:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'ERROR: :project >> :build_root => ''.'' is the project directory or holds it. Give the build its own directory, such as ''build''.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+  macos:
+    none/above:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'ERROR: :project >> :build_root => ''..'' is the project directory or holds it. Give the build its own directory, such as ''build''.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none/beside:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_calc.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc.c...
+          - Compiling test/test_calc::calc.c...
+          - Compiling test/test_calc::test_calc_runner.c...
+          - Compiling test/test_calc::unity.c...
+          Building Test Executables:
+          - Linking test_calc.out...
+          Executing:
+          - Running test_calc.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc.c "calc.h" source:
+        - src/calc.c
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - out/build/test/mocks/test/test_calc/_t_
+            - src
+            - out/build/vendor/unity/src
+            - out/build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc test/test_calc.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc src/calc.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc out/build/test/runners/test/test_calc_runner.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc out/build/vendor/unity/src/unity.c:
+          - out/build/vendor/unity/src
+        link:
+          out/build/test/out/test/test_calc/_t_/test_calc.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - out/build/test/runners/test/test_calc_runner.c
+        preprocessed: []
+        objects:
+          test/test_calc out/build/test/runners/test/test_calc_runner.c: out/build/test/out/test/test_calc/_t_/test_calc_runner.o
+          test/test_calc out/build/vendor/unity/src/unity.c: out/build/test/out/test/test_calc/_t_/unity.o
+          test/test_calc src/calc.c: out/build/test/out/test/test_calc/_t_/src/calc.o
+          test/test_calc test/test_calc.c: out/build/test/out/test/test_calc/_t_/test/test_calc.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - out/build/test/runners/test/test_calc_runner.c
+      link_set:
+        out/build/test/out/test/test_calc/_t_/test_calc.out:
+        - test/test_calc.c
+        - src/calc.c
+        - out/build/test/runners/test/test_calc_runner.c
+        - out/build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc test/test_calc.c:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc src/calc.c:
+          - raw: src/calc.c
+            path: src/calc.c
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc out/build/test/runners/test/test_calc_runner.c:
+          - raw: out/build/test/runners/test/test_calc_runner.c
+            path: out/build/test/runners/test/test_calc_runner.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc out/build/vendor/unity/src/unity.c:
+          - raw: out/build/vendor/unity/src/unity.c
+            path: out/build/vendor/unity/src/unity.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/project_dir:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'ERROR: :project >> :build_root => ''.'' is the project directory or holds it. Give the build its own directory, such as ''build''.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+  windows:
+    none/above:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'ERROR: :project >> :build_root => ''..'' is the project directory or holds it. Give the build its own directory, such as ''build''.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none/beside:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_calc.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc.c...
+          - Compiling test/test_calc::calc.c...
+          - Compiling test/test_calc::test_calc_runner.c...
+          - Compiling test/test_calc::unity.c...
+          Building Test Executables:
+          - Linking test_calc.exe...
+          Executing:
+          - Running test_calc.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc.c "calc.h" source:
+        - src/calc.c
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - out/build/test/mocks/test/test_calc/_t_
+            - src
+            - out/build/vendor/unity/src
+            - out/build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc test/test_calc.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc src/calc.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc out/build/test/runners/test/test_calc_runner.c:
+          - out/build/test/mocks/test/test_calc/_t_
+          - src
+          - out/build/vendor/unity/src
+          - out/build/vendor/cmock/src
+          test/test_calc out/build/vendor/unity/src/unity.c:
+          - out/build/vendor/unity/src
+        link:
+          out/build/test/out/test/test_calc/_t_/test_calc.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - out/build/test/runners/test/test_calc_runner.c
+        preprocessed: []
+        objects:
+          test/test_calc out/build/test/runners/test/test_calc_runner.c: out/build/test/out/test/test_calc/_t_/test_calc_runner.o
+          test/test_calc out/build/vendor/unity/src/unity.c: out/build/test/out/test/test_calc/_t_/unity.o
+          test/test_calc src/calc.c: out/build/test/out/test/test_calc/_t_/src/calc.o
+          test/test_calc test/test_calc.c: out/build/test/out/test/test_calc/_t_/test/test_calc.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - out/build/test/runners/test/test_calc_runner.c
+      link_set:
+        out/build/test/out/test/test_calc/_t_/test_calc.exe:
+        - test/test_calc.c
+        - src/calc.c
+        - out/build/test/runners/test/test_calc_runner.c
+        - out/build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc test/test_calc.c:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc src/calc.c:
+          - raw: src/calc.c
+            path: src/calc.c
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc out/build/test/runners/test/test_calc_runner.c:
+          - raw: out/build/test/runners/test/test_calc_runner.c
+            path: out/build/test/runners/test/test_calc_runner.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc out/build/vendor/unity/src/unity.c:
+          - raw: out/build/vendor/unity/src/unity.c
+            path: out/build/vendor/unity/src/unity.c
+          - raw: out/build/vendor/unity/src/unity.h
+            path: out/build/vendor/unity/src/unity.h
+          - raw: out/build/vendor/unity/src/unity_internals.h
+            path: out/build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/project_dir:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'ERROR: :project >> :build_root => ''.'' is the project directory or holds it. Give the build its own directory, such as ''build''.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}

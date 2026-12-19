@@ -1,0 +1,31 @@
+id: GEN-007
+title: An include whose text holds a dot segment
+modes: [none, tests, all]
+tree:
+  inc/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_value(void);
+    #endif
+  inc/sub/bar.h: |
+    #ifndef BAR_H
+    #define BAR_H
+    int bar_value(void);
+    #endif
+  src/foo.c: |
+    #include "foo.h"
+    int foo_value(void) { return 1; }
+  src/sub/bar.c: |
+    #include "sub/bar.h"
+    int bar_value(void) { return 2; }
+  test/test_dots.c: |
+    #include "unity.h"
+    #include "./foo.h"
+    #include "sub/./bar.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_both(void) { TEST_ASSERT_EQUAL(1, foo_value()); TEST_ASSERT_EQUAL(2, bar_value()); }
+project:
+  :paths:
+    :include: [inc]
+    :source: [src/**]

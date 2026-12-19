@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'yaml'
 require 'contract/contract'
 require 'contract/directives'
 require 'contract/normalizer'
@@ -25,6 +26,8 @@ module Contract
     # around it
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
+    # The file in the build root that lists each shortened root by its marker
+    BUILD_ROOTS_FILE = 'build_roots.yml'.freeze
 
     # The progress lines Executing logs after a test summary: each executable Ceedling runs,
     # alone or under Valgrind, and a delta build's reuse of cached results
@@ -35,12 +38,13 @@ module Contract
 
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
-    # build links objects an earlier one compiled.
-    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {})
-      return new( probe, output, status, workspace, tree, mock_prefix, objects ).to_h
+    # build links objects an earlier one compiled. `build_root` is the project's build root
+    # as its project file spells it, expanded from the project root.
+    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {}, build_root: 'build')
+      return new( probe, output, status, workspace, tree, mock_prefix, objects, build_root: build_root ).to_h
     end
 
-    def initialize(probe, output, status, workspace, tree, mock_prefix, objects)
+    def initialize(probe, output, status, workspace, tree, mock_prefix, objects, build_root: 'build')
       @probe       = probe || {}
       @output      = output.to_s
       @status      = status
@@ -48,6 +52,7 @@ module Contract
       @tree        = tree
       @mock_prefix = mock_prefix
       @objects     = objects
+      @build_root  = build_root
       @norm        = Normalizer.new( workspace )
       @testables   = (Array( @probe['builds'] ).last || {})['testables'] || {}
 
@@ -317,11 +322,32 @@ module Contract
       result['objects']      = Array( @probe['compiles'] ).map { |item| ["#{item['module_name']} #{norm( item['source'] )}", norm( item['object'] )] }.sort.to_h
       result['mock_headers'] = mock_headers.sort.to_h
       result['isolation']    = isolation
+      roots = build_roots
+      result['build_roots']  = roots unless roots.empty?
       result['generated']    = {
         'mocks'   => Array( @probe['mocks'] ).map { |mock| norm( mock['header_file'] ) }.uniq.sort,
         'runners' => Array( @probe['runners'] ).map { |runner| norm( runner['runner_file'] ) }.uniq.sort
       }
       return result
+    end
+
+    # The roots a build shortened, as the build root's listing names them: each marker and
+    # the root it stands for. Empty when the build shortened none. A marker's digits are
+    # masked, so two roots whose markers differ only there would share one key, and that fails.
+    def build_roots
+      file = File.expand_path( File.join( @build_root, BUILD_ROOTS_FILE ), @workspace.app )
+      return {} unless File.file?( file )
+
+      listed = (YAML.safe_load( File.read( file ) ) || {}).group_by { |marker, _| norm( marker ) }
+      listed.each do |key, entries|
+        next if entries.size == 1
+
+        roots = entries.map { |_, root| "'#{norm( root )}'" }.sort
+        raise "Marker #{key} in #{BUILD_ROOTS_FILE} stands for shortened roots #{roots.join( ' and ' )} " \
+              "once its digits are masked, so the report cannot tell them apart. Give a row's long roots distinct names."
+      end
+
+      return listed.to_h { |key, entries| [key, norm( entries.first.last )] }.sort.to_h
     end
 
     def mock_kind(path)

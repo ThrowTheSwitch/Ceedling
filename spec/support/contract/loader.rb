@@ -69,7 +69,7 @@ module Contract
   # Every key is checked, so a misspelled field fails loudly instead of being ignored.
   module Loader
 
-    AREAS        = %w[RES MOCK PART LINK GEN ISO DELTA COV ORC].freeze
+    AREAS        = %w[RES MOCK PART LINK GEN COL ISO DELTA COV ORC].freeze
     ROW_KEYS     = %w[id title platforms platform_note modes plugins tree project steps legs divergences target].freeze
     LEG_KEYS     = %w[plugins project steps requires cc note].freeze
     # The sections a build report holds, as Report::SECTIONS names them, plus its task
