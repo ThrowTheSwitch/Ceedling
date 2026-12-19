@@ -51,6 +51,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h": src/device_config.h
         test/test_three_lines.c "device_config.h" source: []
@@ -274,6 +280,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h": src/device_config.h
         test/test_three_lines.c "device_config.h" source: []
@@ -462,6 +474,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h" source: []
         test/test_two_lines.c "device_config.h" source: []
@@ -638,6 +656,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h" source: []
         test/test_two_lines.c "device_config.h" source: []
@@ -814,6 +838,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h" source: []
         test/test_two_lines.c "device_config.h" source: []
@@ -990,6 +1020,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h" source: []
         test/test_two_lines.c "device_config.h" source: []
@@ -1177,6 +1213,12 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h": src/device_config.h
         test/test_three_lines.c "device_config.h" source: []
@@ -1400,6 +1442,1609 @@ current:
           - Linking test_two_lines.out...
           Executing:
           - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h": src/device_config.h
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h": src/device_config.h
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_three_lines/_t_/fallback_expansion/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/full_expansion/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/fallback_expansion/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/full_expansion/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/test/test_two_lines.c
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_three_lines.c for include path build directive macros...
+          - Parsing test_three_lines.c for Partials directive macros...
+          - 'Parsing test_two_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_two_lines.c for include path build directive macros...
+          - Parsing test_two_lines.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_three_lines.c...'
+          - 'Extracting #includes from test_two_lines.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_three_lines.c...
+          - Parsing test_three_lines.c for test source directive macros...
+          - Preprocessing test file test_two_lines.c...
+          - Parsing test_two_lines.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_three_lines.c...
+          - Parsing test case names test_two_lines.c...
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h": src/device_config.h
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h": src/device_config.h
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_three_lines/_t_/directives_only/raw/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/directives_only/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/full_expansion/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/directives_only/raw/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/directives_only/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/full_expansion/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/test/test_two_lines.c
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_three_lines:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_three_lines.c for include path build directive macros...
+          - Parsing test_three_lines.c for Partials directive macros...
+          - 'Parsing test_two_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_two_lines.c for include path build directive macros...
+          - Parsing test_two_lines.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_three_lines.c...'
+          - 'Extracting #includes from test_two_lines.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_three_lines.c...
+          - Parsing test_three_lines.c for test source directive macros...
+          - Preprocessing test file test_two_lines.c...
+          - Parsing test_two_lines.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_three_lines.c...
+          - Parsing test case names test_two_lines.c...
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h": src/device_config.h
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h": src/device_config.h
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_three_lines/_t_/fallback_expansion/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/full_expansion/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/fallback_expansion/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/full_expansion/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/test/test_two_lines.c
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes...'
+          - Parsing test_three_lines.c for build directive macros...
+          - Parsing test_three_lines.c for test case names...
+          - 'Parsing test_two_lines.c for user & system #includes...'
+          - Parsing test_two_lines.c for build directive macros...
+          - Parsing test_two_lines.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed: []
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes...'
+          - Parsing test_three_lines.c for build directive macros...
+          - Parsing test_three_lines.c for test case names...
+          - 'Parsing test_two_lines.c for user & system #includes...'
+          - Parsing test_two_lines.c for build directive macros...
+          - Parsing test_two_lines.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed: []
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes...'
+          - Parsing test_three_lines.c for build directive macros...
+          - Parsing test_three_lines.c for test case names...
+          - 'Parsing test_two_lines.c for user & system #includes...'
+          - Parsing test_two_lines.c for build directive macros...
+          - Parsing test_two_lines.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed: []
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes...'
+          - Parsing test_three_lines.c for build directive macros...
+          - Parsing test_three_lines.c for test case names...
+          - 'Parsing test_two_lines.c for user & system #includes...'
+          - Parsing test_two_lines.c for build directive macros...
+          - Parsing test_two_lines.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed: []
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_three_lines.c for include path build directive macros...
+          - Parsing test_three_lines.c for Partials directive macros...
+          - 'Parsing test_two_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_two_lines.c for include path build directive macros...
+          - Parsing test_two_lines.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_three_lines.c...'
+          - 'Extracting #includes from test_two_lines.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_three_lines.c...
+          - Parsing test_three_lines.c for test source directive macros...
+          - Preprocessing test file test_two_lines.c...
+          - Parsing test_two_lines.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_three_lines.c...
+          - Parsing test case names test_two_lines.c...
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_three_lines.c "device_config.h": src/device_config.h
+        test/test_three_lines.c "device_config.h" source: []
+        test/test_two_lines.c "device_config.h": src/device_config.h
+        test/test_two_lines.c "device_config.h" source: []
+      search_paths:
+        tests:
+          test/test_three_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_three_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_two_lines:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_two_lines/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_three_lines test/test_three_lines.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines test/test_two_lines.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - build/test/mocks/test/test_three_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - build/test/mocks/test/test_two_lines/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_three_lines/_t_/test_three_lines.out: []
+          build/test/out/test/test_two_lines/_t_/test_two_lines.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/test/runners/test/test_two_lines_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_three_lines/_t_/directives_only/raw/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/directives_only/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/full_expansion/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_three_lines/_t_/test/test_three_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/directives_only/raw/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/directives_only/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/full_expansion/test/test_two_lines.c
+        - build/test/preprocess/files/test/test_two_lines/_t_/test/test_two_lines.c
+        objects:
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c: build/test/out/test/test_three_lines/_t_/test_three_lines_runner.o
+          test/test_three_lines build/vendor/unity/src/unity.c: build/test/out/test/test_three_lines/_t_/unity.o
+          test/test_three_lines test/test_three_lines.c: build/test/out/test/test_three_lines/_t_/test/test_three_lines.o
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c: build/test/out/test/test_two_lines/_t_/test_two_lines_runner.o
+          test/test_two_lines build/vendor/unity/src/unity.c: build/test/out/test/test_two_lines/_t_/unity.o
+          test/test_two_lines test/test_two_lines.c: build/test/out/test/test_two_lines/_t_/test/test_two_lines.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_three_lines_runner.c
+          - build/test/runners/test/test_two_lines_runner.c
+      link_set:
+        build/test/out/test/test_three_lines/_t_/test_three_lines.out:
+        - test/test_three_lines.c
+        - build/test/runners/test/test_three_lines_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_two_lines/_t_/test_two_lines.out:
+        - test/test_two_lines.c
+        - build/test/runners/test/test_two_lines_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_three_lines test/test_three_lines.c:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines test/test_two_lines.c:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/test/runners/test/test_three_lines_runner.c:
+          - raw: build/test/runners/test/test_three_lines_runner.c
+            path: build/test/runners/test/test_three_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_three_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_two_lines build/test/runners/test/test_two_lines_runner.c:
+          - raw: build/test/runners/test/test_two_lines_runner.c
+            path: build/test/runners/test/test_two_lines_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_three_lines:
+          - raw: test/test_three_lines.c
+            path: test/test_three_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+          test/test_two_lines:
+          - raw: test/test_two_lines.c
+            path: test/test_two_lines.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/device_config.h
+            path: src/device_config.h
+          - raw: src/device_extra.h
+            path: src/device_extra.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_three_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_three_lines.c for include path build directive macros...
+          - Parsing test_three_lines.c for Partials directive macros...
+          - 'Parsing test_two_lines.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_two_lines.c for include path build directive macros...
+          - Parsing test_two_lines.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_three_lines.c...
+          - Collecting search paths, flags, and defines for test_two_lines.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_three_lines.c...'
+          - 'Extracting #includes from test_two_lines.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_three_lines.c...
+          - Parsing test_three_lines.c for test source directive macros...
+          - Preprocessing test file test_two_lines.c...
+          - Parsing test_two_lines.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_three_lines.c...
+          - Parsing test case names test_two_lines.c...
+          Test Runners:
+          - Generating runner for test_three_lines.c...
+          - Generating runner for test_two_lines.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_three_lines.c...
+          - Compiling test_two_lines.c...
+          - Compiling test/test_three_lines::test_three_lines_runner.c...
+          - Compiling test/test_three_lines::unity.c...
+          - Compiling test/test_two_lines::test_two_lines_runner.c...
+          - Compiling test/test_two_lines::unity.c...
+          Building Test Executables:
+          - Linking test_three_lines.out...
+          - Linking test_two_lines.out...
+          Executing:
+          - Running test_three_lines.out...
+          - Running test_two_lines.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
       resolved:
         test/test_three_lines.c "device_config.h": src/device_config.h
         test/test_three_lines.c "device_config.h" source: []

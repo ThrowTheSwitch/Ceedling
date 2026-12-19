@@ -51,6 +51,11 @@ current:
           - Linking test_conditionals.out...
           Executing:
           - Running test_conditionals.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module): src/conditional_module.h
         test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module) source: src/conditional_module.c
@@ -216,6 +221,407 @@ current:
           - Linking test_conditionals.out...
           Executing:
           - Running test_conditionals.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_conditionals.c "mock_optional_dep.h": src/optional_dep.h
+        test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module): src/conditional_module.h
+        test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module) source: src/conditional_module.c
+      search_paths:
+        tests:
+          test/test_conditionals:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_conditionals/_t_
+            - build/test/partials/test/test_conditionals/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks:
+            - build/test/mocks/test/test_conditionals/_t_
+        compile:
+          test/test_conditionals test/test_conditionals.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/test/runners/test/test_conditionals_runner.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_conditionals build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_conditionals/_t_/test_conditionals.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c
+        - build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+        - build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+        runners:
+        - build/test/runners/test/test_conditionals_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_conditionals/_t_/expanded_code/src/conditional_module.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/expanded_code/src/conditional_module.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/fallback_expansion/test/test_conditionals.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/src/conditional_module.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/src/conditional_module.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/src/optional_dep.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/test/test_conditionals.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/src/conditional_module.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/src/conditional_module.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/src/optional_dep.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/test/test_conditionals.c
+        objects:
+          test/test_conditionals build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c: build/test/out/test/test_conditionals/_t_/mock_optional_dep.o
+          test/test_conditionals build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c: build/test/out/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.o
+          test/test_conditionals build/test/runners/test/test_conditionals_runner.c: build/test/out/test/test_conditionals/_t_/test_conditionals_runner.o
+          test/test_conditionals build/vendor/cmock/src/cmock.c: build/test/out/test/test_conditionals/_t_/cmock.o
+          test/test_conditionals build/vendor/unity/src/unity.c: build/test/out/test/test_conditionals/_t_/unity.o
+          test/test_conditionals test/test_conditionals.c: build/test/out/test/test_conditionals/_t_/test/test_conditionals.o
+        mock_headers:
+          mock_optional_dep.h: src/optional_dep.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_conditionals/_t_/src/optional_dep.h
+          runners:
+          - build/test/runners/test/test_conditionals_runner.c
+      link_set:
+        build/test/out/test/test_conditionals/_t_/test_conditionals.out:
+        - test/test_conditionals.c
+        - build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+        - build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c
+        - build/test/runners/test/test_conditionals_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_conditionals test/test_conditionals.c:
+          - raw: test/test_conditionals.c
+            path: test/test_conditionals.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+            path: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+          - raw: src/optional_dep.h
+            path: src/optional_dep.h
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+          test/test_conditionals build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c:
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+          - raw: src/optional_dep.h
+            path: src/optional_dep.h
+          test/test_conditionals build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c:
+          - raw: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c
+            path: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+            path: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+          - raw: src/optional_dep.h
+            path: src/optional_dep.h
+          test/test_conditionals build/test/runners/test/test_conditionals_runner.c:
+          - raw: build/test/runners/test/test_conditionals_runner.c
+            path: build/test/runners/test/test_conditionals_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+          - raw: src/optional_dep.h
+            path: src/optional_dep.h
+          - raw: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+            path: build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+          test/test_conditionals build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_conditionals build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all/feature_off:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_conditionals.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_conditionals.c for include path build directive macros...
+          - Parsing test_conditionals.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_conditionals.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_conditionals.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_conditionals::conditional_module.h...
+          - Preprocessing header file for follow-on Partials handling test/test_conditionals::conditional_module.h...
+          - Full-preprocessing for Partial reconciliation test/test_conditionals::conditional_module.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_conditionals::conditional_module.c...
+          - Preprocessing source file for follow-on Partials handling test/test_conditionals::conditional_module.c...
+          - Full-preprocessing for Partial reconciliation test/test_conditionals::conditional_module.c...
+          Partials:
+          - Generating Partial implementation for test/test_conditionals::conditional_module...
+          Preprocessing Test Files:
+          - Preprocessing test file test_conditionals.c...
+          - Parsing test_conditionals.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_conditionals.c...
+          Test Runners:
+          - Generating runner for test_conditionals.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_conditionals.c...
+          - Compiling test/test_conditionals::ceedling_partial_conditional_module_impl.c...
+          - Compiling test/test_conditionals::test_conditionals_runner.c...
+          - Compiling test/test_conditionals::unity.c...
+          Building Test Executables:
+          - Linking test_conditionals.out...
+          Executing:
+          - Running test_conditionals.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module): src/conditional_module.h
+        test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module) source: src/conditional_module.c
+      search_paths:
+        tests:
+          test/test_conditionals:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_conditionals/_t_
+            - build/test/partials/test/test_conditionals/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_conditionals test/test_conditionals.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/test/runners/test/test_conditionals_runner.c:
+          - build/test/mocks/test/test_conditionals/_t_
+          - build/test/partials/test/test_conditionals/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_conditionals build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_conditionals/_t_/test_conditionals.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_conditionals/_t_/mock_optional_dep.h
+        copies: []
+        partials:
+        - build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+        - build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+        runners:
+        - build/test/runners/test/test_conditionals_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_conditionals/_t_/expanded_code/src/conditional_module.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/expanded_code/src/conditional_module.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/fallback_expansion/test/test_conditionals.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/src/conditional_module.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/src/conditional_module.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/full_expansion/test/test_conditionals.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/src/conditional_module.c
+        - build/test/preprocess/files/test/test_conditionals/_t_/src/conditional_module.h
+        - build/test/preprocess/files/test/test_conditionals/_t_/test/test_conditionals.c
+        objects:
+          test/test_conditionals build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c: build/test/out/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.o
+          test/test_conditionals build/test/runners/test/test_conditionals_runner.c: build/test/out/test/test_conditionals/_t_/test_conditionals_runner.o
+          test/test_conditionals build/vendor/unity/src/unity.c: build/test/out/test/test_conditionals/_t_/unity.o
+          test/test_conditionals test/test_conditionals.c: build/test/out/test/test_conditionals/_t_/test/test_conditionals.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_conditionals_runner.c
+      link_set:
+        build/test/out/test/test_conditionals/_t_/test_conditionals.out:
+        - test/test_conditionals.c
+        - build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+        - build/test/runners/test/test_conditionals_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_conditionals test/test_conditionals.c:
+          - raw: test/test_conditionals.c
+            path: test/test_conditionals.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+          test/test_conditionals build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c:
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.c
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+          test/test_conditionals build/test/runners/test/test_conditionals_runner.c:
+          - raw: build/test/runners/test/test_conditionals_runner.c
+            path: build/test/runners/test/test_conditionals_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+            path: build/test/partials/test/test_conditionals/_t_/ceedling_partial_conditional_module_impl.h
+          test/test_conditionals build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    all/feature_on:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_conditionals.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_conditionals.c for include path build directive macros...
+          - Parsing test_conditionals.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_conditionals.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_conditionals.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_conditionals::conditional_module.h...
+          - Preprocessing header file for follow-on Partials handling test/test_conditionals::conditional_module.h...
+          - Full-preprocessing for Partial reconciliation test/test_conditionals::conditional_module.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_conditionals::conditional_module.c...
+          - Preprocessing source file for follow-on Partials handling test/test_conditionals::conditional_module.c...
+          - Full-preprocessing for Partial reconciliation test/test_conditionals::conditional_module.c...
+          Partials:
+          - Generating Partial implementation for test/test_conditionals::conditional_module...
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_conditionals::optional_dep.h...
+          Mocking:
+          - Generating mock for test/test_conditionals::optional_dep.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_conditionals.c...
+          - Parsing test_conditionals.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_conditionals.c...
+          Test Runners:
+          - Generating runner for test_conditionals.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_conditionals.c...
+          - Compiling test/test_conditionals::ceedling_partial_conditional_module_impl.c...
+          - Compiling test/test_conditionals::mock_optional_dep.c...
+          - Compiling test/test_conditionals::test_conditionals_runner.c...
+          - Compiling test/test_conditionals::unity.c...
+          - Compiling test/test_conditionals::cmock.c...
+          Building Test Executables:
+          - Linking test_conditionals.out...
+          Executing:
+          - Running test_conditionals.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_conditionals.c "mock_optional_dep.h": src/optional_dep.h
         test/test_conditionals.c TEST_PARTIAL_ALL_MODULE(conditional_module): src/conditional_module.h
