@@ -821,3 +821,412 @@ current:
           - raw: test/common.h
             path: test/common.h
         mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc_ambiguous.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_calc_ambiguous.c for include path build directive macros...
+          - Parsing test_calc_ambiguous.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc_ambiguous.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_calc_ambiguous.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_calc_ambiguous.c...
+          - Parsing test_calc_ambiguous.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_calc_ambiguous.c...
+          Test Runners:
+          - Generating runner for test_calc_ambiguous.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc_ambiguous.c...
+          - Compiling test/test_calc_ambiguous::calc.c...
+          - Compiling test/test_calc_ambiguous::test_calc_ambiguous_runner.c...
+          - Compiling test/test_calc_ambiguous::unity.c...
+          Building Test Executables:
+          - Linking test_calc_ambiguous.exe...
+          Executing:
+          - Running test_calc_ambiguous.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc_ambiguous.c "common.h": test/common.h
+        test/test_calc_ambiguous.c "common.h" source: []
+      search_paths:
+        tests:
+          test/test_calc_ambiguous:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc_ambiguous/_t_
+            - test
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc_ambiguous test/test_calc_ambiguous.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous src/alpha/calc.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_calc_ambiguous_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/directives_only/raw/test/test_calc_ambiguous.c
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/directives_only/test/test_calc_ambiguous.c
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/full_expansion/test/test_calc_ambiguous.c
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/test/test_calc_ambiguous.c
+        objects:
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c: build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous_runner.o
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c: build/test/out/test/test_calc_ambiguous/_t_/unity.o
+          test/test_calc_ambiguous src/alpha/calc.c: build/test/out/test/test_calc_ambiguous/_t_/src/alpha/calc.o
+          test/test_calc_ambiguous test/test_calc_ambiguous.c: build/test/out/test/test_calc_ambiguous/_t_/test/test_calc_ambiguous.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_calc_ambiguous_runner.c
+      link_set:
+        build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous.exe:
+        - test/test_calc_ambiguous.c
+        - src/alpha/calc.c
+        - build/test/runners/test/test_calc_ambiguous_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc_ambiguous test/test_calc_ambiguous.c:
+          - raw: test/test_calc_ambiguous.c
+            path: test/test_calc_ambiguous.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_calc_ambiguous src/alpha/calc.c:
+          - raw: src/alpha/calc.c
+            path: src/alpha/calc.c
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c:
+          - raw: build/test/runners/test/test_calc_ambiguous_runner.c
+            path: build/test/runners/test/test_calc_ambiguous_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_calc_ambiguous:
+          - raw: test/test_calc_ambiguous.c
+            path: test/test_calc_ambiguous.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc_ambiguous.c for user & system #includes...'
+          - Parsing test_calc_ambiguous.c for build directive macros...
+          - Parsing test_calc_ambiguous.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc_ambiguous.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_calc_ambiguous.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc_ambiguous.c...
+          - Compiling test/test_calc_ambiguous::calc.c...
+          - Compiling test/test_calc_ambiguous::test_calc_ambiguous_runner.c...
+          - Compiling test/test_calc_ambiguous::unity.c...
+          Building Test Executables:
+          - Linking test_calc_ambiguous.exe...
+          Executing:
+          - Running test_calc_ambiguous.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc_ambiguous.c "common.h" source: []
+      search_paths:
+        tests:
+          test/test_calc_ambiguous:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc_ambiguous/_t_
+            - test
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc_ambiguous test/test_calc_ambiguous.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous src/alpha/calc.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_calc_ambiguous_runner.c
+        preprocessed: []
+        objects:
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c: build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous_runner.o
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c: build/test/out/test/test_calc_ambiguous/_t_/unity.o
+          test/test_calc_ambiguous src/alpha/calc.c: build/test/out/test/test_calc_ambiguous/_t_/src/alpha/calc.o
+          test/test_calc_ambiguous test/test_calc_ambiguous.c: build/test/out/test/test_calc_ambiguous/_t_/test/test_calc_ambiguous.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_calc_ambiguous_runner.c
+      link_set:
+        build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous.exe:
+        - test/test_calc_ambiguous.c
+        - src/alpha/calc.c
+        - build/test/runners/test/test_calc_ambiguous_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc_ambiguous test/test_calc_ambiguous.c:
+          - raw: test/test_calc_ambiguous.c
+            path: test/test_calc_ambiguous.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_calc_ambiguous src/alpha/calc.c:
+          - raw: src/alpha/calc.c
+            path: src/alpha/calc.c
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c:
+          - raw: build/test/runners/test/test_calc_ambiguous_runner.c
+            path: build/test/runners/test/test_calc_ambiguous_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc_ambiguous.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_calc_ambiguous.c for include path build directive macros...
+          - Parsing test_calc_ambiguous.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc_ambiguous.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_calc_ambiguous.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_calc_ambiguous.c...
+          - Parsing test_calc_ambiguous.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_calc_ambiguous.c...
+          Test Runners:
+          - Generating runner for test_calc_ambiguous.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc_ambiguous.c...
+          - Compiling test/test_calc_ambiguous::calc.c...
+          - Compiling test/test_calc_ambiguous::test_calc_ambiguous_runner.c...
+          - Compiling test/test_calc_ambiguous::unity.c...
+          Building Test Executables:
+          - Linking test_calc_ambiguous.exe...
+          Executing:
+          - Running test_calc_ambiguous.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc_ambiguous.c "common.h": test/common.h
+        test/test_calc_ambiguous.c "common.h" source: []
+      search_paths:
+        tests:
+          test/test_calc_ambiguous:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc_ambiguous/_t_
+            - test
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc_ambiguous test/test_calc_ambiguous.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous src/alpha/calc.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c:
+          - build/test/mocks/test/test_calc_ambiguous/_t_
+          - test
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_calc_ambiguous_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/directives_only/raw/test/test_calc_ambiguous.c
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/directives_only/test/test_calc_ambiguous.c
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/full_expansion/test/test_calc_ambiguous.c
+        - build/test/preprocess/files/test/test_calc_ambiguous/_t_/test/test_calc_ambiguous.c
+        objects:
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c: build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous_runner.o
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c: build/test/out/test/test_calc_ambiguous/_t_/unity.o
+          test/test_calc_ambiguous src/alpha/calc.c: build/test/out/test/test_calc_ambiguous/_t_/src/alpha/calc.o
+          test/test_calc_ambiguous test/test_calc_ambiguous.c: build/test/out/test/test_calc_ambiguous/_t_/test/test_calc_ambiguous.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_calc_ambiguous_runner.c
+      link_set:
+        build/test/out/test/test_calc_ambiguous/_t_/test_calc_ambiguous.exe:
+        - test/test_calc_ambiguous.c
+        - src/alpha/calc.c
+        - build/test/runners/test/test_calc_ambiguous_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc_ambiguous test/test_calc_ambiguous.c:
+          - raw: test/test_calc_ambiguous.c
+            path: test/test_calc_ambiguous.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_calc_ambiguous src/alpha/calc.c:
+          - raw: src/alpha/calc.c
+            path: src/alpha/calc.c
+          test/test_calc_ambiguous build/test/runners/test/test_calc_ambiguous_runner.c:
+          - raw: build/test/runners/test/test_calc_ambiguous_runner.c
+            path: build/test/runners/test/test_calc_ambiguous_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_calc_ambiguous build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_calc_ambiguous:
+          - raw: test/test_calc_ambiguous.c
+            path: test/test_calc_ambiguous.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+        mocks_read: {}

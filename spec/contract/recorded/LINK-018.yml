@@ -1302,3 +1302,652 @@ current:
           - raw: src/inc_dup/dup.h
             path: src/inc_dup/dup.h
         mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_outranks.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_outranks.c for include path build directive macros...
+          - Parsing test_outranks.c for Partials directive macros...
+          - 'Parsing test_pathed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_pathed.c for include path build directive macros...
+          - Parsing test_pathed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_outranks.c...
+          - Collecting search paths, flags, and defines for test_pathed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_outranks.c...'
+          - 'Extracting #includes from test_pathed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_outranks.c...
+          - Parsing test_outranks.c for test source directive macros...
+          - Preprocessing test file test_pathed.c...
+          - Parsing test_pathed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_outranks.c...
+          - Parsing test case names test_pathed.c...
+          Test Runners:
+          - Generating runner for test_outranks.c...
+          - Generating runner for test_pathed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_outranks.c...
+          - Compiling test_pathed.c...
+          - Compiling test/test_outranks::test_outranks_runner.c...
+          - Compiling test/test_outranks::unity.c...
+          - Compiling test/test_pathed::test_pathed_runner.c...
+          - Compiling test/test_pathed::unity.c...
+          Building Test Executables:
+          - Linking test_outranks.exe...
+          - Linking test_pathed.exe...
+          Executing:
+          - Running test_outranks.exe...
+          - Running test_pathed.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_outranks.c "dup.h": other_inc/dup.h
+        test/test_outranks.c "dup.h" source: []
+        test/test_pathed.c "inc_dup/dup.h": src/inc_dup/dup.h
+        test/test_pathed.c "inc_dup/dup.h" source: []
+      search_paths:
+        tests:
+          test/test_outranks:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_outranks/_t_
+            - other_inc
+            - src
+            - src/inc_dup
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_pathed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_pathed/_t_
+            - other_inc
+            - src
+            - src/inc_dup
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_outranks test/test_outranks.c:
+          - build/test/mocks/test/test_outranks/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_pathed test/test_pathed.c:
+          - build/test/mocks/test/test_pathed/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_outranks build/test/runners/test/test_outranks_runner.c:
+          - build/test/mocks/test/test_outranks/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_outranks build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_pathed build/test/runners/test/test_pathed_runner.c:
+          - build/test/mocks/test/test_pathed/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_pathed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_outranks/_t_/test_outranks.exe: []
+          build/test/out/test/test_pathed/_t_/test_pathed.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_outranks_runner.c
+        - build/test/runners/test/test_pathed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_outranks/_t_/directives_only/raw/test/test_outranks.c
+        - build/test/preprocess/files/test/test_outranks/_t_/directives_only/test/test_outranks.c
+        - build/test/preprocess/files/test/test_outranks/_t_/full_expansion/test/test_outranks.c
+        - build/test/preprocess/files/test/test_outranks/_t_/test/test_outranks.c
+        - build/test/preprocess/files/test/test_pathed/_t_/directives_only/raw/test/test_pathed.c
+        - build/test/preprocess/files/test/test_pathed/_t_/directives_only/test/test_pathed.c
+        - build/test/preprocess/files/test/test_pathed/_t_/full_expansion/test/test_pathed.c
+        - build/test/preprocess/files/test/test_pathed/_t_/test/test_pathed.c
+        objects:
+          test/test_outranks build/test/runners/test/test_outranks_runner.c: build/test/out/test/test_outranks/_t_/test_outranks_runner.o
+          test/test_outranks build/vendor/unity/src/unity.c: build/test/out/test/test_outranks/_t_/unity.o
+          test/test_outranks test/test_outranks.c: build/test/out/test/test_outranks/_t_/test/test_outranks.o
+          test/test_pathed build/test/runners/test/test_pathed_runner.c: build/test/out/test/test_pathed/_t_/test_pathed_runner.o
+          test/test_pathed build/vendor/unity/src/unity.c: build/test/out/test/test_pathed/_t_/unity.o
+          test/test_pathed test/test_pathed.c: build/test/out/test/test_pathed/_t_/test/test_pathed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_outranks_runner.c
+          - build/test/runners/test/test_pathed_runner.c
+      link_set:
+        build/test/out/test/test_outranks/_t_/test_outranks.exe:
+        - test/test_outranks.c
+        - build/test/runners/test/test_outranks_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_pathed/_t_/test_pathed.exe:
+        - test/test_pathed.c
+        - build/test/runners/test/test_pathed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_outranks test/test_outranks.c:
+          - raw: test/test_outranks.c
+            path: test/test_outranks.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_pathed test/test_pathed.c:
+          - raw: test/test_pathed.c
+            path: test/test_pathed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+          test/test_outranks build/test/runners/test/test_outranks_runner.c:
+          - raw: build/test/runners/test/test_outranks_runner.c
+            path: build/test/runners/test/test_outranks_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_outranks build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_pathed build/test/runners/test/test_pathed_runner.c:
+          - raw: build/test/runners/test/test_pathed_runner.c
+            path: build/test/runners/test/test_pathed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+          test/test_pathed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_outranks:
+          - raw: test/test_outranks.c
+            path: test/test_outranks.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_pathed:
+          - raw: test/test_pathed.c
+            path: test/test_pathed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_outranks.c for user & system #includes...'
+          - Parsing test_outranks.c for build directive macros...
+          - Parsing test_outranks.c for test case names...
+          - 'Parsing test_pathed.c for user & system #includes...'
+          - Parsing test_pathed.c for build directive macros...
+          - Parsing test_pathed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_outranks.c...
+          - Collecting search paths, flags, and defines for test_pathed.c...
+          - Determining Files to Be Generated...
+          Test Runners:
+          - Generating runner for test_outranks.c...
+          - Generating runner for test_pathed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_outranks.c...
+          - Compiling test_pathed.c...
+          - Compiling test/test_outranks::test_outranks_runner.c...
+          - Compiling test/test_outranks::unity.c...
+          - Compiling test/test_pathed::test_pathed_runner.c...
+          - Compiling test/test_pathed::unity.c...
+          Building Test Executables:
+          - Linking test_outranks.exe...
+          - Linking test_pathed.exe...
+          Executing:
+          - Running test_outranks.exe...
+          - Running test_pathed.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_outranks.c "dup.h" source: []
+        test/test_pathed.c "inc_dup/dup.h" source: []
+      search_paths:
+        tests:
+          test/test_outranks:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_outranks/_t_
+            - other_inc
+            - src
+            - src/inc_dup
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_pathed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_pathed/_t_
+            - other_inc
+            - src
+            - src/inc_dup
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_outranks test/test_outranks.c:
+          - build/test/mocks/test/test_outranks/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_pathed test/test_pathed.c:
+          - build/test/mocks/test/test_pathed/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_outranks build/test/runners/test/test_outranks_runner.c:
+          - build/test/mocks/test/test_outranks/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_outranks build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_pathed build/test/runners/test/test_pathed_runner.c:
+          - build/test/mocks/test/test_pathed/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_pathed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_outranks/_t_/test_outranks.exe: []
+          build/test/out/test/test_pathed/_t_/test_pathed.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_outranks_runner.c
+        - build/test/runners/test/test_pathed_runner.c
+        preprocessed: []
+        objects:
+          test/test_outranks build/test/runners/test/test_outranks_runner.c: build/test/out/test/test_outranks/_t_/test_outranks_runner.o
+          test/test_outranks build/vendor/unity/src/unity.c: build/test/out/test/test_outranks/_t_/unity.o
+          test/test_outranks test/test_outranks.c: build/test/out/test/test_outranks/_t_/test/test_outranks.o
+          test/test_pathed build/test/runners/test/test_pathed_runner.c: build/test/out/test/test_pathed/_t_/test_pathed_runner.o
+          test/test_pathed build/vendor/unity/src/unity.c: build/test/out/test/test_pathed/_t_/unity.o
+          test/test_pathed test/test_pathed.c: build/test/out/test/test_pathed/_t_/test/test_pathed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_outranks_runner.c
+          - build/test/runners/test/test_pathed_runner.c
+      link_set:
+        build/test/out/test/test_outranks/_t_/test_outranks.exe:
+        - test/test_outranks.c
+        - build/test/runners/test/test_outranks_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_pathed/_t_/test_pathed.exe:
+        - test/test_pathed.c
+        - build/test/runners/test/test_pathed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_outranks test/test_outranks.c:
+          - raw: test/test_outranks.c
+            path: test/test_outranks.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_pathed test/test_pathed.c:
+          - raw: test/test_pathed.c
+            path: test/test_pathed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+          test/test_outranks build/test/runners/test/test_outranks_runner.c:
+          - raw: build/test/runners/test/test_outranks_runner.c
+            path: build/test/runners/test/test_outranks_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_outranks build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_pathed build/test/runners/test/test_pathed_runner.c:
+          - raw: build/test/runners/test/test_pathed_runner.c
+            path: build/test/runners/test/test_pathed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+          test/test_pathed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_outranks.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_outranks.c for include path build directive macros...
+          - Parsing test_outranks.c for Partials directive macros...
+          - 'Parsing test_pathed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_pathed.c for include path build directive macros...
+          - Parsing test_pathed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_outranks.c...
+          - Collecting search paths, flags, and defines for test_pathed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_outranks.c...'
+          - 'Extracting #includes from test_pathed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_outranks.c...
+          - Parsing test_outranks.c for test source directive macros...
+          - Preprocessing test file test_pathed.c...
+          - Parsing test_pathed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_outranks.c...
+          - Parsing test case names test_pathed.c...
+          Test Runners:
+          - Generating runner for test_outranks.c...
+          - Generating runner for test_pathed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_outranks.c...
+          - Compiling test_pathed.c...
+          - Compiling test/test_outranks::test_outranks_runner.c...
+          - Compiling test/test_outranks::unity.c...
+          - Compiling test/test_pathed::test_pathed_runner.c...
+          - Compiling test/test_pathed::unity.c...
+          Building Test Executables:
+          - Linking test_outranks.exe...
+          - Linking test_pathed.exe...
+          Executing:
+          - Running test_outranks.exe...
+          - Running test_pathed.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_outranks.c "dup.h": other_inc/dup.h
+        test/test_outranks.c "dup.h" source: []
+        test/test_pathed.c "inc_dup/dup.h": src/inc_dup/dup.h
+        test/test_pathed.c "inc_dup/dup.h" source: []
+      search_paths:
+        tests:
+          test/test_outranks:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_outranks/_t_
+            - other_inc
+            - src
+            - src/inc_dup
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_pathed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_pathed/_t_
+            - other_inc
+            - src
+            - src/inc_dup
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_outranks test/test_outranks.c:
+          - build/test/mocks/test/test_outranks/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_pathed test/test_pathed.c:
+          - build/test/mocks/test/test_pathed/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_outranks build/test/runners/test/test_outranks_runner.c:
+          - build/test/mocks/test/test_outranks/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_outranks build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_pathed build/test/runners/test/test_pathed_runner.c:
+          - build/test/mocks/test/test_pathed/_t_
+          - other_inc
+          - src
+          - src/inc_dup
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_pathed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_outranks/_t_/test_outranks.exe: []
+          build/test/out/test/test_pathed/_t_/test_pathed.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_outranks_runner.c
+        - build/test/runners/test/test_pathed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_outranks/_t_/directives_only/raw/test/test_outranks.c
+        - build/test/preprocess/files/test/test_outranks/_t_/directives_only/test/test_outranks.c
+        - build/test/preprocess/files/test/test_outranks/_t_/full_expansion/test/test_outranks.c
+        - build/test/preprocess/files/test/test_outranks/_t_/test/test_outranks.c
+        - build/test/preprocess/files/test/test_pathed/_t_/directives_only/raw/test/test_pathed.c
+        - build/test/preprocess/files/test/test_pathed/_t_/directives_only/test/test_pathed.c
+        - build/test/preprocess/files/test/test_pathed/_t_/full_expansion/test/test_pathed.c
+        - build/test/preprocess/files/test/test_pathed/_t_/test/test_pathed.c
+        objects:
+          test/test_outranks build/test/runners/test/test_outranks_runner.c: build/test/out/test/test_outranks/_t_/test_outranks_runner.o
+          test/test_outranks build/vendor/unity/src/unity.c: build/test/out/test/test_outranks/_t_/unity.o
+          test/test_outranks test/test_outranks.c: build/test/out/test/test_outranks/_t_/test/test_outranks.o
+          test/test_pathed build/test/runners/test/test_pathed_runner.c: build/test/out/test/test_pathed/_t_/test_pathed_runner.o
+          test/test_pathed build/vendor/unity/src/unity.c: build/test/out/test/test_pathed/_t_/unity.o
+          test/test_pathed test/test_pathed.c: build/test/out/test/test_pathed/_t_/test/test_pathed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_outranks_runner.c
+          - build/test/runners/test/test_pathed_runner.c
+      link_set:
+        build/test/out/test/test_outranks/_t_/test_outranks.exe:
+        - test/test_outranks.c
+        - build/test/runners/test/test_outranks_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_pathed/_t_/test_pathed.exe:
+        - test/test_pathed.c
+        - build/test/runners/test/test_pathed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_outranks test/test_outranks.c:
+          - raw: test/test_outranks.c
+            path: test/test_outranks.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_pathed test/test_pathed.c:
+          - raw: test/test_pathed.c
+            path: test/test_pathed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+          test/test_outranks build/test/runners/test/test_outranks_runner.c:
+          - raw: build/test/runners/test/test_outranks_runner.c
+            path: build/test/runners/test/test_outranks_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_outranks build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_pathed build/test/runners/test/test_pathed_runner.c:
+          - raw: build/test/runners/test/test_pathed_runner.c
+            path: build/test/runners/test/test_pathed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+          test/test_pathed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_outranks:
+          - raw: test/test_outranks.c
+            path: test/test_outranks.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: other_inc/dup.h
+            path: other_inc/dup.h
+          test/test_pathed:
+          - raw: test/test_pathed.c
+            path: test/test_pathed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/inc_dup/dup.h
+            path: src/inc_dup/dup.h
+        mocks_read: {}
