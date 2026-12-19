@@ -1,0 +1,35 @@
+id: LINK-012
+title: A misspelled TEST_SOURCE_FILE() entry in one of several tests
+modes: [none, tests]
+tree:
+  test/common.h: |
+    #define COMMON_BASE 100
+  src/alpha/calc.c: |
+    int calc_value(void) { return 111; }
+  src/beta/calc.c: |
+    int calc_value(void) { return 222; }
+  test/test_calc_alpha.c: |
+    #include "unity.h"
+    #include "common.h"
+    TEST_SOURCE_FILE("alpha/calc.c")
+    extern int calc_value(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc_value_from_alpha(void) { TEST_ASSERT_EQUAL_INT(111, calc_value()); }
+  test/test_calc_beta.c: |
+    #include "unity.h"
+    #include "common.h"
+    TEST_SOURCE_FILE("beta/calc.c")
+    extern int calc_value(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc_value_from_beta(void) { TEST_ASSERT_EQUAL_INT(222, calc_value()); }
+  test/test_calc_typo.c: |
+    #include "unity.h"
+    #include "common.h"
+    TEST_SOURCE_FILE("alpha/clac.c")
+    extern int calc_value(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc_value_from_a_misspelled_source(void) { TEST_ASSERT_EQUAL_INT(111, calc_value()); }
+target: ~

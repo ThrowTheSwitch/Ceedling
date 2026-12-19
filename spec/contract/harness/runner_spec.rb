@@ -106,6 +106,15 @@ describe Contract::Runner do
     end
   end
 
+  # The oracle writes the row's files into a workspace of its own, so a root written
+  # with %{app} must name that workspace and not the build's
+  it 'expands an include root written with %{app} for the oracle as for the build' do
+    build = run( row( 'project' => { paths: { include: ['%{app}/src'] } } ) ).builds.first
+
+    expect( build.search_order ).to eq( ['test', 'src'] )
+    expect( build.compiler ).to include( 'test/test_a.c "a.h"' => 'src/a.h' )
+  end
+
   context 'with a project that builds and passes' do
     before( :all ) do
       @result = run( row( 'modes' => ['tests'] ) )

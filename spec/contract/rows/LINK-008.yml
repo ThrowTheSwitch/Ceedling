@@ -1,0 +1,44 @@
+id: LINK-008
+title: A source named by TEST_SOURCE_FILE() beside a mock of a header with another extension whose stem another header shares
+modes: [none]
+tree:
+  src/drivers/foox.hpp: |
+    #ifndef FOOX_HPP
+    #define FOOX_HPP
+    #define FOOX_K 1
+    int foox_read(void);
+    #endif
+  src/drivers/foox.h: |
+    #ifndef FOOX_H
+    #define FOOX_H
+    int foox_c_api(void);
+    #endif
+  src/drivers/foox.c: |
+    #include "foox.h"
+    int foox_c_api(void) { return 5; }
+  src/drivers/bar.h: |
+    #ifndef BAR_H
+    #define BAR_H
+    #include "foox.h"
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/bar.h"
+    #include "drivers/mock_foox.hpp"
+    TEST_SOURCE_FILE("src/drivers/foox.c")
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_k(void) { TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(5, foox_c_api()); }
+project:
+  :extension:
+    :header: [.h, .hpp]
+  :paths:
+    :include: ['src/**']
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foox.hpp"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - outcome:
+        status: fail
