@@ -118,8 +118,11 @@ describe 'Contract rows' do
                 build.report['search_paths']['tests'].each do |test, paths|
                   next if paths['test'].empty?
 
+                  # A test's own TEST_INCLUDE_PATH() directories come first in the compiler's order
+                  ahead = build.test_include_paths.find { |path, _| path.delete_suffix( File.extname( path ) ) == test }&.last || []
+
                   Contract::Check.search_order!(
-                    build.search_order, paths['test'],
+                    ( ahead + build.search_order ).uniq, paths['test'],
                     derived: paths['derived'], headers: build.headers,
                     what: "#{row.id} #{variant.key} build #{index + 1} #{test}"
                   )

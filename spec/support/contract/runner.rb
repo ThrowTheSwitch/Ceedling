@@ -28,7 +28,7 @@ module Contract
 
     # One build step's report, the compiler's answers for the tree it built, and the
     # oracle's search order with the tree's headers, for comparing orders
-    Build = Struct.new( :task, :report, :compiler, :search_order, :headers, :output, :probe, keyword_init: true )
+    Build = Struct.new( :task, :report, :compiler, :search_order, :test_include_paths, :headers, :output, :probe, keyword_init: true )
 
     # One variant's builds. `skipped` gives the reason a variant could not run here.
     Result = Struct.new( :variant, :builds, :seconds, :skipped, keyword_init: true )
@@ -184,6 +184,7 @@ module Contract
         report:       report,
         compiler:     oracle.resolve( tree ),
         search_order: oracle.order( tree ),
+        test_include_paths: oracle.test_include_paths( tree ),
         headers:      oracle.headers( tree ),
         output:       output,
         probe:        probe
