@@ -32,28 +32,6 @@ ceedling_system_tests do
 
   [:none, :mocks, :all].each do |preprocessor|
     context "with :use_test_preprocessor #{preprocessor}" do
-      it "mocks a header named by its directory below a search path that doesn't list that directory" do
-        in_project do
-          write( 'src/drivers/foo.h', "int foo_read(void);\n" )
-          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/mock_foo.h\"\n" \
-                                  "void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
-
-          configure( ['src'], preprocessor )
-          build_passing
-        end
-      end
-
-      it "includes a header named by its directory below a search path that doesn't list that directory" do
-        in_project do
-          write( 'src/drivers/foo.h', "#define FOO_MAGIC 7\n" )
-          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/foo.h\"\n" \
-                                  "void test_magic(void) { TEST_ASSERT_EQUAL_INT(7, FOO_MAGIC); }\n" )
-
-          configure( ['src'], preprocessor )
-          build_passing
-        end
-      end
-
       it "includes the header below the first search path holding the path, as the compiler does" do
         in_project do
           write( 'a/drivers/foo.h', "#define FOO_MAGIC 1\n" )

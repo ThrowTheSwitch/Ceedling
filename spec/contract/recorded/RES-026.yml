@@ -1,0 +1,2962 @@
+---
+id: RES-026
+compiler:
+- test/test_radio.c "band_lo.h": src/band_lo.h
+  test/test_radio.c "band_mid.h": src/band_mid.h
+  test/test_radio.c "band_hi.h": src/band_hi.h
+current:
+  linux:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/raw/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_radio:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/fallback_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/raw/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_radio:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/fallback_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/raw/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_radio:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/fallback_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/raw/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_radio:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.out...
+          Executing:
+          - Running test_radio.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/fallback_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.out:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/raw/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_radio:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/fallback_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes...'
+          - Parsing test_radio.c for build directive macros...
+          - Parsing test_radio.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed: []
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_lo.h
+            path: src/band_lo.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          - raw: src/band_hi.h
+            path: src/band_hi.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/raw/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/directives_only/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_radio:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_radio.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_radio.c for include path build directive macros...
+          - Parsing test_radio.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_radio.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_radio.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_radio.c...
+          - Parsing test_radio.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_radio.c...
+          Test Runners:
+          - Generating runner for test_radio.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_radio.c...
+          - Compiling test/test_radio::test_radio_runner.c...
+          - Compiling test/test_radio::unity.c...
+          Building Test Executables:
+          - Linking test_radio.exe...
+          Executing:
+          - Running test_radio.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_radio.c "band_hi.h" source: []
+        test/test_radio.c "band_lo.h" source: []
+        test/test_radio.c "band_mid.h": src/band_mid.h
+        test/test_radio.c "band_mid.h" source: []
+      search_paths:
+        tests:
+          test/test_radio:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_radio/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_radio test/test_radio.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - build/test/mocks/test/test_radio/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_radio build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_radio/_t_/test_radio.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_radio_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_radio/_t_/fallback_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/full_expansion/test/test_radio.c
+        - build/test/preprocess/files/test/test_radio/_t_/test/test_radio.c
+        objects:
+          test/test_radio build/test/runners/test/test_radio_runner.c: build/test/out/test/test_radio/_t_/test_radio_runner.o
+          test/test_radio build/vendor/unity/src/unity.c: build/test/out/test/test_radio/_t_/unity.o
+          test/test_radio test/test_radio.c: build/test/out/test/test_radio/_t_/test/test_radio.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_radio_runner.c
+      link_set:
+        build/test/out/test/test_radio/_t_/test_radio.exe:
+        - test/test_radio.c
+        - build/test/runners/test/test_radio_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_radio test/test_radio.c:
+          - raw: test/test_radio.c
+            path: test/test_radio.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/test/runners/test/test_radio_runner.c:
+          - raw: build/test/runners/test/test_radio_runner.c
+            path: build/test/runners/test/test_radio_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/band_mid.h
+            path: src/band_mid.h
+          test/test_radio build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

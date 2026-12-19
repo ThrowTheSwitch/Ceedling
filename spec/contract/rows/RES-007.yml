@@ -1,0 +1,28 @@
+id: RES-007
+title: A mock's include spelled by directory, with the header in two include directories, takes the one that directory names
+modes: [none, mocks, tests, all]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_value(void);
+    #endif
+  src/alt_drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_value(void);
+    #endif
+  test/test_pathed_mock.c: |
+    #include "unity.h"
+    #include "drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo_value(void) { foo_value_ExpectAndReturn(111); TEST_ASSERT_EQUAL(111, foo_value()); }
+project:
+  :paths:
+    :include: [src/**]
+divergences:
+  - at: resolved test/test_pathed_mock.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

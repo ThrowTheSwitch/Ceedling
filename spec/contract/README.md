@@ -105,7 +105,7 @@ The oracle answers one question per directive: given this includer, this spellin
 
 - It writes the row's files into a scratch workspace, away from the build.
 - For each directive it writes a one-line probe file holding that `#include` into the includer's directory. It runs `gcc -E -H` on it with `-I` from the `:test`, `:support`, `:include` and `:libraries` paths, in that order, with globs expanded as Ceedling documents them. A glob that starts outside the build root leaves out the directories inside it, as Ceedling does. It is the only build-root rule the oracle models. Ceedling also never collects its reserved build directories from a glob inside the build root. The oracle leaves that rule out, since user paths inside the build root are unsupported.
-- The first depth-1 `-H` entry is the answer. A missing file is `missing`. The quote rule and the angle-bracket skip come from the compiler unaided.
+- The first depth-1 `-H` entry is the answer. A missing file is `missing`. The quote rule and the angle-bracket skip come from the compiler unaided. GCC prints an include that climbs with `..` as it joined the path, and MinGW prints it collapsed, so a `..` after a named directory collapses in the answer.
 - A Partials directive names a module, not a file. The compiler expands the macro with Ceedling's own `ceedling.h` and the row's test defines, and the answer is what the expanded `<dir>/<module>.h` resolves to from the includer's directory.
 - Unity, CMock, CException and `ceedling.h` includes are left out, since every build supplies them.
 

@@ -1,0 +1,49 @@
+id: RES-027
+title: An include guarded by a macro a sibling header defines, taken and not taken
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/feature_config.h: |
+    #ifndef FEATURE_CONFIG_H
+    #define FEATURE_CONFIG_H
+    #define FEATURE_LEVEL (2)
+    #endif
+  src/feature_extra.h: |
+    #ifndef FEATURE_EXTRA_H
+    #define FEATURE_EXTRA_H
+    #define FEATURE_EXTRA_MACRO (7)
+    #endif
+  src/feature_more.h: |
+    #ifndef FEATURE_MORE_H
+    #define FEATURE_MORE_H
+    #define FEATURE_MORE_MACRO (9)
+    #endif
+  test/test_taken.c: |
+    #include "unity.h"
+    #include "feature_config.h"
+    #if FEATURE_LEVEL > 1
+    #include "feature_extra.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_taken(void) { TEST_PASS(); }
+  test/test_not_taken.c: |
+    #include "unity.h"
+    #include "feature_config.h"
+    #if FEATURE_LEVEL > 9
+    #include "feature_more.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_not_taken(void) { TEST_PASS(); }
+project:
+  :paths:
+    :include: [src]
+target: ~

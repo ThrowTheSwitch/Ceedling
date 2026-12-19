@@ -1,0 +1,77 @@
+id: RES-009
+title: A Partial's conditional include and mock, under forced fallback preprocessing
+modes: [all]
+legs:
+  feature_off:
+    project:
+      :project:
+        :use_partials: true
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The feature's macro is undefined, so the include and its mock are in a branch that is off
+  feature_on:
+    project:
+      :project:
+        :use_partials: true
+      :test_build:
+        :preprocess_force_fallback: true
+      :defines:
+        :test: [CONDITIONAL_FEATURE]
+    note: The feature's macro is defined, so the include and its mock are in a branch that is on
+tree:
+  src/conditional_module.h: |
+    #ifndef CONDITIONAL_MODULE_H
+    #define CONDITIONAL_MODULE_H
+    void ConditionalModule_Init(void);
+    #endif
+  src/conditional_module.c: |
+    #include "conditional_module.h"
+    #ifdef CONDITIONAL_FEATURE
+    #include "optional_dep.h"
+    #endif
+    void ConditionalModule_Init(void)
+    {
+    #ifdef CONDITIONAL_FEATURE
+      OptionalDep_DoWork();
+    #if defined(NEVER_DEFINED_FEATURE) && defined(CONDITIONAL_FEATURE)
+      OptionalDep_DoWork();
+    #endif
+    #endif
+    }
+  src/optional_dep.h: |
+    #ifndef OPTIONAL_DEP_H
+    #define OPTIONAL_DEP_H
+    void OptionalDep_DoWork(void);
+    #endif
+  test/test_conditionals.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #ifdef CONDITIONAL_FEATURE
+    #include "mock_optional_dep.h"
+    #endif
+    #include TEST_PARTIAL_ALL_MODULE(conditional_module)
+    void setUp(void) {}
+    void tearDown(void) {}
+    #ifdef CONDITIONAL_FEATURE
+    void test_init_calls_optional_dep(void)
+    {
+      OptionalDep_DoWork_Expect();
+      OptionalDep_DoWork_Expect();
+      ConditionalModule_Init();
+    }
+    #endif
+    #ifndef CONDITIONAL_FEATURE
+    void test_init_succeeds_without_feature(void)
+    {
+      ConditionalModule_Init();
+      TEST_PASS_MESSAGE("Init succeeded without optional feature");
+    }
+    #endif
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_conditionals.c "mock_optional_dep.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

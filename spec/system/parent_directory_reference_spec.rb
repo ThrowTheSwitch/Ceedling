@@ -11,11 +11,10 @@ require 'spec_system_helper'
 ## Parent Directory (..) References
 ## =================================
 ##
-## Both #include directives and TEST_SOURCE_FILE() are resolved against a test
-## file's own directory, exactly as a real compiler resolves a directory-relative
-## quoted #include -- a query naming ".." to reach a sibling directory must
-## resolve the same way a real filesystem path would, under every preprocessing
-## mode a project can select.
+## TEST_SOURCE_FILE() resolves against a test file's own directory, as a compiler
+## resolves a quoted #include. A ".." in it reaches a sibling directory as a real
+## filesystem path does. A `ceedling test:` task name is relative to the working
+## directory instead, so a ".." in it names a place outside the project.
 ##
 ## Test assets: assets/fixtures/parent_directory_references/
 ##   - common/helper.h, common/helper.c: declares/defines helper_value() returning 111
@@ -41,38 +40,6 @@ ceedling_system_tests do
         copy_fixture("parent_directory_references/alpha/extra.c", 'test/alpha')
         copy_fixture("parent_directory_references/unit/test_dotdot_source.c", 'test/unit')
       end
-    end
-
-    # =========================================================================
-    describe "A test file that #includes a header in a sibling directory via .." do
-    # =========================================================================
-
-      before { copy_dotdot_include_assets }
-
-      it "compiles, links, and passes with preprocessing disabled -- the bare-scan fallback path" do
-        in_project do
-          settings = { :project => { :use_test_preprocessor => :none } }
-          @c.merge_project_yml_for_test(settings)
-
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-        end
-      end
-
-      it "compiles, links, and passes with full test preprocessing enabled -- the GCC directives-only path" do
-        in_project do
-          settings = { :project => { :use_test_preprocessor => :all } }
-          @c.merge_project_yml_for_test(settings)
-
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-        end
-      end
-
     end
 
     # =========================================================================
