@@ -103,6 +103,19 @@ module Contract
       File.write( to, Recorder.dump( data ) )
     end
 
+    # Writes each build's whole Ceedling output to `<ID>-<variant>-<build>.log` in `dir`,
+    # byte for byte, and returns the paths. A variant that did not run writes nothing.
+    def write_logs(results, dir)
+      FileUtils.mkdir_p( dir )
+      return results.select { |result| result.skipped.nil? }.flat_map do |result|
+        result.builds.each_with_index.map do |build, index|
+          to = File.join( dir, "#{@row.id}-#{result.variant.key.tr( '/', '-' )}-#{index + 1}.log" )
+          File.binwrite( to, build.output.to_s )
+          to
+        end
+      end
+    end
+
     # A variant's builds as its recorded section lists them
     def self.section(result)
       return result.builds.map { |build| { 'task' => build.task }.merge( build.report ) }
