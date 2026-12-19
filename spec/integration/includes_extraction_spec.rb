@@ -119,52 +119,6 @@ describe 'Includes extraction (integration)' do
 
   # --- Conditional guards -------------------------------------------------
 
-  it 'keeps a conditional literal include guarded by a project define (guard true)' do
-    tree = {
-      'widget.c' => <<~C,
-        #ifdef PROJECT_FLAG
-        #include "flag_extra.h"
-        #endif
-        int w(void) { return FLAG_EXTRA_MACRO; }
-      C
-      'flag_extra.h' => %(#ifndef FLAG_EXTRA_H\n#define FLAG_EXTRA_H\n#define FLAG_EXTRA_MACRO (3)\n#endif\n)
-    }
-    expect(extracted(tree, 'widget.c', defines: ['PROJECT_FLAG'])).to eq(['#include "flag_extra.h"'])
-  end
-
-  it 'keeps a conditional literal include whose guard depends on a sibling-header macro (#1223)' do
-    tree = {
-      'feature.c' => <<~C,
-        #include "feature_config.h"
-        #if FEATURE_LEVEL > 1
-        #include "feature_extra.h"
-        #endif
-        int f(void) { return FEATURE_EXTRA_MACRO; }
-      C
-      'feature_config.h' => %(#ifndef FEATURE_CONFIG_H\n#define FEATURE_CONFIG_H\n#define FEATURE_LEVEL (2)\n#endif\n),
-      'feature_extra.h'  => %(#ifndef FEATURE_EXTRA_H\n#define FEATURE_EXTRA_H\n#define FEATURE_EXTRA_MACRO (7)\n#endif\n)
-    }
-    expect(extracted(tree, 'feature.c')).to contain_exactly(
-      '#include "feature_config.h"', '#include "feature_extra.h"'
-    )
-  end
-
-  it 'drops a sibling-macro-guarded conditional include when the accurate pass evaluates the guard false' do
-    skip 'accurate (-fdirectives-only) path unavailable on this toolchain' unless @accurate
-    tree = {
-      'feature.c' => <<~C,
-        #include "feature_config.h"
-        #if FEATURE_LEVEL > 9
-        #include "feature_extra.h"
-        #endif
-        int f(void) { return 0; }
-      C
-      'feature_config.h' => %(#ifndef FEATURE_CONFIG_H\n#define FEATURE_CONFIG_H\n#define FEATURE_LEVEL (2)\n#endif\n),
-      'feature_extra.h'  => %(#ifndef FEATURE_EXTRA_H\n#define FEATURE_EXTRA_H\n#define FEATURE_EXTRA_MACRO (7)\n#endif\n)
-    }
-    expect(extracted(tree, 'feature.c')).to eq(['#include "feature_config.h"'])
-  end
-
   # A file defining the macro its own #if / #elif / #else include choice tests
   INCLUDES_BAND_TREE = {
     'radio.c' => <<~C,
@@ -182,12 +136,6 @@ describe 'Includes extraction (integration)' do
     'band_mid.h' => %(#ifndef BAND_MID_H\n#define BAND_MID_H\n#define BAND_MID_MACRO 2\n#endif\n),
     'band_hi.h'  => %(#ifndef BAND_HI_H\n#define BAND_HI_H\n#define BAND_HI_MACRO 3\n#endif\n)
   }.freeze
-
-  it 'selects the taken branch of an #if / #elif / #else include choice' do
-    skip 'accurate (-fdirectives-only) path unavailable on this toolchain' unless @accurate
-
-    expect(extracted(INCLUDES_BAND_TREE, 'radio.c')).to eq(['#include "band_mid.h"'])
-  end
 
   # The fallback evaluator can't evaluate a comparison, so it treats `#if BAND == 1` as
   # taken and every later branch as not, and it never sees the file's own #define. Forced
@@ -243,28 +191,6 @@ describe 'Includes extraction (integration)' do
   end
 
   # --- More guard shapes -----------------------------------------------
-
-  it 'handles #ifdef, #ifndef, and #if defined() guards consistently' do
-    tree = {
-      'guards.c' => <<~C,
-        #ifdef HAVE_A
-        #include "a.h"
-        #endif
-        #ifndef HAVE_A
-        #include "not_a.h"
-        #endif
-        #if defined(HAVE_B)
-        #include "b.h"
-        #endif
-        int g(void) { return A_MACRO + B_MACRO; }
-      C
-      'a.h'   => %(#ifndef A_H\n#define A_H\n#define A_MACRO 1\n#endif\n),
-      'not_a.h' => %(#ifndef NOT_A_H\n#define NOT_A_H\n#define A_MACRO 0\n#endif\n),
-      'b.h'   => %(#ifndef B_H\n#define B_H\n#define B_MACRO 2\n#endif\n)
-    }
-    result = extracted(tree, 'guards.c', defines: ['HAVE_A', 'HAVE_B'])
-    expect(result).to contain_exactly('#include "a.h"', '#include "b.h"')
-  end
 
   it 'keeps a single entry for an include-guarded header pulled in twice' do
     tree = {

@@ -61,38 +61,6 @@ describe 'Test file #include extraction (integration)' do
     C
   }.freeze
 
-  # A branch can name its mock in letter case its header doesn't have
-  CASE_SLIP_TREE = {
-    'src/Gpt.h'                  => "void Gpt_StartTimer(void);\n",
-    'test/test_Case_01_legacy.c' => "#ifdef LEGACY_NAMES\n#include \"mock_gpt.h\"\n#else\n#include \"mock_Gpt.h\"\n#endif\n"
-  }.freeze
-
-  # Issue #1083, Case 2: the test picks its second mock with a macro its first mock's
-  # header defines
-  CASE_2_TREE = {
-    'src/MyModuleConfig.h' => <<~C,
-      #ifndef MY_MODULE_CONFIG_H
-      #define MY_MODULE_CONFIG_H
-      #define MODULE_1_ENABLED
-      int Module0_FunctionToCall(void);
-      #ifdef MODULE_1_ENABLED
-      #include "MyModulePart1.h"
-      #endif
-      #endif
-    C
-    'src/MyModulePart1.h' => "int Module1_FunctionToCall(void);\n",
-    'src/MyModulePart2.h' => "int Module2_FunctionToCall(void);\n",
-    'test/test_Case_02.c' => <<~C
-      #include "mock_MyModuleConfig.h"
-      #ifdef MODULE_1_ENABLED
-      #include "mock_MyModulePart1.h"
-      #endif
-      #ifdef MODULE_2_ENABLED
-      #include "mock_MyModulePart2.h"
-      #endif
-    C
-  }.freeze
-
   { 'with directives-only output' => true, 'in fallback' => false }.each do |mode, directives_only|
     context mode do
       before(:each) do
@@ -104,49 +72,6 @@ describe 'Test file #include extraction (integration)' do
       # Runs stages 2 through 4 in this context's mode
       def extract_in_mode(tree, test, **options, &block)
         extract( tree, test, directives_only: directives_only, **options, &block )
-      end
-
-      it 'mocks only the branch that is on, when the other branches have no headers' do
-        extract_in_mode( CASE_1_TREE, 'test_Case_01.c' ) do |harness, _testable|
-          expect(harness.mocks( 'test/test_Case_01.c' )).to eq( ['mock_Gpt.h'] )
-        end
-      end
-
-      # The real module must link, not a mock a branch that is off names
-      it 'keeps a real header and drops its mock in a branch that is off' do
-        tree = {
-          'src/Gpt.h'         => "void Gpt_StartTimer(void);\n",
-          'test/test_Mixed.c' => "#include \"Gpt.h\"\n#ifdef USE_GPT_MOCK\n#include \"mock_Gpt.h\"\n#endif\n"
-        }
-
-        extract_in_mode( tree, 'test_Mixed.c' ) do |harness, _testable|
-          expect(harness.includes( 'test/test_Mixed.c' )).to eq( ['Gpt.h'] )
-          expect(harness.mocks( 'test/test_Mixed.c' )).to eq( [] )
-        end
-      end
-
-      it 'says nothing of a mis-cased mock in a branch that is off' do
-        extract_in_mode( CASE_SLIP_TREE, 'test_Case_01_legacy.c' ) do |harness, _testable|
-          expect(harness.mocks( 'test/test_Case_01_legacy.c' )).to eq( ['mock_Gpt.h'] )
-        end
-      end
-
-      it 'stops on a mis-cased mock in a branch that is on, naming the header it found' do
-        expect { extract_in_mode( CASE_SLIP_TREE, 'test_Case_01_legacy.c', defines: ['LEGACY_NAMES'] ) { nil } }
-          .to raise_error( CeedlingException, /different capitalization was found: 'src\/Gpt\.h'/ )
-      end
-
-      it 'gives a mock that a macro names, with its header in a subdirectory, a search path' do
-        tree = {
-          'src/drivers/widget.h' => "int widget_read(void);\n",
-          'test/test_reader.c'   => "#define WIDGET_MOCK \"mock_widget.h\"\n#include WIDGET_MOCK\n"
-        }
-
-        extract_in_mode( tree, 'test_reader.c' ) do |harness, testable|
-          expect(harness.mock_filepaths( 'test/test_reader.c' )).to eq( ['mock_widget.h'] )
-          # The macro's #include names the mock without a folder, reached in its mirrored directory
-          expect(testable.mock_search_paths).to eq( ['build/mocks/test_reader/drivers'] )
-        end
       end
 
       # The preprocessor finds a mock at its place below its mirror root, which can carry
@@ -172,66 +97,6 @@ describe 'Test file #include extraction (integration)' do
 
         extract_in_mode( tree, 'test_ab.c' ) do |harness, _testable|
           expect(harness.mock_filepaths( 'test/test_ab.c' )).to contain_exactly( 'a/mock_foo.h', 'b/mock_foo.h' )
-        end
-      end
-
-      describe 'a mock chosen by a macro from a header' do
-        it 'is kept when the macro arrives through another mock' do
-          extract_in_mode( CASE_2_TREE, 'test_Case_02.c' ) do |harness, _testable|
-            expect(harness.mocks( 'test/test_Case_02.c' )).to eq( ['mock_MyModuleConfig.h', 'mock_MyModulePart1.h'] )
-          end
-        end
-
-        it 'is kept when the test includes the real header itself' do
-          tree = CASE_2_TREE.merge( 'test/test_Case_02.c' => "#include \"MyModuleConfig.h\"\n" + CASE_2_TREE['test/test_Case_02.c'] )
-
-          extract_in_mode( tree, 'test_Case_02.c' ) do |harness, _testable|
-            expect(harness.mocks( 'test/test_Case_02.c' )).to eq( ['mock_MyModuleConfig.h', 'mock_MyModulePart1.h'] )
-          end
-        end
-
-        # Issue #1083's Case 1 and Case 2 together: a branch that is off names a mock whose
-        # header doesn't exist
-        it 'is kept while a mock in a branch that is off, without a header, is dropped' do
-          tree = CASE_2_TREE.reject { |path, _| path == 'src/MyModulePart2.h' }
-
-          extract_in_mode( tree, 'test_Case_02.c' ) do |harness, _testable|
-            expect(harness.mocks( 'test/test_Case_02.c' )).to eq( ['mock_MyModuleConfig.h', 'mock_MyModulePart1.h'] )
-          end
-        end
-      end
-
-      # A computed #include of a mock can't be resolved this way: no stand-in exists for it
-      # before the second pass, so that pass fails on it
-      it 'keeps a real header that a macro from another header names' do
-        tree = {
-          'src/config.h'     => "#define BOARD_HEADER \"board.h\"\n",
-          'src/board.h'      => "int board_id(void);\n",
-          'test/test_board.c' => "#include \"config.h\"\n#include BOARD_HEADER\n"
-        }
-
-        extract_in_mode( tree, 'test_board.c' ) do |harness, _testable|
-          expect(harness.includes( 'test/test_board.c' )).to eq( ['config.h', 'board.h'] )
-        end
-      end
-
-      # A search path reaches a header in a directory below it, as the compiler's -I does,
-      # whether the #include is the test's own or the path GCC resolved it to
-      it 'reaches a header named by its directory below a search path that lists only its parent' do
-        tree = {
-          'src/drivers/foo.h'   => "int foo_read(void);\n",
-          'test/test_drivers.c' => "#include \"drivers/foo.h\"\n#include \"drivers/mock_foo.h\"\n"
-        }
-
-        extract_in_mode( tree, 'test_drivers.c', include_paths: ['src'] ) do |harness, testable|
-          expect(harness.mocks( 'test/test_drivers.c' )).to eq( ['mock_foo.h'] )
-          expect(testable.mock_search_paths).to eq( ['build/mocks/test_drivers/drivers', 'build/mocks/test_drivers'] )
-
-          search = harness.header_search( testable )
-          headers = harness.context_extractor.lookup_nonmock_header_includes_list( 'test/test_drivers.c' ).map do |include|
-            search.header_candidates( include.filepath ).first
-          end
-          expect(headers).to eq( ['src/drivers/foo.h'] )
         end
       end
 

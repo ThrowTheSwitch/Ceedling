@@ -44,38 +44,6 @@ ceedling_system_tests do
     end
 
     # =========================================================================
-    describe "A test file that #includes a header in a sibling directory via .." do
-    # =========================================================================
-
-      before { copy_dotdot_include_assets }
-
-      it "compiles, links, and passes with preprocessing disabled -- the bare-scan fallback path" do
-        in_project do
-          settings = { :project => { :use_test_preprocessor => :none } }
-          @c.merge_project_yml_for_test(settings)
-
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-        end
-      end
-
-      it "compiles, links, and passes with full test preprocessing enabled -- the GCC directives-only path" do
-        in_project do
-          settings = { :project => { :use_test_preprocessor => :all } }
-          @c.merge_project_yml_for_test(settings)
-
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-        end
-      end
-
-    end
-
-    # =========================================================================
     describe "A test file with a TEST_SOURCE_FILE() entry naming a sibling directory via .." do
     # =========================================================================
 

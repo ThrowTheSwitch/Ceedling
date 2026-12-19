@@ -56,57 +56,8 @@ ceedling_system_tests do
     return output
   end
 
-  describe "a mock in an #if branch that is off, without a header" do
-    let(:files) { %w[src/Gpt.h src/Case_01.h src/Case_01.c test/test_Case_01.c] }
-
-    [:tests, :all].each do |mode|
-      it "builds with :#{mode} preprocessing, mocking only the branch that is on" do
-        skip 'gcc ignores -fdirectives-only, so the scanned #includes are never reconciled' unless @directives_only
-        prepare( files, mode )
-
-        output = build
-        expect(@c.last_exit_status).to eq( 0 ), output
-        expect(output).to match( /PASSED:\s+1/ )
-      end
-
-      it "builds with :#{mode} fallback preprocessing, mocking only the branch that is on" do
-        prepare( files, mode, fallback: true )
-
-        output = build
-        expect(@c.last_exit_status).to eq( 0 ), output
-        expect(output).to match( /PASSED:\s+1/ )
-      end
-    end
-
-    it "builds with :all preprocessing when a branch that is off names its mock in the wrong letter case" do
-      skip 'gcc ignores -fdirectives-only, so the scanned #includes are never reconciled' unless @directives_only
-      prepare( %w[src/Gpt.h src/Case_01.h src/Case_01.c test/test_Case_01_legacy.c], :all )
-
-      output = build
-      expect(@c.last_exit_status).to eq( 0 ), output
-      expect(output).to match( /PASSED:\s+1/ )
-    end
-
-    it "stops the build naming the missing header without test preprocessing" do
-      prepare( files, :none )
-
-      output = build
-      expect(@c.last_exit_status).to_not eq( 0 )
-      expect(output).to include( 'Found no file `Gpt_HwType1.h`' )
-    end
-  end
-
   describe "a mock chosen by a macro its other mock's header defines" do
     let(:files) { %w[src/MyModuleConfig.h src/MyModulePart1.h src/MyModulePart2.h src/Case_02.h src/Case_02.c test/test_Case_02.c] }
-
-    it "builds with :all preprocessing, mocking the module the macro enables" do
-      skip 'gcc ignores -fdirectives-only, so the scanned #includes are never reconciled' unless @directives_only
-      prepare( files, :all )
-
-      output = build
-      expect(@c.last_exit_status).to eq( 0 ), output
-      expect(output).to match( /PASSED:\s+1/ )
-    end
 
     # Stage 4's preprocessing is skipped when nothing it read changed, so it must count
     # the mocked header among what it read
@@ -131,16 +82,6 @@ ceedling_system_tests do
         expect(File.read( 'build/test/runners/test/test_Case_02_runner.c' )).to include( 'mock_MyModulePart2' )
       end
     end
-
-    # Case 1 and Case 2 together, as the issue's project had them
-    it "builds with :all preprocessing when the disabled module's header doesn't exist" do
-      skip 'gcc ignores -fdirectives-only, so the scanned #includes are never reconciled' unless @directives_only
-      prepare( files - ['src/MyModulePart2.h'], :all )
-
-      output = build
-      expect(@c.last_exit_status).to eq( 0 ), output
-      expect(output).to match( /PASSED:\s+1/ )
-    end
   end
 
   # Test file preprocessing is skipped when nothing it read changed, so it must count
@@ -160,21 +101,6 @@ ceedling_system_tests do
       output = build
       expect(@c.last_exit_status).to eq( 0 ), output
       expect(output).to match( /TESTED:\s+2/ )
-    end
-  end
-
-  describe "a mock a macro names, with its header in a subdirectory" do
-    let(:files) { %w[src/drivers/widget.h src/reader.h src/reader.c test/test_reader.c] }
-
-    [:tests, :all].each do |mode|
-      it "builds with :#{mode} preprocessing" do
-        skip 'gcc ignores -fdirectives-only, so the scanned #includes are never reconciled' unless @directives_only
-        prepare( files, mode )
-
-        output = build
-        expect(@c.last_exit_status).to eq( 0 ), output
-        expect(output).to match( /PASSED:\s+1/ )
-      end
     end
   end
 

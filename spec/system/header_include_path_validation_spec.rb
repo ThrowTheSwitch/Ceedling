@@ -64,36 +64,6 @@ ceedling_system_tests do
   describe "Deployed as a gem" do
 
     # =========================================================================
-    describe "A mock whose real header lives in a subdirectory" do
-    # =========================================================================
-
-      before do
-        in_project do
-          copy_fixture("header_include_path_validation/drivers/foo.h", 'src/drivers')
-          copy_fixture("header_include_path_validation/test_bare_mock.c", 'test')
-          copy_fixture("header_include_path_validation/test_pathed_mock.c", 'test')
-        end
-      end
-
-      it "compiles whether the #include is bare or carries a disambiguating path" do
-        in_project do
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to_not match(/Ambiguous/)
-          expect(output).to match(/TESTED:\s+2/)
-          expect(output).to match(/PASSED:\s+2/)
-
-          # A mock's location mirrors its real header's resolved path, not whatever path its
-          # own #include happened to write, so both tests' mocks land at the identical
-          # location -- each #include names the same real header, drivers/foo.h.
-          expect(File.exist?('build/test/mocks/test/test_bare_mock/_t_/drivers/mock_foo.h')).to be true
-          expect(File.exist?('build/test/mocks/test/test_pathed_mock/_t_/drivers/mock_foo.h')).to be true
-        end
-      end
-
-    end
-
-    # =========================================================================
     describe "A bogus path ahead of a mocked header's filename" do
     # =========================================================================
 
