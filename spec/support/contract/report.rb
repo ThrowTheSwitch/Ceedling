@@ -26,6 +26,9 @@ module Contract
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
 
+    # The progress line for each test executable Ceedling runs
+    RUNNING = /\ARunning \S+\.\.\.\z/.freeze
+
     # The summary line Unity prints for each test executable it runs
     UNITY_SUMMARY = /\A(\d+) Tests (\d+) Failures (\d+) Ignored\s*\z/.freeze
 
@@ -124,8 +127,9 @@ module Contract
     # Each heading's progress lines. A heading is a line its own width of dashes
     # underlines, or a line ending `...` that stands alone between blank lines. A test
     # summary, which a dashed line opens, and the build failure summary belong to no stage.
-    # Unity prints a summary after each executable, so the next progress line after one
-    # resumes the stage it paused.
+    # Unity prints a summary after each executable, so the next executable's `Running`
+    # line resumes the stage the summary paused. Other lines after a summary, such as a
+    # coverage tool's compiles with no heading of their own, belong to no stage.
     def log_stages
       lines   = log_lines
       stages  = {}
@@ -158,7 +162,7 @@ module Contract
           current = nil
           next
         end
-        current = paused if current.nil? && !paused.nil? && line.end_with?( '...' )
+        current = paused if current.nil? && !paused.nil? && line.match?( RUNNING )
         next if current.nil? || line.strip.empty?
 
         stages[current] << line.strip

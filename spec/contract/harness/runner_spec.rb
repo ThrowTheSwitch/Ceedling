@@ -185,6 +185,19 @@ describe Contract::Runner do
     expect( report['outcome']['tests'] ).to eq( 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 )
   end
 
+  # Bullseye compiles untested sources after the last summary, under no heading of its own
+  it 'leaves progress lines after a test summary out of Executing unless they run a test' do
+    log = ['Ceedling set up completed', '', 'Executing', '---------', 'Running test_a.out...', 'test_a.c:5:test_a:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK', 'Running test_b.out...', 'test_b.c:5:test_b:PASS', '',
+           '-----------------------', '1 Tests 0 Failures 0 Ignored ', 'OK', 'Compiling with coverage util.c...', ''].join( "\n" )
+    report = Contract::Workspace.create do |workspace|
+      Contract::Report.build( probe: nil, output: log, status: 0, workspace: workspace, tree: {}, mock_prefix: 'mock_' )
+    end
+
+    expect( report['outcome']['stages'] ).to eq( 'Executing' => ['Running test_a.out...', 'Running test_b.out...'] )
+    expect( report['outcome']['tests'] ).to eq( 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 )
+  end
+
   # Unity's summary after each executable must not end the stage, or a second executable
   # that never ran would look the same as one that did
   it 'lists every executable it ran under Executing, and sums their counts' do
