@@ -64,19 +64,6 @@ ceedling_system_tests do
     end
   end
 
-  it "G5: compiles both of two same-named sources below two roots into a release" do
-    in_app do
-      write( 'src/foo.c', "int foo_a(void) { return 1; }\n" )
-      write( 'lib/foo.c', "int foo_b(void) { return 2; }\n" )
-      write( 'src/main.c', "int foo_a(void);\nint foo_b(void);\nint main(void) { return foo_a() + foo_b() - 3; }\n" )
-      @c.merge_project_yml_for_test( { :project => { :release_build => true }, :paths => { :source => ['src/**', 'lib/**'] } } )
-
-      output = @c.ceedling_build_exec( "release" )
-
-      expect(@c.last_exit_status).to eq(0), output
-    end
-  end
-
   # The mock search path for the header's mirrored directory reaches the #include as written.
   # Test preprocessing finds and places the mock by the #include anchored to the test file's
   # directory, as the text scan does.

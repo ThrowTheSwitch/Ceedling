@@ -91,6 +91,10 @@ describe Contract::Loader do
     expect { parse( minimal.merge( 'divergences' => [divergence] ) ) }.to raise_error( Contract::RowError, /unknown divergence key why/ )
   end
 
+  it 'accepts an ID of the collection area' do
+    expect( parse( minimal.merge( 'id' => 'COL-001' ) ).id ).to eq( 'COL-001' )
+  end
+
   it 'rejects an ID that names no behavior area' do
     expect { parse( minimal.merge( 'id' => 'AB-032' ) ) }.to raise_error( Contract::RowError, /not an area code/ )
     expect { parse( minimal.merge( 'id' => 'ISO-1' ) ) }.to raise_error( Contract::RowError, /not an area code/ )

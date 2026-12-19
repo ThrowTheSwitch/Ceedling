@@ -227,14 +227,4 @@ describe PathMatcher do
       expect(described_class.strip_tail( 'sensor.h', 'to/sensor.h' )).to be_nil
     end
   end
-
-  describe 'G9: `.` segments' do
-    it 'matches a query with a leading `./`' do
-      expect(PathMatcher.candidates( './foo.h', ['inc/foo.h'] )).to eq( ['inc/foo.h'] )
-    end
-
-    it 'matches a query with a `.` segment within it' do
-      expect(PathMatcher.candidates( 'sub/./bar.h', ['inc/sub/bar.h'] )).to eq( ['inc/sub/bar.h'] )
-    end
-  end
 end

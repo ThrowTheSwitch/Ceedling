@@ -51,6 +51,36 @@ describe Contract::Oracle do
     expect( answers['src/drivers/bar.h "foo.h"'] ).to eq( 'src/drivers/foo.h' )
   end
 
+  it 'reads a backslash in a configured path as a separator, and expands %{app} for its own workspace' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'src/a/x.h' => '', 'inc/y.h' => '' } )
+      order = oracle( include: ['src\\**', '%{app}/inc'] ).search_order( workspace )
+      expect( order ).to eq( ['test', 'src', 'src/a', File.join( workspace.app, 'inc' )] )
+    end
+  end
+
+  it 'yields no directory of the build root from a glob that starts outside it' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'src/x.h' => '', 'build/test/mocks/mock_x.h' => '', 'build/gen/t.h' => '' } )
+      outside = oracle( include: ['../**'], extra: { project: { build_root: 'build' } } ).search_order( workspace )
+      inside  = oracle( include: ['build/**'], extra: { project: { build_root: 'build' } } ).search_order( workspace )
+
+      expect( outside ).to include( '../app/src' )
+      expect( outside ).to_not include( '../app/build', '../app/build/gen' )
+      expect( inside ).to include( 'build/gen', 'build/test/mocks' )
+    end
+  end
+
+  it 'reads a build root spelled with %{app} as the project spells it' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'src/x.h' => '', 'build/gen/t.h' => '' } )
+      outside = oracle( include: ['../**'], extra: { project: { build_root: '%{app}/build' } } ).search_order( workspace )
+
+      expect( outside ).to include( '../app/src' )
+      expect( outside ).to_not include( '../app/build', '../app/build/gen' )
+    end
+  end
+
   it 'searches the configured paths in order, a glob expanding to its base then every directory below' do
     Contract::Workspace.create do |workspace|
       Contract::TreeWriter.write( workspace, { 'src/b/x.h' => '', 'src/a/y/z.h' => '', 'lib/q.h' => '' } )

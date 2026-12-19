@@ -1,0 +1,30 @@
+id: COL-008
+title: One root named under several spellings at once collects each file once
+modes: [none]
+tree:
+  src/main.c: |
+    #include "util.h"
+    int main(void) { return util_value() - 1; }
+  src/util.h: |
+    #ifndef UTIL_H
+    #define UTIL_H
+    int util_value(void);
+    #endif
+  src/util.c: |
+    #include "util.h"
+    int util_value(void) { return 1; }
+  test/test_u.c: |
+    #include "unity.h"
+    #include "util.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_value(void) { TEST_ASSERT_EQUAL(1, util_value()); }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: ['src/**', './src/**', '%{app}/src/**']
+    :include: ['src/**', './src/**', '%{app}/src/**']
+steps:
+  - build: test:all
+  - build: release

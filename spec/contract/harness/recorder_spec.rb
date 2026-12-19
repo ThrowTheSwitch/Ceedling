@@ -253,6 +253,16 @@ describe Contract::Check do
       expect { described_class.search_order!( oracle, ceedling, derived: ['src/derived'], headers: headers, what: 'row' ) }.not_to raise_error
     end
 
+    # A header can sit under a path with one of Ceedling's own prefixes, so leaving those
+    # paths out of Ceedling's side alone would fail an order that agrees
+    it "passes when only the oracle's order holds paths with Ceedling's own prefixes" do
+      owned    = headers + ['build/vendor/v.h', '%{ceedling}/vendor/unity/src/unity.h']
+      ceedling = ['.', 'src', 'src/lock', 'src/log']
+      oracle   = ['build/vendor', '.', '%{ceedling}/vendor/unity/src', 'src', '<system>', 'src/lock', 'src/log']
+
+      expect { described_class.search_order!( oracle, ceedling, derived: [], headers: owned, what: 'row' ) }.not_to raise_error
+    end
+
     it 'fails when Ceedling searches two header directories in another order, naming both orders' do
       ceedling = ['.', 'src', 'src/log', 'src/lock']
       oracle   = ['.', 'src', 'src/lock', 'src/log']

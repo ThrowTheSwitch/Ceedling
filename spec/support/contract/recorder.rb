@@ -204,7 +204,7 @@ module Contract
     def self.search_order!(oracle, ceedling, derived:, headers:, what:)
       answers = ->( dir ) { headers.any? { |header| Check.below?( header, dir ) } }
       ours    = ceedling.reject { |dir| dir.start_with?( *CEEDLING_OWN ) || derived.include?( dir ) }.select( &answers )
-      theirs  = oracle.select( &answers )
+      theirs  = oracle.reject { |dir| dir.start_with?( *CEEDLING_OWN ) }.select( &answers )
 
       raise Mismatch, "#{what}: no searched directory holds a header, so no order can be compared" if ours.empty? && theirs.empty?
       return if ours == theirs
