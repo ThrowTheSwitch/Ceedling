@@ -42,9 +42,14 @@ describe Contract::Normalizer do
     expect( beside.path( '../shared/b.h' ) ).to eq( '../shared/b.h' )
   end
 
+  # A climb expands to an absolute path, which on Windows carries a drive, so the workspace
+  # is expanded too, as a real one is
   it 'names a climb that returns to the project from its root, as an absolute path would be' do
-    expect( normalizer.path( '../app/src/main.h' ) ).to eq( 'src/main.h' )
-    expect( normalizer.path( '../app' ) ).to eq( '.' )
+    root     = File.expand_path( '/tmp/ws' )
+    expanded = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) ) )
+
+    expect( expanded.path( '../app/src/main.h' ) ).to eq( 'src/main.h' )
+    expect( expanded.path( '../app' ) ).to eq( '.' )
   end
 
   it 'names a raw climb into the far directory by %{far}, as an absolute path would be' do
