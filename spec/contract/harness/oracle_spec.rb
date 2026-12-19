@@ -24,6 +24,17 @@ describe Contract::Oracle do
     expect( answers['src/a/helper.h "foo.h"'] ).to eq( 'src/a/foo.h' )
   end
 
+  # GCC prints the path as it joined it, and MinGW prints it collapsed, so the answer names
+  # the file one way on every platform
+  it 'answers an include that climbs out of its includer directory by the file it enters' do
+    tree = {
+      'src/common/foo.h' => "int a;\n",
+      'src/a/helper.h'   => "#include \"../common/foo.h\"\n"
+    }
+    answers = oracle.resolve( tree )
+    expect( answers['src/a/helper.h "../common/foo.h"'] ).to eq( 'src/common/foo.h' )
+  end
+
   it 'skips the includer directory for an angle include' do
     tree = {
       'src/a/foo.h'    => "int a;\n",
