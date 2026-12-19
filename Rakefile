@@ -871,12 +871,13 @@ end
 ## mutant changes a subject's code one small way at a time and reruns the unit specs
 ## that name it. A change no spec notices points at a spec gap or at code nothing needs.
 ## It is advisory and on demand: CI never runs it, and no score gates anything. See
-## spec/README.md, "Mutation testing". The gems are install_if:-gated in the Gemfile,
-## so `mutation:setup` installs them on demand, as `lint:setup` does for RuboCop.
+## spec/README.md, "Mutation testing". The gems are declared only in their own Gemfile,
+## tools/mutation/Gemfile, which adds them to the main one, so the main Gemfile and its
+## lockfile never name them. `mutation:setup` installs them on demand.
 ##
 
-# Gate for the mutant gems. See unbundled_sh for why mutant runs in a child process.
-MUTATION_ENV = { 'CEEDLING_MUTATION' => 'true' }.freeze
+# Selects mutant's own Gemfile in a child process. See unbundled_sh for why the child.
+MUTATION_ENV = { 'BUNDLE_GEMFILE' => File.join( __dir__, 'tools', 'mutation', 'Gemfile' ) }.freeze
 
 def mutation_sh(cmd, &block)
   unbundled_sh( MUTATION_ENV, cmd, &block )
@@ -891,7 +892,7 @@ task 'mutation:setup' do
     raise "Mutation testing is not available on Windows -- mutant needs fork()."
   end
 
-  # The Gemfile declares mutant only from its own floor, Ruby 3.3
+  # mutant and several of its dependencies need Ruby 3.3 or later
   if RUBY_VERSION < '3.3'
     raise "Mutation testing needs Ruby 3.3 or later, mutant's own floor. This is Ruby #{RUBY_VERSION}."
   end

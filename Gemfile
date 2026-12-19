@@ -98,20 +98,6 @@ gem "stackprof", "~> 0.2", require: false, install_if: -> { ENV['CEEDLING_PROFIL
 gem "rubocop", "~> 1.91.0", require: false, install_if: -> { ENV['CEEDLING_LINT'] == 'true' }
 gem "rubocop-performance", "~> 1.27.0", require: false, install_if: -> { ENV['CEEDLING_LINT'] == 'true' }
 
-# Dev-only: mutation testing, run on demand while writing unit specs (see spec/README.md).
-# mutant changes the code one small way at a time and reruns its subject's unit specs,
-# so a change no spec notices points at a gap. It is advisory: CI never runs it, no
-# self-test of the installed gem runs it, and it is in neither SBOM, since it is
-# deliberately NOT declared in ceedling.gemspec. install_if: keeps it out of an
-# ordinary `bundle install`; `rake mutation:setup` sets CEEDLING_MUTATION=true and
-# installs it on demand. The version gate is mutant's own floor. A lockfile written
-# on Ruby 3.3 or later lists both gems, as it lists RuboCop, and nothing installs
-# them from there.
-if RUBY_VERSION >= '3.3'
-  gem "mutant", "~> 0.17.1", require: false, install_if: -> { ENV['CEEDLING_MUTATION'] == 'true' }
-  gem "mutant-rspec", "~> 0.17.1", require: false, install_if: -> { ENV['CEEDLING_MUTATION'] == 'true' }
-end
-
 # Nothing here declares `erb`, and that is deliberate. Ceedling itself no longer uses
 # it at all. RSpec does: rspec-core requires `erb` at load time (configuration_options.rb)
 # without declaring a dependency on it, and that works only because `erb` is a default
