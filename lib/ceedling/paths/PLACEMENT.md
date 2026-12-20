@@ -55,22 +55,24 @@ A fingerprint covers settings, supplemented where needed by build details derive
 
 ### Layout
 
-Each artifact kind has its root. Below each root but the runners and results roots, each test has its own directory, ending `_t_`. The runners and results roots place by the test's directories. A routes header sits at the top of its test's directory in the Partials root, and stage 4's in the stand-in root.
+Each artifact kind has its root. Below each root but the runners, results and vendor roots, each test has its own directory, ending `_t_`. The runners and results roots place by the test's directories. The vendor root holds one shared copy of each of its files. A routes header sits at the top of its test's directory in the Partials root, and stage 4's in the stand-in root.
 
 | Root | Holds |
 | --- | --- |
 | overlay root, `<:mock_path>/<test>/_t_/` | mocks, CMock's copies, isolation copies and reach directories |
 | stand-in root, `<build root>/test/preprocess/standins/<test>/_t_/` | stand-ins and stage 4's routes header |
-| Partials root, `<build root>/test/partials/<test>/_t_/` | Partials and the routes header |
+| Partials root, `<build root>/test/partials/<test>/_t_/` | Partials, the mocks of Mock Partials' interfaces, and the routes header |
 | preprocess roots, below `<build root>/test/preprocess/` | preprocessed files, by kind |
 | runners root, `<build root>/test/runners/` | runners, at the test's directories |
 | out root, `<build root>/<context>/out/<test>/_t_/` | objects, list files, the executable and its map |
 | untested objects, `<build root>/<context>/out/_untested_/_t_/` | untested sources' objects and list files, and below the dependencies root their dependency files |
 | dependencies root, `<build root>/<context>/dependencies/<test>/_t_/` | dependency files |
 | results root, `<build root>/<context>/results/` | results, at the test's directories |
+| vendor root, `<build root>/vendor/` | the framework files and `ceedling.h`, copied from the installation as the build uses them: Unity's sources and headers, CMock's with mocks, CException's with exceptions, and `ceedling.h` with Partials |
 
 - **Outside the build root.** `:cmock` ↳ `:mock_path` may sit outside the build root. Containment never stands for "generated": `Matchinator.generated?( path, generated_roots )` tests a path against the build plan's generated roots.
-- **Build contexts.** The out, dependencies and results roots sit below the run's build context, such as `test` or `gcov`, which `Placeinator` takes from the run's build plan, since an identity holds no context. So one identity has one placement within a run, and its objects, dependency files and results move with the context. Every other root, and each artifact in it, is shared by the build contexts, and one ledger records their owners, as [OWNERSHIP.md](OWNERSHIP.md#entries) says. A context that rewrites one of those files leaves the file no longer matching the digest another context saved, so the artifact is stale there, as [STAGES.md](STAGES.md#the-dependency-cache) says.
+- **Build contexts.** The out, dependencies and results roots sit below the run's build context, such as `test` or `gcov`, which `Placeinator` takes from the run's build plan, since an identity holds no context. So one identity has one placement within a run, and its objects, dependency files and results move with the context. Every other root but the vendor root, which the next bullet covers, and each artifact in it, is shared by the build contexts, and one ledger records their owners, as [OWNERSHIP.md](OWNERSHIP.md#entries) says. A context that rewrites one of those files leaves the file no longer matching the digest another context saved, so the artifact is stale there, as [STAGES.md](STAGES.md#the-dependency-cache) says.
+- **The vendor root.** It records today's copy, which configuration writes: each framework's directory at its subpath in the installation, such as `vendor/unity/src/`, and `ceedling.h` in `vendor/ceedling/`. Every build context reads the same copies. They are installation files, not generated files, so the vendor root is not a generated root, and the rules above for artifacts' identities, owners and the ledger don't cover them.
 
 ### Each kind's place
 
@@ -82,7 +84,13 @@ Below its root, each kind takes one rule. A build subpath is `PathRef`'s view of
 - **Stand-in.** The place its mock or Partial will take, below the stand-in root.
 - **Partial.** As [PARTIALS.md](PARTIALS.md#placement) says.
 - **Preprocessed file.** Its origin's build subpath below its kind's preprocess root.
-- **Object.** Its source's build subpath. A generated source's object takes the source's subpath below its own root. An untested source's object, which gcov or Bullseye compiles for a 0% report line, takes its source's build subpath below the reserved test name `_untested_`, as in `<build root>/<context>/out/_untested_/_t_/src/a/util.o`. Its dependency file takes the same subpath below the dependencies root, and its list file sits beside it. So every object follows one layout rule. `_untested_` is reserved as `_t_` and `_r_` are: a test whose path is named like it, in any case and led by any number of `_`, gains a leading `_`.
+- **Object.** An object sits at its origin's build subpath. By kind, that is the build subpath of:
+  - a source, support file or test file: the file itself;
+  - a mock: its mocked header's directory, so a mock of a Partial's interface takes its Partial's subpath;
+  - a Partial: its module header's directory, or its source's for a module with no header;
+  - a runner: its test file, so the runner's object sits beside the test file's object, as in `_t_/test/foo/test_foo_runner.o`, below a shortened base's marker too;
+  - a framework file: the file in the installation, below `_ceedling_`, as in `_t_/_ceedling_/vendor/unity/src/unity.o`. It compiles from its copy in the vendor root, and its object sits at the installation file's place.
+- **Untested object.** An untested source's object, which gcov or Bullseye compiles for a 0% report line, takes its source's build subpath below the reserved test name `_untested_`, as in `<build root>/<context>/out/_untested_/_t_/src/a/util.o`. Its dependency file takes the same subpath below the dependencies root, and its list file sits beside it. So every object follows one layout rule. `_untested_` is reserved as `_t_` and `_r_` are: a test whose path is named like it, in any case and led by any number of `_`, gains a leading `_`.
 - **Results.** The test's directories below the results root, with one exact file name per result.
 
 ### Shortened bases
