@@ -60,7 +60,7 @@ Resolution, lookups and logs sort every file into one of four kinds.
 | Term | Definition | Seen in | Retires |
 |---|---|---|---|
 | user file | A file collected from `:paths` or `:files` | L U D C | project file (for these), source (for these) |
-| generated file | An artifact that is C text a later compile reads: a mock, CMock's copy, runner, Partial, routes header, preprocessed file, stand-in or isolation copy | L U D C | — |
+| generated file | An artifact that is C text a later compile reads and that Ceedling writes from a project file or another generated file: a mock, CMock's copy, runner, Partial, routes header, preprocessed file, stand-in or isolation copy. A vendor copy is not one | L U D C | — |
 | framework file | A Unity, CMock or CException file that Ceedling supplies | L U D | vendor file |
 | system header | A toolchain header outside every root | L U D | system include (for the file) |
 
@@ -126,14 +126,15 @@ Every artifact has an identity, and placement turns the identity into a location
 | Term | Definition | Seen in | Retires |
 |---|---|---|---|
 | artifact | Any file a build writes below the build root. A release artifact is the release build's final output | L U D C | build output, output file |
-| origin | The file an artifact is made from, such as a mock's mocked header, a Partial's module or an object's source. An isolation copy's origin is the user file it copies, a header or a source. A mock of a generated header, such as a Partial's interface, has a generated origin | L U D C | original, source (for artifacts) |
-| artifact kind | What an artifact is, such as a mock, stand-in, isolation copy, Partial, runner, object or executable | D C | — |
+| origin | The file an artifact is made from, such as a mock's mocked header, a Partial's module or an object's source. An isolation copy's origin is the user file it copies, a header or a source. A mock of a generated header, such as a Partial's interface, has a generated origin. A vendor copy's origin is its file in the installation | L U D C | original, source (for artifacts) |
+| artifact kind | What an artifact is, such as a mock, stand-in, isolation copy, Partial, runner, object, executable or vendor copy | D C | — |
 | fingerprint | A digest of every setting that changes an artifact, supplemented where needed by build details derived from settings, such as a search order's digest or the files the artifact's pinned includes name. Plugins add the settings they declare | D C | settings hash, `meta_hash` |
 | identity | An artifact's kind, origin, fingerprint and owner. Two equal identities are one artifact | D C | — |
 | placement | The location `Placeinator` gives an identity. The verb is "place" | L D C | spot, written spot |
-| owner | A test that uses an artifact, the release for a release artifact, or the build context for an untested source's object. An artifact may have several owners | D C | — |
-| generated root | A directory `Placeinator` forms for one kind of generated file, such as the overlay root, the stand-in root or the Partials root. `Matchinator.generated?` tests a path against the build plan's generated roots | D C | roots (for these) |
+| owner | A test that uses an artifact, the release for a release artifact, the build context for an untested source's object, or the build for a vendor copy. An artifact may have several owners | D C | — |
+| generated root | A directory `Placeinator` forms for one kind of generated file, such as the overlay root, the stand-in root or the Partials root. `Matchinator.generated?` tests a path against the build plan's generated roots. The vendor root is not one, though `Placeinator` places its copies | D C | roots (for these) |
 | overlay | A generated directory that repeats a user directory's build subpath below a test's overlay root, or below the stand-in root for stage 4, and stands just ahead of that directory in a search order, so a generated file in it answers first. A quote-rule origin's overlay follows the configured order instead. It recreates each symlink a join through it passes, pointed at the overlay of the link's target, and links each shortened base a join enters to the base's overlay | U D C | mock root, mock directories, mock search paths (for these) |
+| vendor copy | A framework file's or `ceedling.h`'s copy in the vendor root, `<build root>/vendor/`, which each test or release build's load re-syncs from the installation and the build owns | D C | — |
 | substitute | A generated file that takes a user file's place under the user file's own name, such as CMock's copy of a mocked header or an isolation copy | D C | — |
 | reach directory | A generated directory a search order holds so that include text climbing above the directory its search path's build subpath mirrors still joins to its generated file | D C | reach root, `written_spot` |
 | pinned include | An `#include` that Ceedling writes, naming its file by absolute spelling so the compiler opens it with no search. A header whose text holds `#include_next` is never pinned | D C | respelled include |

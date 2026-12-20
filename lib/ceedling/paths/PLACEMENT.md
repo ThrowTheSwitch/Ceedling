@@ -17,10 +17,10 @@ An `ArtifactIdentity` is an immutable value that names one artifact. Two equal i
 
 | Field | Holds |
 | --- | --- |
-| `kind` | The artifact kind, such as mock, CMock's copy, stand-in, isolation copy, Partial, routes header, preprocessed file, runner, object, dependency file, executable, results or release target |
-| `origin` | The origin's `PathRef`. A runner's and an executable's origin is the test file |
+| `kind` | The artifact kind, such as mock, CMock's copy, stand-in, isolation copy, Partial, routes header, preprocessed file, runner, object, dependency file, executable, results, release target or vendor copy |
+| `origin` | The origin's `PathRef`. A runner's and an executable's origin is the test file, and a vendor copy's is its file in the installation |
 | `fingerprint` | A digest of every setting that changes the artifact |
-| `owner` | The test that uses the artifact. A release artifact's owner is the release, and an untested source's object's owner is its build context |
+| `owner` | The test that uses the artifact. A release artifact's owner is the release, an untested source's object's owner is its build context, and a vendor copy's owner is the build |
 
 - **Equality** compares the kind, the origin's key, the fingerprint and the owner.
 - **The owner** is part of every test artifact's identity, so each test has its own. A later rule may drop it for a kind, as [EXTENSIONS.md](EXTENSIONS.md) describes.
@@ -41,7 +41,7 @@ A fingerprint covers settings, supplemented where needed by build details derive
 | results | the test fixture tool and its arguments, `:use_backtrace` and its tools, and the loader path | the executable |
 | release target | the release link tool, flags and libraries | its objects and its library files |
 
-- **No fingerprint.** A stand-in, an isolation copy and a routes header take no setting of their own. Each is rewritten only when its text changes, and its text follows its pins and records. A `:release_build` ↳ `:artifacts` copy follows its file.
+- **No fingerprint.** A stand-in, an isolation copy and a routes header take no setting of their own. Each is rewritten only when its text changes, and its text follows its pins and records. A `:release_build` ↳ `:artifacts` copy follows its file. A vendor copy takes none either, and each test or release build's load re-syncs it from its origin, as [Layout](#layout) says.
 - **Per-test settings** enter through flags, defines and the search order digest. Those cover a test's own defines, `:use_test_definition` and its `TEST_INCLUDE_PATH()` directories.
 - **Pins.** An artifact whose text holds pinned includes holds the files they name in its fingerprint. A pin names the test's substitute for a hit, or another Partial module's Partial header. So when a test gains or loses a substitute or a Partial, the pins of every artifact that includes its header change, and those artifacts regenerate.
 - **Pins in CMock's copy.** Under `:treat_inlines` ↳ `:include`, the file CMock reads pins the test's substitute for each hit, and CMock's copy keeps those pins. So the files a copy pins are in the fingerprints of its mock and of its preprocessed file.
@@ -55,22 +55,27 @@ A fingerprint covers settings, supplemented where needed by build details derive
 
 ### Layout
 
-Each artifact kind has its root. Below each root but the runners and results roots, each test has its own directory, ending `_t_`. The runners and results roots place by the test's directories. A routes header sits at the top of its test's directory in the Partials root, and stage 4's in the stand-in root.
+Each artifact kind has its root. Below each root but the runners, results and vendor roots, each test has its own directory, ending `_t_`. The runners and results roots place by the test's directories. The vendor root holds one shared copy of each of its files. A routes header sits at the top of its test's directory in the Partials root, and stage 4's in the stand-in root.
 
 | Root | Holds |
 | --- | --- |
 | overlay root, `<:mock_path>/<test>/_t_/` | mocks, CMock's copies, isolation copies and reach directories |
 | stand-in root, `<build root>/test/preprocess/standins/<test>/_t_/` | stand-ins and stage 4's routes header |
-| Partials root, `<build root>/test/partials/<test>/_t_/` | Partials and the routes header |
+| Partials root, `<build root>/test/partials/<test>/_t_/` | Partials, the mocks of Mock Partials' interfaces, and the routes header |
 | preprocess roots, below `<build root>/test/preprocess/` | preprocessed files, by kind |
 | runners root, `<build root>/test/runners/` | runners, at the test's directories |
 | out root, `<build root>/<context>/out/<test>/_t_/` | objects, list files, the executable and its map |
 | untested objects, `<build root>/<context>/out/_untested_/_t_/` | untested sources' objects and list files, and below the dependencies root their dependency files |
 | dependencies root, `<build root>/<context>/dependencies/<test>/_t_/` | dependency files |
 | results root, `<build root>/<context>/results/` | results, at the test's directories |
+| vendor root, `<build root>/vendor/` | vendor copies of the framework files and `ceedling.h`, as the build uses them: Unity's sources and headers, CMock's with mocks, CException's with exceptions, and `ceedling.h` with Partials |
 
 - **Outside the build root.** `:cmock` ↳ `:mock_path` may sit outside the build root. Containment never stands for "generated": `Matchinator.generated?( path, generated_roots )` tests a path against the build plan's generated roots.
-- **Build contexts.** The out, dependencies and results roots sit below the run's build context, such as `test` or `gcov`, which `Placeinator` takes from the run's build plan, since an identity holds no context. So one identity has one placement within a run, and its objects, dependency files and results move with the context. Every other root, and each artifact in it, is shared by the build contexts, and one ledger records their owners, as [OWNERSHIP.md](OWNERSHIP.md#entries) says. A context that rewrites one of those files leaves the file no longer matching the digest another context saved, so the artifact is stale there, as [STAGES.md](STAGES.md#the-dependency-cache) says.
+- **Build contexts.** The out, dependencies and results roots sit below the run's build context, such as `test` or `gcov`, which `Placeinator` takes from the run's build plan, since an identity holds no context. So one identity has one placement within a run, and its objects, dependency files and results move with the context. Every other root, and each artifact in it, is shared by the build contexts, and one ledger records their owners, as [OWNERSHIP.md](OWNERSHIP.md#entries) says. A context that rewrites one of those files leaves the file no longer matching the digest another context saved, so the artifact is stale there, as [STAGES.md](STAGES.md#the-dependency-cache) says. A vendor copy is the exception, since each build's load re-syncs it.
+- **The vendor root.** It holds the vendor copies, placed as [Each kind's place](#each-kinds-place) says. The build plan holds their placements as the framework files' placements.
+  - **Re-synced at each load.** Each test or release build's load re-syncs every copy it uses from the installation, since an editor may change a framework file by mistake. The dependency cache never decides a copy's staleness. The copies sit in the build directory to keep command lines and paths short.
+  - **Owned by the build.** The shared ledger records each copy with the build as its owner. The project's settings decide which copies the build uses: Unity's always, CMock's with mocks, CException's with exceptions and `ceedling.h`'s with Partials. A copy the settings no longer use, such as CMock's once mocks are off, is a leftover, as [OWNERSHIP.md](OWNERSHIP.md#leftovers) says. A task that syncs fewer copies, such as a release, which syncs only CException's, leaves the others alone.
+  - **Not generated.** A copy stands for its installation file, so the vendor root is not a generated root. Framework files keep their place in shadow checks and dependency records.
 
 ### Each kind's place
 
@@ -82,7 +87,14 @@ Below its root, each kind takes one rule. A build subpath is `PathRef`'s view of
 - **Stand-in.** The place its mock or Partial will take, below the stand-in root.
 - **Partial.** As [PARTIALS.md](PARTIALS.md#placement) says.
 - **Preprocessed file.** Its origin's build subpath below its kind's preprocess root.
-- **Object.** Its source's build subpath. A generated source's object takes the source's subpath below its own root. An untested source's object, which gcov or Bullseye compiles for a 0% report line, takes its source's build subpath below the reserved test name `_untested_`, as in `<build root>/<context>/out/_untested_/_t_/src/a/util.o`. Its dependency file takes the same subpath below the dependencies root, and its list file sits beside it. So every object follows one layout rule. `_untested_` is reserved as `_t_` and `_r_` are: a test whose path is named like it, in any case and led by any number of `_`, gains a leading `_`.
+- **Vendor copy.** A framework file's copy repeats its path in the installation below the build root, so the installation's `vendor/unity/src/unity.c` is copied to `<build root>/vendor/unity/src/unity.c`. `ceedling.h`'s copy sits at `<build root>/vendor/ceedling/ceedling.h`.
+- **Object.** An object sits at its origin's build subpath. By kind, that is the build subpath of:
+  - a source, support file or test file: the file itself;
+  - a mock: its mocked header's directory, so a mock of a Partial's interface takes its Partial's subpath;
+  - a Partial: its module header's directory, or its source's for a module with no header;
+  - a runner: its test file, so the runner's object sits beside the test file's object, as in `_t_/test/foo/test_foo_runner.o`, below a shortened base's marker too;
+  - a framework file: the file in the installation, below `_ceedling_`, as in `_t_/_ceedling_/vendor/unity/src/unity.o`. It compiles from its copy in the vendor root, and its object sits at the installation file's place.
+- **Untested object.** An untested source's object, which gcov or Bullseye compiles for a 0% report line, takes its source's build subpath below the reserved test name `_untested_`, as in `<build root>/<context>/out/_untested_/_t_/src/a/util.o`. Its dependency file takes the same subpath below the dependencies root, and its list file sits beside it. So every object follows one layout rule. `_untested_` is reserved as `_t_` and `_r_` are: a test whose path is named like it, in any case and led by any number of `_`, gains a leading `_`.
 - **Results.** The test's directories below the results root, with one exact file name per result.
 
 ### Shortened bases
@@ -115,7 +127,7 @@ No code derives an identity, an owner or include text from a placement. The buil
 
 ### Release placement
 
-A release places its objects at their sources' build subpaths below `<build root>/release/out/`. Two rules hold for its outputs.
+A release places its objects by the object rule of [Each kind's place](#each-kinds-place), at their origins' build subpaths below `<build root>/release/out/`. So with `:use_exceptions`, CException's object sits at `<build root>/release/out/_ceedling_/vendor/c_exception/lib/CException.o`. Two rules hold for its outputs.
 
 - **The target.** A relative `:release_build` ↳ `:output` joins `<build root>/release/` and must stay below the build root. A climb out of it fails at load and names an absolute `:output` as the fix. An absolute or `~` output names the target as written.
 - **Artifacts.** `:release_build` ↳ `:artifacts` copy flat into `<build root>/artifacts/release/`, where the release target and its map go too. An entry that shares its basename with another entry, with the target or with the target's map fails at load, and the error names both files.
