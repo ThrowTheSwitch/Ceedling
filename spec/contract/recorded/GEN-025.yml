@@ -145,3 +145,145 @@ current:
           - raw: include/config.h
             path: include/config.h
         mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_gain.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_gain.c for include path build directive macros...
+          - Parsing test_gain.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_gain.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_gain.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_gain.c...
+          - Parsing test_gain.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_gain.c...
+          Test Runners:
+          - Generating runner for test_gain.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_gain.c...
+          - Compiling test/test_gain::test_gain_runner.c...
+          - Compiling test/test_gain::unity.c...
+          Building Test Executables:
+          - Linking test_gain.out...
+          Executing:
+          - Running test_gain.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_gain.c "config.h": include/config.h
+        test/test_gain.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_gain:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_gain/_t_
+            - include
+            - third_party
+            - third_party/mylib
+            - third_party/mylib/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_gain test/test_gain.c:
+          - build/test/mocks/test/test_gain/_t_
+          - include
+          - third_party
+          - third_party/mylib
+          - third_party/mylib/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_gain build/test/runners/test/test_gain_runner.c:
+          - build/test/mocks/test/test_gain/_t_
+          - include
+          - third_party
+          - third_party/mylib
+          - third_party/mylib/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_gain build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_gain/_t_/test_gain.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_gain_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_gain/_t_/directives_only/raw/test/test_gain.c
+        - build/test/preprocess/files/test/test_gain/_t_/directives_only/test/test_gain.c
+        - build/test/preprocess/files/test/test_gain/_t_/full_expansion/test/test_gain.c
+        - build/test/preprocess/files/test/test_gain/_t_/test/test_gain.c
+        objects:
+          test/test_gain build/test/runners/test/test_gain_runner.c: build/test/out/test/test_gain/_t_/test_gain_runner.o
+          test/test_gain build/vendor/unity/src/unity.c: build/test/out/test/test_gain/_t_/unity.o
+          test/test_gain test/test_gain.c: build/test/out/test/test_gain/_t_/test/test_gain.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_gain_runner.c
+      link_set:
+        build/test/out/test/test_gain/_t_/test_gain.out:
+        - test/test_gain.c
+        - build/test/runners/test/test_gain_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_gain test/test_gain.c:
+          - raw: test/test_gain.c
+            path: test/test_gain.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/config.h
+            path: include/config.h
+          test/test_gain build/test/runners/test/test_gain_runner.c:
+          - raw: build/test/runners/test/test_gain_runner.c
+            path: build/test/runners/test/test_gain_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/config.h
+            path: include/config.h
+          test/test_gain build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_gain:
+          - raw: test/test_gain.c
+            path: test/test_gain.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/config.h
+            path: include/config.h
+        mocks_read: {}

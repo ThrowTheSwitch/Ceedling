@@ -176,3 +176,175 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_b.c for user & system #includes...'
+          - Parsing test_b.c for build directive macros...
+          - Parsing test_b.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_b.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_b::other.h...
+          Test Runners:
+          - Generating runner for test_b.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_b.c...
+          - Compiling test/test_b::mock_other.c...
+          - Compiling test/test_b::test_b_runner.c...
+          - Compiling test/test_b::unity.c...
+          - Compiling test/test_b::cmock.c...
+          Building Test Executables:
+          - Linking test_b.out...
+          Executing:
+          - Running test_b.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_b.c "drivers/foo.h" source: []
+        test/test_b.c "mock_other.h": src/other.h
+      search_paths:
+        tests:
+          test/test_b:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_b/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_b/_t_
+        compile:
+          test/test_b test/test_b.c:
+          - build/test/mocks/test/test_b/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_b build/test/mocks/test/test_b/_t_/mock_other.c:
+          - build/test/mocks/test/test_b/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_b build/test/runners/test/test_b_runner.c:
+          - build/test/mocks/test/test_b/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_b build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_b build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_b/_t_/test_b.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_b/_t_/mock_other.c
+        - build/test/mocks/test/test_b/_t_/mock_other.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_b_runner.c
+        preprocessed: []
+        objects:
+          test/test_b build/test/mocks/test/test_b/_t_/mock_other.c: build/test/out/test/test_b/_t_/mock_other.o
+          test/test_b build/test/runners/test/test_b_runner.c: build/test/out/test/test_b/_t_/test_b_runner.o
+          test/test_b build/vendor/cmock/src/cmock.c: build/test/out/test/test_b/_t_/cmock.o
+          test/test_b build/vendor/unity/src/unity.c: build/test/out/test/test_b/_t_/unity.o
+          test/test_b test/test_b.c: build/test/out/test/test_b/_t_/test/test_b.o
+        mock_headers:
+          mock_other.h: src/other.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/other.h
+          runners:
+          - build/test/runners/test/test_b_runner.c
+      link_set:
+        build/test/out/test/test_b/_t_/test_b.out:
+        - test/test_b.c
+        - build/test/mocks/test/test_b/_t_/mock_other.c
+        - build/test/runners/test/test_b_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_b test/test_b.c:
+          - raw: test/test_b.c
+            path: test/test_b.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/drivers/foo.h
+            path: test/drivers/foo.h
+          - raw: build/test/mocks/test/test_b/_t_/mock_other.h
+            path: build/test/mocks/test/test_b/_t_/mock_other.h
+          - raw: src/other.h
+            path: src/other.h
+          test/test_b build/test/mocks/test/test_b/_t_/mock_other.c:
+          - raw: build/test/mocks/test/test_b/_t_/mock_other.c
+            path: build/test/mocks/test/test_b/_t_/mock_other.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_b/_t_/mock_other.h
+            path: build/test/mocks/test/test_b/_t_/mock_other.h
+          - raw: src/other.h
+            path: src/other.h
+          test/test_b build/test/runners/test/test_b_runner.c:
+          - raw: build/test/runners/test/test_b_runner.c
+            path: build/test/runners/test/test_b_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: test/drivers/foo.h
+            path: test/drivers/foo.h
+          - raw: build/test/mocks/test/test_b/_t_/mock_other.h
+            path: build/test/mocks/test/test_b/_t_/mock_other.h
+          - raw: src/other.h
+            path: src/other.h
+          test/test_b build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_b build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

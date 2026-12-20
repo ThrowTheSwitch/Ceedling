@@ -371,3 +371,354 @@ current:
         dependencies: {}
         markers: {}
         mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_moduleA.c for user & system #includes...'
+          - Parsing test_moduleA.c for build directive macros...
+          - Parsing test_moduleA.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_moduleA.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_moduleA::gpio.h...
+          - Generating mock for test/test_moduleA::board.h...
+          Test Runners:
+          - Generating runner for test_moduleA.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_moduleA.c...
+          - Compiling test_moduleA.c...
+          - Compiling test/test_moduleA::moduleA.c...
+          - Compiling test/test_moduleA::mock_gpio.c...
+          - Compiling test/test_moduleA::mock_board.c...
+          - Compiling test/test_moduleA::test_moduleA_runner.c...
+          - Compiling test/test_moduleA::unity.c...
+          - Compiling test/test_moduleA::cmock.c...
+          Building Test Executables:
+          - Linking test_moduleA.out...
+          Executing:
+          - Running test_moduleA.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_moduleA.c "mock_board.h": syscfg/board.h
+        test/test_moduleA.c "mock_gpio.h": library/gpio.h
+        test/test_moduleA.c "moduleA.h" source:
+        - src/moduleA.c
+      search_paths:
+        tests:
+          test/test_moduleA:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_moduleA/_t_
+            - src
+            - library
+            - syscfg
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_moduleA/_t_
+            final:
+            - build/test/out/test/test_moduleA/_t_/<tmp>
+            - build/test/mocks/test/test_moduleA/_t_
+            - src
+            - library
+            - syscfg
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile:
+          test/test_moduleA test/test_moduleA.c:
+          - build/test/out/test/test_moduleA/_t_/<tmp>
+          - build/test/mocks/test/test_moduleA/_t_
+          - src
+          - library
+          - syscfg
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_moduleA src/moduleA.c:
+          - build/test/out/test/test_moduleA/_t_/<tmp>
+          - build/test/mocks/test/test_moduleA/_t_
+          - src
+          - library
+          - syscfg
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_moduleA build/test/mocks/test/test_moduleA/_t_/mock_gpio.c:
+          - build/test/out/test/test_moduleA/_t_/<tmp>
+          - build/test/mocks/test/test_moduleA/_t_
+          - src
+          - library
+          - syscfg
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_moduleA build/test/mocks/test/test_moduleA/_t_/mock_board.c:
+          - build/test/out/test/test_moduleA/_t_/<tmp>
+          - build/test/mocks/test/test_moduleA/_t_
+          - src
+          - library
+          - syscfg
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_moduleA build/test/runners/test/test_moduleA_runner.c:
+          - build/test/out/test/test_moduleA/_t_/<tmp>
+          - build/test/mocks/test/test_moduleA/_t_
+          - src
+          - library
+          - syscfg
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_moduleA build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_moduleA build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_moduleA/_t_/test_moduleA.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_moduleA/_t_/mock_board.c
+        - build/test/mocks/test/test_moduleA/_t_/mock_board.h
+        - build/test/mocks/test/test_moduleA/_t_/mock_gpio.c
+        - build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_moduleA/_t_/board.h
+        - build/test/mocks/test/test_moduleA/_t_/gpio.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_moduleA_runner.c
+        preprocessed: []
+        objects:
+          test/test_moduleA build/test/mocks/test/test_moduleA/_t_/mock_board.c: build/test/out/test/test_moduleA/_t_/mock_board.o
+          test/test_moduleA build/test/mocks/test/test_moduleA/_t_/mock_gpio.c: build/test/out/test/test_moduleA/_t_/mock_gpio.o
+          test/test_moduleA build/test/runners/test/test_moduleA_runner.c: build/test/out/test/test_moduleA/_t_/test_moduleA_runner.o
+          test/test_moduleA build/vendor/cmock/src/cmock.c: build/test/out/test/test_moduleA/_t_/cmock.o
+          test/test_moduleA build/vendor/unity/src/unity.c: build/test/out/test/test_moduleA/_t_/unity.o
+          test/test_moduleA src/moduleA.c: build/test/out/test/test_moduleA/_t_/src/moduleA.o
+          test/test_moduleA test/test_moduleA.c: build/test/out/test/test_moduleA/_t_/test/test_moduleA.o
+        mock_headers:
+          mock_board.h: syscfg/board.h
+          mock_gpio.h: library/gpio.h
+        isolation:
+          test/test_moduleA:
+            dir: build/test/out/test/test_moduleA/_t_/<tmp>
+            copies:
+              library/driverlib.h: build/test/out/test/test_moduleA/_t_/<tmp>/driverlib.h
+        generated:
+          mocks:
+          - library/gpio.h
+          - syscfg/board.h
+          runners:
+          - build/test/runners/test/test_moduleA_runner.c
+      link_set:
+        build/test/out/test/test_moduleA/_t_/test_moduleA.out:
+        - test/test_moduleA.c
+        - src/moduleA.c
+        - build/test/mocks/test/test_moduleA/_t_/mock_gpio.c
+        - build/test/mocks/test/test_moduleA/_t_/mock_board.c
+        - build/test/runners/test/test_moduleA_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_moduleA test/test_moduleA.c:
+          - raw: test/test_moduleA.c
+            path: test/test_moduleA.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/moduleA.h
+            path: src/moduleA.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/gpio.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_board.h
+            path: build/test/mocks/test/test_moduleA/_t_/mock_board.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/board.h
+            path: build/test/mocks/test/test_moduleA/_t_/board.h
+          - raw: build/test/out/test/test_moduleA/_t_/<tmp>/driverlib.h
+            path: build/test/out/test/test_moduleA/_t_/<tmp>/driverlib.h
+          test/test_moduleA src/moduleA.c:
+          - raw: src/moduleA.c
+            path: src/moduleA.c
+          - raw: src/moduleA.h
+            path: src/moduleA.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/board.h
+            path: build/test/mocks/test/test_moduleA/_t_/board.h
+          - raw: library/driverlib.h
+            path: library/driverlib.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/gpio.h
+          test/test_moduleA build/test/mocks/test/test_moduleA/_t_/mock_gpio.c:
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_gpio.c
+            path: build/test/mocks/test/test_moduleA/_t_/mock_gpio.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/gpio.h
+          test/test_moduleA build/test/mocks/test/test_moduleA/_t_/mock_board.c:
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_board.c
+            path: build/test/mocks/test/test_moduleA/_t_/mock_board.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_board.h
+            path: build/test/mocks/test/test_moduleA/_t_/mock_board.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/board.h
+            path: build/test/mocks/test/test_moduleA/_t_/board.h
+          - raw: library/driverlib.h
+            path: library/driverlib.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/gpio.h
+          test/test_moduleA build/test/runners/test/test_moduleA_runner.c:
+          - raw: build/test/runners/test/test_moduleA_runner.c
+            path: build/test/runners/test/test_moduleA_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/moduleA.h
+            path: src/moduleA.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/gpio.h
+            path: build/test/mocks/test/test_moduleA/_t_/gpio.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/mock_board.h
+            path: build/test/mocks/test/test_moduleA/_t_/mock_board.h
+          - raw: build/test/mocks/test/test_moduleA/_t_/board.h
+            path: build/test/mocks/test/test_moduleA/_t_/board.h
+          - raw: library/driverlib.h
+            path: library/driverlib.h
+          test/test_moduleA build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_moduleA build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_moduleA.c for user & system #includes...'
+          - Parsing test_moduleA.c for test case names...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_moduleA.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Skipping mock generation for 2 mocks (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 7 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+      resolved:
+        test/test_moduleA.c "mock_board.h": syscfg/board.h
+        test/test_moduleA.c "mock_gpio.h": library/gpio.h
+        test/test_moduleA.c "moduleA.h" source:
+        - src/moduleA.c
+      search_paths:
+        tests:
+          test/test_moduleA:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_moduleA/_t_
+            - src
+            - library
+            - syscfg
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_moduleA/_t_
+            final:
+            - build/test/out/test/test_moduleA/_t_/<tmp>
+            - build/test/mocks/test/test_moduleA/_t_
+            - src
+            - library
+            - syscfg
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_moduleA/_t_/mock_board.c
+        - build/test/mocks/test/test_moduleA/_t_/mock_board.h
+        - build/test/mocks/test/test_moduleA/_t_/mock_gpio.c
+        - build/test/mocks/test/test_moduleA/_t_/mock_gpio.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_moduleA/_t_/board.h
+        - build/test/mocks/test/test_moduleA/_t_/gpio.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_moduleA_runner.c
+        preprocessed: []
+        objects: {}
+        mock_headers:
+          mock_board.h: syscfg/board.h
+          mock_gpio.h: library/gpio.h
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
