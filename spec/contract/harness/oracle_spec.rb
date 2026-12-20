@@ -127,6 +127,15 @@ describe Contract::Oracle do
     end
   end
 
+  # A nested directory sorts ahead of its parent's next sibling, as in Ceedling's own listing
+  it 'lists a nested directory a recursive glob finds ahead of its parent directory next sibling' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'inc/x/a/b/f.h' => '', 'inc/x/c/g.h' => '' } )
+      order = oracle( include: ['inc/x/**'] ).search_order( workspace )
+      expect( order ).to eq( ['inc/x', 'inc/x/a', 'inc/x/a/b', 'inc/x/c'] )
+    end
+  end
+
   # Ceedling collects a :test directory as a search path only where it holds a header itself
   it 'searches a test directory only where it holds a header' do
     Contract::Workspace.create do |workspace|
@@ -135,6 +144,14 @@ describe Contract::Oracle do
 
       Contract::TreeWriter.write( workspace, { 'test/z.h' => '' } )
       expect( oracle.search_order( workspace ) ).to eq( ['test', 'test/sub', 'src'] )
+    end
+  end
+
+  # Ceedling globs a :test directory for header names, and a glob skips a dotfile
+  it 'searches no test directory whose only header is a dotfile' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'test/.hidden.h' => '', 'test/test_a.c' => '', 'src/y.h' => '' } )
+      expect( oracle.search_order( workspace ) ).to eq( ['src'] )
     end
   end
 
