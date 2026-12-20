@@ -16,7 +16,8 @@ require 'spec_system_helper'
 ## rows CLI-001 to CLI-006 cover how a task names such a test and which tests `test:all`
 ## and `gcov:all` run. A contract row cannot read the `summary` task, which prints
 ## nothing while a row keeps Unity's own output on, so these tests cover what it
-## reports for same-named tests.
+## reports for same-named tests. The rows run gcov with no summaries or report, so the
+## `gcov:all` test here covers both for same-named tests.
 ##
 ## Test assets: assets/fixtures/tests_with_duplicate_test_names/
 ##   - test_foo.c: one passing test case
