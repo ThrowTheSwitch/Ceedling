@@ -157,8 +157,8 @@ module Contract
     # Each heading's progress lines. A heading is a line its own width of dashes
     # underlines, or a line ending `...` that stands alone between blank lines. Another
     # thread's WARNING or NOTICE may land between such a heading and a blank line, so
-    # those lines don't count against standing alone. A test
-    # summary, which a dashed line opens, and the build failure summary belong to no stage.
+    # those lines don't count against standing alone. A test summary, which a dashed line
+    # opens, and the build failure summary belong to no stage.
     # Unity prints a summary after each executable, so the next executable's `Running`
     # line, or the line reusing cached results, resumes the stage the summary paused. Other
     # lines after a summary, such as a coverage tool's compiles with no heading of their
@@ -173,8 +173,6 @@ module Contract
         following = lines[index + 1]
         previous  = index.zero? ? '' : lines[index - 1]
         dashes    = line.match?( /\A-+\z/ )
-        after     = lines[(index + 1)..-1].find { |text| !text.match?( LABELED ) }
-        before    = lines[0...index].reverse.find { |text| !text.match?( LABELED ) } || ''
 
         if line.strip == 'BUILD FAILURE SUMMARY' || line.match?( /\ACeedling (operations completed|could not complete)/ )
           current = paused = nil
@@ -182,7 +180,7 @@ module Contract
         end
 
         underlined = !following.nil? && following.match?( /\A-+\z/ ) && following.length == line.length && !line.strip.empty?
-        alone      = before.strip.empty? && line.end_with?( '...' ) && (after.nil? || after.strip.empty?)
+        alone      = line.end_with?( '...' ) && blank_beside?( lines, index, -1 ) && blank_beside?( lines, index, 1 )
 
         if (underlined || alone) && !dashes
           current = line.strip
@@ -204,6 +202,14 @@ module Contract
       end
 
       return stages
+    end
+
+    # Whether the nearest line in `step`'s direction that isn't a WARNING or NOTICE is blank.
+    # The log's start and end count as blank.
+    def blank_beside?(lines, index, step)
+      index += step
+      index += step while index.between?( 0, lines.size - 1 ) && lines[index].match?( LABELED )
+      return !index.between?( 0, lines.size - 1 ) || lines[index].strip.empty?
     end
 
     # ------------------------------------------------------------------------ resolved
