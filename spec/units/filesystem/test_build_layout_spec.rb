@@ -120,6 +120,10 @@ describe TestBuildLayout do
   end
 
   describe '#generated_roots' do
+    it "gives a test's Partials root and mock root" do
+      expect( @layout.generated_roots( 'test/test_c' ) ).to eq( ['build/test/partials/test/test_c/_t_', 'build/test/mocks/test/test_c/_t_'] )
+    end
+
     it 'leaves out a disabled feature' do
       allow(@configurator).to receive(:project_use_partials).and_return( false )
 
