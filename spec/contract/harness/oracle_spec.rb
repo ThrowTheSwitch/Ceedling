@@ -204,14 +204,16 @@ describe Contract::Oracle do
     end
   end
 
-  # A build run from the directory above the project reads its configured paths from there
+  # A build run from the directory above the project reads its configured paths from there.
+  # The test directory holds a header, so it is searched, and that is read from there too.
   context 'a build run from another directory' do
     let( :tree ) do
       {
-        'src/a/foo.h'  => "int a;\n",
-        'src/foo.h'    => "int b;\n",
-        'src/a/use.h'  => "#include \"foo.h\"\n",
-        'test/test_a.c' => "#include \"foo.h\"\n"
+        'src/a/foo.h'   => "int a;\n",
+        'src/foo.h'     => "int b;\n",
+        'src/a/use.h'   => "#include \"foo.h\"\n",
+        'test/test_a.c' => "#include \"foo.h\"\n",
+        'test/helper.h' => "int c;\n"
       }
     end
 

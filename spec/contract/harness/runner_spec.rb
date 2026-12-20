@@ -280,10 +280,11 @@ describe Contract::Runner do
       expect( report ).not_to have_key( 'listing' )
     end
 
+    # The test directory holds no header, so neither Ceedling nor the oracle searches it
     it "asks the oracle for the same paths read from that directory" do
       build = run( moved ).builds.first
 
-      expect( build.search_order ).to eq( ['test', 'src'] )
+      expect( build.search_order ).to eq( ['src'] )
       expect( build.compiler ).to include( 'test/test_a.c "a.h"' => 'src/a.h' )
     end
 
