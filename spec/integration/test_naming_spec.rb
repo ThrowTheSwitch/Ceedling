@@ -134,4 +134,30 @@ describe 'Test naming (integration)' do
       end
     end
   end
+
+  context 'with tests outside the project' do
+    def outside_files
+      return project_files( [] ).transform_keys { |path| File.join( 'app', path ) }.merge(
+        'shared/test/unit/test_s.c' => "void test_it(void) {}\n",
+        'other/test_o.c'            => "void test_it(void) {}\n"
+      )
+    end
+
+    it 'keeps their names and directories inside the build directory' do
+      in_temp_project( outside_files ) do
+        Dir.chdir( 'app' ) do
+          configurator = configure( project_yaml( %w[../shared/test/**], %w[../other/test_o.c] ) )[:configurator]
+
+          state, file_path_utils = prepare( configurator, configurator.collection_all_tests )
+
+          expect(state.testables.keys.map( &:to_s )).to match_array( %w[_up_/shared/test/unit/test_s _up_/other/test_o] )
+          expect_own_objects_resolve( configurator, state, file_path_utils )
+          build = File.expand_path( 'build' ) + '/'
+          state.testables.each_value do |testable|
+            testable.paths.each_value { |path| expect(File.expand_path( path )).to start_with( build ) }
+          end
+        end
+      end
+    end
+  end
 end
