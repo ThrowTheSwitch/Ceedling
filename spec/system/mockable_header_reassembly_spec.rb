@@ -109,7 +109,7 @@ ceedling_system_tests do
   end
 
   # Under fallback the copy's #includes are read as written, not resolved by the compiler. The one
-  # beside its includer is still written by its absolute path, never the shadowing header's name.
+  # beside its includer is written by its absolute path, never the shadowing header's name.
   [:mocks, :all].each do |preprocessor|
     it "writes the copy's #include of a header beside it that an earlier search path shadows by its absolute path under fallback, under :use_test_preprocessor #{preprocessor}" do
       in_project do

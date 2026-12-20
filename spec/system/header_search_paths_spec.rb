@@ -307,7 +307,7 @@ ceedling_system_tests do
     end
   end
 
-  # The runner includes a header by the text the compiler reaches it by, which only a text read
+  # The runner includes a header by the text that reaches it, which only a text read
   # of the generated file can show. The contract rows hold the rest: what a generated file reaches.
   describe "a generated file's #includes" do
     # A quoted #include looks beside the test file first, and the test's own compile finds that
