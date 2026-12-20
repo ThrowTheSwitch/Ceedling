@@ -182,3 +182,92 @@ current:
             path: src/foo/bar.h
         markers: {}
         mocks_read: {}
+  windows:
+    none/baz:
+    - task: release:compile:baz/bar.c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling bar.c...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          bar src/baz/bar.c:
+          - src
+          - src/baz
+          - src/foo
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          bar src/baz/bar.c: build/release/out/src/baz/bar.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies:
+          bar src/baz/bar.c:
+          - raw: src/baz/bar.c
+            path: src/baz/bar.c
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+        markers: {}
+        mocks_read: {}
+    none/foo:
+    - task: release:compile:foo/bar.c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling bar.c...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          bar src/foo/bar.c:
+          - src
+          - src/baz
+          - src/foo
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          bar src/foo/bar.c: build/release/out/src/foo/bar.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies:
+          bar src/foo/bar.c:
+          - raw: src/foo/bar.c
+            path: src/foo/bar.c
+          - raw: src/foo/bar.h
+            path: src/foo/bar.h
+        markers: {}
+        mocks_read: {}
