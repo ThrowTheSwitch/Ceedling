@@ -23,4 +23,9 @@ project:
     :use_partials: true
   :paths:
     :include: [src]
-target: ~
+target:
+  all:
+    - placements:
+        partials:
+          - build/test/partials/test/test_calc/_t_/src/ceedling_partial_calc_impl.c
+          - build/test/partials/test/test_calc/_t_/src/ceedling_partial_calc_impl.h
