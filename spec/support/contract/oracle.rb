@@ -252,7 +252,8 @@ module Contract
     end
 
     # Whether a directory holds a header itself. Ceedling searches a `:test` directory only then.
-    # Both glob the header names, so a dotfile never counts.
+    # Both glob the header names, so a dotfile never counts. This check also wants a regular
+    # file, so a directory or dangling link named like a header counts for Ceedling only.
     def holds_header?(dir, root)
       extensions = Array( @project.dig( :extension, :header ) || '.h' ).map( &:to_s )
       base       = File.expand_path( dir, root )

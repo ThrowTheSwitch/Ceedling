@@ -30,6 +30,7 @@ target:
   all:
     - placements:
         partials:
+          - build/test/partials/test/test_sensor/_t_/ceedling_partials_routes.h
           - build/test/partials/test/test_sensor/_t_/src/ceedling_partial_sensor_interface.h
           - build/test/partials/test/test_sensor/_t_/src/mock_ceedling_partial_sensor_interface.c
           - build/test/partials/test/test_sensor/_t_/src/mock_ceedling_partial_sensor_interface.h
