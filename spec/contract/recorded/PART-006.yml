@@ -192,3 +192,191 @@ current:
           - raw: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
             path: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
         mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart_config_bare.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart_config_bare.c for include path build directive macros...
+          - Parsing test_uart_config_bare.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart_config_bare.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_uart_config_bare.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_uart_config_bare::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart_config_bare::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart_config_bare::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_uart_config_bare::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart_config_bare::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart_config_bare::config.c...
+          Partials:
+          - Generating Partial implementation for test/test_uart_config_bare::config...
+          Preprocessing Test Files:
+          - Preprocessing test file test_uart_config_bare.c...
+          - Parsing test_uart_config_bare.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_uart_config_bare.c...
+          Test Runners:
+          - Generating runner for test_uart_config_bare.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart_config_bare.c...
+          - Compiling test/test_uart_config_bare::ceedling_partial_config_impl.c...
+          - Compiling test/test_uart_config_bare::test_uart_config_bare_runner.c...
+          - Compiling test/test_uart_config_bare::unity.c...
+          Building Test Executables:
+          - Linking test_uart_config_bare.out...
+          Executing:
+          - Running test_uart_config_bare.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_uart_config_bare.c TEST_PARTIAL_PRIVATE_MODULE(config): include/drivers/uart/config.h
+        test/test_uart_config_bare.c TEST_PARTIAL_PRIVATE_MODULE(config) source: src/drivers/uart/config.c
+      search_paths:
+        tests:
+          test/test_uart_config_bare:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart_config_bare/_t_
+            - build/test/partials/test/test_uart_config_bare/_t_
+            - include
+            - include/drivers
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_uart_config_bare test/test_uart_config_bare.c:
+          - build/test/mocks/test/test_uart_config_bare/_t_
+          - build/test/partials/test/test_uart_config_bare/_t_
+          - include
+          - include/drivers
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart_config_bare build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_uart_config_bare/_t_
+          - build/test/partials/test/test_uart_config_bare/_t_
+          - include
+          - include/drivers
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart_config_bare build/test/runners/test/test_uart_config_bare_runner.c:
+          - build/test/mocks/test/test_uart_config_bare/_t_
+          - build/test/partials/test/test_uart_config_bare/_t_
+          - include
+          - include/drivers
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart_config_bare build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_uart_config_bare/_t_/test_uart_config_bare.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+        runners:
+        - build/test/runners/test/test_uart_config_bare_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/directives_only/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/directives_only/raw/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/directives_only/raw/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/directives_only/raw/test/test_uart_config_bare.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/directives_only/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/directives_only/test/test_uart_config_bare.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/expanded_code/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/expanded_code/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/full_expansion/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/full_expansion/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/full_expansion/test/test_uart_config_bare.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart_config_bare/_t_/test/test_uart_config_bare.c
+        objects:
+          test/test_uart_config_bare build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c: build/test/out/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.o
+          test/test_uart_config_bare build/test/runners/test/test_uart_config_bare_runner.c: build/test/out/test/test_uart_config_bare/_t_/test_uart_config_bare_runner.o
+          test/test_uart_config_bare build/vendor/unity/src/unity.c: build/test/out/test/test_uart_config_bare/_t_/unity.o
+          test/test_uart_config_bare test/test_uart_config_bare.c: build/test/out/test/test_uart_config_bare/_t_/test/test_uart_config_bare.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_uart_config_bare_runner.c
+      link_set:
+        build/test/out/test/test_uart_config_bare/_t_/test_uart_config_bare.out:
+        - test/test_uart_config_bare.c
+        - build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c
+        - build/test/runners/test/test_uart_config_bare_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_uart_config_bare test/test_uart_config_bare.c:
+          - raw: test/test_uart_config_bare.c
+            path: test/test_uart_config_bare.c
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+          test/test_uart_config_bare build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+          test/test_uart_config_bare build/test/runners/test/test_uart_config_bare_runner.c:
+          - raw: build/test/runners/test/test_uart_config_bare_runner.c
+            path: build/test/runners/test/test_uart_config_bare_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+          test/test_uart_config_bare build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_uart_config_bare:
+          - raw: test/test_uart_config_bare.c
+            path: test/test_uart_config_bare.c
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart_config_bare/_t_/ceedling_partial_config_impl.h
+        mocks_read: {}

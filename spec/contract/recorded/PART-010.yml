@@ -640,3 +640,636 @@ current:
         mocks_read:
           test/test_uart:
             build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h: stand-in
+  macos:
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for include path build directive macros...
+          - Parsing test_uart.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_uart.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_uart::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.h...
+          - Preprocessing partial header for test/test_uart::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_uart::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.c...
+          - Preprocessing partial source for test/test_uart::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.c...
+          Partials:
+          - Generating Partial implementation for test/test_uart::drivers/uart/config...
+          - Generating shared Partial types for test/test_uart::drivers/spi/config...
+          - Generating Partial mockable interface for test/test_uart::drivers/spi/config...
+          Mocking:
+          - Generating mock for test/test_uart::ceedling_partial_config_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_uart.c...
+          - Parsing test_uart.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_uart.c...
+          Test Runners:
+          - Generating runner for test_uart.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart.c...
+          - Compiling test/test_uart::ceedling_partial_config_impl.c...
+          - Compiling test/test_uart::mock_ceedling_partial_config_interface.c...
+          - Compiling test/test_uart::test_uart_runner.c...
+          - Compiling test/test_uart::unity.c...
+          - Compiling test/test_uart::cmock.c...
+          Building Test Executables:
+          - Linking test_uart.out...
+          Executing:
+          - Running test_uart.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_uart.c MOCK_PARTIAL_PRIVATE_MODULE_AT(drivers/spi, config): include/drivers/spi/config.h
+        test/test_uart.c MOCK_PARTIAL_PRIVATE_MODULE_AT(drivers/spi, config) source: src/drivers/spi/config.c
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config): include/drivers/uart/config.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config) source: src/drivers/uart/config.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/drivers/uart
+            - build/test/partials/test/test_uart/_t_/drivers/spi
+            - src
+            - src/drivers
+            - src/drivers/spi
+            - src/drivers/uart
+            - include
+            - include/drivers
+            - include/drivers/spi
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_uart test/test_uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_uart build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+        - build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+        - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+        - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+        - build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/fallback_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects:
+          test/test_uart build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c: build/test/out/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.o
+          test/test_uart build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c: build/test/out/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.o
+          test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
+          test/test_uart build/vendor/cmock/src/cmock.c: build/test/out/test/test_uart/_t_/cmock.o
+          test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
+          test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          runners:
+          - build/test/runners/test/test_uart_runner.c
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.out:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+        - build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_uart test/test_uart.c:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c:
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - raw: build/test/runners/test/test_uart_runner.c
+            path: build/test/runners/test/test_uart_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_uart build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    all/preprocessed:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for include path build directive macros...
+          - Parsing test_uart.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_uart.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_uart::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.h...
+          - Preprocessing partial header for test/test_uart::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_uart::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.c...
+          - Preprocessing partial source for test/test_uart::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::config.c...
+          Partials:
+          - Generating Partial implementation for test/test_uart::drivers/uart/config...
+          - Generating shared Partial types for test/test_uart::drivers/spi/config...
+          - Generating Partial mockable interface for test/test_uart::drivers/spi/config...
+          Mocking:
+          - Generating mock for test/test_uart::ceedling_partial_config_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_uart.c...
+          - Parsing test_uart.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_uart.c...
+          Test Runners:
+          - Generating runner for test_uart.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart.c...
+          - Compiling test/test_uart::ceedling_partial_config_impl.c...
+          - Compiling test/test_uart::mock_ceedling_partial_config_interface.c...
+          - Compiling test/test_uart::test_uart_runner.c...
+          - Compiling test/test_uart::unity.c...
+          - Compiling test/test_uart::cmock.c...
+          Building Test Executables:
+          - Linking test_uart.out...
+          Executing:
+          - Running test_uart.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_uart.c MOCK_PARTIAL_PRIVATE_MODULE_AT(drivers/spi, config): include/drivers/spi/config.h
+        test/test_uart.c MOCK_PARTIAL_PRIVATE_MODULE_AT(drivers/spi, config) source: src/drivers/spi/config.c
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config): include/drivers/uart/config.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config) source: src/drivers/uart/config.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/drivers/uart
+            - build/test/partials/test/test_uart/_t_/drivers/spi
+            - src
+            - src/drivers
+            - src/drivers/spi
+            - src/drivers/uart
+            - include
+            - include/drivers
+            - include/drivers/spi
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_uart test/test_uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/drivers/uart
+          - build/test/partials/test/test_uart/_t_/drivers/spi
+          - src
+          - src/drivers
+          - src/drivers/spi
+          - src/drivers/uart
+          - include
+          - include/drivers
+          - include/drivers/spi
+          - include/drivers/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_uart build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+        - build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+        - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+        - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+        - build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects:
+          test/test_uart build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c: build/test/out/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.o
+          test/test_uart build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c: build/test/out/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.o
+          test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
+          test/test_uart build/vendor/cmock/src/cmock.c: build/test/out/test/test_uart/_t_/cmock.o
+          test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
+          test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          runners:
+          - build/test/runners/test/test_uart_runner.c
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.out:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+        - build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_uart test/test_uart.c:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c:
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - raw: build/test/runners/test/test_uart_runner.c
+            path: build/test/runners/test/test_uart_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_types.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+            path: build/test/partials/test/test_uart/_t_/drivers/spi/ceedling_partial_config_extras.h
+          test/test_uart build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_uart build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_uart/_t_/drivers/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h
+        mocks_read:
+          test/test_uart:
+            build/test/mocks/test/test_uart/_t_/drivers/spi/mock_ceedling_partial_config_interface.h: stand-in

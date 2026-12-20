@@ -135,3 +135,132 @@ current:
           - raw: build/test/partials/test/test_bare_and_named/_t_/drivers/uart/ceedling_partial_config_impl.h
             path: build/test/partials/test/test_bare_and_named/_t_/drivers/uart/ceedling_partial_config_impl.h
         mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Test Runners
+        error: 'EXCEPTION: Ambiguous Partial module reference ''config'' found.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_bare_and_named.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_bare_and_named.c for include path build directive macros...
+          - Parsing test_bare_and_named.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_bare_and_named.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_bare_and_named.c...'
+          - Determining Files to Be Generated...
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_bare_and_named::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_bare_and_named::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_bare_and_named::config.h...
+          - Preprocessing partial header for test/test_bare_and_named::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_bare_and_named::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_bare_and_named::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_bare_and_named::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_bare_and_named::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_bare_and_named::config.c...
+          - Preprocessing partial source for test/test_bare_and_named::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_bare_and_named::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_bare_and_named::config.c...
+          Partials:
+          - Generating Partial implementation for test/test_bare_and_named::config...
+          - Generating Partial implementation for test/test_bare_and_named::drivers/uart/config...
+          Preprocessing Test Files:
+          - Preprocessing test file test_bare_and_named.c...
+          - Parsing test_bare_and_named.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_bare_and_named.c...
+          Test Runners:
+          - Generating runner for test_bare_and_named.c...
+          - Determining Artifacts to Be Built...
+        tests:
+      resolved:
+        test/test_bare_and_named.c TEST_PARTIAL_PRIVATE_MODULE(config): include/drivers/spi/config.h
+        test/test_bare_and_named.c TEST_PARTIAL_PRIVATE_MODULE(config) source: src/drivers/spi/config.c
+        test/test_bare_and_named.c TEST_PARTIAL_PRIVATE_MODULE_AT(drivers/uart, config): include/drivers/uart/config.h
+        test/test_bare_and_named.c TEST_PARTIAL_PRIVATE_MODULE_AT(drivers/uart, config) source: src/drivers/uart/config.c
+      search_paths:
+        tests:
+          test/test_bare_and_named:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_bare_and_named/_t_
+            - build/test/partials/test/test_bare_and_named/_t_
+            - build/test/partials/test/test_bare_and_named/_t_/drivers/uart
+            - include
+            - include/drivers
+            - include/drivers/spi
+            - include/drivers/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_bare_and_named/_t_/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_bare_and_named/_t_/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_bare_and_named/_t_/drivers/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_bare_and_named/_t_/drivers/uart/ceedling_partial_config_impl.h
+        runners:
+        - build/test/runners/test/test_bare_and_named_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/raw/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/raw/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/raw/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/raw/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/raw/test/test_bare_and_named.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/directives_only/test/test_bare_and_named.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/expanded_code/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/expanded_code/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/expanded_code/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/expanded_code/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/full_expansion/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/full_expansion/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/full_expansion/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/full_expansion/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/full_expansion/test/test_bare_and_named.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/include/drivers/spi/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/include/drivers/uart/config.h
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/src/drivers/spi/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/src/drivers/uart/config.c
+        - build/test/preprocess/files/test/test_bare_and_named/_t_/test/test_bare_and_named.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_bare_and_named_runner.c
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_bare_and_named:
+          - raw: test/test_bare_and_named.c
+            path: test/test_bare_and_named.c
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_bare_and_named/_t_/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_bare_and_named/_t_/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_bare_and_named/_t_/drivers/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_bare_and_named/_t_/drivers/uart/ceedling_partial_config_impl.h
+        mocks_read: {}

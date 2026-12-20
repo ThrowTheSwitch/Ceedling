@@ -236,3 +236,236 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_s.c for user & system #includes...'
+          - Parsing test_s.c for build directive macros...
+          - Parsing test_s.c for test case names...
+          - 'Parsing test_o.c for user & system #includes...'
+          - Parsing test_o.c for build directive macros...
+          - Parsing test_o.c for test case names...
+          - 'Parsing test_o.c for user & system #includes...'
+          - Parsing test_o.c for build directive macros...
+          - Parsing test_o.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_s.c...
+          - Collecting search paths, flags, and defines for test_o.c...
+          - Collecting search paths, flags, and defines for test_o.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_s.c...
+          - Generating runner for test_o.c...
+          - Generating runner for test_o.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_s.c...
+          - Compiling test_o.c...
+          - Compiling test_o.c...
+          - Compiling _up_/shared/test/unit/test_s::test_s_runner.c...
+          - Compiling _up_/shared/test/unit/test_s::unity.c...
+          - Compiling __up_/other/test_o::test_o_runner.c...
+          - Compiling __up_/other/test_o::unity.c...
+          - Compiling _up_/other/test_o::test_o_runner.c...
+          - Compiling _up_/other/test_o::unity.c...
+          Building Test Executables:
+          - Linking test_s.out...
+          - Linking test_o.out...
+          - Linking test_o.out...
+          Executing:
+          - Running test_s.out...
+          - Running test_o.out...
+          - Running test_o.out...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved: {}
+      search_paths:
+        tests:
+          _up_/shared/test/unit/test_s:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/_up_/shared/test/unit/test_s/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          __up_/other/test_o:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/__up_/other/test_o/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          _up_/other/test_o:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/_up_/other/test_o/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          _up_/shared/test/unit/test_s ../shared/test/unit/test_s.c:
+          - build/test/mocks/_up_/shared/test/unit/test_s/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          __up_/other/test_o _up_/other/test_o.c:
+          - build/test/mocks/__up_/other/test_o/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          _up_/other/test_o ../other/test_o.c:
+          - build/test/mocks/_up_/other/test_o/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          _up_/shared/test/unit/test_s build/test/runners/_up_/shared/test/unit/test_s_runner.c:
+          - build/test/mocks/_up_/shared/test/unit/test_s/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          _up_/shared/test/unit/test_s build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          __up_/other/test_o build/test/runners/__up_/other/test_o_runner.c:
+          - build/test/mocks/__up_/other/test_o/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          __up_/other/test_o build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          _up_/other/test_o build/test/runners/_up_/other/test_o_runner.c:
+          - build/test/mocks/_up_/other/test_o/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          _up_/other/test_o build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/_up_/shared/test/unit/test_s/_t_/test_s.out: []
+          build/test/out/__up_/other/test_o/_t_/test_o.out: []
+          build/test/out/_up_/other/test_o/_t_/test_o.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/__up_/other/test_o_runner.c
+        - build/test/runners/_up_/other/test_o_runner.c
+        - build/test/runners/_up_/shared/test/unit/test_s_runner.c
+        preprocessed: []
+        objects:
+          __up_/other/test_o _up_/other/test_o.c: build/test/out/__up_/other/test_o/_t_/__up_/other/test_o.o
+          __up_/other/test_o build/test/runners/__up_/other/test_o_runner.c: build/test/out/__up_/other/test_o/_t_/test_o_runner.o
+          __up_/other/test_o build/vendor/unity/src/unity.c: build/test/out/__up_/other/test_o/_t_/unity.o
+          _up_/other/test_o ../other/test_o.c: build/test/out/_up_/other/test_o/_t_/_up_/other/test_o.o
+          _up_/other/test_o build/test/runners/_up_/other/test_o_runner.c: build/test/out/_up_/other/test_o/_t_/test_o_runner.o
+          _up_/other/test_o build/vendor/unity/src/unity.c: build/test/out/_up_/other/test_o/_t_/unity.o
+          _up_/shared/test/unit/test_s ../shared/test/unit/test_s.c: build/test/out/_up_/shared/test/unit/test_s/_t_/_test_<hash>/unit/test_s.o
+          _up_/shared/test/unit/test_s build/test/runners/_up_/shared/test/unit/test_s_runner.c: build/test/out/_up_/shared/test/unit/test_s/_t_/test_s_runner.o
+          _up_/shared/test/unit/test_s build/vendor/unity/src/unity.c: build/test/out/_up_/shared/test/unit/test_s/_t_/unity.o
+        mock_headers: {}
+        isolation: {}
+        build_roots:
+          _test_<hash>: "../shared/test"
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/__up_/other/test_o_runner.c
+          - build/test/runners/_up_/other/test_o_runner.c
+          - build/test/runners/_up_/shared/test/unit/test_s_runner.c
+      link_set:
+        build/test/out/_up_/shared/test/unit/test_s/_t_/test_s.out:
+        - "../shared/test/unit/test_s.c"
+        - build/test/runners/_up_/shared/test/unit/test_s_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/__up_/other/test_o/_t_/test_o.out:
+        - _up_/other/test_o.c
+        - build/test/runners/__up_/other/test_o_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/_up_/other/test_o/_t_/test_o.out:
+        - "../other/test_o.c"
+        - build/test/runners/_up_/other/test_o_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          _up_/shared/test/unit/test_s ../shared/test/unit/test_s.c:
+          - raw: "../shared/test/unit/test_s.c"
+            path: "../shared/test/unit/test_s.c"
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          __up_/other/test_o _up_/other/test_o.c:
+          - raw: _up_/other/test_o.c
+            path: _up_/other/test_o.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          _up_/other/test_o ../other/test_o.c:
+          - raw: "../other/test_o.c"
+            path: "../other/test_o.c"
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          _up_/shared/test/unit/test_s build/test/runners/_up_/shared/test/unit/test_s_runner.c:
+          - raw: build/test/runners/_up_/shared/test/unit/test_s_runner.c
+            path: build/test/runners/_up_/shared/test/unit/test_s_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          _up_/shared/test/unit/test_s build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          __up_/other/test_o build/test/runners/__up_/other/test_o_runner.c:
+          - raw: build/test/runners/__up_/other/test_o_runner.c
+            path: build/test/runners/__up_/other/test_o_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          __up_/other/test_o build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          _up_/other/test_o build/test/runners/_up_/other/test_o_runner.c:
+          - raw: build/test/runners/_up_/other/test_o_runner.c
+            path: build/test/runners/_up_/other/test_o_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          _up_/other/test_o build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

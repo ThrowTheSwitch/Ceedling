@@ -37,3 +37,35 @@ current:
         dependencies: {}
         markers: {}
         mocks_read: {}
+  macos:
+    none:
+    - task: test:../unit/test_dotdot_include
+      outcome:
+        status: fail
+        stage:
+        error: 'EXCEPTION: Found no file `../unit/test_dotdot_include.c` in search paths.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}

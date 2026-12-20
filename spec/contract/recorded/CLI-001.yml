@@ -35,3 +35,35 @@ current:
         dependencies: {}
         markers: {}
         mocks_read: {}
+  macos:
+    none:
+    - task: test:test_foo.c
+      outcome:
+        status: fail
+        stage:
+        error: 'EXCEPTION: Ambiguous file reference ''test_foo.c'' found. Include more trailing path to distinguish among: test/integration/test_foo.c, test/unit/test_foo.c'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
