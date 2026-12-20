@@ -20,12 +20,15 @@ describe MutationRunCommand do
 
   let(:checkout) { File.expand_path( '../../..', __dir__ ) }
 
-  # Loads `file` in a child Ruby the way mutant does: each include on the load path,
-  # then each require in order, then the file itself
+  # Loads `file` in a child Ruby the way mutant does: each include appended to the load
+  # path, then each require in order, then the file itself. The child gets no RUBYOPT, so
+  # nothing preloaded outside the command can make a load pass, and no coverage suite, so
+  # the helper starts no SimpleCov run.
   def load_like_mutant(file)
-    args = described_class::INCLUDES.map { |dir| "-I#{File.join( checkout, dir )}" }
-    args += described_class::REQUIRES.map { |path| "-r#{path}" }
-    return Open3.capture2e( { 'RUBYOPT' => nil }, RbConfig.ruby, *args, '-e', "require '#{file}'", chdir: checkout )
+    dirs   = described_class::INCLUDES.map { |dir| File.join( checkout, dir ) }
+    script = ["$LOAD_PATH.concat( #{dirs.inspect} )", *(described_class::REQUIRES + [file]).map { |path| "require '#{path}'" }].join( '; ' )
+    env    = { 'RUBYOPT' => nil, 'CEEDLING_TEST_COVERAGE' => nil }
+    return Open3.capture2e( env, RbConfig.ruby, '-e', script, chdir: checkout )
   end
 
   describe 'loading a subject before the specs' do
