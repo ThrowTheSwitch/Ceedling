@@ -942,14 +942,8 @@ task 'mutation:run', [:subject, :file, :specs] => 'mutation:setup' do |_t, args|
   file    = args[:file]    || raise( "The file that loads the subject is required, e.g. 'ceedling/c_identifier'" )
   specs   = args[:specs]   || 'spec/units'
 
-  # --usage opensource is mutant's free license for public open-source repositories
-  command = [
-    'bundle exec mutant run --usage opensource',
-    '--include lib --include bin',
-    "--require #{file}",
-    "--integration rspec --integration-argument #{specs}",
-    "-- '#{subject}'"
-  ].join( ' ' )
+  require_relative 'tools/mutation/run_command'
+  command = MutationRunCommand.build( subject: subject, file: file, specs: specs )
 
   # mutant exits non-zero when any mutation survives, which is the signal wanted here,
   # so the message says so rather than implying the tool broke
@@ -959,6 +953,12 @@ task 'mutation:run', [:subject, :file, :specs] => 'mutation:setup' do |_t, args|
       raise "mutant reported surviving mutations or failed to run (exit #{res.exitstatus})"
     end
   end
+end
+
+desc "Run the mutation tooling's own specs"
+task 'mutation:specs' do
+  repo_only!( 'mutation:specs' )
+  sh 'bundle exec rspec tools/mutation/spec --format documentation'
 end
 
 ##
