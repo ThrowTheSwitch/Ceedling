@@ -97,7 +97,10 @@ module Contract
     def search_order(scratch, cwd: nil)
       paths = @project[:paths] || {}
       base  = cwd.nil? ? scratch.app : scratch.locate( cwd )
-      found = INCLUDE_SECTIONS.flat_map { |section| expand( scratch, Array( paths[section] ), base: base ) }
+      found = INCLUDE_SECTIONS.flat_map do |section|
+        dirs = expand( scratch, Array( paths[section] ), base: base )
+        section == :test ? dirs.select { |dir| holds_header?( dir, base ) } : dirs
+      end
       found = found.map { |dir| File.expand_path( dir, base ) } unless cwd.nil?
       return found.uniq
     end
@@ -225,8 +228,10 @@ module Contract
     end
 
     # Ceedling's glob conventions: `x/**` is x and every directory below it, `x/*` is x
-    # and its immediate subdirectories, and a `-:` entry removes what it names. A glob
-    # that starts outside the build root never yields a directory inside it.
+    # and its immediate subdirectories, and a `-:` entry removes what it names. Each
+    # directory's parent is listed ahead of the directories below, so `x/**` over `x/a/b`
+    # and `x/c` lists x, x/a, x/c, x/a/b. A glob that starts outside the build root never
+    # yields a directory inside it.
     def expand(scratch, entries, base: scratch.app)
       paths = []
       build = File.expand_path( scratch.expand( (@project.dig( :project, :build_root ) || 'build').to_s ), base )
@@ -246,6 +251,15 @@ module Contract
       return paths.uniq
     end
 
+    # Whether a directory holds a header itself. Ceedling searches a `:test` directory only then.
+    def holds_header?(dir, root)
+      extensions = Array( @project.dig( :extension, :header ) || '.h' ).map( &:to_s )
+      base       = File.expand_path( dir, root )
+      return false unless File.directory?( base )
+
+      return Dir.children( base ).any? { |name| extensions.include?( File.extname( name ) ) && File.file?( File.join( base, name ) ) }
+    end
+
     def within?(path, dir)
       return path == dir || path.start_with?( "#{dir.chomp( '/' )}/" )
     end
@@ -257,7 +271,8 @@ module Contract
         below   = Dir.glob( pattern, base: File.expand_path( root, base ) ).select do |path|
           File.directory?( File.join( File.expand_path( root, base ), path ) )
         end
-        return [root] + below.sort.map { |path| root == '.' ? path : "#{root}/#{path}" }
+        below = below.sort.map { |path| root == '.' ? path : "#{root}/#{path}" }
+        return ([root] + below.map { |path| File.dirname( path ) } + below).uniq
       end
 
       if entry.match?( /[*?\[{]/ )
