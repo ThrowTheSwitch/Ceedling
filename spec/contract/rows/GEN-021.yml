@@ -26,3 +26,10 @@ project:
     :use_partials: true
   :paths:
     :include: [src]
+target:
+  all:
+    - placements:
+        partials:
+          - build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+          - build/test/partials/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c
+          - build/test/partials/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h

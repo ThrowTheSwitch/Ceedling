@@ -14,3 +14,25 @@ tree:
 project:
   :paths:
     :include: [inc/**]
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.h
+      resolved:
+        "test/test_c.c \"../x/mock_foo.h\"": inc/x/foo.h
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.h
+      resolved:
+        "test/test_c.c \"../x/mock_foo.h\"": inc/x/foo.h
+  tests:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.h
+      resolved:
+        "test/test_c.c \"../x/mock_foo.h\"": inc/x/foo.h

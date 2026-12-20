@@ -34,3 +34,44 @@ project:
     :include: [src/drivers/**]
   :cmock:
     :treat_inlines: :include
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all/cmock:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+        copies:
+          - build/test/mocks/test/test_c/_t_/src/drivers/foo.h
+  all/fff:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+  mocks/cmock:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+        copies:
+          - build/test/mocks/test/test_c/_t_/src/drivers/foo.h
+  mocks/fff:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+  none/cmock:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+        copies:
+          - build/test/mocks/test/test_c/_t_/src/drivers/foo.h
+  none/fff:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h

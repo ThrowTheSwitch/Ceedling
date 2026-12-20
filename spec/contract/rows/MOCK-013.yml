@@ -15,3 +15,9 @@ tree:
 project:
   :paths:
     :include: [rtos/**]
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h

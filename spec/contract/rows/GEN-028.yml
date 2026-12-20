@@ -23,3 +23,4 @@ project:
     :use_partials: true
   :paths:
     :include: [src]
+target: ~

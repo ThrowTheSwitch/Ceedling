@@ -60,3 +60,20 @@ project:
   :paths:
     :include: [src/hw/, lib/]
     :source: [src/**, lib/]
+target:
+  all/fallback:
+    - placements:
+        partials:
+          - build/test/partials/test/test_motor/_t_/ceedling_partial_motor_impl.c
+          - build/test/partials/test/test_motor/_t_/ceedling_partial_motor_impl.h
+          - build/test/partials/test/test_port/_t_/ceedling_partial_port_interface.h
+          - build/test/partials/test/test_port/_t_/mock_ceedling_partial_port_interface.c
+          - build/test/partials/test/test_port/_t_/mock_ceedling_partial_port_interface.h
+  all/plain:
+    - placements:
+        partials:
+          - build/test/partials/test/test_motor/_t_/ceedling_partial_motor_impl.c
+          - build/test/partials/test/test_motor/_t_/ceedling_partial_motor_impl.h
+          - build/test/partials/test/test_port/_t_/ceedling_partial_port_interface.h
+          - build/test/partials/test/test_port/_t_/mock_ceedling_partial_port_interface.c
+          - build/test/partials/test/test_port/_t_/mock_ceedling_partial_port_interface.h

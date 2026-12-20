@@ -78,3 +78,31 @@ project:
 steps:
   - build: test:all
   - build: test:all
+divergences:
+  - at: resolved test/test_moduleA.c "mock_board.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_moduleA.c "mock_gpio.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_moduleA/_t_/library/mock_gpio.c
+          - build/test/mocks/test/test_moduleA/_t_/library/mock_gpio.h
+          - build/test/mocks/test/test_moduleA/_t_/syscfg/mock_board.c
+          - build/test/mocks/test/test_moduleA/_t_/syscfg/mock_board.h
+        copies:
+          - build/test/mocks/test/test_moduleA/_t_/library/driverlib.h
+          - build/test/mocks/test/test_moduleA/_t_/library/gpio.h
+          - build/test/mocks/test/test_moduleA/_t_/syscfg/board.h
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_moduleA/_t_/library/mock_gpio.c
+          - build/test/mocks/test/test_moduleA/_t_/library/mock_gpio.h
+          - build/test/mocks/test/test_moduleA/_t_/syscfg/mock_board.c
+          - build/test/mocks/test/test_moduleA/_t_/syscfg/mock_board.h
+        copies:
+          - build/test/mocks/test/test_moduleA/_t_/library/gpio.h
+          - build/test/mocks/test/test_moduleA/_t_/syscfg/board.h

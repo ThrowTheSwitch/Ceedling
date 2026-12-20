@@ -75,3 +75,15 @@ project:
     :include: [src/**, test/stubs]
   :cmock:
     :treat_inlines: :include
+divergences:
+  - at: resolved test/test_sysint.c "mock_cmsis_gcc.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h

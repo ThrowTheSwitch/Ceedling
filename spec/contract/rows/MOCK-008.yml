@@ -22,3 +22,38 @@ tree:
 project:
   :paths:
     :include: [rtos/**]
+divergences:
+  - at: resolved test/test_c.c "mock_task.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all/fallback:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+  all/plain:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+  mocks/fallback:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+  mocks/plain:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+  tests/fallback:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+  tests/plain:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h

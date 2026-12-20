@@ -42,3 +42,15 @@ project:
     :include: [src/**]
   :cmock:
     :treat_inlines: :include
+divergences:
+  - at: resolved test/test_motor.c "hw/mock_config.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/src/hw/mock_config.c
+          - build/test/mocks/test/test_motor/_t_/src/hw/mock_config.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/src/hw/config.h

@@ -17,3 +17,39 @@ tree:
 project:
   :paths:
     :include: [inc/**]
+divergences:
+  - at: resolved test/test_c.c "b/mock_task.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_c.c "mock_task.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.h
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.h
+  mocks:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.h
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.h
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.h
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.h
+  tests:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_task.h
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.c
+          - build/test/mocks/test/test_c/_t_/inc/mock_task.h

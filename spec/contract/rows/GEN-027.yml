@@ -25,3 +25,13 @@ project:
   :paths:
     :include: [src/]
     :test: [test/]
+divergences:
+  - at: resolved test/test_b.c "mock_other.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_b/_t_/src/mock_other.c
+          - build/test/mocks/test/test_b/_t_/src/mock_other.h

@@ -16,3 +16,11 @@ project:
     :include: [inc/**]
   :cmock:
     :mock_name_include_folder: false
+divergences:
+  - at: resolved test/test_c.c "inc/a/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - outcome:
+        status: fail
