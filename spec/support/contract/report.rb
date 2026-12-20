@@ -21,11 +21,15 @@ module Contract
   class Report
 
     SECTIONS     = %w[outcome resolved search_paths placements link_set entered].freeze
+    # Sections a report holds only when its step asks for them
+    OPTIONAL_SECTIONS = %w[listing].freeze
     STANDIN_MARK = '// Ceedling stand-in header'.freeze
     # A tool's or a test's own error line is preferred to the exception Ceedling raises
     # around it
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
+    # The last of the lines Ceedling prints before it runs a task
+    WORKING_DIRECTORY = '> Working directory:'.freeze
     # The file in the build root that lists each shortened root by its marker
     BUILD_ROOTS_FILE = 'build_roots.yml'.freeze
 
@@ -39,12 +43,14 @@ module Contract
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
     # build links objects an earlier one compiled. `build_root` is the project's build root
-    # as its project file spells it, expanded from the project root.
-    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {}, build_root: 'build')
-      return new( probe, output, status, workspace, tree, mock_prefix, objects, build_root: build_root ).to_h
+    # as its project file spells it, expanded from `work`, the directory Ceedling ran in,
+    # which is the project root unless the step names another. `listing` adds the task's
+    # own output lines.
+    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {}, build_root: 'build', work: nil, listing: false)
+      return new( probe, output, status, workspace, tree, mock_prefix, objects, build_root: build_root, work: work, listing: listing ).to_h
     end
 
-    def initialize(probe, output, status, workspace, tree, mock_prefix, objects, build_root: 'build')
+    def initialize(probe, output, status, workspace, tree, mock_prefix, objects, build_root: 'build', work: nil, listing: false)
       @probe       = probe || {}
       @output      = output.to_s
       @status      = status
@@ -53,14 +59,16 @@ module Contract
       @mock_prefix = mock_prefix
       @objects     = objects
       @build_root  = build_root
-      @norm        = Normalizer.new( workspace )
+      @work        = work || workspace.app
+      @listing     = listing
+      @norm        = Normalizer.new( workspace, base: @work )
       @testables   = (Array( @probe['builds'] ).last || {})['testables'] || {}
 
       Array( @probe['compiles'] ).each { |compile| @objects[norm( compile['object'] )] = norm( compile['source'] ) }
     end
 
     def to_h
-      return {
+      report = {
         'outcome'      => outcome,
         'resolved'     => resolved,
         'search_paths' => search_paths,
@@ -68,6 +76,8 @@ module Contract
         'link_set'     => link_set,
         'entered'      => entered
       }
+      report['listing'] = listing if @listing
+      return report
     end
 
     private
@@ -111,6 +121,17 @@ module Contract
 
       tested, failed, ignored = [1, 2, 3].map { |group| summaries.sum { |match| match[group].to_i } }
       return { 'tested' => tested, 'passed' => tested - failed - ignored, 'failed' => failed, 'ignored' => ignored }
+    end
+
+    # ------------------------------------------------------------------------- listing
+
+    # The lines a task printed after Ceedling's own start-up lines, normalized, without
+    # blank lines. A listing task such as `files:header` prints nothing else.
+    def listing
+      lines = log_lines
+      start = lines.index { |line| line.start_with?( WORKING_DIRECTORY ) }
+      lines = lines[(start + 1)..-1] unless start.nil?
+      return lines.reject { |line| line.strip.empty? }
     end
 
     # The first stage heading and line matching `pattern`, nil when none does
@@ -311,7 +332,7 @@ module Contract
         walk( paths['preprocess_files'] ).each { |path| files['preprocessed'] << norm( path ) }
 
         runner = testable.dig( 'runner', 'output_filepath' )
-        files['runners'] << norm( runner ) if runner && File.file?( File.join( @workspace.app, runner ) )
+        files['runners'] << norm( runner ) if runner && File.file?( File.join( @work, runner ) )
 
         (testable['mocks'] || {}).each_value do |mock|
           mock_headers[mock['include_path'].to_s] = @norm.raw( mock['source'] ) unless mock['partial']
@@ -335,10 +356,10 @@ module Contract
     # the root it stands for. Empty when the build shortened none. A marker's digits are
     # masked, so two roots whose markers differ only there would share one key, and that fails.
     def build_roots
-      file = File.expand_path( File.join( @build_root, BUILD_ROOTS_FILE ), @workspace.app )
+      file = File.expand_path( File.join( @build_root, BUILD_ROOTS_FILE ), @work )
       return {} unless File.file?( file )
 
-      listed = (YAML.safe_load( File.read( file ) ) || {}).group_by { |marker, _| norm( marker ) }
+      listed = (YAML.safe_load( File.read( file ) ) || {}).group_by { |marker, _| Normalizer.mask_markers( marker ) }
       listed.each do |key, entries|
         next if entries.size == 1
 
@@ -351,7 +372,7 @@ module Contract
     end
 
     def mock_kind(path)
-      head = File.binread( File.join( @workspace.app, path ), STANDIN_MARK.length ).to_s
+      head = File.binread( File.join( @work, path ), STANDIN_MARK.length ).to_s
       return 'standins' if head == STANDIN_MARK
       return 'mocks' if File.basename( path ).start_with?( @mock_prefix )
 
@@ -362,7 +383,7 @@ module Contract
     def walk(dir)
       return [] if dir.nil?
 
-      base = File.join( @workspace.app, dir )
+      base = File.join( @work, dir )
       return [] unless File.directory?( base )
 
       return Dir.glob( '**/*', base: base ).select { |path| File.file?( File.join( base, path ) ) }.map { |path| File.join( dir, path ) }
@@ -399,7 +420,7 @@ module Contract
     def entered
       dependencies = {}
       Array( @probe['compiles'] ).each do |compile|
-        file = File.join( @workspace.app, compile['dependencies'].to_s )
+        file = File.join( @work, compile['dependencies'].to_s )
         next if compile['dependencies'].to_s.empty? || !File.file?( file )
 
         listed = Normalizer.parse_d( File.binread( file ) ).filter_map { |token| entry( token ) }
@@ -412,7 +433,7 @@ module Contract
         raw = testable.dig( 'preprocess', 'directives_only', 'filepath' )
         next if raw.nil?
 
-        file = File.join( @workspace.app, raw )
+        file = File.join( @work, raw )
         next unless File.file?( file )
 
         text = File.binread( file )

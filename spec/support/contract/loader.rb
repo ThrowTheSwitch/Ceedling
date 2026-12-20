@@ -54,10 +54,20 @@ module Contract
   end
 
   # One step of a row's build. `arg` is a task for `build`, files for `write`, paths for
-  # `delete`, and nil for `clobber`.
-  Step = Struct.new( :kind, :arg, keyword_init: true ) do
+  # `delete`, and nil for `clobber`. A `build` step may also give the Ceedling arguments
+  # that go before its task, the directory it runs from, and whether its report records
+  # the task's own output lines.
+  Step = Struct.new( :kind, :arg, :args, :cwd, :listing, keyword_init: true ) do
     def build?
       return kind == 'build'
+    end
+
+    def arguments
+      return args || []
+    end
+
+    def listing?
+      return listing == true
     end
   end
 
@@ -69,12 +79,14 @@ module Contract
   # Every key is checked, so a misspelled field fails loudly instead of being ignored.
   module Loader
 
-    AREAS        = %w[RES MOCK PART LINK GEN COL ISO DELTA COV ORC].freeze
+    AREAS        = %w[RES MOCK PART LINK GEN COL ISO DELTA COV ORC CLI].freeze
     ROW_KEYS     = %w[id title platforms platform_note modes plugins tree project steps legs divergences target].freeze
     LEG_KEYS     = %w[plugins project steps requires cc note].freeze
-    # The sections a build report holds, as Report::SECTIONS names them, plus its task
-    TARGET_SECTIONS = %w[task outcome resolved search_paths placements link_set entered].freeze
+    # The sections a build report holds, as Report::SECTIONS and Report::OPTIONAL_SECTIONS name them, plus its task
+    TARGET_SECTIONS = %w[task outcome resolved search_paths placements link_set entered listing].freeze
     STEP_KINDS   = %w[build write delete clobber].freeze
+    # The keys a build step takes beside its task
+    BUILD_OPTIONS = %w[args cwd listing].freeze
     DIVERGENCE_KEYS  = %w[at kind note].freeze
     DIVERGENCE_KINDS = %w[defect convention].freeze
     DEFAULT_STEPS    = [Step.new( kind: 'build', arg: 'test:all' )].freeze
@@ -225,10 +237,16 @@ module Contract
 
       fail!( source, 'steps must be a list' ) unless value.is_a?( Array ) && !value.empty?
       steps = value.map do |step|
-        fail!( source, 'each step is a mapping of one step kind' ) unless step.is_a?( Hash ) && step.size == 1
-        keys!( source, step, STEP_KINDS, 'step' )
-        kind, arg = step.first
-        kind = kind.to_s
+        fail!( source, 'each step is a mapping of one step kind' ) unless step.is_a?( Hash )
+        keys!( source, step, STEP_KINDS + BUILD_OPTIONS, 'step' )
+        kinds = step.keys.map( &:to_s ) & STEP_KINDS
+        fail!( source, 'each step is a mapping of one step kind' ) unless kinds.size == 1
+
+        kind    = kinds.first
+        arg     = step[kind]
+        options = step.reject { |key, _| key.to_s == kind }
+        fail!( source, "only a build step takes #{BUILD_OPTIONS.join( ', ' )}" ) unless kind == 'build' || options.empty?
+
         case kind
         when 'build'
           fail!( source, 'a build step names a task' ) unless arg.is_a?( String ) && !arg.strip.empty?
@@ -240,11 +258,26 @@ module Contract
           fail!( source, 'a clobber step takes no argument' ) unless arg.nil? || arg == true
           arg = nil
         end
-        Step.new( kind: kind, arg: arg )
+
+        Step.new( kind: kind, arg: arg, **build_options( source, options ) )
       end
 
       fail!( source, 'steps need at least one build step' ) unless steps.any?( &:build? )
       return steps
+    end
+
+    # The options of a build step, as Step holds them
+    def self.build_options(source, options)
+      args = options['args']
+      fail!( source, 'a build step args is a list of arguments' ) unless args.nil? || (args.is_a?( Array ) && !args.empty? && args.all? { |arg| arg.is_a?( String ) && !arg.empty? })
+
+      cwd = options['cwd']
+      fail!( source, 'a build step cwd names a directory' ) unless cwd.nil? || (cwd.is_a?( String ) && !cwd.strip.empty?)
+
+      listing = options['listing']
+      fail!( source, 'a build step listing is true or false' ) unless listing.nil? || listing == true || listing == false
+
+      return { args: args || [], cwd: cwd, listing: listing == true }
     end
 
     def self.legs(source, value)

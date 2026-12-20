@@ -42,6 +42,7 @@ A row's ID names a behavior area and a number, such as `ISO-001`. An ID is perma
 | `ISO` | Header isolation |
 | `DELTA` | Delta builds |
 | `COV` | Coverage plugins |
+| `CLI` | The command line: task names, `--project` and the listing tasks |
 | `ORC` | Oracle self-checks |
 
 ## The row format
@@ -77,6 +78,7 @@ target: ~                           # the redesign's promised behavior, when wri
 - **`modes`** lists the `:use_test_preprocessor` values the row runs: `none`, `mocks`, `tests` and `all`. Partials force `all`, so a row with `:use_partials` lists only `all`.
 - **`project`** is merged over a base project. The base sets the build root to `build`, mocking on with the `mock_` prefix, backtraces off, `:test` paths `test/**`, `:source` paths `src/**`, and `:which_ceedling` to this checkout. Hashes merge key by key. A list replaces the base's list.
 - **`steps`** run in order. `build` runs a task and reports it. `write` adds or replaces files, `delete` removes files or directories, and `clobber` runs `ceedling clobber`. A row with steps is a delta-build row, and its report holds one entry per build step.
+  - **A build step beyond its task.** A `build` step may also give `args`, `cwd` and `listing`. `args` is a list of Ceedling arguments that go before the task, such as `--project`, and `%{app}` and `%{far}` expand in each. `cwd` is the directory the step runs from, written relative to the project, so `..` runs from the directory above it. `listing` records the task's own output lines, for a task that lists and builds nothing. A step runs in the project directory with no arguments unless it says so. A `write`, `delete` or `clobber` step takes none of the three.
 - **`legs`** are separate ways to build the row. A leg may add `plugins`, merge more `project` configuration, replace the row's `steps`, name tools it `requires` and a compiler `cc` the oracle runs, and carry a `note`. A leg whose tool or compiler is absent is skipped, and its recorded section stays as it was.
 - **`divergences`** declare each resolved entry where Ceedling's answer differs from the compiler's. Each has a `kind`, `defect` for a difference the redesign removes or `convention` for a deliberate rule layered on the compiler, and a plain `note`.
 
@@ -94,8 +96,11 @@ The runner builds each variant, one mode of one leg, in a fresh temporary worksp
 | `placements` | The mocks, stand-ins, header copies, Partials, runners and preprocessed files on disk, each object compiled, each mock's header as Ceedling holds it, isolation copies, what this build generated, and the shortened roots the build root's `build_roots.yml` lists when it exists |
 | `link_set` | Each linked executable's objects, mapped back to their sources |
 | `entered` | The headers each compiled object's `.d` file lists, and the files each test's directives-only preprocessing entered by its line markers, raw beside normalized. `mocks_read` says whether that preprocessing found a generated mock or a stand-in at each mock's path. |
+| `listing` | Only for a `build` step with `listing: true`. The lines the task printed after Ceedling's start-up lines, which end at the `> Working directory:` line, normalized, with blank lines left out and each line trimmed. `files:header` records its heading, one `* <path>` line for each file and its count. A row that lists records only a task that prints nothing else. |
 
 A resolved entry is keyed by its includer and directive, as `test/test_a.c "a.h"`, `test/test_a.c <a.h>` or `test/test_a.c TEST_PARTIAL_MODULE(a)`. A Partial's source and a header's paired sources add ` source` to the key. Without test preprocessing a plain `#include` holds only its text, so only its paired sources are reported.
+
+A build step run from another directory still reports paths relative to the project root, so a path a build writes relative to that directory is joined to it first. A test's own name stays as Ceedling names it, relative to the directory the step ran from. A recorded build holds the step's `args` and `cwd` beside its `task`, each only when the step gave one.
 
 Every path is normalized before it is compared. It is relative to the project root, with forward slashes and no `.` segments. A file beside the project keeps its `../`, a far file starts `%{far}/`, a file in this checkout starts `%{ceedling}/`, whether written absolutely or as a climb from the project, and any other file outside the workspace is `<system>`. A temporary directory name a build makes is `<tmp>`. A marker directory a long root shortens to, `_<name>_<8 hex digits>`, keeps its name and shows `<hash>` for the digits, since a far root's hash follows its temporary path. In log text, times and linker section offsets are masked, typographic quotes become plain ones, and a diagnostic's trailing option tag, such as `[-Wimplicit-function-declaration]`, is dropped.
 
