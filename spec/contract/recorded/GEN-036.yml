@@ -2829,3 +2829,1414 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+  windows:
+    all/folder_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          - 'Parsing test_sysint.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_sysint.c for include path build directive macros...
+          - Parsing test_sysint.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          - Collecting search paths, flags, and defines for test_sysint.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          - 'Extracting #includes from test_sysint.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_motor::motor.h...
+          - Preprocessing header file for follow-on mock handling test/test_sysint::cmsis_gcc.h...
+          Mocking:
+          - Generating mock for test/test_motor::motor.h...
+          - Generating mock for test/test_sysint::cmsis_gcc.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          - Preprocessing test file test_sysint.c...
+          - Parsing test_sysint.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          - Parsing test case names test_sysint.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          - Generating runner for test_sysint.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test_sysint.c...
+          - Compiling test/test_motor::mock_motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          - Compiling test/test_motor::cmock.c...
+          - Compiling test/test_sysint::mock_cmsis_gcc.c...
+          - Compiling test/test_sysint::test_sysint_runner.c...
+          - Compiling test/test_sysint::unity.c...
+          - Compiling test/test_sysint::cmock.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          - Linking test_sysint.exe...
+          Executing:
+          - Running test_motor.exe...
+          - Running test_sysint.exe...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "mock_motor.h": lib/motor.h
+        test/test_sysint.c "mock_cmsis_gcc.h": test/stubs/cmsis_gcc.h
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_motor/_t_
+          test/test_sysint:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_sysint/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_sysint/_t_
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint test/test_sysint.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+          build/test/out/test/test_sysint/_t_/test_sysint.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.h
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_motor/_t_/motor.h
+        - build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        - build/test/runners/test/test_sysint_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/raw/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/raw/test/test_sysint.c
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/test/test_sysint.c
+        - build/test/preprocess/files/test/test_sysint/_t_/full_expansion/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/full_expansion/test/test_sysint.c
+        - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/test/test_sysint.c
+        objects:
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c: build/test/out/test/test_motor/_t_/mock_motor.o
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/cmock/src/cmock.c: build/test/out/test/test_motor/_t_/cmock.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c: build/test/out/test/test_sysint/_t_/mock_cmsis_gcc.o
+          test/test_sysint build/test/runners/test/test_sysint_runner.c: build/test/out/test/test_sysint/_t_/test_sysint_runner.o
+          test/test_sysint build/vendor/cmock/src/cmock.c: build/test/out/test/test_sysint/_t_/cmock.o
+          test/test_sysint build/vendor/unity/src/unity.c: build/test/out/test/test_sysint/_t_/unity.o
+          test/test_sysint test/test_sysint.c: build/test/out/test/test_sysint/_t_/test/test_sysint.o
+        mock_headers:
+          mock_cmsis_gcc.h: test/stubs/cmsis_gcc.h
+          mock_motor.h: lib/motor.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+          - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+          - build/test/runners/test/test_sysint_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+        build/test/out/test/test_sysint/_t_/test_sysint.exe:
+        - test/test_sysint.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/runners/test/test_sysint_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_sysint test/test_sysint.c:
+          - raw: test/test_sysint.c
+            path: test/test_sysint.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.c
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - raw: build/test/runners/test/test_sysint_runner.c
+            path: build/test/runners/test/test_sysint_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_sysint:
+          - raw: test/test_sysint.c
+            path: test/test_sysint.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: test/stubs/cmsis_gcc.h
+            path: test/stubs/cmsis_gcc.h
+        mocks_read:
+          test/test_motor:
+            build/test/mocks/test/test_motor/_t_/mock_motor.h: stand-in
+          test/test_sysint:
+            build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h: stand-in
+    all/pathless_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          - 'Parsing test_sysint.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_sysint.c for include path build directive macros...
+          - Parsing test_sysint.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          - Collecting search paths, flags, and defines for test_sysint.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          - 'Extracting #includes from test_sysint.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_motor::motor.h...
+          - Preprocessing header file for follow-on mock handling test/test_sysint::cmsis_gcc.h...
+          Mocking:
+          - Generating mock for test/test_motor::motor.h...
+          - Generating mock for test/test_sysint::cmsis_gcc.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          - Preprocessing test file test_sysint.c...
+          - Parsing test_sysint.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          - Parsing test case names test_sysint.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          - Generating runner for test_sysint.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test_sysint.c...
+          - Compiling test/test_motor::mock_motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          - Compiling test/test_motor::cmock.c...
+          - Compiling test/test_sysint::mock_cmsis_gcc.c...
+          - Compiling test/test_sysint::test_sysint_runner.c...
+          - Compiling test/test_sysint::unity.c...
+          - Compiling test/test_sysint::cmock.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          - Linking test_sysint.exe...
+          Executing:
+          - Running test_motor.exe...
+          - Running test_sysint.exe...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "mock_motor.h": lib/motor.h
+        test/test_sysint.c "mock_cmsis_gcc.h": test/stubs/cmsis_gcc.h
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_motor/_t_
+          test/test_sysint:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_sysint/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_sysint/_t_
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint test/test_sysint.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+          build/test/out/test/test_sysint/_t_/test_sysint.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.h
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_motor/_t_/motor.h
+        - build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        - build/test/runners/test/test_sysint_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/raw/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/raw/test/test_sysint.c
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/test/test_sysint.c
+        - build/test/preprocess/files/test/test_sysint/_t_/full_expansion/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/full_expansion/test/test_sysint.c
+        - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/test/test_sysint.c
+        objects:
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c: build/test/out/test/test_motor/_t_/mock_motor.o
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/cmock/src/cmock.c: build/test/out/test/test_motor/_t_/cmock.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c: build/test/out/test/test_sysint/_t_/mock_cmsis_gcc.o
+          test/test_sysint build/test/runners/test/test_sysint_runner.c: build/test/out/test/test_sysint/_t_/test_sysint_runner.o
+          test/test_sysint build/vendor/cmock/src/cmock.c: build/test/out/test/test_sysint/_t_/cmock.o
+          test/test_sysint build/vendor/unity/src/unity.c: build/test/out/test/test_sysint/_t_/unity.o
+          test/test_sysint test/test_sysint.c: build/test/out/test/test_sysint/_t_/test/test_sysint.o
+        mock_headers:
+          mock_cmsis_gcc.h: test/stubs/cmsis_gcc.h
+          mock_motor.h: lib/motor.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+          - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+          - build/test/runners/test/test_sysint_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+        build/test/out/test/test_sysint/_t_/test_sysint.exe:
+        - test/test_sysint.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/runners/test/test_sysint_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_sysint test/test_sysint.c:
+          - raw: test/test_sysint.c
+            path: test/test_sysint.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.c
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - raw: build/test/runners/test/test_sysint_runner.c
+            path: build/test/runners/test/test_sysint_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_sysint:
+          - raw: test/test_sysint.c
+            path: test/test_sysint.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: test/stubs/cmsis_gcc.h
+            path: test/stubs/cmsis_gcc.h
+        mocks_read:
+          test/test_motor:
+            build/test/mocks/test/test_motor/_t_/mock_motor.h: stand-in
+          test/test_sysint:
+            build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h: stand-in
+    mocks/folder_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          - 'Parsing test_sysint.c for user & system #includes...'
+          - Parsing test_sysint.c for build directive macros...
+          - Parsing test_sysint.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          - Collecting search paths, flags, and defines for test_sysint.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_motor::motor.h...
+          - Preprocessing header file for follow-on mock handling test/test_sysint::cmsis_gcc.h...
+          Mocking:
+          - Generating mock for test/test_motor::motor.h...
+          - Generating mock for test/test_sysint::cmsis_gcc.h...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          - Generating runner for test_sysint.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test_sysint.c...
+          - Compiling test/test_motor::mock_motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          - Compiling test/test_motor::cmock.c...
+          - Compiling test/test_sysint::mock_cmsis_gcc.c...
+          - Compiling test/test_sysint::test_sysint_runner.c...
+          - Compiling test/test_sysint::unity.c...
+          - Compiling test/test_sysint::cmock.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          - Linking test_sysint.exe...
+          Executing:
+          - Running test_motor.exe...
+          - Running test_sysint.exe...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "mock_motor.h": lib/motor.h
+        test/test_sysint.c "mock_cmsis_gcc.h": test/stubs/cmsis_gcc.h
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_motor/_t_
+          test/test_sysint:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_sysint/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_sysint/_t_
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint test/test_sysint.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+          build/test/out/test/test_sysint/_t_/test_sysint.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.h
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_motor/_t_/motor.h
+        - build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        - build/test/runners/test/test_sysint_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/raw/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/full_expansion/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+        objects:
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c: build/test/out/test/test_motor/_t_/mock_motor.o
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/cmock/src/cmock.c: build/test/out/test/test_motor/_t_/cmock.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c: build/test/out/test/test_sysint/_t_/mock_cmsis_gcc.o
+          test/test_sysint build/test/runners/test/test_sysint_runner.c: build/test/out/test/test_sysint/_t_/test_sysint_runner.o
+          test/test_sysint build/vendor/cmock/src/cmock.c: build/test/out/test/test_sysint/_t_/cmock.o
+          test/test_sysint build/vendor/unity/src/unity.c: build/test/out/test/test_sysint/_t_/unity.o
+          test/test_sysint test/test_sysint.c: build/test/out/test/test_sysint/_t_/test/test_sysint.o
+        mock_headers:
+          mock_cmsis_gcc.h: test/stubs/cmsis_gcc.h
+          mock_motor.h: lib/motor.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+          - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+          - build/test/runners/test/test_sysint_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+        build/test/out/test/test_sysint/_t_/test_sysint.exe:
+        - test/test_sysint.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/runners/test/test_sysint_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_sysint test/test_sysint.c:
+          - raw: test/test_sysint.c
+            path: test/test_sysint.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.c
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - raw: build/test/runners/test/test_sysint_runner.c
+            path: build/test/runners/test/test_sysint_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/pathless_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          - 'Parsing test_sysint.c for user & system #includes...'
+          - Parsing test_sysint.c for build directive macros...
+          - Parsing test_sysint.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          - Collecting search paths, flags, and defines for test_sysint.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_motor::motor.h...
+          - Preprocessing header file for follow-on mock handling test/test_sysint::cmsis_gcc.h...
+          Mocking:
+          - Generating mock for test/test_motor::motor.h...
+          - Generating mock for test/test_sysint::cmsis_gcc.h...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          - Generating runner for test_sysint.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test_sysint.c...
+          - Compiling test/test_motor::mock_motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          - Compiling test/test_motor::cmock.c...
+          - Compiling test/test_sysint::mock_cmsis_gcc.c...
+          - Compiling test/test_sysint::test_sysint_runner.c...
+          - Compiling test/test_sysint::unity.c...
+          - Compiling test/test_sysint::cmock.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          - Linking test_sysint.exe...
+          Executing:
+          - Running test_motor.exe...
+          - Running test_sysint.exe...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "mock_motor.h": lib/motor.h
+        test/test_sysint.c "mock_cmsis_gcc.h": test/stubs/cmsis_gcc.h
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_motor/_t_
+          test/test_sysint:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_sysint/_t_
+            - test/stubs
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_sysint/_t_
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint test/test_sysint.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - build/test/mocks/test/test_sysint/_t_
+          - test/stubs
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+          build/test/out/test/test_sysint/_t_/test_sysint.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.h
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_motor/_t_/motor.h
+        - build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        - build/test/runners/test/test_sysint_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/lib/motor.h
+        - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/raw/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/directives_only/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/full_expansion/test/stubs/cmsis_gcc.h
+        - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+        objects:
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c: build/test/out/test/test_motor/_t_/mock_motor.o
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/cmock/src/cmock.c: build/test/out/test/test_motor/_t_/cmock.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c: build/test/out/test/test_sysint/_t_/mock_cmsis_gcc.o
+          test/test_sysint build/test/runners/test/test_sysint_runner.c: build/test/out/test/test_sysint/_t_/test_sysint_runner.o
+          test/test_sysint build/vendor/cmock/src/cmock.c: build/test/out/test/test_sysint/_t_/cmock.o
+          test/test_sysint build/vendor/unity/src/unity.c: build/test/out/test/test_sysint/_t_/unity.o
+          test/test_sysint test/test_sysint.c: build/test/out/test/test_sysint/_t_/test/test_sysint.o
+        mock_headers:
+          mock_cmsis_gcc.h: test/stubs/cmsis_gcc.h
+          mock_motor.h: lib/motor.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_motor/_t_/lib/motor.h
+          - build/test/preprocess/files/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+          - build/test/runners/test/test_sysint_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - build/test/mocks/test/test_motor/_t_/mock_motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+        build/test/out/test/test_sysint/_t_/test_sysint.exe:
+        - test/test_sysint.c
+        - build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+        - build/test/runners/test/test_sysint_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_sysint test/test_sysint.c:
+          - raw: test/test_sysint.c
+            path: test/test_sysint.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_motor build/test/mocks/test/test_motor/_t_/mock_motor.c:
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.c
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_motor/_t_/mock_motor.h
+            path: build/test/mocks/test/test_motor/_t_/mock_motor.h
+          - raw: build/test/mocks/test/test_motor/_t_/motor.h
+            path: build/test/mocks/test/test_motor/_t_/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_motor build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c:
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/test/runners/test/test_sysint_runner.c:
+          - raw: build/test/runners/test/test_sysint_runner.c
+            path: build/test/runners/test/test_sysint_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/mock_cmsis_gcc.h
+          - raw: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+            path: build/test/mocks/test/test_sysint/_t_/cmsis_gcc.h
+          test/test_sysint build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sysint build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

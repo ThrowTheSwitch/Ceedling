@@ -440,3 +440,221 @@ current:
         mocks_read:
           test/test_sensor:
             build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h: stand-in
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_sensor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_sensor.c for include path build directive macros...
+          - Parsing test_sensor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_sensor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_sensor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_sensor::sensor.h...
+          - Preprocessing header file for follow-on Partials handling test/test_sensor::sensor.h...
+          - Full-preprocessing for Partial reconciliation test/test_sensor::sensor.h...
+          Partials:
+          - Generating Partial mockable interface for test/test_sensor::sensor...
+          Mocking:
+          - Generating mock for test/test_sensor::ceedling_partial_sensor_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_sensor.c...
+          - Parsing test_sensor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_sensor.c...
+          Test Runners:
+          - Generating runner for test_sensor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_sensor.c...
+          - Compiling test/test_sensor::mock_ceedling_partial_sensor_interface.c...
+          - Compiling test/test_sensor::test_sensor_runner.c...
+          - Compiling test/test_sensor::unity.c...
+          - Compiling test/test_sensor::cmock.c...
+          Building Test Executables:
+          - Linking test_sensor.exe...
+          Executing:
+          - Running test_sensor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE(sensor): src/sensor.h
+        test/test_sensor.c MOCK_PARTIAL_PUBLIC_MODULE(sensor) source: none
+      search_paths:
+        tests:
+          test/test_sensor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_sensor/_t_
+            - build/test/partials/test/test_sensor/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_sensor test/test_sensor.c:
+          - build/test/mocks/test/test_sensor/_t_
+          - build/test/partials/test/test_sensor/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_sensor build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c:
+          - build/test/mocks/test/test_sensor/_t_
+          - build/test/partials/test/test_sensor/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_sensor build/test/runners/test/test_sensor_runner.c:
+          - build/test/mocks/test/test_sensor/_t_
+          - build/test/partials/test/test_sensor/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_sensor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_sensor build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_sensor/_t_/test_sensor.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c
+        - build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+        runners:
+        - build/test/runners/test/test_sensor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_sensor/_t_/directives_only/raw/src/sensor.h
+        - build/test/preprocess/files/test/test_sensor/_t_/directives_only/raw/test/test_sensor.c
+        - build/test/preprocess/files/test/test_sensor/_t_/directives_only/src/sensor.h
+        - build/test/preprocess/files/test/test_sensor/_t_/directives_only/test/test_sensor.c
+        - build/test/preprocess/files/test/test_sensor/_t_/expanded_code/src/sensor.h
+        - build/test/preprocess/files/test/test_sensor/_t_/full_expansion/src/sensor.h
+        - build/test/preprocess/files/test/test_sensor/_t_/full_expansion/test/test_sensor.c
+        - build/test/preprocess/files/test/test_sensor/_t_/src/sensor.h
+        - build/test/preprocess/files/test/test_sensor/_t_/test/test_sensor.c
+        objects:
+          test/test_sensor build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c: build/test/out/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.o
+          test/test_sensor build/test/runners/test/test_sensor_runner.c: build/test/out/test/test_sensor/_t_/test_sensor_runner.o
+          test/test_sensor build/vendor/cmock/src/cmock.c: build/test/out/test/test_sensor/_t_/cmock.o
+          test/test_sensor build/vendor/unity/src/unity.c: build/test/out/test/test_sensor/_t_/unity.o
+          test/test_sensor test/test_sensor.c: build/test/out/test/test_sensor/_t_/test/test_sensor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+          runners:
+          - build/test/runners/test/test_sensor_runner.c
+      link_set:
+        build/test/out/test/test_sensor/_t_/test_sensor.exe:
+        - test/test_sensor.c
+        - build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c
+        - build/test/runners/test/test_sensor_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_sensor test/test_sensor.c:
+          - raw: test/test_sensor.c
+            path: test/test_sensor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+            path: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+          - raw: build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+            path: build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_sensor build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c:
+          - raw: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c
+            path: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+            path: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+          - raw: build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+            path: build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_sensor build/test/runners/test/test_sensor_runner.c:
+          - raw: build/test/runners/test/test_sensor_runner.c
+            path: build/test/runners/test/test_sensor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+            path: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+          - raw: build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+            path: build/test/partials/test/test_sensor/_t_/ceedling_partial_sensor_interface.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          test/test_sensor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_sensor build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_sensor:
+          - raw: test/test_sensor.c
+            path: test/test_sensor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+            path: build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h
+        mocks_read:
+          test/test_sensor:
+            build/test/mocks/test/test_sensor/_t_/mock_ceedling_partial_sensor_interface.h: stand-in
