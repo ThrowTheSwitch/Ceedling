@@ -230,7 +230,7 @@ module Contract
     # Ceedling's glob conventions: `x/**` is x and every directory below it, `x/*` is x
     # and its immediate subdirectories, and a `-:` entry removes what it names. Each
     # directory's parent is listed ahead of the directories below, so `x/**` over `x/a/b`
-    # and `x/c` lists x, x/a, x/c, x/a/b. A glob that starts outside the build root never
+    # and `x/c` lists x, x/a, x/a/b, x/c. A glob that starts outside the build root never
     # yields a directory inside it.
     def expand(scratch, entries, base: scratch.app)
       paths = []
@@ -252,12 +252,13 @@ module Contract
     end
 
     # Whether a directory holds a header itself. Ceedling searches a `:test` directory only then.
+    # Both glob the header names, so a dotfile never counts.
     def holds_header?(dir, root)
       extensions = Array( @project.dig( :extension, :header ) || '.h' ).map( &:to_s )
       base       = File.expand_path( dir, root )
       return false unless File.directory?( base )
 
-      return Dir.children( base ).any? { |name| extensions.include?( File.extname( name ) ) && File.file?( File.join( base, name ) ) }
+      return Dir.glob( extensions.map { |ext| "*#{ext}" }, base: base ).any? { |name| File.file?( File.join( base, name ) ) }
     end
 
     def within?(path, dir)
