@@ -49,6 +49,8 @@ A header no tier answers pairs no source, as a header of types or macros needs n
 - **`TEST_SOURCE_FILE()`.** A directive's source replaces the paired source of every header with its stem. This lets a test link an alternate implementation. Nothing logs, since the directive in the test names the source.
 - **Partials.** A Partial removes its module's recorded source from the link set, by key, and no other source.
 - **Support sources.** A paired source that is also a support source links once.
+- **Included sources.** A source or support file the test file includes by one of its own `#include` lines leaves the test's link set, by key: the file that include's resolution record hits. The test compiles that file in, so linking its object too would define its functions twice. The rule runs last, after every rule that adds a source, `TEST_SOURCE_FILE()` and Unity helper sources included, so the removal wins. A file reached through a header the test includes still links.
+- **Unity helper sources.** With mocks on, the source beside each `:cmock` ↳ `:unity_helper_path` header, when it exists, joins every test's link set once, by key, however configuration spells it, as a support source does.
 - **Every mode.** Pairing runs on the resolved header, so it follows the header the compiler takes, with or without test preprocessing.
 
 ## Partial modules: PartialModuleMatchinator
