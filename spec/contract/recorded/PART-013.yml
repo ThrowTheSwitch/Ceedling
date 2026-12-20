@@ -1,0 +1,558 @@
+---
+id: PART-013
+compiler:
+- src/hw/port.c "../port.h": include/hw/port.h
+  test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port): include/hw/port.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_port.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_port.c for include path build directive macros...
+          - Parsing test_port.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_port.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_port.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_port::port.h...
+          - Preprocessing header file for follow-on Partials handling test/test_port::port.h...
+          - Full-preprocessing for Partial reconciliation test/test_port::port.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_port::port.c...
+          - Preprocessing source file for follow-on Partials handling test/test_port::port.c...
+          - Full-preprocessing for Partial reconciliation test/test_port::port.c...
+          Partials:
+          - Generating shared Partial types for test/test_port::hw/port...
+          - Generating Partial implementation for test/test_port::hw/port...
+          Preprocessing Test Files:
+          - Preprocessing test file test_port.c...
+          - Parsing test_port.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_port.c...
+          Test Runners:
+          - Generating runner for test_port.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_port.c...
+          - Compiling test/test_port::ceedling_partial_port_impl.c...
+          - Compiling test/test_port::test_port_runner.c...
+          - Compiling test/test_port::unity.c...
+          Building Test Executables:
+          - Linking test_port.out...
+          Executing:
+          - Running test_port.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port): include/hw/port.h
+        test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port) source: src/hw/port.c
+      search_paths:
+        tests:
+          test/test_port:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_port/_t_
+            - build/test/partials/test/test_port/_t_
+            - build/test/partials/test/test_port/_t_/hw
+            - include
+            - include/hw
+            - include/hw/sub
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_port test/test_port.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/test/runners/test/test_port_runner.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_port/_t_/test_port.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+        runners:
+        - build/test/runners/test/test_port_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_port/_t_/expanded_code/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/expanded_code/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/fallback_expansion/test/test_port.c
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/test/test_port.c
+        - build/test/preprocess/files/test/test_port/_t_/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/test/test_port.c
+        objects:
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c: build/test/out/test/test_port/_t_/hw/ceedling_partial_port_impl.o
+          test/test_port build/test/runners/test/test_port_runner.c: build/test/out/test/test_port/_t_/test_port_runner.o
+          test/test_port build/vendor/unity/src/unity.c: build/test/out/test/test_port/_t_/unity.o
+          test/test_port test/test_port.c: build/test/out/test/test_port/_t_/test/test_port.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_port_runner.c
+      link_set:
+        build/test/out/test/test_port/_t_/test_port.out:
+        - test/test_port.c
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+        - build/test/runners/test/test_port_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_port test/test_port.c:
+          - raw: test/test_port.c
+            path: test/test_port.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c:
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/test/runners/test/test_port_runner.c:
+          - raw: build/test/runners/test/test_port_runner.c
+            path: build/test/runners/test/test_port_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_port.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_port.c for include path build directive macros...
+          - Parsing test_port.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_port.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_port.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_port::port.h...
+          - Preprocessing header file for follow-on Partials handling test/test_port::port.h...
+          - Full-preprocessing for Partial reconciliation test/test_port::port.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_port::port.c...
+          - Preprocessing source file for follow-on Partials handling test/test_port::port.c...
+          - Full-preprocessing for Partial reconciliation test/test_port::port.c...
+          Partials:
+          - Generating shared Partial types for test/test_port::hw/port...
+          - Generating Partial implementation for test/test_port::hw/port...
+          Preprocessing Test Files:
+          - Preprocessing test file test_port.c...
+          - Parsing test_port.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_port.c...
+          Test Runners:
+          - Generating runner for test_port.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_port.c...
+          - Compiling test/test_port::ceedling_partial_port_impl.c...
+          - Compiling test/test_port::test_port_runner.c...
+          - Compiling test/test_port::unity.c...
+          Building Test Executables:
+          - Linking test_port.out...
+          Executing:
+          - Running test_port.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port): include/hw/port.h
+        test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port) source: src/hw/port.c
+      search_paths:
+        tests:
+          test/test_port:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_port/_t_
+            - build/test/partials/test/test_port/_t_
+            - build/test/partials/test/test_port/_t_/hw
+            - include
+            - include/hw
+            - include/hw/sub
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_port test/test_port.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/test/runners/test/test_port_runner.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_port/_t_/test_port.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+        runners:
+        - build/test/runners/test/test_port_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_port/_t_/expanded_code/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/expanded_code/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/fallback_expansion/test/test_port.c
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/test/test_port.c
+        - build/test/preprocess/files/test/test_port/_t_/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/test/test_port.c
+        objects:
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c: build/test/out/test/test_port/_t_/hw/ceedling_partial_port_impl.o
+          test/test_port build/test/runners/test/test_port_runner.c: build/test/out/test/test_port/_t_/test_port_runner.o
+          test/test_port build/vendor/unity/src/unity.c: build/test/out/test/test_port/_t_/unity.o
+          test/test_port test/test_port.c: build/test/out/test/test_port/_t_/test/test_port.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_port_runner.c
+      link_set:
+        build/test/out/test/test_port/_t_/test_port.out:
+        - test/test_port.c
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+        - build/test/runners/test/test_port_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_port test/test_port.c:
+          - raw: test/test_port.c
+            path: test/test_port.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c:
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/test/runners/test/test_port_runner.c:
+          - raw: build/test/runners/test/test_port_runner.c
+            path: build/test/runners/test/test_port_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_port.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_port.c for include path build directive macros...
+          - Parsing test_port.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_port.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_port.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_port::port.h...
+          - Preprocessing header file for follow-on Partials handling test/test_port::port.h...
+          - Full-preprocessing for Partial reconciliation test/test_port::port.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_port::port.c...
+          - Preprocessing source file for follow-on Partials handling test/test_port::port.c...
+          - Full-preprocessing for Partial reconciliation test/test_port::port.c...
+          Partials:
+          - Generating shared Partial types for test/test_port::hw/port...
+          - Generating Partial implementation for test/test_port::hw/port...
+          Preprocessing Test Files:
+          - Preprocessing test file test_port.c...
+          - Parsing test_port.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_port.c...
+          Test Runners:
+          - Generating runner for test_port.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_port.c...
+          - Compiling test/test_port::ceedling_partial_port_impl.c...
+          - Compiling test/test_port::test_port_runner.c...
+          - Compiling test/test_port::unity.c...
+          Building Test Executables:
+          - Linking test_port.exe...
+          Executing:
+          - Running test_port.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port): include/hw/port.h
+        test/test_port.c TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port) source: src/hw/port.c
+      search_paths:
+        tests:
+          test/test_port:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_port/_t_
+            - build/test/partials/test/test_port/_t_
+            - build/test/partials/test/test_port/_t_/hw
+            - include
+            - include/hw
+            - include/hw/sub
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_port test/test_port.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/test/runners/test/test_port_runner.c:
+          - build/test/mocks/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_
+          - build/test/partials/test/test_port/_t_/hw
+          - include
+          - include/hw
+          - include/hw/sub
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_port build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_port/_t_/test_port.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+        runners:
+        - build/test/runners/test/test_port_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_port/_t_/expanded_code/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/expanded_code/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/fallback_expansion/test/test_port.c
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/full_expansion/test/test_port.c
+        - build/test/preprocess/files/test/test_port/_t_/include/hw/port.h
+        - build/test/preprocess/files/test/test_port/_t_/src/hw/port.c
+        - build/test/preprocess/files/test/test_port/_t_/test/test_port.c
+        objects:
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c: build/test/out/test/test_port/_t_/hw/ceedling_partial_port_impl.o
+          test/test_port build/test/runners/test/test_port_runner.c: build/test/out/test/test_port/_t_/test_port_runner.o
+          test/test_port build/vendor/unity/src/unity.c: build/test/out/test/test_port/_t_/unity.o
+          test/test_port test/test_port.c: build/test/out/test/test_port/_t_/test/test_port.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_port_runner.c
+      link_set:
+        build/test/out/test/test_port/_t_/test_port.exe:
+        - test/test_port.c
+        - build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+        - build/test/runners/test/test_port_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_port test/test_port.c:
+          - raw: test/test_port.c
+            path: test/test_port.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c:
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.c
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/test/runners/test/test_port_runner.c:
+          - raw: build/test/runners/test/test_port_runner.c
+            path: build/test/runners/test/test_port_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_impl.h
+          - raw: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+            path: build/test/partials/test/test_port/_t_/hw/ceedling_partial_port_types.h
+          test/test_port build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

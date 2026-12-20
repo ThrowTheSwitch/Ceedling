@@ -1,0 +1,45 @@
+id: PART-008
+title: Two same-named modules mocked as Partials in one test, each named by its directory
+modes: [all]
+tree:
+  include/drivers/uart/config.h: |
+    #ifndef DRIVERS_UART_CONFIG_H
+    #define DRIVERS_UART_CONFIG_H
+    int uart_config_baud(void);
+    #endif
+  include/drivers/spi/config.h: |
+    #ifndef DRIVERS_SPI_CONFIG_H
+    #define DRIVERS_SPI_CONFIG_H
+    int spi_config_clock_div(void);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "drivers/uart/config.h"
+    int uart_config_baud(void) { return 1163; }
+  src/drivers/spi/config.c: |
+    #include "drivers/spi/config.h"
+    int spi_config_clock_div(void) { return 18; }
+  test/test_both_configs_mocked.c: |
+    #include "ceedling.h"
+    #include "unity.h"
+    #include MOCK_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config)
+    #include MOCK_PARTIAL_PUBLIC_MODULE_AT(drivers/spi, config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_each_module_is_mocked_separately(void)
+    {
+      uart_config_baud_ExpectAndReturn(7);
+      spi_config_clock_div_ExpectAndReturn(9);
+      TEST_ASSERT_EQUAL_INT(7, uart_config_baud());
+      TEST_ASSERT_EQUAL_INT(9, spi_config_clock_div());
+    }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [include/**]
+target:
+  all:
+    - placements:
+        objects:
+          test/test_both_configs_mocked build/test/partials/test/test_both_configs_mocked/_t_/include/drivers/uart/mock_ceedling_partial_drivers_uart_config_interface.c: build/test/out/test/test_both_configs_mocked/_t_/include/drivers/uart/mock_ceedling_partial_drivers_uart_config_interface.o
+          test/test_both_configs_mocked build/test/partials/test/test_both_configs_mocked/_t_/include/drivers/spi/mock_ceedling_partial_drivers_spi_config_interface.c: build/test/out/test/test_both_configs_mocked/_t_/include/drivers/spi/mock_ceedling_partial_drivers_spi_config_interface.o

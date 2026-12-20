@@ -214,36 +214,6 @@ def copy_duplicate_dup_pairs
   end
 end
 
-# Lays down the same-named module fixture, mirroring issue #1311's own project shape
-# -- one include root, namespaced headers, and a source tree that mirrors it.
-# `drivers` names which of the two same-basename modules to copy, so a caller can
-# stage one module for an unambiguous build or both for an ambiguous one.
-#
-# The include root is added because a `ceedling new` project has none. It is recursive
-# so the namespaced headers below it are actually collected. A non-recursive entry
-# collects none of them and no module resolves.
-#
-# `partials` turns on Partials, which change how same-named modules are handled.
-def copy_same_named_modules(*drivers, partials: false)
-  in_project do
-    drivers.each do |driver|
-      copy_fixture("same_named_modules/include/drivers/#{driver}/config.h", "include/drivers/#{driver}")
-      copy_fixture("same_named_modules/src/drivers/#{driver}/config.c", "src/drivers/#{driver}")
-    end
-
-    @c.merge_project_yml_for_test(
-      :project => { :use_partials => partials },
-      :paths   => { :include => ['include/**'] }
-    )
-  end
-end
-
-# Partials enable preprocessing of their own accord, so callers exercising Partials
-# need name only the modules.
-def copy_same_named_partial_modules(*drivers)
-  copy_same_named_modules( *drivers, partials: true )
-end
-
 def feature_asset_path(asset_file_name)
   File.join(File.dirname(__FILE__), '..', '..', '..', 'assets', 'features', asset_file_name)
 end

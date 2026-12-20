@@ -23,6 +23,29 @@ describe Contract::Normalizer do
     expect( normalizer.path( '"build/test/out/a.o"' ) ).to eq( 'build/test/out/a.o' )
   end
 
+  # Ceedling run from another directory writes its relative paths from there
+  context 'for a build run from the directory above the project' do
+    let( :workspace ) do
+      root = File.expand_path( '/tmp/ws' )
+      Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) )
+    end
+    let( :normalizer ) { described_class.new( workspace, base: workspace.root ) }
+
+    it 'makes a relative path relative to the project root' do
+      expect( normalizer.path( 'app/build/test/out/a.o' ) ).to eq( 'build/test/out/a.o' )
+      expect( normalizer.path( './app/src/a.c' ) ).to eq( 'src/a.c' )
+      expect( normalizer.path( 'shared/b.h' ) ).to eq( '../shared/b.h' )
+    end
+
+    it 'leaves an absolute path as it was' do
+      expect( normalizer.path( File.join( workspace.app, 'src', 'a.c' ) ) ).to eq( 'src/a.c' )
+    end
+
+    it 'reads a path as relative to the project root when the build ran there' do
+      expect( described_class.new( workspace ).path( 'app/build/a.o' ) ).to eq( 'app/build/a.o' )
+    end
+  end
+
   it 'names a sibling by its climb, a far file by %{far}, and anything else as a system file' do
     expect( normalizer.path( '/tmp/ws/shared/b.h' ) ).to eq( '../shared/b.h' )
     expect( normalizer.path( '/var/far/deep/sdk/c.h' ) ).to eq( '%{far}/c.h' )

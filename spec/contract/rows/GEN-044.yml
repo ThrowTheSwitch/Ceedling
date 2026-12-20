@@ -1,0 +1,61 @@
+id: GEN-044
+title: Every generated file of two nested tests lies below its own test's root
+modes: [all]
+tree:
+  src/test_x/qux.h: |
+    #ifndef QUX_H
+    #define QUX_H
+    int qux_read(void);
+    #endif
+  src/test_x/qux.c: |
+    #include "qux.h"
+    static int helper(void) { return 7; }
+    int qux_read(void) { return helper(); }
+  src/test_x/bar.h: |
+    #ifndef BAR_H
+    #define BAR_H
+    int bar_read(void);
+    #endif
+  src/baz.h: |
+    #ifndef BAZ_H
+    #define BAZ_H
+    int baz_read(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "ceedling.h"
+    #include "test_x/mock_bar.h"
+    #include TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux)
+    void test_a(void) { bar_read_ExpectAndReturn( 3 ); TEST_ASSERT_EQUAL_INT( 10, helper() + bar_read() ); }
+  test/test_c/test_x.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_baz.h"
+    void test_b(void) { baz_read_ExpectAndReturn( 4 ); TEST_ASSERT_EQUAL_INT( 4, baz_read() ); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]
+divergences:
+  - at: resolved test/test_c.c "test_x/mock_bar.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_c/test_x.c "mock_baz.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_bar.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_bar.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_baz.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_baz.h
+      objects:
+        test/test_c build/test/mocks/test/test_c/_t_/src/test_x/mock_bar.c: build/test/out/test/test_c/_t_/src/test_x/mock_bar.o
+        test/test_c build/test/partials/test/test_c/_t_/src/test_x/ceedling_partial_test_x_qux_impl.c: build/test/out/test/test_c/_t_/src/test_x/ceedling_partial_test_x_qux_impl.o
+        test/test_c/test_x build/test/mocks/test/test_c/test_x/_t_/src/mock_baz.c: build/test/out/test/test_c/test_x/_t_/src/mock_baz.o

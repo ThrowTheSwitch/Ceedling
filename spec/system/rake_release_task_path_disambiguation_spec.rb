@@ -20,9 +20,9 @@ require 'spec_system_helper'
 ## (e.g. src/foo/bar.c and src/baz/bar.c), `release:compile:bar.c` invoked by bare
 ## basename resolves to the first candidate by :paths search-path order (src/baz/bar.c,
 ## since "baz" sorts ahead of "foo" within :source's single src/** glob), logging an
-## ℹ️ NOTICE naming src/foo/bar.c as passed over, while `release:compile:foo/bar.c` or
-## `release:compile:baz/bar.c` (enough trailing path to identify one of them) compiles
-## exactly that one source to its own correctly mirrored object, logging nothing.
+## ℹ️ NOTICE naming src/foo/bar.c as passed over. A contract row, CLI-007, covers
+## `release:compile:foo/bar.c` and `release:compile:baz/bar.c`, which compile exactly
+## one source to its own correctly mirrored object.
 ##
 ## `release:assemble:<file>` resolves through the identical FileFinder/PathMatcher
 ## path (find_assembly_file rather than find_source_file), so it is not separately
@@ -60,30 +60,6 @@ ceedling_system_tests do
           expect(output).to match(/foo[\/\\]bar\.c/)
           expect(output).to match(/baz[\/\\]bar\.c/)
           expect(output).to match(/^Compiling bar\.c/)
-
-          expect(File.exist?('build/release/out/src/baz/bar.o')).to be true
-          expect(File.exist?('build/release/out/src/foo/bar.o')).to be false
-        end
-      end
-
-      it "compiles exactly the foo module when disambiguated by path" do
-        in_project do
-          output = @c.ceedling_build_exec("release:compile:foo/bar.c")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/^Compiling bar\.c/)
-          expect(output).to_not match(/^Linking /)
-
-          expect(File.exist?('build/release/out/src/foo/bar.o')).to be true
-          expect(File.exist?('build/release/out/src/baz/bar.o')).to be false
-        end
-      end
-
-      it "compiles exactly the baz module when disambiguated by path" do
-        in_project do
-          output = @c.ceedling_build_exec("release:compile:baz/bar.c")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/^Compiling bar\.c/)
-          expect(output).to_not match(/^Linking /)
 
           expect(File.exist?('build/release/out/src/baz/bar.o')).to be true
           expect(File.exist?('build/release/out/src/foo/bar.o')).to be false

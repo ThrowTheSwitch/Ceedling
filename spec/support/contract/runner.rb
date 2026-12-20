@@ -28,7 +28,9 @@ module Contract
 
     # One build step's report, the compiler's answers for the tree it built, and the
     # oracle's search order with the tree's headers, for comparing orders
-    Build = Struct.new( :task, :report, :compiler, :search_order, :test_include_paths, :headers, :output, :probe, keyword_init: true )
+    # `args` and `cwd` are the Ceedling arguments before the task, and the directory it ran
+    # in relative to the project root, as the step gave them.
+    Build = Struct.new( :task, :args, :cwd, :report, :compiler, :search_order, :test_include_paths, :headers, :output, :probe, keyword_init: true )
 
     # One variant's builds. `skipped` gives the reason a variant could not run here.
     Result = Struct.new( :variant, :builds, :seconds, :skipped, keyword_init: true )
@@ -80,7 +82,7 @@ module Contract
           steps_for( variant ).each do |step|
             case step.kind
             when 'build'
-              builds << build( step.arg, workspace, probe_root, tree, project, oracle, objects, builds.size + 1 )
+              builds << build( step, workspace, probe_root, tree, project, oracle, objects, builds.size + 1 )
             when 'clobber'
               ceedling( 'clobber', workspace, File.join( probe_root, 'clobber.json' ) )
             else
@@ -163,9 +165,10 @@ module Contract
       FileUtils.cp( PROBE_FILE, File.join( lib, 'contract_probe.rb' ) )
     end
 
-    def build(task, workspace, probe_root, tree, project, oracle, objects, ordinal)
+    def build(step, workspace, probe_root, tree, project, oracle, objects, ordinal)
       record = File.join( probe_root, "build-#{ordinal}.json" )
-      output, status = ceedling( task, workspace, record )
+      args   = step.arguments.map { |arg| workspace.expand( arg ) }
+      output, status = ceedling( step.arg, workspace, record, args: args, cwd: step.cwd )
       probe = File.file?( record ) ? JSON.parse( File.read( record ) ) : nil
 
       report = Report.build(
@@ -176,14 +179,18 @@ module Contract
         tree:        tree,
         mock_prefix: project.dig( :cmock, :mock_prefix ).to_s,
         objects:     objects,
-        build_root:  project.dig( :project, :build_root ).to_s
+        build_root:  project.dig( :project, :build_root ).to_s,
+        work:        step.cwd.nil? ? nil : workspace.locate( step.cwd ),
+        listing:     step.listing?
       )
 
       return Build.new(
-        task:         task,
+        task:         step.arg,
+        args:         step.arguments,
+        cwd:          step.cwd,
         report:       report,
-        compiler:     oracle.resolve( tree ),
-        search_order: oracle.order( tree ),
+        compiler:     oracle.resolve( tree, cwd: step.cwd ),
+        search_order: oracle.order( tree, cwd: step.cwd ),
         test_include_paths: oracle.test_include_paths( tree ),
         headers:      oracle.headers( tree ),
         output:       output,
@@ -191,12 +198,13 @@ module Contract
       )
     end
 
-    # Runs bin/ceedling in the project root. Decorations are off, so every platform logs
-    # the same text.
-    def ceedling(task, workspace, record)
+    # Runs bin/ceedling with `args` before the task, in the project root or in `cwd`, a
+    # directory named from it. Decorations are off, so every platform logs the same text.
+    def ceedling(task, workspace, record, args: [], cwd: nil)
       FileUtils.rm_f( record )
-      command = [RbConfig.ruby, File.join( CHECKOUT, 'bin', 'ceedling' ), task]
-      out, err, status = Open3.capture3( child_env( record ), *command, chdir: workspace.app )
+      command = [RbConfig.ruby, File.join( CHECKOUT, 'bin', 'ceedling' ), *args, task]
+      dir     = cwd.nil? ? workspace.app : workspace.locate( cwd )
+      out, err, status = Open3.capture3( child_env( record ), *command, chdir: dir )
       return (out + err).encode( 'UTF-8', invalid: :replace, undef: :replace ), status.exitstatus
     end
 

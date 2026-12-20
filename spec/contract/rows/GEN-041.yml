@@ -1,0 +1,42 @@
+id: GEN-041
+title: A test's Partial of a module in a folder named like a nested test, built before and after that test exists
+modes: [all]
+tree:
+  src/test_x/qux.h: |
+    #ifndef QUX_H
+    #define QUX_H
+    int qux_read(void);
+    #endif
+  src/test_x/qux.c: |
+    #include "qux.h"
+    static int helper(void) { return 7; }
+    int qux_read(void) { return helper(); }
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux)
+    void test_a(void) { TEST_ASSERT_EQUAL_INT( 7, helper() ); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]
+steps:
+  - build: test:test_c
+  - write:
+      test/test_c/test_x.c: |
+        #include "unity.h"
+        void setUp(void) {}
+        void tearDown(void) {}
+        void test_b(void) {}
+  - build: test:test_c
+  - build: test:all
+target:
+  all:
+  - placements:
+      objects:
+        test/test_c build/test/partials/test/test_c/_t_/src/test_x/ceedling_partial_test_x_qux_impl.c: build/test/out/test/test_c/_t_/src/test_x/ceedling_partial_test_x_qux_impl.o
+  - {}
+  - {}

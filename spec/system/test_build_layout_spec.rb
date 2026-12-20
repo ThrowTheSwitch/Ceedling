@@ -15,7 +15,10 @@ require 'json'
 ## A test is named by its path, so one test's name can continue another's, as
 ## test/test_c/test_x continues test/test_c. A test's mock or Partial may also lie in a
 ## folder named like the nested test. Each per-test directory closes the test's name with
-## `_t_`, so the two never share one.
+## `_t_`, so the two never share one. Contract rows GEN-040 to GEN-044 cover a test's mock
+## or Partial in such a folder, a nested test beside its parent and coverage of both. The
+## examples below check what those rows don't record: the test counts of a cached build,
+## coverage summaries, and the directories a contract report doesn't list.
 ##
 
 # The directories below which each test's own files lie, one directory per test

@@ -51,6 +51,25 @@ describe Contract::Recorder do
     end
   end
 
+  # A step that ran Ceedling with more than its task, or from another directory, says so
+  it 'lists the arguments and directory of a build that had them, after its task' do
+    variant = row.variants.first
+    build   = Contract::Runner::Build.new( task: 'test:all', args: ['--project', 'app/project.yml'], cwd: '..', report: report, compiler: compiler )
+    built   = Contract::Runner::Result.new( variant: variant, builds: [build], seconds: 1.0 )
+
+    expect( described_class.section( built ) ).to eq(
+      [{ 'task' => 'test:all', 'args' => ['--project', 'app/project.yml'], 'cwd' => '..' }.merge( report )]
+    )
+    expect( described_class.section( built ).first.keys.first( 3 ) ).to eq( ['task', 'args', 'cwd'] )
+  end
+
+  it 'records a plain build as its task and report alone' do
+    plain = Contract::Runner::Build.new( task: 'test:all', args: [], cwd: nil, report: report, compiler: compiler )
+    built = Contract::Runner::Result.new( variant: row.variants.first, builds: [plain], seconds: 1.0 )
+
+    expect( described_class.section( built ) ).to eq( [{ 'task' => 'test:all' }.merge( report )] )
+  end
+
   it 'leaves a skipped variant as recorded' do
     Dir.mktmpdir do |dir|
       recorder = described_class.new( row, dir: dir )

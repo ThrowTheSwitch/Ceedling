@@ -167,4 +167,41 @@ describe Contract::Oracle do
     end
   end
 
+  # A build run from the directory above the project reads its configured paths from there
+  context 'a build run from another directory' do
+    let( :tree ) do
+      {
+        'src/a/foo.h'  => "int a;\n",
+        'src/foo.h'    => "int b;\n",
+        'src/a/use.h'  => "#include \"foo.h\"\n",
+        'test/test_a.c' => "#include \"foo.h\"\n"
+      }
+    end
+
+    def from_above( include: ['app/src/a', 'app/src'], extra: {} )
+      return oracle( include: include, extra: { project: { build_root: 'app/build' } }.merge( extra ) ).tap { |item| item.instance_variable_set( :@project, item.instance_variable_get( :@project ).merge( paths: { test: ['app/test/**'], include: include } ) ) }
+    end
+
+    it 'answers for the files its paths name from there, normalized to the project root' do
+      answers = from_above.resolve( tree, cwd: '..' )
+
+      expect( answers['test/test_a.c "foo.h"'] ).to eq( 'src/a/foo.h' )
+      expect( answers['src/a/use.h "foo.h"'] ).to eq( 'src/a/foo.h' )
+    end
+
+    it 'gives its search order as the project root spells it' do
+      expect( from_above.order( tree, cwd: '..' ) ).to eq( ['test', 'src/a', 'src'] )
+    end
+
+    it 'expands a glob from that directory, as Ceedling does' do
+      order = from_above( include: ['app/src/**'] ).order( tree, cwd: '..' )
+
+      expect( order ).to eq( ['test', 'src', 'src/a'] )
+    end
+
+    it 'finds nothing for a path written from the project root when it runs from above' do
+      expect( from_above( include: ['src'] ).resolve( tree, cwd: '..' )['test/test_a.c "foo.h"'] ).to eq( 'missing' )
+    end
+  end
+
 end

@@ -118,9 +118,15 @@ module Contract
       end
     end
 
-    # A variant's builds as its recorded section lists them
+    # A variant's builds as its recorded section lists them. A build that ran with more
+    # arguments than its task, or from another directory, lists them after its task.
     def self.section(result)
-      return result.builds.map { |build| { 'task' => build.task }.merge( build.report ) }
+      return result.builds.map do |build|
+        entry = { 'task' => build.task }
+        entry['args'] = build.args unless build.args.nil? || build.args.empty?
+        entry['cwd']  = build.cwd unless build.cwd.nil?
+        entry.merge( build.report )
+      end
     end
 
     def self.compiler_column(result)

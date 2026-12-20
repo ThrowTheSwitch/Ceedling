@@ -85,11 +85,6 @@ describe TestBuildLayout do
       expect( @layout.root( :partials, 'test/test_c' ) ).to be_nil
     end
 
-    it "places a nested test's root beside its parent's subdirectory of the same name" do
-      expect( @layout.root( :mocks, 'test/test_c/test_x' ) ).to eq( 'build/test/mocks/test/test_c/test_x/_t_' )
-      expect( @layout.file( :mocks, 'test/test_c', 'test_x/mock_qux.c' ) ).to eq( 'build/test/mocks/test/test_c/_t_/test_x/mock_qux.c' )
-    end
-
     it "checks the root's length once" do
       @layout.root( :out, 'test/test_c', context: :test )
 
@@ -145,11 +140,6 @@ describe TestBuildLayout do
       it "names the test of a file below its #{kind} root" do
         expect( @layout.locate( "#{base}/test/test_c/_t_/test_x/mock_qux.c", context: :test ) ).to eq( 'test/test_c' )
       end
-    end
-
-    it "tells a nested test's file from its parent's file in a folder of the nested test's name" do
-      expect( @layout.locate( 'build/test/mocks/test/test_c/test_x/_t_/mock_qux.c' ) ).to eq( 'test/test_c/test_x' )
-      expect( @layout.locate( 'build/test/mocks/test/test_c/_t_/test_x/mock_qux.c' ) ).to eq( 'test/test_c' )
     end
 
     # The first `_t_` ends the name, since no name holds one

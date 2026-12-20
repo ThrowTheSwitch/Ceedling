@@ -1,0 +1,101 @@
+---
+id: GEN-047
+compiler:
+- src/calc.c "calc.h": src/calc.h
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'EXCEPTION: `test/test_d.c` and `test/test_d.cpp` share the build name `test/test_d`. Rename one, or move it to its own directory.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'EXCEPTION: `test/test_d.c` and `test/test_d.cpp` share the build name `test/test_d`. Rename one, or move it to its own directory.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+  windows:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage:
+        error: 'EXCEPTION: `test/test_d.c` and `test/test_d.cpp` share the build name `test/test_d`. Rename one, or move it to its own directory.'
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}

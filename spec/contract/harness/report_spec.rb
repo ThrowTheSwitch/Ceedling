@@ -15,7 +15,8 @@ describe Contract::Report do
 
   # A report of a build the probe saw nothing of, so only what is on disk shows
   def report( workspace, **options )
-    return described_class.build( probe: {}, output: '', status: 0, workspace: workspace, tree: {}, mock_prefix: 'mock_', **options )
+    defaults = { probe: {}, output: '', status: 0, workspace: workspace, tree: {}, mock_prefix: 'mock_' }
+    return described_class.build( **defaults.merge( options ) )
   end
 
   # Writes the listing of shortened roots, marker to root, as Ceedling writes it
@@ -50,6 +51,59 @@ describe Contract::Report do
         } )
 
         expect { report( workspace ) }.to raise_error( %r{_inc_<hash>.*'%\{far\}/a/inc'.*'%\{far\}/b/inc'}m )
+      end
+    end
+  end
+
+  context 'the listing of a listing task' do
+    let( :lines ) do
+      [' > Working directory: <app>', '', 'Header files:', ' * src/a.h', ' * src/b.h', 'File count: 2', '', 'This list sourced only from your project file.', '']
+    end
+
+    def listed( workspace, text, **options )
+      return report( workspace, output: text, **options )
+    end
+
+    it 'holds the lines after the start-up lines, without blank ones' do
+      Contract::Workspace.create do |workspace|
+        text = ['Loaded project configuration from working directory.', " > Using: #{File.join( workspace.app, 'project.yml' )}", *lines].join( "\n" )
+
+        expect( listed( workspace, text, listing: true )['listing'] ).to eq(
+          ['Header files:', '* src/a.h', '* src/b.h', 'File count: 2', 'This list sourced only from your project file.']
+        )
+      end
+    end
+
+    it 'normalizes a path in a line as every other path is' do
+      Contract::Workspace.create do |workspace|
+        text = [' > Working directory: x', 'Include paths:', " * #{File.join( workspace.app, 'src' )}", " * #{File.join( workspace.far, 'inc' )}"].join( "\n" )
+
+        expect( listed( workspace, text, listing: true )['listing'] ).to eq( ['Include paths:', '* src', '* %{far}/inc'] )
+      end
+    end
+
+    it 'keeps every line after the setup line of a build, and all of them where there is none' do
+      Contract::Workspace.create do |workspace|
+        expect( listed( workspace, "OVERALL TEST SUMMARY\nTESTED:  2\n", listing: true )['listing'] ).to eq( ['OVERALL TEST SUMMARY', 'TESTED:  2'] )
+      end
+    end
+
+    it 'is no section of a report that did not ask for it' do
+      Contract::Workspace.create do |workspace|
+        expect( listed( workspace, lines.join( "\n" ) ).keys ).to eq( Contract::Report::SECTIONS )
+      end
+    end
+  end
+
+  # A step run from another directory gets its relative paths from there
+  context 'a build run from another directory' do
+    it 'reads the build root from that directory, and lists the shortened roots there' do
+      Contract::Workspace.create do |workspace|
+        FileUtils.mkdir_p( File.join( workspace.app, 'out', 'build' ) )
+        File.write( File.join( workspace.app, 'out', 'build', 'build_roots.yml' ), YAML.dump( '_inc_1234ABCD' => File.join( workspace.far, 'inc' ) ) )
+
+        placements = report( workspace, build_root: 'app/out/build', work: workspace.root )['placements']
+        expect( placements['build_roots'] ).to eq( '_inc_<hash>' => '%{far}/inc' )
       end
     end
   end

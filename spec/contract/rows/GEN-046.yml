@@ -1,0 +1,34 @@
+id: GEN-046
+title: A test below a project directory called _up_ is named apart from a test above the project
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  ../shared/test/unit/test_s.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  ../other/test_o.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  _up_/other/test_o.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+project:
+  :paths:
+    :test: ['../shared/test/**', '_up_/**']
+    :include: [src/**]
+  :files:
+    :test: ['../other/test_o.c']
+target: ~

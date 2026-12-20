@@ -28,8 +28,11 @@ module Contract
     # digits hash the root's spelling, which holds a far directory's temporary name.
     MARKER = %r{(?<![^/])(_[^/]+_)[0-9A-F]{8}(?![^/])}.freeze
 
-    def initialize(workspace)
+    # `base` is the directory a relative path in a build's output is relative to, which is
+    # the directory Ceedling ran in. It defaults to the project root.
+    def initialize(workspace, base: nil)
       @app   = Normalizer.slashed( workspace.app )
+      @base  = Normalizer.slashed( base || workspace.app )
       @roots = [
         [workspace.app,  ''],
         [workspace.far,  '%{far}/'],
@@ -43,6 +46,9 @@ module Contract
     def path(raw)
       text = Normalizer.slashed( Normalizer.unquote( raw.to_s.strip ) )
       return text if text.empty?
+
+      # A relative path names a place under the directory Ceedling ran in
+      text = Normalizer.slashed( File.expand_path( text, @base ) ) if @base != @app && !Normalizer.absolute?( text )
 
       # A climb out of the project into the checkout or the far directory is spelled as
       # those roots are, since its length depends on where the workspace sits. A climb
