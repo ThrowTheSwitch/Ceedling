@@ -55,6 +55,45 @@ describe Contract::Report do
     end
   end
 
+  # Ceedling's threads may print a WARNING or NOTICE between a heading and the blank line
+  # around it, so a heading that stands alone does so apart from those lines
+  context 'the stages of a build' do
+    def stages_of( workspace, lines )
+      text = ['Ceedling set up completed in 1 milliseconds', '', *lines].join( "\n" )
+      return report( workspace, output: text )['outcome']['stages']
+    end
+
+    let( :ingesting ) { ['Ingesting Test Configurations', '-----------------------------', 'Collecting search paths for test_a.c...', ''] }
+
+    it 'keeps a heading a WARNING follows before its blank line' do
+      Contract::Workspace.create do |workspace|
+        stages = stages_of( workspace, [*ingesting, 'Determining Files to Be Generated...', 'WARNING: No function prototypes found by CMock in board', '', 'Mocking', '-------', 'Generating mock for a.h...'] )
+
+        expect( stages ).to eq(
+          'Ingesting Test Configurations'        => ['Collecting search paths for test_a.c...'],
+          'Determining Files to Be Generated...' => [],
+          'Mocking'                              => ['Generating mock for a.h...']
+        )
+      end
+    end
+
+    it 'keeps a heading a NOTICE precedes after its blank line' do
+      Contract::Workspace.create do |workspace|
+        stages = stages_of( workspace, [*ingesting, 'NOTICE: Isolated a.h', 'Determining Files to Be Generated...', '', 'Mocking', '-------', 'Generating mock for a.h...'] )
+
+        expect( stages.keys ).to eq( ['Ingesting Test Configurations', 'Determining Files to Be Generated...', 'Mocking'] )
+      end
+    end
+
+    it 'takes no progress line for a heading, though a blank line and a WARNING surround it' do
+      Contract::Workspace.create do |workspace|
+        stages = stages_of( workspace, ['Building Objects', '----------------', 'Compiling a.c...', 'WARNING: a', 'Compiling b.c...', ''] )
+
+        expect( stages ).to eq( 'Building Objects' => ['Compiling a.c...', 'Compiling b.c...'] )
+      end
+    end
+  end
+
   context 'the listing of a listing task' do
     let( :lines ) do
       [' > Working directory: <app>', '', 'Header files:', ' * src/a.h', ' * src/b.h', 'File count: 2', '', 'This list sourced only from your project file.', '']

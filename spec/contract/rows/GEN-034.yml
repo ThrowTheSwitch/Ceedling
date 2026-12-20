@@ -1,0 +1,35 @@
+id: GEN-034
+title: An FFF fake reaches a header below a search path that doesn't list its directory
+modes: [none, all]
+plugins: [fff]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    int foo_read(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { foo_read_fake.return_val = 5; TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h

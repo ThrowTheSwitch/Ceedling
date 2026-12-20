@@ -84,7 +84,7 @@ describe Contract::Oracle do
     Contract::Workspace.create do |workspace|
       Contract::TreeWriter.write( workspace, { 'src/a/x.h' => '', 'inc/y.h' => '' } )
       order = oracle( include: ['src\\**', '%{app}/inc'] ).search_order( workspace )
-      expect( order ).to eq( ['test', 'src', 'src/a', File.join( workspace.app, 'inc' )] )
+      expect( order ).to eq( ['src', 'src/a', File.join( workspace.app, 'inc' )] )
     end
   end
 
@@ -114,7 +114,44 @@ describe Contract::Oracle do
     Contract::Workspace.create do |workspace|
       Contract::TreeWriter.write( workspace, { 'src/b/x.h' => '', 'src/a/y/z.h' => '', 'lib/q.h' => '' } )
       order = oracle( include: ['lib', 'src/**', '-:src/a/y'] ).search_order( workspace )
-      expect( order ).to eq( ['test', 'lib', 'src', 'src/a', 'src/b'] )
+      expect( order ).to eq( ['lib', 'src', 'src/a', 'src/b'] )
+    end
+  end
+
+  # Ceedling lists each directory's parent ahead of the directories below it
+  it 'lists the parent of each directory a recursive glob finds ahead of the directories below' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'inc/x/a/f.h' => '', 'inc/y/b/g.h' => '', 'inc/z.h' => '' } )
+      order = oracle( include: ['inc/**'] ).search_order( workspace )
+      expect( order ).to eq( ['inc', 'inc/x', 'inc/y', 'inc/x/a', 'inc/y/b'] )
+    end
+  end
+
+  # A nested directory sorts ahead of its parent's next sibling, as in Ceedling's own listing
+  it 'lists a nested directory a recursive glob finds ahead of its parent directory next sibling' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'inc/x/a/b/f.h' => '', 'inc/x/c/g.h' => '' } )
+      order = oracle( include: ['inc/x/**'] ).search_order( workspace )
+      expect( order ).to eq( ['inc/x', 'inc/x/a', 'inc/x/a/b', 'inc/x/c'] )
+    end
+  end
+
+  # Ceedling collects a :test directory as a search path only where it holds a header itself
+  it 'searches a test directory only where it holds a header' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'test/sub/x.h' => '', 'test/test_a.c' => '', 'src/y.h' => '' } )
+      expect( oracle.search_order( workspace ) ).to eq( ['test/sub', 'src'] )
+
+      Contract::TreeWriter.write( workspace, { 'test/z.h' => '' } )
+      expect( oracle.search_order( workspace ) ).to eq( ['test', 'test/sub', 'src'] )
+    end
+  end
+
+  # Ceedling globs a :test directory for header names, and a glob skips a dotfile
+  it 'searches no test directory whose only header is a dotfile' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'test/.hidden.h' => '', 'test/test_a.c' => '', 'src/y.h' => '' } )
+      expect( oracle.search_order( workspace ) ).to eq( ['src'] )
     end
   end
 
@@ -167,14 +204,16 @@ describe Contract::Oracle do
     end
   end
 
-  # A build run from the directory above the project reads its configured paths from there
+  # A build run from the directory above the project reads its configured paths from there.
+  # The test directory holds a header, so it is searched, and that is read from there too.
   context 'a build run from another directory' do
     let( :tree ) do
       {
-        'src/a/foo.h'  => "int a;\n",
-        'src/foo.h'    => "int b;\n",
-        'src/a/use.h'  => "#include \"foo.h\"\n",
-        'test/test_a.c' => "#include \"foo.h\"\n"
+        'src/a/foo.h'   => "int a;\n",
+        'src/foo.h'     => "int b;\n",
+        'src/a/use.h'   => "#include \"foo.h\"\n",
+        'test/test_a.c' => "#include \"foo.h\"\n",
+        'test/helper.h' => "int c;\n"
       }
     end
 

@@ -1,0 +1,89 @@
+id: GEN-035
+title: A vendor header behind a long license and an empty macro mocks every declaration
+modes: [all]
+tree:
+  src/.keep: ''
+  test/stubs/cmsis_gcc.h: |
+    /*
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+     */
+    #ifndef __CMSIS_GCC_H
+    #define __CMSIS_GCC_H
+
+    #include <stdint.h>
+
+    // avoid warnings about deprecated APIs during unit testing
+    #ifndef   CMSIS_DEPRECATED
+        #define CMSIS_DEPRECATED
+    #endif
+
+    void __enable_irq(void);
+    void __disable_irq(void);
+    uint32_t __get_PRIMASK(void);
+    void __DSB(void);
+
+    #endif
+  test/test_sysint.c: |
+    #include "unity.h"
+    #include "mock_cmsis_gcc.h"
+
+    void setUp(void) {}
+    void tearDown(void) {}
+
+    void test_enable_irq_is_mocked(void)
+    {
+      __enable_irq_Expect();
+      __enable_irq();
+    }
+
+    void test_get_primask_is_mocked(void)
+    {
+      __get_PRIMASK_ExpectAndReturn(1);
+      TEST_ASSERT_EQUAL_UINT32(1, __get_PRIMASK());
+    }
+project:
+  :paths:
+    :include: [src/**, test/stubs]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_sysint.c "mock_cmsis_gcc.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h

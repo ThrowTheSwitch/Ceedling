@@ -483,7 +483,7 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        timeout-minutes: 15  # Linux has needed under a minute
+        timeout-minutes: 40  # Windows has needed 15 min, and each new row adds to it
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract

@@ -1,0 +1,2121 @@
+---
+id: MOCK-012
+compiler:
+- test/test_c.c "include/mock_task.h": missing
+- test/test_c.c "mock_task.h": missing
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_c::task.h...
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          - Compiling test/test_c::cmock.c...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "include/mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+            - build/test/mocks/test/test_c/_t_
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/cmock/src/cmock.c: build/test/out/test/test_c/_t_/cmock.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          include/mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        mocks_read:
+          test/test_c:
+            build/test/mocks/test/test_c/_t_/include/mock_task.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Skipping mock preprocessing for 1 mock (nothing changed)...
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        mocks_read:
+          test/test_c:
+            build/test/mocks/test/test_c/_t_/include/mock_task.h: stand-in
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes...'
+          - Parsing test_c.c for build directive macros...
+          - Parsing test_c.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          - Compiling test/test_c::cmock.c...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "include/mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+            - build/test/mocks/test/test_c/_t_
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed: []
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/cmock/src/cmock.c: build/test/out/test/test_c/_t_/cmock.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          include/mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes...'
+          - Parsing test_c.c for build directive macros...
+          - Parsing test_c.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed: []
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_c::task.h...
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          - Compiling test/test_c::cmock.c...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "include/mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+            - build/test/mocks/test/test_c/_t_
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/cmock/src/cmock.c: build/test/out/test/test_c/_t_/cmock.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          include/mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        mocks_read:
+          test/test_c:
+            build/test/mocks/test/test_c/_t_/include/mock_task.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Skipping mock preprocessing for 1 mock (nothing changed)...
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        mocks_read:
+          test/test_c:
+            build/test/mocks/test/test_c/_t_/include/mock_task.h: stand-in
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes...'
+          - Parsing test_c.c for build directive macros...
+          - Parsing test_c.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          - Compiling test/test_c::cmock.c...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "include/mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+            - build/test/mocks/test/test_c/_t_
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed: []
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/cmock/src/cmock.c: build/test/out/test/test_c/_t_/cmock.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          include/mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes...'
+          - Parsing test_c.c for build directive macros...
+          - Parsing test_c.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed: []
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_c::task.h...
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          - Compiling test/test_c::cmock.c...
+          Building Test Executables:
+          - Linking test_c.exe...
+          Executing:
+          - Running test_c.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "include/mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+            - build/test/mocks/test/test_c/_t_
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/cmock/src/cmock.c: build/test/out/test/test_c/_t_/cmock.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          include/mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.exe:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        mocks_read:
+          test/test_c:
+            build/test/mocks/test/test_c/_t_/include/mock_task.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Skipping mock preprocessing for 1 mock (nothing changed)...
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_c.exe...
+          Executing:
+          - Running test_c.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_c/_t_/rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.exe:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        mocks_read:
+          test/test_c:
+            build/test/mocks/test/test_c/_t_/include/mock_task.h: stand-in
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes...'
+          - Parsing test_c.c for build directive macros...
+          - Parsing test_c.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          - Compiling test/test_c::cmock.c...
+          Building Test Executables:
+          - Linking test_c.exe...
+          Executing:
+          - Running test_c.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "include/mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+            - build/test/mocks/test/test_c/_t_
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed: []
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/cmock/src/cmock.c: build/test/out/test/test_c/_t_/cmock.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          include/mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.exe:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes...'
+          - Parsing test_c.c for build directive macros...
+          - Parsing test_c.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_c::task.h...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::mock_task.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Skipping compilation for 2 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_c.exe...
+          Executing:
+          - Running test_c.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c "mock_task.h": rtos/include/task.h
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/mocks/test/test_c/_t_/include
+            - rtos
+            - rtos/include
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_c/_t_/include
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/mocks/test/test_c/_t_/include
+          - rtos
+          - rtos/include
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed: []
+        objects:
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c: build/test/out/test/test_c/_t_/include/mock_task.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers:
+          mock_task.h: rtos/include/task.h
+        isolation: {}
+        generated:
+          mocks:
+          - rtos/include/task.h
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.exe:
+        - test/test_c.c
+        - build/test/mocks/test/test_c/_t_/include/mock_task.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/mocks/test/test_c/_t_/include/mock_task.c:
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.c
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_c/_t_/include/mock_task.h
+            path: build/test/mocks/test/test_c/_t_/include/mock_task.h
+          - raw: rtos/include/task.h
+            path: rtos/include/task.h
+        markers: {}
+        mocks_read: {}

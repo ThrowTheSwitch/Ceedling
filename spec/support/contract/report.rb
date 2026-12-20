@@ -40,6 +40,9 @@ module Contract
     # The summary line Unity prints for each test executable it runs
     UNITY_SUMMARY = /\A(\d+) Tests (\d+) Failures (\d+) Ignored\s*\z/.freeze
 
+    # A labeled line another thread may print between a heading and the blank lines around it
+    LABELED = /\A(WARNING|NOTICE):/.freeze
+
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
     # build links objects an earlier one compiled. `build_root` is the project's build root
@@ -152,8 +155,10 @@ module Contract
     end
 
     # Each heading's progress lines. A heading is a line its own width of dashes
-    # underlines, or a line ending `...` that stands alone between blank lines. A test
-    # summary, which a dashed line opens, and the build failure summary belong to no stage.
+    # underlines, or a line ending `...` that stands alone between blank lines. Another
+    # thread's WARNING or NOTICE may land between such a heading and a blank line, so
+    # those lines don't count against standing alone. A test summary, which a dashed line
+    # opens, and the build failure summary belong to no stage.
     # Unity prints a summary after each executable, so the next executable's `Running`
     # line, or the line reusing cached results, resumes the stage the summary paused. Other
     # lines after a summary, such as a coverage tool's compiles with no heading of their
@@ -175,7 +180,7 @@ module Contract
         end
 
         underlined = !following.nil? && following.match?( /\A-+\z/ ) && following.length == line.length && !line.strip.empty?
-        alone      = previous.strip.empty? && line.end_with?( '...' ) && (following.nil? || following.strip.empty?)
+        alone      = line.end_with?( '...' ) && blank_beside?( lines, index, -1 ) && blank_beside?( lines, index, 1 )
 
         if (underlined || alone) && !dashes
           current = line.strip
@@ -197,6 +202,14 @@ module Contract
       end
 
       return stages
+    end
+
+    # Whether the nearest line in `step`'s direction that isn't a WARNING or NOTICE is blank.
+    # The log's start and end count as blank.
+    def blank_beside?(lines, index, step)
+      index += step
+      index += step while index.between?( 0, lines.size - 1 ) && lines[index].match?( LABELED )
+      return !index.between?( 0, lines.size - 1 ) || lines[index].strip.empty?
     end
 
     # ------------------------------------------------------------------------ resolved
