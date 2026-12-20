@@ -1,0 +1,206 @@
+---
+id: CLI-010
+compiler:
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+current:
+  linux:
+    none:
+    - task: files:assembly
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Assembly files: None'
+    - task: files:header
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Header files:'
+      - "* src/AdcHardware.h"
+      - "* src/AdcModel.h"
+      - "* src/Main.h"
+      - "* test/support/UnityHelper.h"
+      - 'File count: 4'
+      - This list sourced only from your project file, not from any build directive macros in test files.
+    - task: files:source
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Source files:'
+      - "* src/AdcHardware.c"
+      - "* src/AdcModel.c"
+      - "* src/Main.c"
+      - 'File count: 3'
+      - This list sourced only from your project file, not from any build directive macros in test files.
+    - task: files:support
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Support files:'
+      - "* test/platform/at91sam7s256.c"
+      - "* test/support/UnityHelper.c"
+      - 'File count: 2'
+      - This list sourced only from your project file, not from any build directive macros in test files.
+    - task: files:test
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Test files:'
+      - "* test/TestMain.c"
+      - "* test/adc/TestAdcHardware.c"
+      - "* test/adc/TestAdcModel.c"
+      - 'File count: 3'
+      - This list sourced only from your project file, not from any build directive macros in test files.
