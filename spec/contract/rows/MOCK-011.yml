@@ -1,0 +1,19 @@
+id: MOCK-011
+title: Two same-named mocks named by the folders their includes write, where a search path lists each folder's parent
+modes: [all]
+tree:
+  src/.keep: ''
+  inc/x/a/foo.h: |
+    int a_read(void);
+  inc/y/b/foo.h: |
+    int b_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "a/mock_foo.h"
+    #include "b/mock_foo.h"
+    void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); TEST_ASSERT_EQUAL_INT(11, a_read() + b_read()); a_mock_foo_Verify(); b_mock_foo_Verify(); }
+project:
+  :paths:
+    :include: [inc/**]

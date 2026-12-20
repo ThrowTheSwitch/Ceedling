@@ -1,0 +1,18 @@
+id: MOCK-005
+title: A mock whose include spells more path than its header's mirror, not named by its folder
+modes: [none]
+tree:
+  src/.keep: ''
+  inc/a/foo.h: |
+    int foo_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "inc/a/mock_foo.h"
+    void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [inc/**]
+  :cmock:
+    :mock_name_include_folder: false

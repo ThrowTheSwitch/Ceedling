@@ -1,0 +1,77 @@
+id: ISO-003
+title: A mocked header beside a reachable, unmocked sibling that a mocked header reaches through a quote include
+modes: [none]
+tree:
+  library/gpio.h: |
+    #ifndef GPIO_H
+    #define GPIO_H
+
+    #include <stdint.h>
+
+    static inline int gpio_read(int pin) {
+        volatile int *gpio = 0;
+        *gpio = pin; // crash on purpose if the real (unmocked) implementation ever runs
+        return 0;
+    }
+
+    #endif // GPIO_H
+  library/driverlib.h: |
+    #ifndef DRIVERLIB_H
+    #define DRIVERLIB_H
+
+    // Agglomerates real driver library includes -- exactly the shape that lets an
+    // unrelated header sharing gpio.h own directory reach its real content.
+    #include "gpio.h"
+
+    #endif // DRIVERLIB_H
+  syscfg/board.h: |
+    #ifndef BOARD_H
+    #define BOARD_H
+
+    #include "driverlib.h"
+
+    #define MY_PIN 9
+
+    #endif // BOARD_H
+  src/moduleA.h: |
+    #ifndef MODULEA_H
+    #define MODULEA_H
+
+    int moduleA_function(void);
+
+    #endif // MODULEA_H
+  src/moduleA.c: |
+    #include "moduleA.h"
+
+    #include "board.h"
+    #include "gpio.h"
+
+    int moduleA_function(void)
+    {
+        return gpio_read(MY_PIN);
+    }
+  test/test_moduleA.c: |
+    #ifdef TEST
+
+    #include "unity.h"
+    #include "moduleA.h"
+    #include "mock_gpio.h"
+    #include "mock_board.h"
+
+    void setUp(void) {}
+    void tearDown(void) {}
+
+    void test_moduleA(void)
+    {
+        gpio_read_ExpectAndReturn(MY_PIN, 0);
+        moduleA_function();
+    }
+
+    #endif // TEST
+project:
+  :paths:
+    :include: [src/**, library/**, syscfg/**]
+  :cmock:
+    :treat_inlines: :include
+  :defines:
+    :test: [TEST]

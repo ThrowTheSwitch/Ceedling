@@ -1,0 +1,21 @@
+id: GEN-025
+title: A runner includes the header the compiler found, never one a later search path joins its path to
+modes: [all]
+tree:
+  src/.keep: ''
+  include/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define GAIN 3
+    #endif
+  third_party/mylib/include/config.h: |
+    #error The library's config.h reached the runner
+  test/test_gain.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "config.h"
+    void test_gain(void) { TEST_ASSERT_EQUAL_INT(3, GAIN); }
+project:
+  :paths:
+    :include: [include/**, third_party/**]

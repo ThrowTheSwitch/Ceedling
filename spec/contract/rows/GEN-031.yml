@@ -1,0 +1,36 @@
+id: GEN-031
+title: A project header named like a system one stays out of reach of a mock or FFF fake through its folder
+modes: [none, mocks, all]
+legs:
+  cmock:
+    note: CMock writes the mock, with its header's inline function stripped
+  fff:
+    plugins: [fff]
+    project:
+      :paths:
+        :include: [src/drivers/]
+      :cmock:
+        :treat_inlines: :exclude
+    note: The FFF plugin writes the mock as a fake
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    static inline foo_t foo_peek(void) { return -1000; }
+    foo_t foo_read(void);
+    #endif
+  src/string.h: |
+    #error "src/string.h shadowed <string.h>"
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include <string.h>
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { foo_t (*reader)(void) = foo_read; TEST_ASSERT_NOT_NULL(reader); TEST_ASSERT_EQUAL_INT(0, (int)strlen("")); }
+project:
+  :paths:
+    :include: [src/drivers/**]
+  :cmock:
+    :treat_inlines: :include

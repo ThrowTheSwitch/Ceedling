@@ -1,0 +1,32 @@
+id: GEN-020
+title: A Partial's includes reach a header below a search path that doesn't list its directory
+modes: [all]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    int foo_read(void);
+    #endif
+  src/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    #include "drivers/foo.h"
+    foo_t sensor_get(void);
+    #endif
+  src/sensor.c: |
+    #include "sensor.h"
+    #include "drivers/foo.h"
+    foo_t sensor_get(void) { return 3; }
+  test/test_sensor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include TEST_PARTIAL_ALL_MODULE(sensor)
+    void test_get(void) { TEST_ASSERT_EQUAL_INT(3, sensor_get()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]

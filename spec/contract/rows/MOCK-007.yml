@@ -1,0 +1,19 @@
+id: MOCK-007
+title: A mock include in a branch that is off, beside one that is on
+modes: [all]
+tree:
+  src/.keep: ''
+  inc/x/foo.h: |
+    int foo_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "x/mock_foo.h"
+    #if 0
+    #include "../legacy/mock_old.h"
+    #endif
+    void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [inc/**]

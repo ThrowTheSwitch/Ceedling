@@ -1,0 +1,44 @@
+id: GEN-029
+title: A Partial and a mock keep the paths that tell two same-named headers apart
+modes: [all]
+tree:
+  src/hw/config.h: |
+    #ifndef HW_CONFIG_H
+    #define HW_CONFIG_H
+    typedef int hw_t;
+    static inline int hw_peek(void) { return -1; }
+    int hw_read(void);
+    #endif
+  src/app/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define APP_GAIN 5
+    typedef int app_t;
+    #endif
+  src/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "hw/config.h"
+    #include "app/config.h"
+    hw_t motor_run(app_t a);
+    #endif
+  src/motor.c: |
+    #include "motor.h"
+    #include "hw/config.h"
+    #include "app/config.h"
+    hw_t motor_run(app_t a) { return APP_GAIN * a * hw_read(); }
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include TEST_PARTIAL_PUBLIC_MODULE(motor)
+    #include "hw/mock_config.h"
+    void test_run(void) { hw_read_ExpectAndReturn(1); TEST_ASSERT_EQUAL_INT(5, motor_run(1)); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]
+  :cmock:
+    :treat_inlines: :include

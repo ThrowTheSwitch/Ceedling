@@ -84,7 +84,7 @@ describe Contract::Oracle do
     Contract::Workspace.create do |workspace|
       Contract::TreeWriter.write( workspace, { 'src/a/x.h' => '', 'inc/y.h' => '' } )
       order = oracle( include: ['src\\**', '%{app}/inc'] ).search_order( workspace )
-      expect( order ).to eq( ['test', 'src', 'src/a', File.join( workspace.app, 'inc' )] )
+      expect( order ).to eq( ['src', 'src/a', File.join( workspace.app, 'inc' )] )
     end
   end
 
@@ -114,7 +114,27 @@ describe Contract::Oracle do
     Contract::Workspace.create do |workspace|
       Contract::TreeWriter.write( workspace, { 'src/b/x.h' => '', 'src/a/y/z.h' => '', 'lib/q.h' => '' } )
       order = oracle( include: ['lib', 'src/**', '-:src/a/y'] ).search_order( workspace )
-      expect( order ).to eq( ['test', 'lib', 'src', 'src/a', 'src/b'] )
+      expect( order ).to eq( ['lib', 'src', 'src/a', 'src/b'] )
+    end
+  end
+
+  # Ceedling lists each directory's parent ahead of the directories below it
+  it 'lists the parent of each directory a recursive glob finds ahead of the directories below' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'inc/x/a/f.h' => '', 'inc/y/b/g.h' => '', 'inc/z.h' => '' } )
+      order = oracle( include: ['inc/**'] ).search_order( workspace )
+      expect( order ).to eq( ['inc', 'inc/x', 'inc/y', 'inc/x/a', 'inc/y/b'] )
+    end
+  end
+
+  # Ceedling collects a :test directory as a search path only where it holds a header itself
+  it 'searches a test directory only where it holds a header' do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'test/sub/x.h' => '', 'test/test_a.c' => '', 'src/y.h' => '' } )
+      expect( oracle.search_order( workspace ) ).to eq( ['test/sub', 'src'] )
+
+      Contract::TreeWriter.write( workspace, { 'test/z.h' => '' } )
+      expect( oracle.search_order( workspace ) ).to eq( ['test', 'test/sub', 'src'] )
     end
   end
 

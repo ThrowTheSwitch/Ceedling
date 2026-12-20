@@ -1,0 +1,17 @@
+id: MOCK-013
+title: A mock a macro in the test file names
+modes: [all]
+tree:
+  src/.keep: ''
+  rtos/include/task.h: |
+    int task_run(int x);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #define TASK_MOCK "mock_task.h"
+    #include TASK_MOCK
+    void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); mock_task_Verify(); }
+project:
+  :paths:
+    :include: [rtos/**]

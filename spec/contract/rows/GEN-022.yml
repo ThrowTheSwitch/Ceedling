@@ -1,0 +1,27 @@
+id: GEN-022
+title: CMock's copy of a header reaches a header below a search path that doesn't list its directory
+modes: [mocks, all]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    int foo_read(void);
+    #endif
+  src/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    #include "drivers/foo.h"
+    foo_t sensor_get(void);
+    #endif
+  test/test_sensor.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_sensor.h"
+    void test_get(void) { sensor_get_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, sensor_get()); }
+project:
+  :paths:
+    :include: [src]
+  :cmock:
+    :treat_inlines: :include

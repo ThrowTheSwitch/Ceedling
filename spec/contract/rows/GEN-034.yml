@@ -1,0 +1,20 @@
+id: GEN-034
+title: An FFF fake reaches a header below a search path that doesn't list its directory
+modes: [none, all]
+plugins: [fff]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    int foo_read(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { foo_read_fake.return_val = 5; TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [src]

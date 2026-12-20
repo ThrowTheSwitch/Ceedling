@@ -1,0 +1,25 @@
+id: MOCK-006
+title: Same-named mocks reconciled through the header each mock's folder names, with a mock chosen by a macro one of the headers defines
+modes: [all]
+tree:
+  src/.keep: ''
+  inc/a/foo.h: |
+    int a_read(void);
+  inc/b/foo.h: |
+    #define USE_B_EXTRA 1
+    int b_read(void);
+  inc/extra.h: |
+    int extra(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "a/mock_foo.h"
+    #include "b/mock_foo.h"
+    #if USE_B_EXTRA
+    #include "mock_extra.h"
+    #endif
+    void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); extra_ExpectAndReturn(1); TEST_ASSERT_EQUAL_INT(12, a_read() + b_read() + extra()); }
+project:
+  :paths:
+    :include: [inc/**]

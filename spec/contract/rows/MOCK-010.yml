@@ -1,0 +1,19 @@
+id: MOCK-010
+title: A pathless mock of a header at a search path's root beside a same-named mock its folder names
+modes: [none, mocks, tests, all]
+tree:
+  src/.keep: ''
+  inc/task.h: |
+    int r_run(int x);
+  inc/b/task.h: |
+    int b_run(int x);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_task.h"
+    #include "b/mock_task.h"
+    void test_run(void) { r_run_ExpectAndReturn(0, 1); b_run_ExpectAndReturn(3, 4); TEST_ASSERT_EQUAL_INT(5, r_run(0) + b_run(3)); }
+project:
+  :paths:
+    :include: [inc/**]

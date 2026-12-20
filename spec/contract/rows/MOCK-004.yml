@@ -1,0 +1,16 @@
+id: MOCK-004
+title: A mock whose include folder shares the test's own name
+modes: [none]
+tree:
+  src/.keep: ''
+  inc/test_c/foo.h: |
+    int foo_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "test_c/mock_foo.h"
+    void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [inc, inc/test_c]

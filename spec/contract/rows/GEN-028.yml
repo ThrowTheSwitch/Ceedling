@@ -1,0 +1,25 @@
+id: GEN-028
+title: A runner includes a Partial's generated header
+modes: [all]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(int a);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    static int twice(int a) { return 2 * a; }
+    int calc(int a) { return twice( a ) + 1; }
+  test/test_calc.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include TEST_PARTIAL_ALL_MODULE(calc)
+    void test_twice(void) { TEST_ASSERT_EQUAL_INT(6, twice( 3 )); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]

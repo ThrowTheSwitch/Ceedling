@@ -111,7 +111,7 @@ describe Contract::Runner do
   it 'expands an include root written with %{app} for the oracle as for the build' do
     build = run( row( 'project' => { paths: { include: ['%{app}/src'] } } ) ).builds.first
 
-    expect( build.search_order ).to eq( ['test', 'src'] )
+    expect( build.search_order ).to eq( ['src'] )
     expect( build.compiler ).to include( 'test/test_a.c "a.h"' => 'src/a.h' )
   end
 
@@ -157,7 +157,7 @@ describe Contract::Runner do
     end
 
     it "gives the oracle's search order and the tree's headers, normalized" do
-      expect( @build.search_order ).to eq( ['test', 'src'] )
+      expect( @build.search_order ).to eq( ['src'] )
       expect( @build.headers ).to eq( ['src/a.h', 'src/b.h'] )
     end
 

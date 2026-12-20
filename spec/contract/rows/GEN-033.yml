@@ -1,0 +1,27 @@
+id: GEN-033
+title: A mock or FFF fake includes its header through a project's header include format around the folder
+modes: [none, all]
+legs:
+  cmock:
+    note: CMock keeps the format, which wraps more than the include text
+  fff:
+    plugins: [fff]
+    note: A fake writes no format
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    int foo_read(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { int (*reader)(void) = foo_read; TEST_ASSERT_NOT_NULL(reader); }
+project:
+  :paths:
+    :include: [src/drivers/]
+  :cmock:
+    :orig_header_include_fmt: '#include "../%s"'

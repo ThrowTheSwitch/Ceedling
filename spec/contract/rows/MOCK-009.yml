@@ -1,0 +1,19 @@
+id: MOCK-009
+title: A pathless mock beside a same-named mock its folder names, below one glob root
+modes: [none, mocks, tests, all]
+tree:
+  src/.keep: ''
+  rtos/include/task.h: |
+    int task_run(int x);
+  rtos/other/task.h: |
+    int other_run(int x);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_task.h"
+    #include "other/mock_task.h"
+    void test_run(void) { task_run_ExpectAndReturn(1, 2); other_run_ExpectAndReturn(3, 4); TEST_ASSERT_EQUAL_INT(6, task_run(1) + other_run(3)); mock_task_Verify(); other_mock_task_Verify(); }
+project:
+  :paths:
+    :include: [rtos/**]

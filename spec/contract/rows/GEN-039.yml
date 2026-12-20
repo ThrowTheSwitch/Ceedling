@@ -1,0 +1,49 @@
+id: GEN-039
+title: A generated Partial reached through each same-basename header's own path
+modes: [all]
+tree:
+  src/module/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    int Sensor_ReadScaled(void);
+    #endif
+  src/module/sensor.c: |
+    #include "sensor.h"
+    #include "drivers/config.h"
+    #include "app/config.h"
+    #include "../shared/config.h"
+    static int Sensor__ReadScaled(void)
+    {
+        return SHARED_MAGIC * (DRIVER_MAGIC ^ APP_MAGIC);
+    }
+    int Sensor_ReadScaled(void) { return Sensor__ReadScaled(); }
+  src/module/drivers/config.h: |
+    #ifndef DRIVERS_CONFIG_H
+    #define DRIVERS_CONFIG_H
+    #define DRIVER_MAGIC 3
+    #endif
+  src/module/app/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define APP_MAGIC 5
+    #endif
+  src/shared/config.h: |
+    #ifndef SHARED_CONFIG_H
+    #define SHARED_CONFIG_H
+    #define SHARED_MAGIC 7
+    #endif
+  test/test_sensor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_ALL_MODULE(sensor)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_ReadScaled_ReturnsExpectedValue(void)
+    {
+        TEST_ASSERT_EQUAL_INT(42, Sensor_ReadScaled());
+    }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]

@@ -1,0 +1,24 @@
+id: MOCK-008
+title: A mock of a header below a glob root, named by its include in each test preprocessing mode
+modes: [mocks, tests, all]
+legs:
+  plain:
+    note: The directives-only pass preprocesses the test file
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/.keep: ''
+  rtos/include/task.h: |
+    int task_run(int x);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_task.h"
+    void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); mock_task_Verify(); }
+project:
+  :paths:
+    :include: [rtos/**]

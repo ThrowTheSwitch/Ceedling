@@ -1,0 +1,25 @@
+id: GEN-026
+title: A runner includes by a text the compiler joins, never a header only its trailing path matches
+modes: [all]
+tree:
+  src/.keep: ''
+  test/hw/config.h: |
+    #ifndef HW_CONFIG_H
+    #define HW_CONFIG_H
+    #define HW_GAIN 3
+    #endif
+  lib/app/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define APP_GAIN 5
+    #endif
+  test/test_gain.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "hw/config.h"
+    #include "app/config.h"
+    void test_gain(void) { TEST_ASSERT_EQUAL_INT(15, HW_GAIN * APP_GAIN); }
+project:
+  :paths:
+    :include: [lib/]

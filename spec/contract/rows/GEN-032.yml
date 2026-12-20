@@ -1,0 +1,27 @@
+id: GEN-032
+title: A mock includes the same-named header its folder reaches, where the mock was located by another header's trailing path
+modes: [tests, all]
+tree:
+  src/drivers/foo.h: |
+    #ifndef SDFOO_H
+    #define SDFOO_H
+    typedef int foo_t;
+    #define FOO_WHICH 1
+    foo_t foo_read(void);
+    #endif
+  src/app/drivers/foo.h: |
+    #ifndef ADFOO_H
+    #define ADFOO_H
+    typedef int foo_t;
+    #define FOO_WHICH 2
+    foo_t foo_read(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); TEST_ASSERT_EQUAL_INT(1, FOO_WHICH); }
+project:
+  :paths:
+    :include: [src/, src/app/drivers/]
