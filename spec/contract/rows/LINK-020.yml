@@ -1,0 +1,21 @@
+id: LINK-020
+title: A test that includes both its module's header and its module's source
+modes: [none, tests, all]
+tree:
+  src/foo.h: |
+    int foo(void);
+  src/foo.c: |
+    #include "foo.h"
+    static int helper(void) { return 2; }
+    int foo(void) { return helper() + 1; }
+  test/test_foo.c: |
+    #include "unity.h"
+    #include "foo.h"
+    #include "foo.c"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_helper(void) { TEST_ASSERT_EQUAL_INT(2, helper()); TEST_ASSERT_EQUAL_INT(3, foo()); }
+project:
+  :paths:
+    :include: [src/**]
+target: ~
