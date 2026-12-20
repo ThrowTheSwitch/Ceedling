@@ -1,0 +1,36 @@
+id: PART-013
+title: A module's own header named with .. that fallback preprocessing cannot anchor
+modes: [all]
+tree:
+  include/hw/port.h: |
+    #ifndef PORT_H
+    #define PORT_H
+    typedef struct port_cfg { int pin; } port_cfg_t;
+    int port_open(void);
+    #endif
+  include/hw/sub/placeholder.h: |
+    #ifndef PLACEHOLDER_H
+    #define PLACEHOLDER_H
+    #endif
+  src/hw/port.c: |
+    #include "../port.h"
+    int port_open(void) { port_cfg_t c = { 7 }; return c.pin; }
+  test/test_port.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE_AT(hw, port)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_open(void) { TEST_ASSERT_EQUAL_INT(7, port_open()); }
+project:
+  :project:
+    :use_partials: true
+  :test_build:
+    :preprocess_force_fallback: true
+  :paths:
+    :include: [include/**]
+target:
+  all:
+    - placements:
+        objects:
+          test/test_port build/test/partials/test/test_port/_t_/include/hw/ceedling_partial_hw_port_impl.c: build/test/out/test/test_port/_t_/include/hw/ceedling_partial_hw_port_impl.o

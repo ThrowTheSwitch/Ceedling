@@ -1,0 +1,35 @@
+id: CLI-002
+title: A test named by enough of its path runs alone, with or without its test_ prefix
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  test/unit/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  test/integration/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+    void test_case_2(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+project:
+  :paths:
+    :include: [src/**]
+steps:
+  - build: test:unit/test_foo.c
+  - clobber: true
+  - build: test:integration/test_foo.c
+  - clobber: true
+  - build: test:unit/foo.c
+  - clobber: true
+  - build: test:integration/foo.c
+target: ~

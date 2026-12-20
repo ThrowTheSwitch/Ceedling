@@ -259,6 +259,59 @@ describe Contract::Runner do
     expect( builds.map { |build| build.compiler['test/test_a.c "a.h"'] } ).to eq( ['src/a.h', 'src/sub/a.h'] )
   end
 
+  context 'a step with more than a task' do
+    def moved( extra = {} )
+      steps = [{ 'build' => 'test:all', 'args' => ['--project', 'app/project.yml'], 'cwd' => '..' }]
+      project = { project: { build_root: 'app/build' }, paths: { test: ['app/test/**'], source: ['app/src/**'], include: ['app/src'] } }
+      return row( { 'modes' => ['tests'], 'steps' => steps, 'project' => project }.merge( extra ) )
+    end
+
+    # The project's relative paths and its build root then read from that directory
+    it 'runs Ceedling with its arguments from that directory, and reports paths from the project root' do
+      build  = run( moved ).builds.first
+      report = build.report
+
+      expect( [build.task, build.args, build.cwd] ).to eq( ['test:all', ['--project', 'app/project.yml'], '..'] )
+      expect( report['outcome'] ).to include( 'status' => 'pass', 'tests' => { 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 } )
+      # The test is named from the directory Ceedling ran in, and every path is then spelled from the project root
+      expect( report['placements']['mocks'] ).to include( 'build/test/mocks/app/test/test_a/_t_/mock_b.h' )
+      expect( report['link_set'].values.first ).to include( 'test/test_a.c', 'src/a.c' )
+      expect( report['search_paths']['tests']['app/test/test_a']['test'] ).to include( 'src' )
+      expect( report ).not_to have_key( 'listing' )
+    end
+
+    it "asks the oracle for the same paths read from that directory" do
+      build = run( moved ).builds.first
+
+      expect( build.search_order ).to eq( ['test', 'src'] )
+      expect( build.compiler ).to include( 'test/test_a.c "a.h"' => 'src/a.h' )
+    end
+
+    it 'expands %{app} in an argument' do
+      steps = [{ 'build' => 'test:all', 'args' => ['--project', '%{app}/project.yml'], 'cwd' => '..' }]
+      build = run( moved( 'steps' => steps ) ).builds.first
+
+      expect( build.report['outcome']['status'] ).to eq( 'pass' )
+    end
+
+    it 'lists the lines a listing task prints, and the paths it names, from the project root' do
+      steps  = [{ 'build' => 'files:header', 'listing' => true }]
+      report = run( row( 'steps' => steps ) ).builds.first.report
+
+      expect( report['listing'] ).to eq(
+        ['Header files:', '* src/a.h', '* src/b.h', 'File count: 2', 'This list sourced only from your project file, not from any build directive macros in test files.']
+      )
+      expect( report['outcome'] ).to include( 'status' => 'pass', 'tests' => nil )
+    end
+
+    it 'lists a task run from another directory with its paths as that directory spells them' do
+      steps  = [{ 'build' => 'paths:include', 'args' => ['--project', 'app/project.yml'], 'cwd' => '..', 'listing' => true }]
+      report = run( moved( 'steps' => steps ) ).builds.first.report
+
+      expect( report['listing'] ).to eq( ['Include paths:', '* app/src', 'Path count: 1'] )
+    end
+  end
+
   it 'skips a leg whose tool this machine lacks' do
     absent = row( 'legs' => { 'odd' => { 'requires' => ['no-such-tool-contract'] } } )
     result = run( absent )

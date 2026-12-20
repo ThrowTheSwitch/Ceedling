@@ -36,7 +36,7 @@ describe Contract::Loader do
 
   it "names a target's sections as a report holds them" do
     require 'contract/report'
-    expect( Contract::Loader::TARGET_SECTIONS ).to eq( ['task'] + Contract::Report::SECTIONS )
+    expect( Contract::Loader::TARGET_SECTIONS ).to eq( ['task'] + Contract::Report::SECTIONS + Contract::Report::OPTIONAL_SECTIONS )
   end
 
   it 'rejects a target section the report does not have' do
@@ -130,6 +130,58 @@ describe Contract::Loader do
     expect( parse( minimal.merge( 'steps' => steps ) ).steps.map( &:kind ) ).to eq( %w[build write delete clobber build] )
 
     expect { parse( minimal.merge( 'steps' => [{ 'write' => { 'a.h' => "\n" } }] ) ) }.to raise_error( Contract::RowError, /at least one build step/ )
+  end
+
+  context 'a build step beyond its task' do
+    def build_step( options )
+      return parse( minimal.merge( 'steps' => [{ 'build' => 'test:all' }.merge( options )] ) ).steps.first
+    end
+
+    it 'runs a plain task with no arguments, from the project root, and records no listing' do
+      step = parse( minimal ).steps.first
+
+      expect( step.arguments ).to eq( [] )
+      expect( step.cwd ).to be_nil
+      expect( step.listing? ).to be( false )
+    end
+
+    it 'reads the arguments that go before its task, the directory it runs from and its listing' do
+      step = build_step( 'args' => ['--project', 'app/project.yml'], 'cwd' => '..', 'listing' => true )
+
+      expect( step.arg ).to eq( 'test:all' )
+      expect( step.arguments ).to eq( ['--project', 'app/project.yml'] )
+      expect( step.cwd ).to eq( '..' )
+      expect( step.listing? ).to be( true )
+    end
+
+    it 'rejects an argument list that is not a list of words, and a directory or listing of the wrong kind' do
+      expect { build_step( 'args' => '--project x' ) }.to raise_error( Contract::RowError, /args is a list of arguments/ )
+      expect { build_step( 'args' => [] ) }.to raise_error( Contract::RowError, /args is a list of arguments/ )
+      expect { build_step( 'args' => ['--project', 3] ) }.to raise_error( Contract::RowError, /args is a list of arguments/ )
+      expect { build_step( 'cwd' => ' ' ) }.to raise_error( Contract::RowError, /cwd names a directory/ )
+      expect { build_step( 'cwd' => ['..'] ) }.to raise_error( Contract::RowError, /cwd names a directory/ )
+      expect { build_step( 'listing' => 'yes' ) }.to raise_error( Contract::RowError, /listing is true or false/ )
+    end
+
+    it 'leaves them to a build step, and still rejects any other key' do
+      write = { 'write' => { 'src/a.h' => "\n" }, 'cwd' => '..' }
+      expect { parse( minimal.merge( 'steps' => [write, { 'build' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /only a build step takes args, cwd, listing/ )
+      expect { build_step( 'dir' => '..' ) }.to raise_error( Contract::RowError, /unknown step key dir/ )
+    end
+
+    it 'rejects a step that names two kinds, or none' do
+      expect { parse( minimal.merge( 'steps' => [{ 'build' => 'test:all', 'clobber' => nil }] ) ) }.to raise_error( Contract::RowError, /mapping of one step kind/ )
+      expect { parse( minimal.merge( 'steps' => [{ 'cwd' => '..' }] ) ) }.to raise_error( Contract::RowError, /mapping of one step kind/ )
+    end
+
+    it 'accepts a target that promises a build listing' do
+      row = parse( minimal.merge( 'steps' => [{ 'build' => 'files:header', 'listing' => true }], 'target' => { 'none' => [{ 'listing' => ['Header files:'] }] } ) )
+      expect( row.target['none'].first ).to eq( 'listing' => ['Header files:'] )
+    end
+  end
+
+  it 'adds the new area to the IDs a row may carry' do
+    expect( parse( minimal.merge( 'id' => 'CLI-001' ) ).id ).to eq( 'CLI-001' )
   end
 
   it 'requires the ID to match the file name' do
