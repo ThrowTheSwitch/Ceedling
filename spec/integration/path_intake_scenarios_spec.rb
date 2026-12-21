@@ -22,6 +22,11 @@ describe 'Path intake (integration)' do
     return ":project:\n#{project_lines}\n  :use_test_preprocessor: :none\n:paths:\n#{path_lines}\n#{extra}"
   end
 
+  # GEN-013 states the refusal of '.' and '..', and a build root beside the project's
+  # directories. GEN-050 states a build root holding the sources, and COL-009 a `-:` entry
+  # that names nothing. An empty build root is left to the unit specs: it names the
+  # filesystem root, where a configuration that got past it would create directories.
+
   # Assumes an absolute release output names the release itself
   it 'G19: places a release named by an absolute :output where it names' do
     in_temp_project( minimal_project_files ) do |dir|

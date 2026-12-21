@@ -76,7 +76,7 @@ ceedling_system_tests do
 
     # Unique to this file -- the same-basename-but-no-header shape TEST_SOURCE_FILE()
     # itself is documented for, distinct from copy_duplicate_dup_pairs's header+source
-    # pairs (which exercise TEST_SOURCE_FILE() overriding/removing an implicit match).
+    # pairs (which exercise TEST_SOURCE_FILE() overriding an implicit match).
     def copy_duplicate_calc_sources
       in_project do
         copy_fixture("test_source_file_duplicate_basenames/alpha/calc.c", 'src/alpha')
