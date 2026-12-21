@@ -34,4 +34,7 @@ project:
 steps:
   - build: release:compile:bar.c
     messages: true
-target: ~
+target:
+  none:
+    - outcome:
+        status: fail
