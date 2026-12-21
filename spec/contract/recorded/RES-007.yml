@@ -213,6 +213,7 @@ current:
         mocks_read:
           test/test_pathed_mock:
             build/test/mocks/test/test_pathed_mock/_t_/drivers/mock_foo.h: stand-in
+      messages: []
     mocks:
     - task: test:all
       outcome:
@@ -398,6 +399,7 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages: []
     none:
     - task: test:all
       outcome:
@@ -577,6 +579,7 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages: []
     tests:
     - task: test:all
       outcome:
@@ -780,6 +783,7 @@ current:
         mocks_read:
           test/test_pathed_mock:
             build/test/mocks/test/test_pathed_mock/_t_/drivers/mock_foo.h: stand-in
+      messages: []
   macos:
     all:
     - task: test:all

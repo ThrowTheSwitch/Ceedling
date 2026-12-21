@@ -2,24 +2,29 @@ id: LINK-021
 title: A TEST_SOURCE_FILE() entry that names two sources is noted once, however many tests name it
 modes: [none, all]
 tree:
+  test/common.h: |
+    #define COMMON_BASE 100
   src/a/dup.c: |
     int dup_value(void) { return 1; }
   lib/a/dup.c: |
     int dup_value(void) { return 2; }
   test/test_m1.c: |
     #include "unity.h"
+    #include "common.h"
     TEST_SOURCE_FILE("a/dup.c")
     void setUp(void) {}
     void tearDown(void) {}
     void test_it(void) {}
   test/test_m2.c: |
     #include "unity.h"
+    #include "common.h"
     TEST_SOURCE_FILE("a/dup.c")
     void setUp(void) {}
     void tearDown(void) {}
     void test_it(void) {}
   test/unit/test_m3.c: |
     #include "unity.h"
+    #include "common.h"
     TEST_SOURCE_FILE("a/dup.c")
     void setUp(void) {}
     void tearDown(void) {}
