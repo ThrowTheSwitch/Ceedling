@@ -68,18 +68,6 @@ module CFixtures
     return { "#{stem}.h" => header, "#{stem}.c" => module_source( includes, *definition ) }
   end
 
-  # A Partial's module header, whose guard is named from its file, and the source that includes it
-  def partials_module(stem, prototypes:, source:)
-    base = "#{File.basename( stem )}.h"
-    name = base.gsub( /[^A-Za-z0-9]/, '_' ).upcase
-    raise ArgumentError, "A guard named from #{stem} would start with a digit" if name.match?( /\A\d/ )
-
-    return {
-      "#{stem}.h" => guarded_header( name, *Array( prototypes ).map { |text| "#{text};" } ),
-      "#{stem}.c" => module_source( base, *Array( source ) )
-    }
-  end
-
   # The text of lines, each with exactly one trailing newline
   def lines_text(lines)
     return lines.map { |line| line.end_with?( "\n" ) ? line : "#{line}\n" }.join
@@ -91,5 +79,5 @@ module CFixtures
   end
 
   module_function :include_line, :test_file, :guarded_header, :module_source, :mockable_header, :c_module,
-                  :partials_module, :lines_text, :prototype
+                  :lines_text, :prototype
 end

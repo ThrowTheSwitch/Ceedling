@@ -19,7 +19,7 @@ describe CFixtures do
   let(:random) { fuzz.random }
 
   # Random C-like identifiers, file names and lines for the fuzz group
-  let(:words) { %w[calc engine hw_port Foo bar2 a _x TEST_ONLY Ab9 z 7seg] }
+  let(:words) { %w[calc engine hw_port Foo bar2 a _x TEST_ONLY Ab9 z] }
   let(:suffixes) { ['', '.h', '.c', '_h', '/x.h'] }
 
   def word
@@ -280,43 +280,6 @@ describe CFixtures do
     end
   end
 
-  describe '.partials_module' do
-    it 'returns the header, then the source, under their stem' do
-      expect(CFixtures.partials_module( 'src/engine', prototypes: ['int run(void)'], source: ['int run(void) { return 1; }'] ).to_a).to eq( [
-        ['src/engine.h', "#ifndef ENGINE_H\n#define ENGINE_H\nint run(void);\n#endif\n"],
-        ['src/engine.c', "#include \"engine.h\"\nint run(void) { return 1; }\n"]
-      ] )
-    end
-
-    it 'names the guard from the base name in capitals' do
-      expect(CFixtures.partials_module( 'x/y/hw_port', prototypes: [], source: [] )['x/y/hw_port.h']).to start_with( "#ifndef HW_PORT_H\n#define HW_PORT_H\n" )
-    end
-
-    it 'spells each character that is not a letter or digit as an underscore' do
-      expect(CFixtures.partials_module( 'a-b.c', prototypes: [], source: [] )['a-b.c.h']).to start_with( "#ifndef A_B_C_H\n#define A_B_C_H\n" )
-    end
-
-    it 'declares each prototype with a semicolon, in order' do
-      expect(CFixtures.partials_module( 'm', prototypes: ['int a(void)', 'void b(int x)'], source: [] )['m.h']).to eq( "#ifndef M_H\n#define M_H\nint a(void);\nvoid b(int x);\n#endif\n" )
-    end
-
-    it 'writes nothing between the guard lines for no prototypes' do
-      expect(CFixtures.partials_module( 'm', prototypes: [], source: [] )['m.h']).to eq( "#ifndef M_H\n#define M_H\n#endif\n" )
-    end
-
-    it 'includes the header by its base name before the source lines' do
-      expect(CFixtures.partials_module( 'deep/m', prototypes: [], source: ['int a;', "int b;\n"] )['deep/m.c']).to eq( "#include \"m.h\"\nint a;\nint b;\n" )
-    end
-
-    it 'refuses a file name that would start its guard with a digit' do
-      expect { CFixtures.partials_module( 'src/7seg', prototypes: [], source: [] ) }.to raise_error( ArgumentError, /7seg/ )
-    end
-
-    it 'takes a multi-line string as the source' do
-      expect(CFixtures.partials_module( 'm', prototypes: [], source: "int a;\nint b;\n" )['m.c']).to eq( "#include \"m.h\"\nint a;\nint b;\n" )
-    end
-  end
-
   describe 'with fuzzed names and lines' do
     # Each line is given bare, ending in its newline, or ending in a blank line too. The first
     # two spell the same text.
@@ -382,7 +345,7 @@ describe CFixtures do
     it 'returns a header and source that name each other, for any stem' do
       fuzz.each_run do
         stem      = ['', 'src/', 'a/b/', 'x-y/'].sample( random: random ) + word
-        functions = Array.new( random.rand( 0..3 ) ) { word }.grep( /\A[A-Za-z_]/ )
+        functions = Array.new( random.rand( 0..3 ) ) { word }
         files     = CFixtures.c_module( stem, *functions )
 
         expect(files.keys).to eq( ["#{stem}.h", "#{stem}.c"] )
@@ -390,20 +353,6 @@ describe CFixtures do
         functions.each do |name|
           expect(files["#{stem}.h"]).to include( "int #{name}(void);\n" )
           expect(files["#{stem}.c"]).to include( "int #{name}(void) { return 0; }\n" )
-        end
-      end
-    end
-
-    it 'guards a Partial module header by a C identifier, or refuses a name that starts with a digit' do
-      fuzz.each_run do
-        stem = ['', 'src/', 'a b/'].sample( random: random ) + header_name
-
-        if File.basename( stem ).match?( /\A\d/ )
-          expect { CFixtures.partials_module( stem, prototypes: [], source: [] ) }.to raise_error( ArgumentError ), "for the stem #{stem.inspect}"
-        else
-          first = CFixtures.partials_module( stem, prototypes: [], source: [] )["#{stem}.h"].lines.first( 2 )
-          expect(first[0]).to match( /\A#ifndef [A-Z_][A-Z0-9_]*\n\z/ ), "for the stem #{stem.inspect}"
-          expect(first[1]).to eq( first[0].sub( 'ifndef', 'define' ) )
         end
       end
     end
