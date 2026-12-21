@@ -28,6 +28,7 @@
 require 'spec_helper'
 require 'spec_integration_helper'
 require 'partials_generation_integration_helper'
+require 'fixtures/c_fixtures'
 
 describe 'Partial header composition' do
 
@@ -71,7 +72,7 @@ describe 'Partial header composition' do
           void lm75b_init(void);
           #endif
         C
-        source: "#include <string.h>\n#include \"lm75b.h\"\n#include \"foundation.h\"\n",
+        source: CFixtures.module_source( ['<string.h>', 'lm75b.h', 'foundation.h'] ),
         header_includes: ['foundation.h'],
         source_includes: ['<string.h>', 'lm75b.h', 'foundation.h'],
         extra: { 'foundation.h' => FOUNDATION_H }
@@ -86,7 +87,7 @@ describe 'Partial header composition' do
     it 'compiles when the type is declared in the source file' do
       @result = generate_partial(
         module_name: 'eventqueue',
-        header: "#ifndef EVENTQUEUE_H\n#define EVENTQUEUE_H\nvoid eventqueue_push(void);\n#endif\n",
+        header: CFixtures.guarded_header( 'EVENTQUEUE_H', 'void eventqueue_push(void);' ),
         source: <<~C,
           #include "eventqueue.h"
           #include "foundation.h"
@@ -107,8 +108,8 @@ describe 'Partial header composition' do
     it 'compiles when the dependency is included before the module header' do
       @result = generate_partial(
         module_name: 'lm75b',
-        header: "#ifndef LM75B_H\n#define LM75B_H\ntypedef struct { S16 temp; } lm75b_t;\n#endif\n",
-        source: "#include \"foundation.h\"\n#include \"lm75b.h\"\n",
+        header: CFixtures.guarded_header( 'LM75B_H', 'typedef struct { S16 temp; } lm75b_t;' ),
+        source: CFixtures.module_source( ['foundation.h', 'lm75b.h'] ),
         source_includes: ['foundation.h', 'lm75b.h'],
         extra: { 'foundation.h' => FOUNDATION_H }
       )
@@ -122,8 +123,8 @@ describe 'Partial header composition' do
     it 'is self-contained, compiling with nothing included before it' do
       @result = generate_partial(
         module_name: 'lm75b',
-        header: "#ifndef LM75B_H\n#define LM75B_H\ntypedef struct { S16 temp; } lm75b_t;\n#endif\n",
-        source: "#include \"foundation.h\"\n#include \"lm75b.h\"\n",
+        header: CFixtures.guarded_header( 'LM75B_H', 'typedef struct { S16 temp; } lm75b_t;' ),
+        source: CFixtures.module_source( ['foundation.h', 'lm75b.h'] ),
         source_includes: ['foundation.h', 'lm75b.h'],
         extra: { 'foundation.h' => FOUNDATION_H }
       )
@@ -135,8 +136,8 @@ describe 'Partial header composition' do
     it 'carries the includes its own types depend on' do
       @result = generate_partial(
         module_name: 'lm75b',
-        header: "#ifndef LM75B_H\n#define LM75B_H\ntypedef struct { S16 temp; } lm75b_t;\n#endif\n",
-        source: "#include \"foundation.h\"\n#include \"lm75b.h\"\n",
+        header: CFixtures.guarded_header( 'LM75B_H', 'typedef struct { S16 temp; } lm75b_t;' ),
+        source: CFixtures.module_source( ['foundation.h', 'lm75b.h'] ),
         source_includes: ['foundation.h', 'lm75b.h'],
         extra: { 'foundation.h' => FOUNDATION_H }
       )
@@ -161,10 +162,10 @@ describe 'Partial header composition' do
           typedef struct { int severity; } AlertEntry_t;
           #endif
         C
-        source: "#include \"alertmanager.h\"\n#include \"facade.h\"\n",
+        source: CFixtures.module_source( ['alertmanager.h', 'facade.h'] ),
         source_includes: ['alertmanager.h', 'facade.h'],
         extra: {
-          'facade.h' => "#ifndef FACADE_H\n#define FACADE_H\n#include \"alertmanager.h\"\n#endif\n"
+          'facade.h' => CFixtures.guarded_header( 'FACADE_H', '#include "alertmanager.h"' )
         }
       )
 
@@ -175,10 +176,10 @@ describe 'Partial header composition' do
     it 'emits the guard-spoofing define before anything it must suppress' do
       @result = generate_partial(
         module_name: 'alertmanager',
-        header: "#ifndef ALERTMANAGER_H\n#define ALERTMANAGER_H\ntypedef struct { int severity; } AlertEntry_t;\n#endif\n",
-        source: "#include \"alertmanager.h\"\n#include \"facade.h\"\n",
+        header: CFixtures.guarded_header( 'ALERTMANAGER_H', 'typedef struct { int severity; } AlertEntry_t;' ),
+        source: CFixtures.module_source( ['alertmanager.h', 'facade.h'] ),
         source_includes: ['alertmanager.h', 'facade.h'],
-        extra: { 'facade.h' => "#ifndef FACADE_H\n#define FACADE_H\n#include \"alertmanager.h\"\n#endif\n" }
+        extra: { 'facade.h' => CFixtures.guarded_header( 'FACADE_H', '#include "alertmanager.h"' ) }
       )
 
       body = @result.types_h.to_s
@@ -202,12 +203,12 @@ describe 'Partial header composition' do
           typedef struct { S16 level; } AlertEntry_t;
           #endif
         C
-        source: "#include \"alertmanager.h\"\n#include \"facade.h\"\n#include \"foundation.h\"\n",
+        source: CFixtures.module_source( ['alertmanager.h', 'facade.h', 'foundation.h'] ),
         header_includes: ['foundation.h'],
         source_includes: ['alertmanager.h', 'facade.h', 'foundation.h'],
         extra: {
           'foundation.h' => FOUNDATION_H,
-          'facade.h' => "#ifndef FACADE_H\n#define FACADE_H\n#include \"alertmanager.h\"\n#endif\n"
+          'facade.h' => CFixtures.guarded_header( 'FACADE_H', '#include "alertmanager.h"' )
         }
       )
 
@@ -230,7 +231,7 @@ describe 'Partial header composition' do
           typedef struct { int slots[QUEUE_CAPACITY]; } queue_t;
           #endif
         C
-        source: "#include \"queue.h\"\n",
+        source: CFixtures.module_source( 'queue.h' ),
         source_includes: ['queue.h']
       )
 
@@ -252,10 +253,10 @@ describe 'Partial header composition' do
           typedef struct { int slot[RING_DEPTH]; } ring_t;
           #endif
         C
-        source: "#include \"ring.h\"\n",
+        source: CFixtures.module_source( 'ring.h' ),
         header_includes: ['limits_cfg.h'],
         source_includes: ['ring.h'],
-        extra: { 'limits_cfg.h' => "#ifndef LIMITS_CFG_H\n#define LIMITS_CFG_H\n#define RING_DEPTH 8\n#endif\n" }
+        extra: { 'limits_cfg.h' => CFixtures.guarded_header( 'LIMITS_CFG_H', '#define RING_DEPTH 8' ) }
       )
 
       compile = compile_partial( @result )
@@ -274,10 +275,10 @@ describe 'Partial header composition' do
           typedef struct { stage_mode_t mode; } stage_t;
           #endif
         C
-        source: "#include \"stage.h\"\n",
+        source: CFixtures.module_source( 'stage.h' ),
         header_includes: ['modes.h'],
         source_includes: ['stage.h'],
-        extra: { 'modes.h' => "#ifndef MODES_H\n#define MODES_H\ntypedef enum { IDLE, RUN } stage_mode_t;\n#endif\n" }
+        extra: { 'modes.h' => CFixtures.guarded_header( 'MODES_H', 'typedef enum { IDLE, RUN } stage_mode_t;' ) }
       )
 
       compile = compile_partial( @result )
@@ -292,8 +293,8 @@ describe 'Partial header composition' do
     it 'writes no types header for a module defining no types' do
       @result = generate_partial(
         module_name: 'plain',
-        header: "#ifndef PLAIN_H\n#define PLAIN_H\nvoid plain_go(void);\n#endif\n",
-        source: "#include \"plain.h\"\nstatic int helper(void) { return 1; }\n",
+        header: CFixtures.guarded_header( 'PLAIN_H', 'void plain_go(void);' ),
+        source: CFixtures.module_source( 'plain.h', 'static int helper(void) { return 1; }' ),
         source_includes: ['plain.h']
       )
 
@@ -303,8 +304,8 @@ describe 'Partial header composition' do
     it 'compiles a type that depends on nothing outside the module' do
       @result = generate_partial(
         module_name: 'standalone',
-        header: "#ifndef STANDALONE_H\n#define STANDALONE_H\ntypedef struct { int a; } standalone_t;\n#endif\n",
-        source: "#include \"standalone.h\"\n",
+        header: CFixtures.guarded_header( 'STANDALONE_H', 'typedef struct { int a; } standalone_t;' ),
+        source: CFixtures.module_source( 'standalone.h' ),
         source_includes: ['standalone.h']
       )
 
@@ -315,8 +316,8 @@ describe 'Partial header composition' do
     it 'compiles a non-typedef aggregate definition' do
       @result = generate_partial(
         module_name: 'tagged',
-        header: "#ifndef TAGGED_H\n#define TAGGED_H\nstruct tagged { int a; };\n#endif\n",
-        source: "#include \"tagged.h\"\n",
+        header: CFixtures.guarded_header( 'TAGGED_H', 'struct tagged { int a; };' ),
+        source: CFixtures.module_source( 'tagged.h' ),
         source_includes: ['tagged.h']
       )
 
@@ -327,10 +328,10 @@ describe 'Partial header composition' do
     it 'replaces the module header rather than leaving both' do
       @result = generate_partial(
         module_name: 'widget',
-        header: "#ifndef WIDGET_H\n#define WIDGET_H\ntypedef struct { int a; } widget_t;\n#endif\n",
-        source: "#include \"base.h\"\n#include \"widget.h\"\n",
+        header: CFixtures.guarded_header( 'WIDGET_H', 'typedef struct { int a; } widget_t;' ),
+        source: CFixtures.module_source( ['base.h', 'widget.h'] ),
         source_includes: ['base.h', 'widget.h'],
-        extra: { 'base.h' => "#ifndef BASE_H\n#define BASE_H\n#endif\n" }
+        extra: { 'base.h' => CFixtures.guarded_header( 'BASE_H' ) }
       )
 
       expect( @result.impl_h_includes.join( "\n" ) ).not_to include('"widget.h"')
@@ -343,7 +344,7 @@ describe 'Partial header composition' do
       @result = generate_partial(
         module_name: 'cond',
         header: "#ifndef COND_H\n#define COND_H\n#if USE_WIDE\ntypedef unsigned long counter_t;\n#else\ntypedef unsigned char counter_t;\n#endif\n#endif\n",
-        source: "#include \"cond.h\"\nstatic counter_t count;\n",
+        source: CFixtures.module_source( 'cond.h', 'static counter_t count;' ),
         source_includes: ['cond.h']
       )
 
@@ -356,8 +357,8 @@ describe 'Partial header composition' do
     it 'keeps one type for an aggregate defined inline on a variable' do
       @result = generate_partial(
         module_name: 'slotted',
-        header: "#ifndef SLOTTED_H\n#define SLOTTED_H\n#endif\n",
-        source: "#include \"slotted.h\"\nstatic struct { int depth; } slot;\n",
+        header: CFixtures.guarded_header( 'SLOTTED_H' ),
+        source: CFixtures.module_source( 'slotted.h', 'static struct { int depth; } slot;' ),
         source_includes: ['slotted.h']
       )
 
@@ -371,8 +372,8 @@ describe 'Partial header composition' do
     it 'preserves a forward declaration as a forward declaration' do
       @result = generate_partial(
         module_name: 'fwd',
-        header: "#ifndef FWD_H\n#define FWD_H\nstruct node;\ntypedef struct node* node_ref_t;\n#endif\n",
-        source: "#include \"fwd.h\"\nstruct node { int value; };\nstatic node_ref_t head;\n",
+        header: CFixtures.guarded_header( 'FWD_H', 'struct node;', 'typedef struct node* node_ref_t;' ),
+        source: CFixtures.module_source( 'fwd.h', 'struct node { int value; };', 'static node_ref_t head;' ),
         source_includes: ['fwd.h']
       )
 
@@ -392,12 +393,12 @@ describe 'Partial header composition' do
     it 'carries the types header at the module header-s own list position' do
       @result = generate_partial(
         module_name: 'valve',
-        header: "#ifndef VALVE_H\n#define VALVE_H\ntypedef struct { int port; } valve_t;\n#endif\n",
-        source: "#include \"base.h\"\n#include \"valve.h\"\n#include \"trailer.h\"\n",
+        header: CFixtures.guarded_header( 'VALVE_H', 'typedef struct { int port; } valve_t;' ),
+        source: CFixtures.module_source( ['base.h', 'valve.h', 'trailer.h'] ),
         source_includes: ['base.h', 'valve.h', 'trailer.h'],
         extra: {
-          'base.h' => "#ifndef BASE_H\n#define BASE_H\n#endif\n",
-          'trailer.h' => "#ifndef TRAILER_H\n#define TRAILER_H\n#endif\n"
+          'base.h' => CFixtures.guarded_header( 'BASE_H' ),
+          'trailer.h' => CFixtures.guarded_header( 'TRAILER_H' )
         }
       )
 
@@ -409,8 +410,8 @@ describe 'Partial header composition' do
     it 'omits the module-s own header' do
       @result = generate_partial(
         module_name: 'valve',
-        header: "#ifndef VALVE_H\n#define VALVE_H\ntypedef struct { int port; } valve_t;\n#endif\n",
-        source: "#include \"valve.h\"\n",
+        header: CFixtures.guarded_header( 'VALVE_H', 'typedef struct { int port; } valve_t;' ),
+        source: CFixtures.module_source( 'valve.h' ),
         source_includes: ['valve.h']
       )
 
@@ -429,7 +430,7 @@ describe 'Partial header composition' do
           void valve_open(valve_t* v);
           #endif
         C
-        source: "#include \"valve.h\"\nvoid valve_open(valve_t* v) { (void)v; }\n",
+        source: CFixtures.module_source( 'valve.h', 'void valve_open(valve_t* v) { (void)v; }' ),
         source_includes: ['valve.h']
       )
 
@@ -461,10 +462,10 @@ describe 'Partial header composition' do
     it 'compiles for a module whose source never includes its own header' do
       @result = generate_partial(
         module_name: 'valve', tests_expose: nil, mocks_expose: PartializerConfig::PUBLIC,
-        header: "#ifndef VALVE_H\n#define VALVE_H\ntypedef struct { int port; } valve_t;\nvoid valve_open(valve_t* v);\n#endif\n",
-        source: "#include \"base.h\"\nint valve_count(void) { return 0; }\n",
+        header: CFixtures.guarded_header( 'VALVE_H', 'typedef struct { int port; } valve_t;', 'void valve_open(valve_t* v);' ),
+        source: CFixtures.module_source( 'base.h', 'int valve_count(void) { return 0; }' ),
         source_includes: ['base.h'],
-        extra: { 'base.h' => "#ifndef BASE_H\n#define BASE_H\n#endif\n" }
+        extra: { 'base.h' => CFixtures.guarded_header( 'BASE_H' ) }
       )
 
       compile = compile_interface( @result )
@@ -485,12 +486,12 @@ describe 'Partial header composition' do
     it 'replaces only the module-s own header, not a header whose name extends it' do
       @result = generate_partial(
         module_name: 'foo',
-        header: "#ifndef FOO_H\n#define FOO_H\ntypedef int foo_t;\n#endif\n",
-        source: "#include \"foobar.h\"\n#include \"foo.h\"\n#include \"myfoo.h\"\n",
+        header: CFixtures.guarded_header( 'FOO_H', 'typedef int foo_t;' ),
+        source: CFixtures.module_source( ['foobar.h', 'foo.h', 'myfoo.h'] ),
         source_includes: ['foobar.h', 'foo.h', 'myfoo.h'],
         extra: {
-          'foobar.h' => "#ifndef FOOBAR_H\n#define FOOBAR_H\n#endif\n",
-          'myfoo.h' => "#ifndef MYFOO_H\n#define MYFOO_H\n#endif\n"
+          'foobar.h' => CFixtures.guarded_header( 'FOOBAR_H' ),
+          'myfoo.h' => CFixtures.guarded_header( 'MYFOO_H' )
         }
       )
 
@@ -504,13 +505,13 @@ describe 'Partial header composition' do
     it 'drops another partialized module without touching a near-named header' do
       @result = generate_partial(
         module_name: 'foo',
-        header: "#ifndef FOO_H\n#define FOO_H\ntypedef int foo_t;\n#endif\n",
-        source: "#include \"foo.h\"\n#include \"bar.h\"\n#include \"barn.h\"\n",
+        header: CFixtures.guarded_header( 'FOO_H', 'typedef int foo_t;' ),
+        source: CFixtures.module_source( ['foo.h', 'bar.h', 'barn.h'] ),
         source_includes: ['foo.h', 'bar.h', 'barn.h'],
         partials: other_partial( 'bar' ),
         extra: {
-          'bar.h' => "#ifndef BAR_H\n#define BAR_H\n#endif\n",
-          'barn.h' => "#ifndef BARN_H\n#define BARN_H\n#endif\n"
+          'bar.h' => CFixtures.guarded_header( 'BAR_H' ),
+          'barn.h' => CFixtures.guarded_header( 'BARN_H' )
         }
       )
 
@@ -529,7 +530,7 @@ describe 'Partial header composition' do
           typedef struct { int slots[GATED_H_LIMIT]; } gated_t;
           #endif
         C
-        source: "#include \"gated.h\"\n",
+        source: CFixtures.module_source( 'gated.h' ),
         source_includes: ['gated.h']
       )
 
@@ -550,7 +551,7 @@ describe 'Partial header composition' do
           typedef struct { kin_type_t inner; } kin_type_wrapper_t;
           #endif
         C
-        source: "#include \"kin.h\"\n",
+        source: CFixtures.module_source( 'kin.h' ),
         source_includes: ['kin.h']
       )
 
@@ -571,8 +572,8 @@ describe 'Partial header composition' do
     it 'compiles with a system header ahead of the module header' do
       @result = generate_partial(
         module_name: 'lm75b',
-        header: "#ifndef LM75B_H\n#define LM75B_H\n#include \"foundation.h\"\ntypedef struct { U8 pin; } lm75b_t;\n#endif\n",
-        source: "#include <string.h>\n#include \"lm75b.h\"\n#include \"foundation.h\"\n",
+        header: CFixtures.guarded_header( 'LM75B_H', '#include "foundation.h"', 'typedef struct { U8 pin; } lm75b_t;' ),
+        source: CFixtures.module_source( ['<string.h>', 'lm75b.h', 'foundation.h'] ),
         header_includes: ['foundation.h'],
         source_includes: ['<string.h>', 'lm75b.h', 'foundation.h'],
         extra: { 'foundation.h' => FOUNDATION_H }
@@ -587,8 +588,8 @@ describe 'Partial header composition' do
     it 'keeps adjacent source macros apart when a header line number matches' do
       @result = generate_partial(
         module_name: 'repro',
-        header: "#ifndef REPRO_H\n#define REPRO_H\n#include <stdint.h>\nuint32_t repro_sum(void);\n#endif\n",
-        source: "#include \"repro.h\"\n#define REPRO_FIRST (1U)\n#define REPRO_SECOND (2U)\n",
+        header: CFixtures.guarded_header( 'REPRO_H', '#include <stdint.h>', 'uint32_t repro_sum(void);' ),
+        source: CFixtures.module_source( 'repro.h', '#define REPRO_FIRST (1U)', '#define REPRO_SECOND (2U)' ),
         header_includes: ['<stdint.h>'],
         source_includes: ['repro.h']
       )
@@ -609,8 +610,8 @@ describe 'Partial header composition' do
     it 'keeps the module-s own lines and discards what its headers declared' do
       @result = generate_partial(
         module_name: 'lm75b',
-        header: "#ifndef LM75B_H\n#define LM75B_H\n#include \"foundation.h\"\ntypedef struct { S16 temp; } lm75b_t;\n#endif\n",
-        source: "#include \"lm75b.h\"\n",
+        header: CFixtures.guarded_header( 'LM75B_H', '#include "foundation.h"', 'typedef struct { S16 temp; } lm75b_t;' ),
+        source: CFixtures.module_source( 'lm75b.h' ),
         header_includes: ['foundation.h'],
         source_includes: ['lm75b.h'],
         extra: { 'foundation.h' => FOUNDATION_H }
@@ -658,8 +659,8 @@ describe 'Partial header composition' do
     it 'emits the spoof even when the module defines no types' do
       @result = generate_partial(
         module_name: 'plainly',
-        header: "#ifndef PLAINLY_H\n#define PLAINLY_H\nvoid plainly_go(void);\n#endif\n",
-        source: "#include \"plainly.h\"\nvoid plainly_go(void) {}\n",
+        header: CFixtures.guarded_header( 'PLAINLY_H', 'void plainly_go(void);' ),
+        source: CFixtures.module_source( 'plainly.h', 'void plainly_go(void) {}' ),
         source_includes: ['plainly.h']
       )
 
@@ -685,11 +686,11 @@ describe 'Partial header composition' do
     it 'carries a dependency the module header reaches' do
       @result = generate_partial(
         module_name: 'ring',
-        header: "#ifndef RING_H\n#define RING_H\n#include \"limits_cfg.h\"\ntypedef struct { int slot[RING_DEPTH]; } ring_t;\n#endif\n",
-        source: "#include \"ring.h\"\n",
+        header: CFixtures.guarded_header( 'RING_H', '#include "limits_cfg.h"', 'typedef struct { int slot[RING_DEPTH]; } ring_t;' ),
+        source: CFixtures.module_source( 'ring.h' ),
         header_includes: ['limits_cfg.h'],
         source_includes: ['ring.h'],
-        extra: { 'limits_cfg.h' => "#ifndef LIMITS_CFG_H\n#define LIMITS_CFG_H\n#define RING_DEPTH 8\n#endif\n" }
+        extra: { 'limits_cfg.h' => CFixtures.guarded_header( 'LIMITS_CFG_H', '#define RING_DEPTH 8' ) }
       )
 
       expect( @result.types_h_includes.join( "\n" ) ).to include('limits_cfg.h')
@@ -709,12 +710,12 @@ describe 'Partial header composition' do
     it 'redirects a mocked partialized dependency to its interface header' do
       @result = generate_partial(
         module_name: 'host',
-        header: "#ifndef HOST_H\n#define HOST_H\n#include \"guest.h\"\ntypedef struct { guest_handle_t h; } host_t;\n#endif\n",
-        source: "#include \"host.h\"\n",
+        header: CFixtures.guarded_header( 'HOST_H', '#include "guest.h"', 'typedef struct { guest_handle_t h; } host_t;' ),
+        source: CFixtures.module_source( 'host.h' ),
         header_includes: ['guest.h'],
         source_includes: ['host.h'],
         partials: other_partial( 'guest', mocked: true ),
-        extra: { 'guest.h' => "#ifndef GUEST_H\n#define GUEST_H\ntypedef int guest_handle_t;\n#endif\n" }
+        extra: { 'guest.h' => CFixtures.guarded_header( 'GUEST_H', 'typedef int guest_handle_t;' ) }
       )
 
       carried = @result.types_h_includes.join( "\n" )
@@ -725,12 +726,12 @@ describe 'Partial header composition' do
     it 'drops a partialized dependency that is not mocked' do
       @result = generate_partial(
         module_name: 'host',
-        header: "#ifndef HOST_H\n#define HOST_H\n#include \"guest.h\"\ntypedef struct { int n; } host_t;\n#endif\n",
-        source: "#include \"host.h\"\n",
+        header: CFixtures.guarded_header( 'HOST_H', '#include "guest.h"', 'typedef struct { int n; } host_t;' ),
+        source: CFixtures.module_source( 'host.h' ),
         header_includes: ['guest.h'],
         source_includes: ['host.h'],
         partials: other_partial( 'guest' ),
-        extra: { 'guest.h' => "#ifndef GUEST_H\n#define GUEST_H\n#endif\n" }
+        extra: { 'guest.h' => CFixtures.guarded_header( 'GUEST_H' ) }
       )
 
       carried = @result.types_h_includes.join( "\n" )
@@ -768,9 +769,9 @@ describe 'Partial header composition' do
         header_includes: ['units.h', 'clock.h'],
         source_includes: ['telemetry.h', 'status.h'],
         extra: {
-          'units.h'  => "#ifndef UNITS_H\n#define UNITS_H\ntypedef short celsius_t;\n#endif\n",
-          'clock.h'  => "#ifndef CLOCK_H\n#define CLOCK_H\ntypedef unsigned long tick_t;\n#endif\n",
-          'status.h' => "#ifndef STATUS_H\n#define STATUS_H\ntypedef enum { OK, BAD } status_t;\n#endif\n"
+          'units.h'  => CFixtures.guarded_header( 'UNITS_H', 'typedef short celsius_t;' ),
+          'clock.h'  => CFixtures.guarded_header( 'CLOCK_H', 'typedef unsigned long tick_t;' ),
+          'status.h' => CFixtures.guarded_header( 'STATUS_H', 'typedef enum { OK, BAD } status_t;' )
         }
       )
 
@@ -788,14 +789,14 @@ describe 'Partial header composition' do
     it 'resolves a type declared three headers deep' do
       @result = generate_partial(
         module_name: 'deep',
-        header: "#ifndef DEEP_H\n#define DEEP_H\n#include \"level1.h\"\ntypedef struct { leaf_t leaf; } deep_t;\n#endif\n",
-        source: "#include \"deep.h\"\n",
+        header: CFixtures.guarded_header( 'DEEP_H', '#include "level1.h"', 'typedef struct { leaf_t leaf; } deep_t;' ),
+        source: CFixtures.module_source( 'deep.h' ),
         header_includes: ['level1.h'],
         source_includes: ['deep.h'],
         extra: {
-          'level1.h' => "#ifndef LEVEL1_H\n#define LEVEL1_H\n#include \"level2.h\"\n#endif\n",
-          'level2.h' => "#ifndef LEVEL2_H\n#define LEVEL2_H\n#include \"level3.h\"\n#endif\n",
-          'level3.h' => "#ifndef LEVEL3_H\n#define LEVEL3_H\ntypedef int leaf_t;\n#endif\n"
+          'level1.h' => CFixtures.guarded_header( 'LEVEL1_H', '#include "level2.h"' ),
+          'level2.h' => CFixtures.guarded_header( 'LEVEL2_H', '#include "level3.h"' ),
+          'level3.h' => CFixtures.guarded_header( 'LEVEL3_H', 'typedef int leaf_t;' )
         }
       )
 
@@ -815,12 +816,12 @@ describe 'Partial header composition' do
           typedef struct { S16 severity; } AlertEntry_t;
           #endif
         C
-        source: "#include \"alertmanager.h\"\n#include \"facade.h\"\n",
+        source: CFixtures.module_source( ['alertmanager.h', 'facade.h'] ),
         header_includes: ['foundation.h'],
         source_includes: ['alertmanager.h', 'facade.h'],
         extra: {
           'foundation.h' => FOUNDATION_H,
-          'facade.h' => "#ifndef FACADE_H\n#define FACADE_H\n#include \"alertmanager.h\"\n#endif\n"
+          'facade.h' => CFixtures.guarded_header( 'FACADE_H', '#include "alertmanager.h"' )
         }
       )
 
@@ -843,7 +844,7 @@ describe 'Partial header composition' do
         typedef struct { S16 level; } spoofed_t;
         #endif
       C
-      source: "#include \"spoofed.h\"\n",
+      source: CFixtures.module_source( 'spoofed.h' ),
       header_includes: ['foundation.h'],
       source_includes: ['spoofed.h'],
       extra: { 'foundation.h' => FOUNDATION_H }
@@ -933,8 +934,8 @@ describe 'Partial header composition' do
     it 'declares the variable once in the implementation header' do
       @result = generate_partial(
         module_name: 'moded',
-        header: "#ifndef MODED_H\n#define MODED_H\nextern int moded_mode;\nint moded_get(void);\n#endif\n",
-        source: "#include \"moded.h\"\nint moded_mode = 3;\nint moded_get(void) { return moded_mode; }\n",
+        header: CFixtures.guarded_header( 'MODED_H', 'extern int moded_mode;', 'int moded_get(void);' ),
+        source: CFixtures.module_source( 'moded.h', 'int moded_mode = 3;', 'int moded_get(void) { return moded_mode; }' ),
         source_includes: ['moded.h']
       )
 
@@ -966,8 +967,8 @@ describe 'Partial header composition' do
 
       @result = generate_partial(
         module_name: 'roster',
-        header: "#ifndef ROSTER_H\n#define ROSTER_H\n#define DECLARE_LIST(T) typedef struct { T* head; } T##_list_t;\nDECLARE_LIST(int)\n#endif\n",
-        source: "#include \"roster.h\"\nstatic int_list_t active;\n",
+        header: CFixtures.guarded_header( 'ROSTER_H', '#define DECLARE_LIST(T) typedef struct { T* head; } T##_list_t;', 'DECLARE_LIST(int)' ),
+        source: CFixtures.module_source( 'roster.h', 'static int_list_t active;' ),
         source_includes: ['roster.h']
       )
 
@@ -983,8 +984,8 @@ describe 'Partial header composition' do
 
       @result = generate_partial(
         module_name: 'scoped',
-        header: "#ifndef SCOPED_H\n#define SCOPED_H\n#define DEPTH 4\ntypedef int window_t[DEPTH];\n#undef DEPTH\n#endif\n",
-        source: "#include \"scoped.h\"\nstatic window_t recent;\n",
+        header: CFixtures.guarded_header( 'SCOPED_H', '#define DEPTH 4', 'typedef int window_t[DEPTH];', '#undef DEPTH' ),
+        source: CFixtures.module_source( 'scoped.h', 'static window_t recent;' ),
         source_includes: ['scoped.h']
       )
 
@@ -1003,7 +1004,7 @@ describe 'Partial header composition' do
       @result = generate_partial(
         module_name: 'onced',
         header: "#pragma once\ntypedef struct { int x; } onced_t;\n",
-        source: "#include \"onced.h\"\nstatic onced_t state;\n",
+        source: CFixtures.module_source( 'onced.h', 'static onced_t state;' ),
         source_includes: ['onced.h']
       )
 
@@ -1055,7 +1056,7 @@ describe 'Partial header composition' do
         header_includes: ['<stdint.h>'],
         source_includes: ['sensor_config.h', 'sensor.h', 'sensor_log.h', '<stdint.h>'],
         extra: {
-          'sensor_config.h' => "#ifndef SENSOR_CONFIG_H\n#define SENSOR_CONFIG_H\n#define SENSOR_DEFAULT_VALUE 42\n#endif\n",
+          'sensor_config.h' => CFixtures.guarded_header( 'SENSOR_CONFIG_H', '#define SENSOR_DEFAULT_VALUE 42' ),
           'sensor_log.h'    => SENSOR_LOG_H
         }
       )
@@ -1089,7 +1090,7 @@ describe 'Partial header composition' do
         C
         source_includes: ['sensor.h', 'sensor_log.h'],
         extra: {
-          'sensor_log.h' => "#ifndef SENSOR_LOG_H\n#define SENSOR_LOG_H\n#include \"sensor.h\"\nvoid sensor_log_all(int log[SENSOR_COUNT]);\n#endif\n"
+          'sensor_log.h' => CFixtures.guarded_header( 'SENSOR_LOG_H', '#include "sensor.h"', 'void sensor_log_all(int log[SENSOR_COUNT]);' )
         }
       )
 
@@ -1103,13 +1104,13 @@ describe 'Partial header composition' do
     it "keeps a mocked Partial's interface header ahead of the module's types" do
       @result = generate_partial(
         module_name: 'host',
-        header: "#ifndef HOST_H\n#define HOST_H\ntypedef struct { guest_handle_t h; } host_t;\n#endif\n",
-        source: "#include \"guest.h\"\n#include \"host.h\"\n#include \"later.h\"\n",
+        header: CFixtures.guarded_header( 'HOST_H', 'typedef struct { guest_handle_t h; } host_t;' ),
+        source: CFixtures.module_source( ['guest.h', 'host.h', 'later.h'] ),
         source_includes: ['guest.h', 'host.h', 'later.h'],
         partials: other_partial( 'guest', mocked: true ),
         extra: {
-          'guest.h' => "#ifndef GUEST_H\n#define GUEST_H\ntypedef int guest_handle_t;\n#endif\n",
-          'later.h' => "#ifndef LATER_H\n#define LATER_H\n#endif\n"
+          'guest.h' => CFixtures.guarded_header( 'GUEST_H', 'typedef int guest_handle_t;' ),
+          'later.h' => CFixtures.guarded_header( 'LATER_H' )
         }
       )
 
