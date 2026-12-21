@@ -53,6 +53,15 @@ describe MutationLockfile do
     expect( File.read( @mutation ) ).to eq( "main plus mutant\n" )
   end
 
+  it "keeps mutant's lockfile when both were written at the same moment" do
+    moment = Time.now - 30
+    write( @main, "main\n", moment )
+    write( @mutation, "main plus mutant\n", moment )
+
+    expect( MutationLockfile.seed( main: @main, mutation: @mutation ) ).to be( false )
+    expect( File.read( @mutation ) ).to eq( "main plus mutant\n" )
+  end
+
   it "does nothing when Ceedling has no lockfile" do
     expect( MutationLockfile.seed( main: @main, mutation: @mutation ) ).to be( false )
     expect( File.exist?( @mutation ) ).to be( false )
