@@ -69,16 +69,18 @@ module Contract
     end
 
     # A path with the workspace and checkout prefixes replaced, its separators and `./`
-    # kept as written
+    # kept as written. A climb to the far directory or the checkout goes first, since a climb
+    # through the file system's root holds the root's absolute spelling, and replacing that
+    # alone would leave the climb's `..` behind.
     def raw(text)
       text = text.to_s.strip
+      @climbs.each do |climb, prefix|
+        text = text.gsub( "#{climb}/", prefix ).gsub( climb, prefix.chomp( '/' ) )
+      end
       @roots.each do |dir, prefix|
         [dir, dir.tr( '/', '\\' )].uniq.each do |spelling|
           text = text.gsub( "#{spelling}/", prefix ).gsub( "#{spelling}\\", prefix.tr( '/', '\\' ) ).gsub( spelling, prefix.chomp( '/' ) )
         end
-      end
-      @climbs.each do |climb, prefix|
-        text = text.gsub( "#{climb}/", prefix ).gsub( climb, prefix.chomp( '/' ) )
       end
       return Normalizer.mask_markers( text.gsub( TMPNAME, '<tmp>' ) )
     end
