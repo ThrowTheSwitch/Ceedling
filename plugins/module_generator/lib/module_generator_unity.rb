@@ -6,6 +6,11 @@
 # =========================================================================
 
 require 'generate_module'
+require 'ceedling/framework_logging'
+
+# Unity's module generator prints a line for each file it writes with its own `puts`. Until
+# it takes the logging hook, those lines reach Ceedling's logger this way.
+FrameworkLogging.route( UnityModuleGenerator )
 
 # Unity's module generator with the test guard style Ceedling configures. Unity wraps
 # each test file in `#ifdef <test define>`; the `if` guard wraps it in `#if` instead,
