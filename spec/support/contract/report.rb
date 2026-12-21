@@ -157,15 +157,18 @@ module Contract
 
     # ------------------------------------------------------------------------- results
 
-    # Each test's counts from the results file it has on disk after the build, a failing
-    # one ahead of a passing one, as Ceedling reads them. A delta build that reuses cached
-    # results prints no Unity summary, so only these files hold its counts. `none` for a
-    # test with no results file.
+    # Each test's counts from the results file it has on disk after the build, and whether
+    # this build ran the test, reused its cached results or reached neither, so an earlier
+    # build's file is told apart. A delta build that reuses cached results prints no Unity
+    # summary, so only these files hold its counts. Ceedling removes both of a test's files
+    # before it runs the test again, and a failing one is read ahead of a passing one, as
+    # Ceedling reads cached results. `none` for a test with no results file.
     def results
-      return @testables.map { |name, testable| [name, results_of( testable['results_pass'] )] }.sort.to_h
+      ran = Array( @probe['fixtures'] ).to_h { |fixture| [fixture['test'], fixture['ran'] ? 'ran' : 'reused'] }
+      return @testables.map { |name, testable| [name, results_of( testable['results_pass'], ran[name] || 'none' )] }.sort.to_h
     end
 
-    def results_of(passed)
+    def results_of(passed, execution)
       return 'none' if passed.to_s.empty?
 
       file = [passed.to_s.sub( /\.[^.\/\\]+\z/, FAILED_RESULTS ), passed.to_s].find { |path| File.file?( File.expand_path( path, @work ) ) }
@@ -173,11 +176,12 @@ module Contract
 
       counts = YAML.safe_load( File.read( File.expand_path( file, @work ) ), permitted_classes: [Symbol] )[:counts]
       return {
-        'file'    => norm( file ),
-        'tested'  => counts[:total],
-        'passed'  => counts[:passed],
-        'failed'  => counts[:failed],
-        'ignored' => counts[:ignored]
+        'file'      => norm( file ),
+        'execution' => execution,
+        'tested'    => counts[:total],
+        'passed'    => counts[:passed],
+        'failed'    => counts[:failed],
+        'ignored'   => counts[:ignored]
       }
     end
 

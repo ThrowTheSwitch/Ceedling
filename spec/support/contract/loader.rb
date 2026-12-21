@@ -193,8 +193,35 @@ module Contract
           empty = build.lazy.filter_map { |section, value| empty_mapping( value, [section] ) }.first
           fail!( source, "target for #{key} build #{index + 1} promises nothing at #{empty}" ) if empty
         end
+
+        asked!( source, key, builds, row )
       end
     end
+
+    # A section a build step asks for is in that build's report only when the step asks, so
+    # a target promising it for another build could never be met, and would stay pending
+    def self.asked!(source, key, builds, row)
+      variant = row.variants.find { |each| each.key == key }
+      steps   = (variant.leg.steps || row.steps).select( &:build? )
+
+      builds.each_with_index do |build, index|
+        step = steps[index]
+        build.each_key do |section|
+          next unless SECTION_ASKED.key?( section )
+          next if !step.nil? && SECTION_ASKED[section].call( step )
+
+          fail!( source, "target for #{key} build #{index + 1} promises #{section}, which its step does not ask for" )
+        end
+      end
+    end
+
+    # Whether a build step asks for each section a report holds only on request
+    SECTION_ASKED = {
+      'listing'     => ->( step ) { step.listing? },
+      'messages'    => ->( step ) { step.messages? },
+      'results'     => ->( step ) { step.results? },
+      'directories' => ->( step ) { !step.directories.empty? }
+    }.freeze
 
     # The path to the first mapping in `value` that names no key, as `a > b`, or nil
     def self.empty_mapping(value, at = [])
@@ -299,10 +326,38 @@ module Contract
       directories = options['directories']
       paths = directories.is_a?( Array ) && !directories.empty? && directories.all? { |dir| dir.is_a?( String ) && !dir.strip.empty? }
       fail!( source, 'a build step directories is a list of paths' ) unless directories.nil? || paths
-      twice = Array( directories ).group_by( &:itself ).find { |_, same| same.size > 1 }
+
+      directories = Array( directories ).map { |dir| directory( source, dir ) }
+      twice = directories.group_by( &:itself ).find { |_, same| same.size > 1 }
       fail!( source, "a build step directories names #{twice.first} twice" ) unless twice.nil?
 
-      return { args: args || [], cwd: cwd, directories: directories || [], **switches }
+      return { args: args || [], cwd: cwd, directories: directories, **switches }
+    end
+
+    # A directory to list in its one spelling: below the project, `..` and below it, or
+    # `%{far}` and below it, without `.` segments or climbs. Above the workspace lie other
+    # processes' files, which differ on every run, so a climb there or an absolute path fails.
+    def self.directory(source, dir)
+      far      = dir.start_with?( '%{far}' )
+      text     = dir.sub( /\A%\{(far|app)\}/, '' )
+      absolute = text.start_with?( '/' ) || text.match?( %r{\A[A-Za-z]:[\\/]} )
+      fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if absolute && text == dir
+
+      # Segments below the workspace root, or below the far directory
+      place = far ? [] : ['app']
+      text.split( %r{[\\/]} ).each do |segment|
+        next if segment.empty? || segment == '.'
+
+        if segment == '..'
+          fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if place.empty?
+          place.pop
+        else
+          place << segment
+        end
+      end
+
+      return File.join( '%{far}', *place ) if far
+      return place.first == 'app' ? File.join( '.', *place.drop( 1 ) ).sub( %r{\A\./}, '' ) : File.join( '..', *place )
     end
 
     def self.legs(source, value)
