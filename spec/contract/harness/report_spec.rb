@@ -85,6 +85,26 @@ describe Contract::Report do
       end
     end
 
+    # A coverage leg may leave its plugin's summaries on. Their text varies with the tool's
+    # version and ends no line `...`, so only their headings show.
+    it "keeps a coverage summary's text out of its headings' stages" do
+      Contract::Workspace.create do |workspace|
+        summary = [
+          'Executing', '---------', 'Running test_m.out...', 'test_m.c:5:test_twice:PASS', '', '-----------------------',
+          '1 Tests 0 Failures 0 Ignored ', 'OK', '', '---------------------------', 'GCOV: CODE COVERAGE SUMMARY',
+          '---------------------------', '', 'test/test_m', '-----------', 'm.c | Lines executed:100.00% of 1', 'm.c | No branches', '',
+          'Untested Source Files', '---------------------', 'util.c | No tests executed: 0% coverage', ''
+        ]
+
+        expect( stages_of( workspace, summary ) ).to eq(
+          'Executing'                   => ['Running test_m.out...'],
+          'GCOV: CODE COVERAGE SUMMARY' => [],
+          'test/test_m'                 => [],
+          'Untested Source Files'       => []
+        )
+      end
+    end
+
     it 'takes no progress line for a heading, though a blank line and a WARNING surround it' do
       Contract::Workspace.create do |workspace|
         stages = stages_of( workspace, ['Building Objects', '----------------', 'Compiling a.c...', 'WARNING: a', 'Compiling b.c...', ''] )
