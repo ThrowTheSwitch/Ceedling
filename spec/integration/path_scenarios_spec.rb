@@ -119,8 +119,8 @@ describe 'Path scenarios (integration)' do
       files = {
         **CFixtures.c_module( 'app/src/main', 'main', include_header: false ),
         'app/test/test_m.c' => CFixtures.test_file( body: "void test_it(void) {}\n" ),
-        'app/build/test/mocks/test/test_m/_t_/mock_main.c' => CFixtures.module_source( nil, 'int mock(void) { return 0; }' ),
-        'app/build/vendor/unity/src/unity.c' => CFixtures.module_source( nil, 'int unity(void) { return 0; }' )
+        'app/build/test/mocks/test/test_m/_t_/mock_main.c' => "int mock(void) { return 0; }\n",
+        'app/build/vendor/unity/src/unity.c' => "int unity(void) { return 0; }\n"
       }
       in_workspace( files ) do |ws, app|
         yaml  = scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['src/**'], include: ['src/**'] }, files: { source: ['+:**/*.c'] } )

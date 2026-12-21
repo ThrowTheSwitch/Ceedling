@@ -11,11 +11,12 @@ UNITY_TEST_PREAMBLE = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(
 # The Partials test file opening, whose test defines its own setUp() and tearDown() or none
 PARTIALS_TEST_PREAMBLE = "#include \"unity.h\"\n#include \"ceedling.h\"\n".freeze
 
-# The few shapes of C source that specs write into projects, as Strings.
+# The few shapes of C source that specs write into projects.
 #
-# Every function returns text and touches nothing else. A spec writes the text itself,
-# with its own `write`, `File.write` or file tree. Call these as `CFixtures.name( ... )`,
-# since a lambda defined in a `describe` body can't reach an included module's methods.
+# Every function returns a file's text, or a Hash of paths to texts, and touches nothing
+# else. A spec writes the text itself, with its own `write`, `File.write` or file tree.
+# Call these as `CFixtures.name( ... )`, since a lambda defined in a `describe` body can't
+# reach an included module's methods.
 module CFixtures
   # An include is bare for a system header and for a macro call such as TEST_PARTIAL_ALL_MODULE(calc)
   BARE_INCLUDE = /\A(?:<|[A-Z0-9_]+\()/
@@ -53,8 +54,12 @@ module CFixtures
     return lines_text( functions.map { |function| prototype( function ) } )
   end
 
-  # A header and the source that defines its functions, each returning `value`
+  # A header and the source that defines its functions, each returning `value`. Each function
+  # is a bare name, since the source defines it by name.
   def c_module(stem, *functions, value: 0, guard: nil, include_header: true)
+    whole = functions.find { |function| function.include?( '(' ) }
+    raise ArgumentError, "c_module defines functions by name, not a whole prototype: #{whole}" if whole
+
     prototypes = functions.map { |function| prototype( function ) }
     header     = guard.nil? ? lines_text( prototypes ) : guarded_header( guard, *prototypes )
     includes   = include_header ? "#{File.basename( stem )}.h" : nil
@@ -67,6 +72,7 @@ module CFixtures
   def partials_module(stem, prototypes:, source:)
     base = "#{File.basename( stem )}.h"
     name = base.gsub( /[^A-Za-z0-9]/, '_' ).upcase
+    raise ArgumentError, "A guard named from #{stem} would start with a digit" if name.match?( /\A\d/ )
 
     return {
       "#{stem}.h" => guarded_header( name, *Array( prototypes ).map { |text| "#{text};" } ),
