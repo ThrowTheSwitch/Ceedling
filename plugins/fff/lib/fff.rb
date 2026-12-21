@@ -60,8 +60,9 @@ class FffCMockWrapper
   end
 
   # Puts this class under CMock's name in `namespace`, keeping the real CMock as RealCMock, so
-  # whatever asks CMock for a mock gets a fake. It does so once, whether or not CMock is loaded
-  # yet; Ceedling loads it before its plugins.
+  # whatever asks CMock for a mock gets a fake. It does so once. At the top level, CMock loads
+  # here if it hasn't yet, though Ceedling loads it before its plugins. Another namespace must
+  # already hold a CMock, as a spec's does.
   def self.stand_in_for_cmock(namespace = Object)
     return if namespace.const_defined?( :RealCMock, false )
 
