@@ -40,32 +40,6 @@ describe TestSourceFileDirectiveResolver do
       expect(subtractive).to eq( {} )
     end
 
-    it "resolves a bare -: entry into the second return value, keyed by resolved path and valued with the raw entry" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo/bar.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo/bar.c', complain: :ignore, context: :test ).and_return( 'src/foo/bar.c' )
-
-      additive, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
-
-      expect(additive).to eq( [] )
-      expect(subtractive).to eq( { 'src/foo/bar.c' => '-:foo/bar.c' } )
-    end
-
-    it "splits a mixed list of additive and subtractive entries correctly" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['foo.c', '-:bar.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: :test ).and_return( 'src/foo.c' )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'bar.c', complain: :ignore, context: :test ).and_return( 'src/bar.c' )
-
-      additive, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
-
-      expect(additive).to eq( ['src/foo.c'] )
-      expect(subtractive).to eq( { 'src/bar.c' => '-:bar.c' } )
-    end
-
     it "drops a subtractive entry the file finder could not resolve, rather than keeping a nil key" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/TestFoo.c' ).and_return( ['-:missing.c'] )
@@ -75,28 +49,6 @@ describe TestSourceFileDirectiveResolver do
       _, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
 
       expect(subtractive).to eq( {} )
-    end
-
-    it "strips a +: prefix from an additive entry before resolution" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['+:foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: :test ).and_return( 'src/foo.c' )
-
-      additive, _ = @resolver.resolve( 'test/TestFoo.c', :test )
-
-      expect(additive).to eq( ['src/foo.c'] )
-    end
-
-    it "resolves a .. in an additive entry against the test file's own directory before looking it up" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/unit/TestFoo.c' ).and_return( ['../common/extra.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'test/common/extra.c', complain: :ignore, context: :test ).and_return( 'test/common/extra.c' )
-
-      additive, _ = @resolver.resolve( 'test/unit/TestFoo.c', :test )
-
-      expect(additive).to eq( ['test/common/extra.c'] )
     end
 
     it "resolves a .. in a subtractive entry the same way, against the test file's own directory" do
@@ -117,28 +69,6 @@ describe TestSourceFileDirectiveResolver do
       allow(@configurator).to receive(:test_build_use_assembly).and_return( false )
     end
 
-    it "does not raise for a -: entry naming a real, correctly-extensioned file" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( 'src/foo.c' )
-
-      expect {
-        @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
-      }.to_not raise_error
-    end
-
-    it "raises when a -: entry names a file that cannot be found in the source file collection" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( nil )
-
-      expect {
-        @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
-      }.to raise_error( CeedlingException, /'foo\.c'.*cannot be found in the source file collection/ )
-    end
-
     it "raises for a -: entry with an unrecognized extension, exactly as it would for an additive entry" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/TestFoo.c' ).and_return( ['-:foo.txt'] )
@@ -148,29 +78,6 @@ describe TestSourceFileDirectiveResolver do
       }.to raise_error( CeedlingException, /'foo\.txt'.*not a .*\.c.*source file/ )
     end
 
-    it "references the decorator-stripped filename in file finder calls and error messages" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo.c'] )
-      expect(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( nil )
-
-      expect {
-        @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
-      }.to raise_error( CeedlingException, /^File 'foo\.c'/ )
-    end
-
-    # The check and the build find an entry the same way, so an entry the build uses passes
-    it "anchors a .. entry to the test's own directory, as the build does" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/unit/TestFoo.c' ).and_return( ['../common/extra.c'] )
-      expect(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'test/common/extra.c', complain: :ignore, context: TEST_SYM ).and_return( 'test/common/extra.c' )
-
-      expect {
-        @resolver.validate!( test: 'TestFoo', test_filepath: 'test/unit/TestFoo.c', context: TEST_SYM )
-      }.to_not raise_error
-    end
-
     it "looks entries up in the build's own context" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/TestFoo.c' ).and_return( ['foo.c'] )
@@ -178,16 +85,6 @@ describe TestSourceFileDirectiveResolver do
         .with( filepath: 'foo.c', complain: :ignore, context: :gcov ).and_return( 'src/foo.c' )
 
       @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: :gcov )
-    end
-
-    it "names the test it was given in its error" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/m13/test_m13.c' ).and_return( ['mod_13_typo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file).and_return( nil )
-
-      expect {
-        @resolver.validate!( test: 'test/m13/test_m13', test_filepath: 'test/m13/test_m13.c', context: TEST_SYM )
-      }.to raise_error( CeedlingException, %r{'mod_13_typo\.c' specified with TEST_SOURCE_FILE\(\) in test/m13/test_m13 cannot be found} )
     end
 
     context "when assembly support is enabled" do

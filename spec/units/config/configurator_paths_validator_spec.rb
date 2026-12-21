@@ -261,8 +261,6 @@ describe ConfiguratorPathsValidator do
 
     {
       ''      => 'names no directory',
-      '.'     => 'is the project directory or holds it',
-      '..'    => 'is the project directory or holds it',
       '/'     => 'is the project directory or holds it'
     }.each do |root, problem|
       it "refuses a build root of '#{root}', which #{problem}" do

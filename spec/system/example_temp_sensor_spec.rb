@@ -11,10 +11,9 @@ require 'spec_system_helper'
 ## temp_sensor Example Project
 ## =============================
 ##
-## `files:*`/`paths:*` reporting, previously checked here too, now lives
-## solely in files_paths_reporting_spec.rb, built against this same fixture --
-## nothing about that output is temp_sensor-specific, so repeating it here
-## added nothing. `test:TemperatureCalculator` (single-module test) and
+## Contract rows CLI-010 and CLI-011 cover `files:*`/`paths:*` reporting.
+## Nothing about that output is temp_sensor-specific, so this spec doesn't
+## repeat it. `test:TemperatureCalculator` (single-module test) and
 ## `test:pattern[Temp]` (pattern test) are dropped as redundant with
 ## example_wondrous_forest_spec.rb's `test:SoilMoisture` and
 ## pinned_thread_count_spec.rb/delta_builds_spec.rb's own pattern-test
@@ -31,14 +30,7 @@ require 'spec_system_helper'
 ceedling_system_tests do
   include CommonSystemTestCases
 
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = "temp_sensor" }
 

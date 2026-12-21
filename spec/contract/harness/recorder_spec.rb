@@ -51,6 +51,25 @@ describe Contract::Recorder do
     end
   end
 
+  # A step that ran Ceedling with more than its task, or from another directory, says so
+  it 'lists the arguments and directory of a build that had them, after its task' do
+    variant = row.variants.first
+    build   = Contract::Runner::Build.new( task: 'test:all', args: ['--project', 'app/project.yml'], cwd: '..', report: report, compiler: compiler )
+    built   = Contract::Runner::Result.new( variant: variant, builds: [build], seconds: 1.0 )
+
+    expect( described_class.section( built ) ).to eq(
+      [{ 'task' => 'test:all', 'args' => ['--project', 'app/project.yml'], 'cwd' => '..' }.merge( report )]
+    )
+    expect( described_class.section( built ).first.keys.first( 3 ) ).to eq( ['task', 'args', 'cwd'] )
+  end
+
+  it 'records a plain build as its task and report alone' do
+    plain = Contract::Runner::Build.new( task: 'test:all', args: [], cwd: nil, report: report, compiler: compiler )
+    built = Contract::Runner::Result.new( variant: row.variants.first, builds: [plain], seconds: 1.0 )
+
+    expect( described_class.section( built ) ).to eq( [{ 'task' => 'test:all' }.merge( report )] )
+  end
+
   it 'leaves a skipped variant as recorded' do
     Dir.mktmpdir do |dir|
       recorder = described_class.new( row, dir: dir )
@@ -59,6 +78,136 @@ describe Contract::Recorder do
 
       merged = recorder.merged( 'linux', [result( 'none', report, compiler ), skipped] )
       expect( merged['current']['linux']['tests'] ).to eq( ['kept'] )
+    end
+  end
+
+  # A leg that changes what the oracle reads may resolve differently, so it can need its
+  # own compiler column. A leg that changes only the compiler never gets one, so a
+  # toolchain that resolves differently still fails the row.
+  context 'with legs' do
+    let( :row ) do
+      Contract::Loader.parse( {
+        'id'    => 'RES-902',
+        'title' => 'A row with legs',
+        'modes' => ['none'],
+        'tree'  => { 'test/test_a.c' => "#include \"a.h\"\n" },
+        'legs'  => {
+          'plain' => {},
+          'moved' => { 'project' => { paths: { include: ['lib'] } } },
+          'other' => { 'cc' => 'clang' }
+        }
+      }, source: 'spec' )
+    end
+
+    let( :moved ) { { 'test/test_a.c "a.h"' => 'lib/a.h' } }
+
+    def leg( name )
+      return row.legs.find { |item| item.name == name }
+    end
+
+    it 'records its own column for a leg whose search paths resolve differently' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( recorder.merged( 'linux', [result( 'none/plain', report, compiler ), result( 'none/moved', report, moved )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'plain' ) ) ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+      end
+    end
+
+    it 'records no column of its own for a leg that resolves as the shared column does' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        merged   = recorder.merged( 'linux', [result( 'none/plain', report, compiler ), result( 'none/moved', report, compiler )] )
+
+        expect( merged.keys ).to eq( ['id', 'compiler', 'current'] )
+      end
+    end
+
+    it 'never records a column of its own for a leg that changes only the compiler' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( recorder.merged( 'linux', [result( 'none/plain', report, compiler ), result( 'none/other', report, moved )] ) )
+
+        expect( recorder.compiler_for( leg( 'other' ) ) ).to eq( [compiler] )
+      end
+    end
+
+    it 'takes the shared column from a leg that changes nothing the oracle reads' do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( recorder.merged( 'linux', [result( 'none/moved', report, moved ), result( 'none/plain', report, compiler )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+      end
+    end
+
+    # The row's column belongs to its first leg that changes nothing the oracle reads, so
+    # recording on a platform where that leg cannot run must not replace it
+    it "keeps the row's column when the leg it comes from could not run here" do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( { 'id' => row.id, 'compiler' => [compiler], 'compiler_legs' => { 'moved' => [moved] } } )
+        skip = ->( key ) { Contract::Runner::Result.new( variant: row.variants.find { |item| item.key == key }, builds: [], seconds: 0.0, skipped: 'no tool' ) }
+        recorder.write( recorder.merged( 'linux', [skip.call( 'none/plain' ), result( 'none/moved', report, moved ), skip.call( 'none/other' )] ) )
+
+        expect( recorder.compiler ).to eq( [compiler] )
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+        expect( recorder.compiler_for( leg( 'other' ) ) ).to eq( [compiler] )
+      end
+    end
+
+    it "keeps a leg's own column when the leg could not run here" do
+      Dir.mktmpdir do |dir|
+        recorder = described_class.new( row, dir: dir )
+        recorder.write( { 'id' => row.id, 'compiler' => [compiler], 'compiler_legs' => { 'moved' => [moved] } } )
+        skipped = Contract::Runner::Result.new( variant: row.variants.find { |item| item.key == 'none/moved' }, builds: [], seconds: 0.0, skipped: 'no tool' )
+        recorder.write( recorder.merged( 'linux', [result( 'none/plain', report, compiler ), skipped] ) )
+
+        expect( recorder.compiler_for( leg( 'moved' ) ) ).to eq( [moved] )
+      end
+    end
+
+    it "names a leg's raw output files without the slash in its key" do
+      Dir.mktmpdir do |dir|
+        built = result( 'none/moved', report, moved )
+        built.builds.first.output = "moved\n"
+
+        written = described_class.new( row, dir: dir ).write_logs( [built], dir )
+        expect( written.map { |path| File.basename( path ) } ).to eq( ['RES-902-none-moved-1.log'] )
+      end
+    end
+  end
+
+  # A mismatch keeps Ceedling's whole output beside the observed report, so a run that
+  # differs only once can still be read afterward
+  it "writes each build's raw output, one file per variant and build, skipping a variant that did not run" do
+    Dir.mktmpdir do |dir|
+      built = result( 'none', report, compiler )
+      built.builds.first.output = "first\r\n"
+      built.builds << Contract::Runner::Build.new( task: 'test:all', report: report, compiler: compiler, output: "second\n" )
+      skipped = Contract::Runner::Result.new( variant: row.variants.last, builds: [], seconds: 0.0, skipped: 'no tool' )
+
+      written = described_class.new( row, dir: dir ).write_logs( [built, skipped], File.join( dir, 'out' ) )
+
+      expect( written.map { |path| File.basename( path ) } ).to eq( ['RES-901-none-1.log', 'RES-901-none-2.log'] )
+      expect( File.binread( written.first ) ).to eq( "first\r\n" )
+      expect( File.binread( written.last ) ).to eq( "second\n" )
+    end
+  end
+
+  # CONTRACT_OUT persists between local runs, so a log from an earlier, longer run of the
+  # row must not sit beside this run's as though it were new
+  it "removes the row's logs from an earlier run, and keeps other rows' logs" do
+    Dir.mktmpdir do |dir|
+      File.write( File.join( dir, 'RES-901-none-3.log' ), 'stale' )
+      File.write( File.join( dir, 'RES-9010-none-1.log' ), 'other row' )
+
+      described_class.new( row, dir: dir ).write_logs( [result( 'none', report, compiler )], dir )
+
+      expect( Dir.children( dir ).sort ).to eq( ['RES-901-none-1.log', 'RES-9010-none-1.log'] )
     end
   end
 
@@ -121,6 +270,16 @@ describe Contract::Check do
       oracle   = ['test', '.', 'src', 'src/empty', 'src/lock', 'src/log']
 
       expect { described_class.search_order!( oracle, ceedling, derived: ['src/derived'], headers: headers, what: 'row' ) }.not_to raise_error
+    end
+
+    # A header can sit under a path with one of Ceedling's own prefixes, so leaving those
+    # paths out of Ceedling's side alone would fail an order that agrees
+    it "passes when only the oracle's order holds paths with Ceedling's own prefixes" do
+      owned    = headers + ['build/vendor/v.h', '%{ceedling}/vendor/unity/src/unity.h']
+      ceedling = ['.', 'src', 'src/lock', 'src/log']
+      oracle   = ['build/vendor', '.', '%{ceedling}/vendor/unity/src', 'src', '<system>', 'src/lock', 'src/log']
+
+      expect { described_class.search_order!( oracle, ceedling, derived: [], headers: owned, what: 'row' ) }.not_to raise_error
     end
 
     it 'fails when Ceedling searches two header directories in another order, naming both orders' do

@@ -7,7 +7,7 @@ Ceedling's own tests are RSpec specs in four tiers. A spec goes in the lowest ti
 | Unit | `spec/units/` | `rake specs:units` | Nothing outside the Ruby process: no file system, no shell, no child process |
 | Integration | `spec/integration/` | `rake specs:integration` | The real file system, in a temporary directory, and a real shell where the behavior under test needs one |
 | System | `spec/system/` | `rake specs:system` | A real Ceedling installation building real projects with real tools |
-| Contract | `spec/contract/` | `bundle exec rspec spec/contract` | Small projects built by this checkout and checked against the compiler. See [`contract/README.md`](contract/README.md) |
+| Contract | `spec/contract/` | `rake specs:contract` | Small projects built by this checkout and checked against the compiler. See [`contract/README.md`](contract/README.md) |
 
 ## The unit tier
 
@@ -45,3 +45,34 @@ Specs about the file system itself live in `spec/integration/filesystem/`. Those
 ## Splitting a spec across tiers
 
 Most objects need both tiers. The unit spec holds the object's logic and the order of its calls with a double or the fake. The integration spec, usually named after the same object, holds what lands on disk. Each says where the other is in its opening comment. `spec/units/bin/migration/source/text_writer_spec.rb` and `spec/integration/migration_text_writer_spec.rb` are one such pair.
+
+## Fuzzing
+
+A unit spec that a change adds or substantially rewrites carries a small fuzz group: examples that draw random but repeatable inputs and check a property that must hold for any of them. An object whose inputs leave nothing to fuzz, such as a value that only holds fields, needs none, and the change says why in one line.
+
+`Fuzz` (`spec/support/fuzz.rb`) holds a group's settings. A group names two variables, its seed and its run count, with defaults sized so the unit tier stays within 2 minutes. `fuzz.random` gives a fresh generator for the seed, and `fuzz.each_run` runs a block once per run. A failure names its seed, its run and the two settings that repeat it. A failure inside `aggregate_failures` keeps RSpec's own message, without them.
+
+```ruby
+let(:fuzz) { Fuzz.new( seed_var: 'BUILD_INFO_FUZZ_SEED', seed: 1475, runs_var: 'BUILD_INFO_FUZZ_RUNS', runs: 300 ) }
+let(:random) { fuzz.random }
+
+it 'reads back any record it wrote' do
+  fuzz.each_run do
+    # draw inputs from random, then check the property
+  end
+end
+```
+
+`spec/units/bin/build_info_fuzz_spec.rb` is a full example. Set the variables to try other seeds, or to run many more inputs. A stress run is a local run at a large run count, sometimes with a throwaway generator of richer inputs. Each failure it finds becomes a fixed example in the spec, and the generator is not committed. Stress runs use unit specs only.
+
+## Mutation testing
+
+mutant changes a subject's code one small way at a time and reruns the unit specs that name it. A change that no spec notices points at a spec gap, or at code nothing needs. It is advisory: run it on demand while writing unit specs, and act on what it shows. CI never runs it, no self-test of the installed gem runs it, and no result is recorded.
+
+mutant is declared only in its own Gemfile, `tools/mutation/Gemfile`, which adds it to Ceedling's, so the main Gemfile and its lockfile never name it. `rake mutation:setup` installs it on demand. Its lockfile isn't committed, so setup first seeds it from Ceedling's `Gemfile.lock` whenever that is newer. The copy's `BUNDLED WITH` line lets a newer Bundler, such as Bundler 4, switch to the locked version rather than refuse the `bundler ~> 2.5` mutant's Gemfile inherits, and mutant runs against the gem versions Ceedling's lockfile pins, where mutant's own requirements allow. It needs Ruby 3.3 or later, a non-Windows host, and Ruby's headers for the native extensions of some of its dependencies. `rake "mutation:run[<subject>,<file>]"` runs it. The subject is a mutant expression, such as `CIdentifier`, `CIdentifier.fold` or `Migration*`. The file is what loads it, as Ceedling's own code requires it, such as `ceedling/c_identifier`, or `cli_helper` for a file in `bin/`. A third argument narrows the specs from the default `spec/units`. mutant loads the file before any spec, so the task first loads RSpec and the unit specs' helper, as every unit spec does, and puts `lib/ceedling` on the load path, as the launcher does for code in `bin/`. `rake mutation:specs` runs the task's own specs.
+
+```shell
+rake "mutation:run[CIdentifier,ceedling/c_identifier]"
+```
+
+mutant selects the example groups whose descriptions name the subject, so a spec written as `describe CIdentifier` is found. A surviving mutation that changes no behavior, such as dropping an explicit `return`, needs no spec.

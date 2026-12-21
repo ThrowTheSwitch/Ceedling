@@ -23,6 +23,29 @@ describe Contract::Normalizer do
     expect( normalizer.path( '"build/test/out/a.o"' ) ).to eq( 'build/test/out/a.o' )
   end
 
+  # Ceedling run from another directory writes its relative paths from there
+  context 'for a build run from the directory above the project' do
+    let( :workspace ) do
+      root = File.expand_path( '/tmp/ws' )
+      Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) )
+    end
+    let( :normalizer ) { described_class.new( workspace, base: workspace.root ) }
+
+    it 'makes a relative path relative to the project root' do
+      expect( normalizer.path( 'app/build/test/out/a.o' ) ).to eq( 'build/test/out/a.o' )
+      expect( normalizer.path( './app/src/a.c' ) ).to eq( 'src/a.c' )
+      expect( normalizer.path( 'shared/b.h' ) ).to eq( '../shared/b.h' )
+    end
+
+    it 'leaves an absolute path as it was' do
+      expect( normalizer.path( File.join( workspace.app, 'src', 'a.c' ) ) ).to eq( 'src/a.c' )
+    end
+
+    it 'reads a path as relative to the project root when the build ran there' do
+      expect( described_class.new( workspace ).path( 'app/build/a.o' ) ).to eq( 'app/build/a.o' )
+    end
+  end
+
   it 'names a sibling by its climb, a far file by %{far}, and anything else as a system file' do
     expect( normalizer.path( '/tmp/ws/shared/b.h' ) ).to eq( '../shared/b.h' )
     expect( normalizer.path( '/var/far/deep/sdk/c.h' ) ).to eq( '%{far}/c.h' )
@@ -40,6 +63,46 @@ describe Contract::Normalizer do
     expect( climb ).to start_with( '../' )
     expect( beside.path( climb ) ).to eq( '%{ceedling}/plugins/fff/src' )
     expect( beside.path( '../shared/b.h' ) ).to eq( '../shared/b.h' )
+  end
+
+  # Ceedling may pass a directory of this checkout as a climb from the project, through the
+  # file system's root when the two share no directory. The whole climb stands for the
+  # checkout, so a raw spelling keeps none of it, however deep either one sits.
+  it 'names a raw climb into this checkout by %{ceedling}, however deep the workspace sits' do
+    [File.expand_path( '/tmp/ws' ), File.join( File.dirname( Contract::CHECKOUT ), 'ws' )].each do |root|
+      normalizer = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) ) )
+      climb      = Pathname.new( File.join( Contract::CHECKOUT, 'plugins', 'fff', 'vendor', 'fff', 'fff.h' ) ).relative_path_from( Pathname.new( File.join( root, 'app' ) ) ).to_s
+
+      expect( normalizer.raw( climb ) ).to eq( '%{ceedling}/plugins/fff/vendor/fff/fff.h' ), "from #{root}"
+    end
+  end
+
+  # A climb expands to an absolute path, which on Windows carries a drive, so the workspace
+  # is expanded too, as a real one is
+  it 'names a climb that returns to the project from its root, as an absolute path would be' do
+    root     = File.expand_path( '/tmp/ws' )
+    expanded = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) ) )
+
+    expect( expanded.path( '../app/src/main.h' ) ).to eq( 'src/main.h' )
+    expect( expanded.path( '../app' ) ).to eq( '.' )
+  end
+
+  it 'names a raw climb into the far directory by %{far}, as an absolute path would be' do
+    root   = File.join( Dir.tmpdir, 'ws' )
+    beside = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.join( Dir.tmpdir, 'far-x', 'deep', 'sdk' ) ) )
+
+    expect( beside.raw( '../../far-x/deep/sdk/inc/sdk.h' ) ).to eq( '%{far}/inc/sdk.h' )
+    expect( beside.raw( "#{Dir.tmpdir}/far-x/deep/sdk/inc/sdk.h" ) ).to eq( '%{far}/inc/sdk.h' )
+  end
+
+  # The digits hash the root's spelling, and a far root's spelling holds a temporary name
+  it "masks the digits of a shortened root's marker, and no other directory name" do
+    expect( normalizer.path( 'build/test/out/test/test_a/_t_/_inc_3F2A91C0/os/x.o' ) ).to eq( 'build/test/out/test/test_a/_t_/_inc_<hash>/os/x.o' )
+    expect( normalizer.path( '/tmp/ws/app/build/release/out/_hal_00AB12CD/hal.o' ) ).to eq( 'build/release/out/_hal_<hash>/hal.o' )
+    expect( normalizer.raw( '_inc_3F2A91C0/os/x.h' ) ).to eq( '_inc_<hash>/os/x.h' )
+    expect( normalizer.path( 'src/_up_/x.c' ) ).to eq( 'src/_up_/x.c' )
+    expect( normalizer.path( 'src/_x_3F2A91C0z/x.c' ) ).to eq( 'src/_x_3F2A91C0z/x.c' )
+    expect( normalizer.path( 'build/_t_/__t_/_ceedling_/a.c' ) ).to eq( 'build/_t_/__t_/_ceedling_/a.c' )
   end
 
   it 'writes typographic quotes in free text as plain ones, since the compiler picks them by locale' do

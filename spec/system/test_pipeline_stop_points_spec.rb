@@ -12,14 +12,7 @@ require 'spec_system_helper'
 # task halts the test-build pipeline at its named stage rather than merely
 # succeeding.
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   describe "Pipeline stop points (temp_sensor)" do
     before do

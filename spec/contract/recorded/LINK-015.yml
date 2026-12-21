@@ -1,0 +1,2306 @@
+---
+id: LINK-015
+compiler:
+- src/alpha/dup.c "dup.h": src/alpha/dup.h
+  src/beta/dup.c "dup.h": src/beta/dup.h
+  test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+  test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive.c for include path build directive macros...
+          - Parsing test_dup_subtractive.c for Partials directive macros...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive_noop.c for include path build directive macros...
+          - Parsing test_dup_subtractive_noop.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dup_subtractive.c...'
+          - 'Extracting #includes from test_dup_subtractive_noop.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dup_subtractive.c...
+          - Parsing test_dup_subtractive.c for test source directive macros...
+          - Preprocessing test file test_dup_subtractive_noop.c...
+          - Parsing test_dup_subtractive_noop.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dup_subtractive.c...
+          - Parsing test case names test_dup_subtractive_noop.c...
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.out...
+          - Linking test_dup_subtractive_noop.out...
+          Executing:
+          - Running test_dup_subtractive.out...
+          - Running test_dup_subtractive_noop.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/raw/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/full_expansion/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/raw/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/full_expansion/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.c
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dup_subtractive:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes...'
+          - Parsing test_dup_subtractive.c for build directive macros...
+          - Parsing test_dup_subtractive.c for test case names...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes...'
+          - Parsing test_dup_subtractive_noop.c for build directive macros...
+          - Parsing test_dup_subtractive_noop.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.out...
+          - Linking test_dup_subtractive_noop.out...
+          Executing:
+          - Running test_dup_subtractive.out...
+          - Running test_dup_subtractive_noop.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed: []
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive.c for include path build directive macros...
+          - Parsing test_dup_subtractive.c for Partials directive macros...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive_noop.c for include path build directive macros...
+          - Parsing test_dup_subtractive_noop.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dup_subtractive.c...'
+          - 'Extracting #includes from test_dup_subtractive_noop.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dup_subtractive.c...
+          - Parsing test_dup_subtractive.c for test source directive macros...
+          - Preprocessing test file test_dup_subtractive_noop.c...
+          - Parsing test_dup_subtractive_noop.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dup_subtractive.c...
+          - Parsing test case names test_dup_subtractive_noop.c...
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.out...
+          - Linking test_dup_subtractive_noop.out...
+          Executing:
+          - Running test_dup_subtractive.out...
+          - Running test_dup_subtractive_noop.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/raw/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/full_expansion/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/raw/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/full_expansion/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.c
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dup_subtractive:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive.c for include path build directive macros...
+          - Parsing test_dup_subtractive.c for Partials directive macros...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive_noop.c for include path build directive macros...
+          - Parsing test_dup_subtractive_noop.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dup_subtractive.c...'
+          - 'Extracting #includes from test_dup_subtractive_noop.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dup_subtractive.c...
+          - Parsing test_dup_subtractive.c for test source directive macros...
+          - Preprocessing test file test_dup_subtractive_noop.c...
+          - Parsing test_dup_subtractive_noop.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dup_subtractive.c...
+          - Parsing test case names test_dup_subtractive_noop.c...
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.out...
+          - Linking test_dup_subtractive_noop.out...
+          Executing:
+          - Running test_dup_subtractive.out...
+          - Running test_dup_subtractive_noop.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/raw/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/full_expansion/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/raw/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/full_expansion/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.c
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dup_subtractive:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes...'
+          - Parsing test_dup_subtractive.c for build directive macros...
+          - Parsing test_dup_subtractive.c for test case names...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes...'
+          - Parsing test_dup_subtractive_noop.c for build directive macros...
+          - Parsing test_dup_subtractive_noop.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.out...
+          - Linking test_dup_subtractive_noop.out...
+          Executing:
+          - Running test_dup_subtractive.out...
+          - Running test_dup_subtractive_noop.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed: []
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive.c for include path build directive macros...
+          - Parsing test_dup_subtractive.c for Partials directive macros...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive_noop.c for include path build directive macros...
+          - Parsing test_dup_subtractive_noop.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dup_subtractive.c...'
+          - 'Extracting #includes from test_dup_subtractive_noop.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dup_subtractive.c...
+          - Parsing test_dup_subtractive.c for test source directive macros...
+          - Preprocessing test file test_dup_subtractive_noop.c...
+          - Parsing test_dup_subtractive_noop.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dup_subtractive.c...
+          - Parsing test case names test_dup_subtractive_noop.c...
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.out...
+          - Linking test_dup_subtractive_noop.out...
+          Executing:
+          - Running test_dup_subtractive.out...
+          - Running test_dup_subtractive_noop.out...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/raw/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/full_expansion/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/raw/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/full_expansion/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.c
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.out:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.out:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dup_subtractive:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive.c for include path build directive macros...
+          - Parsing test_dup_subtractive.c for Partials directive macros...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive_noop.c for include path build directive macros...
+          - Parsing test_dup_subtractive_noop.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dup_subtractive.c...'
+          - 'Extracting #includes from test_dup_subtractive_noop.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dup_subtractive.c...
+          - Parsing test_dup_subtractive.c for test source directive macros...
+          - Preprocessing test file test_dup_subtractive_noop.c...
+          - Parsing test_dup_subtractive_noop.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dup_subtractive.c...
+          - Parsing test case names test_dup_subtractive_noop.c...
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.exe...
+          - Linking test_dup_subtractive_noop.exe...
+          Executing:
+          - Running test_dup_subtractive.exe...
+          - Running test_dup_subtractive_noop.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.exe: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/raw/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/full_expansion/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/raw/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/full_expansion/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.c
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.exe:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.exe:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dup_subtractive:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes...'
+          - Parsing test_dup_subtractive.c for build directive macros...
+          - Parsing test_dup_subtractive.c for test case names...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes...'
+          - Parsing test_dup_subtractive_noop.c for build directive macros...
+          - Parsing test_dup_subtractive_noop.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.exe...
+          - Linking test_dup_subtractive_noop.exe...
+          Executing:
+          - Running test_dup_subtractive.exe...
+          - Running test_dup_subtractive_noop.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.exe: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed: []
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.exe:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.exe:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_dup_subtractive.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive.c for include path build directive macros...
+          - Parsing test_dup_subtractive.c for Partials directive macros...
+          - 'Parsing test_dup_subtractive_noop.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_dup_subtractive_noop.c for include path build directive macros...
+          - Parsing test_dup_subtractive_noop.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_dup_subtractive.c...
+          - Collecting search paths, flags, and defines for test_dup_subtractive_noop.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_dup_subtractive.c...'
+          - 'Extracting #includes from test_dup_subtractive_noop.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_dup_subtractive.c...
+          - Parsing test_dup_subtractive.c for test source directive macros...
+          - Preprocessing test file test_dup_subtractive_noop.c...
+          - Parsing test_dup_subtractive_noop.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_dup_subtractive.c...
+          - Parsing test case names test_dup_subtractive_noop.c...
+          Test Runners:
+          - Generating runner for test_dup_subtractive.c...
+          - Generating runner for test_dup_subtractive_noop.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_dup_subtractive.c...
+          - Compiling test_dup_subtractive_noop.c...
+          - Compiling test/test_dup_subtractive::dup_gamma.c...
+          - Compiling test/test_dup_subtractive::test_dup_subtractive_runner.c...
+          - Compiling test/test_dup_subtractive::unity.c...
+          - Compiling test/test_dup_subtractive_noop::dup.c...
+          - Compiling test/test_dup_subtractive_noop::test_dup_subtractive_noop_runner.c...
+          - Compiling test/test_dup_subtractive_noop::unity.c...
+          Building Test Executables:
+          - Linking test_dup_subtractive.exe...
+          - Linking test_dup_subtractive_noop.exe...
+          Executing:
+          - Running test_dup_subtractive.exe...
+          - Running test_dup_subtractive_noop.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_dup_subtractive.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive.c "alpha/dup.h" source: []
+        test/test_dup_subtractive_noop.c "alpha/dup.h": src/alpha/dup.h
+        test/test_dup_subtractive_noop.c "alpha/dup.h" source:
+        - src/alpha/dup.c
+      search_paths:
+        tests:
+          test/test_dup_subtractive:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_dup_subtractive_noop:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_dup_subtractive_noop/_t_
+            - src
+            - src/alpha
+            - src/beta
+            - src/gamma
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - build/test/mocks/test/test_dup_subtractive/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - build/test/mocks/test/test_dup_subtractive_noop/_t_
+          - src
+          - src/alpha
+          - src/beta
+          - src/gamma
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.exe: []
+          build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/raw/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/directives_only/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/full_expansion/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive/_t_/test/test_dup_subtractive.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/raw/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/directives_only/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/full_expansion/test/test_dup_subtractive_noop.c
+        - build/test/preprocess/files/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.c
+        objects:
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c: build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive_runner.o
+          test/test_dup_subtractive build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive/_t_/unity.o
+          test/test_dup_subtractive src/gamma/dup_gamma.c: build/test/out/test/test_dup_subtractive/_t_/src/gamma/dup_gamma.o
+          test/test_dup_subtractive test/test_dup_subtractive.c: build/test/out/test/test_dup_subtractive/_t_/test/test_dup_subtractive.o
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c: build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop_runner.o
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c: build/test/out/test/test_dup_subtractive_noop/_t_/unity.o
+          test/test_dup_subtractive_noop src/alpha/dup.c: build/test/out/test/test_dup_subtractive_noop/_t_/src/alpha/dup.o
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c: build/test/out/test/test_dup_subtractive_noop/_t_/test/test_dup_subtractive_noop.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - build/test/runners/test/test_dup_subtractive_runner.c
+      link_set:
+        build/test/out/test/test_dup_subtractive/_t_/test_dup_subtractive.exe:
+        - test/test_dup_subtractive.c
+        - src/gamma/dup_gamma.c
+        - build/test/runners/test/test_dup_subtractive_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_dup_subtractive_noop/_t_/test_dup_subtractive_noop.exe:
+        - test/test_dup_subtractive_noop.c
+        - src/alpha/dup.c
+        - build/test/runners/test/test_dup_subtractive_noop_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_dup_subtractive test/test_dup_subtractive.c:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop test/test_dup_subtractive_noop.c:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive src/gamma/dup_gamma.c:
+          - raw: src/gamma/dup_gamma.c
+            path: src/gamma/dup_gamma.c
+          test/test_dup_subtractive build/test/runners/test/test_dup_subtractive_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_runner.c
+            path: build/test/runners/test/test_dup_subtractive_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_dup_subtractive_noop src/alpha/dup.c:
+          - raw: src/alpha/dup.c
+            path: src/alpha/dup.c
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/test/runners/test/test_dup_subtractive_noop_runner.c:
+          - raw: build/test/runners/test/test_dup_subtractive_noop_runner.c
+            path: build/test/runners/test/test_dup_subtractive_noop_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_dup_subtractive:
+          - raw: test/test_dup_subtractive.c
+            path: test/test_dup_subtractive.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+          test/test_dup_subtractive_noop:
+          - raw: test/test_dup_subtractive_noop.c
+            path: test/test_dup_subtractive_noop.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/alpha/dup.h
+            path: src/alpha/dup.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'

@@ -14,8 +14,10 @@ module Contract
   # Reads and writes a row's recorded columns, in `recorded/<ID>.yml`.
   #
   # `compiler` is a list of the oracle's answers, one per build step, stored once for
-  # every platform. `current` holds one section per platform, and in it one list per
-  # variant of that variant's build reports, each led by its task.
+  # every platform. `compiler_legs` holds the same for each leg whose own steps or
+  # settings make the oracle answer differently, and is absent when no leg does.
+  # `current` holds one section per platform, and in it one list per variant of that
+  # variant's build reports, each led by its task.
   class Recorder
 
     attr_reader :row, :path
@@ -40,13 +42,20 @@ module Contract
       return recorded['compiler']
     end
 
+    # The compiler column a variant of `leg` is checked against: the leg's own, when it
+    # resolves differently from the row's, or else the row's
+    def compiler_for(leg)
+      own = leg.default? ? nil : recorded.dig( 'compiler_legs', leg.name )
+      return own || compiler
+    end
+
     # The recorded file with this platform's sections for `results` and the compiler
-    # column replaced. Variants that did not run keep what was recorded.
+    # columns replaced. Variants that did not run keep what was recorded.
     def merged(platform, results)
       data = recorded
       ran  = results.reject( &:skipped )
 
-      data['compiler'] = Recorder.compiler_column( ran.first ) unless ran.empty?
+      merge_compiler( data, ran ) unless ran.empty?
       data['current'] ||= {}
       data['current'][platform] ||= {}
       ran.each { |result| data['current'][platform][result.variant.key] = Recorder.section( result ) }
@@ -55,7 +64,38 @@ module Contract
       keys = row.variants.map( &:key )
       data['current'] = data['current'].transform_values { |sections| sections.select { |key, _| keys.include?( key ) }.sort.to_h }
       data['current'] = data['current'].sort.to_h
-      return { 'id' => row.id, 'compiler' => data['compiler'], 'current' => data['current'] }
+
+      merged = { 'id' => row.id, 'compiler' => data['compiler'] }
+      merged['compiler_legs'] = data['compiler_legs'] unless data['compiler_legs'].nil? || data['compiler_legs'].empty?
+      return merged.merge( 'current' => data['current'] )
+    end
+
+    # The row's column comes from its first leg that changes nothing the oracle reads, or
+    # its first leg when every leg does. Where that leg could not run, the recorded column
+    # stays, so which platform recorded last never changes it. Each leg that changes what
+    # the oracle reads keeps a column of its own only where its answers differ, and a leg
+    # that could not run here keeps what was recorded.
+    def merge_compiler(data, ran)
+      lead   = row.legs.find { |leg| !leg.oracle_inputs? } || row.legs.first
+      shared = ran.find { |result| result.variant.leg.name == lead.name }
+      data['compiler'] = Recorder.compiler_column( shared ) unless shared.nil?
+      data['compiler'] ||= Recorder.compiler_column( ran.first )
+
+      own = data['compiler_legs'] || {}
+      ran.select { |result| result.variant.leg.oracle_inputs? && !result.variant.leg.default? }
+         .group_by { |result| result.variant.leg.name }
+         .each do |name, results|
+           column = Recorder.compiler_column( results.first )
+           if column == data['compiler']
+             own.delete( name )
+           else
+             own[name] = column
+           end
+         end
+
+      # A column for a leg the row no longer has, or that no longer may have its own
+      kept = row.legs.select { |leg| leg.oracle_inputs? && !leg.default? }.map( &:name )
+      data['compiler_legs'] = own.select { |name, _| kept.include?( name ) }.sort.to_h
     end
 
     def write(data, to = path)
@@ -63,18 +103,50 @@ module Contract
       File.write( to, Recorder.dump( data ) )
     end
 
-    # A variant's builds as its recorded section lists them
+    # Writes each build's Ceedling output, its stdout then its stderr as the runner captured
+    # them, to `<ID>-<variant>-<build>.log` in `dir`, and returns the paths. The row's logs
+    # from an earlier run go first. A variant that did not run writes nothing.
+    def write_logs(results, dir)
+      FileUtils.mkdir_p( dir )
+      Dir.glob( "#{@row.id}-*.log", base: dir ).each { |name| File.delete( File.join( dir, name ) ) }
+      return results.select { |result| result.skipped.nil? }.flat_map do |result|
+        result.builds.each_with_index.map do |build, index|
+          to = File.join( dir, "#{@row.id}-#{result.variant.key.tr( '/', '-' )}-#{index + 1}.log" )
+          File.binwrite( to, build.output.to_s )
+          to
+        end
+      end
+    end
+
+    # A variant's builds as its recorded section lists them. A build that ran with more
+    # arguments than its task, or from another directory, lists them after its task.
     def self.section(result)
-      return result.builds.map { |build| { 'task' => build.task }.merge( build.report ) }
+      return result.builds.map do |build|
+        entry = { 'task' => build.task }
+        entry['args'] = build.args unless build.args.nil? || build.args.empty?
+        entry['cwd']  = build.cwd unless build.cwd.nil?
+        entry.merge( build.report )
+      end
     end
 
     def self.compiler_column(result)
       return result.builds.map( &:compiler )
     end
 
-    # YAML without folded lines, so a diff of a recording shows whole entries
+    # YAML without folded lines, so a diff of a recording shows whole entries. A value that
+    # appears twice is written twice, since YAML would otherwise write an alias, which the
+    # reader refuses.
     def self.dump(data)
-      return YAML.dump( data, line_width: -1 )
+      return YAML.dump( unshared( data ), line_width: -1 )
+    end
+
+    def self.unshared(value)
+      case value
+      when Hash   then value.to_h { |key, item| [key, unshared( item )] }
+      when Array  then value.map { |item| unshared( item ) }
+      when String then value.dup
+      else value
+      end
     end
 
   end
@@ -138,7 +210,7 @@ module Contract
     def self.search_order!(oracle, ceedling, derived:, headers:, what:)
       answers = ->( dir ) { headers.any? { |header| Check.below?( header, dir ) } }
       ours    = ceedling.reject { |dir| dir.start_with?( *CEEDLING_OWN ) || derived.include?( dir ) }.select( &answers )
-      theirs  = oracle.select( &answers )
+      theirs  = oracle.reject { |dir| dir.start_with?( *CEEDLING_OWN ) }.select( &answers )
 
       raise Mismatch, "#{what}: no searched directory holds a header, so no order can be compared" if ours.empty? && theirs.empty?
       return if ours == theirs

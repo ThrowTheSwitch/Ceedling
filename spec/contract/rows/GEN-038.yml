@@ -1,0 +1,89 @@
+id: GEN-038
+title: A mocked header's include of a header beside it, which an earlier search path shadows, under forced fallback preprocessing
+modes: [mocks, all]
+tree:
+  src/hw/config.h: |
+    #ifndef HW_CONFIG_H
+    #define HW_CONFIG_H
+    typedef int hw_t;
+    #endif
+  lib/config.h: |
+    #ifndef LIB_CONFIG_H
+    #define LIB_CONFIG_H
+    #define LIB_K 1
+    #endif
+  lib/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "config.h"
+    static inline int motor_peek(void) { return 0; }
+    int motor_run(int a);
+    #endif
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "mock_motor.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_run(void) { motor_run_ExpectAndReturn(1, 9); TEST_ASSERT_EQUAL_INT(9, motor_run(1)); }
+  test/stubs/cmsis_gcc.h: |
+    #ifndef __CMSIS_GCC_H
+    #define __CMSIS_GCC_H
+    #include <stdint.h>
+    #ifndef   CMSIS_DEPRECATED
+        #define CMSIS_DEPRECATED
+    #endif
+    void __enable_irq(void);
+    void __disable_irq(void);
+    uint32_t __get_PRIMASK(void);
+    void __DSB(void);
+    #endif
+  test/test_sysint.c: |
+    #include "unity.h"
+    #include "mock_cmsis_gcc.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_enable_irq_is_mocked(void)
+    {
+      __enable_irq_Expect();
+      __enable_irq();
+    }
+    void test_get_primask_is_mocked(void)
+    {
+      __get_PRIMASK_ExpectAndReturn(1);
+      TEST_ASSERT_EQUAL_UINT32(1, __get_PRIMASK());
+    }
+project:
+  :paths:
+    :include: [src/hw/, lib/, test/stubs]
+  :cmock:
+    :treat_inlines: :include
+  :test_build:
+    :preprocess_force_fallback: true
+divergences:
+  - at: resolved test/test_motor.c "mock_motor.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_sysint.c "mock_cmsis_gcc.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.c
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/lib/motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+  mocks:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.c
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/lib/motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h

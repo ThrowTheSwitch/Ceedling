@@ -1,0 +1,51 @@
+id: CLI-004
+title: A test at the test root runs beside same-named tests below it
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  test/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  test/unit/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+    void test_case_2(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  test/integration/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+    void test_case_2(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+    void test_case_3(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  mixins/report.yml: |
+    :plugins:
+      :display_raw_test_results: false
+      :enabled: [report_tests_pretty_stdout]
+project:
+  :paths:
+    :include: [src/**]
+legs:
+  test:
+    steps:
+      - build: test:all
+      - build: summary
+        args: ['--mixin=mixins/report.yml']
+        listing: true
+      - clobber: true
+      - build: test:test/test_foo.c
+  gcov:
+    plugins: [gcov]
+    steps:
+      - build: gcov:all
+target: ~

@@ -1,0 +1,88 @@
+id: GEN-042
+title: A nested test's mock stays apart from a same-named mock its parent places in a folder of that test's name
+modes: [none, tests, all]
+tree:
+  src/test_x/qux.h: |
+    #ifndef QUX_H
+    #define QUX_H
+    int qux_read(void);
+    #endif
+  src/qux.h: |
+    #ifndef ROOT_QUX_H
+    #define ROOT_QUX_H
+    int qux_other(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "test_x/mock_qux.h"
+    void test_a(void) { qux_read_ExpectAndReturn( 5 ); TEST_ASSERT_EQUAL_INT( 5, qux_read() ); }
+  test/test_c/test_x.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_qux.h"
+    void test_b(void) { qux_other_ExpectAndReturn( 6 ); TEST_ASSERT_EQUAL_INT( 6, qux_other() ); }
+project:
+  :paths:
+    :include: [src]
+steps:
+  - build: test:all
+  - build: test:all
+divergences:
+  - at: resolved test/test_c.c "test_x/mock_qux.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_c/test_x.c "mock_qux.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.h
+      objects:
+        test/test_c build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c: build/test/out/test/test_c/_t_/src/test_x/mock_qux.o
+        test/test_c/test_x build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c: build/test/out/test/test_c/test_x/_t_/src/mock_qux.o
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.h
+  none:
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.h
+      objects:
+        test/test_c build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c: build/test/out/test/test_c/_t_/src/test_x/mock_qux.o
+        test/test_c/test_x build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c: build/test/out/test/test_c/test_x/_t_/src/mock_qux.o
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.h
+  tests:
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.h
+      objects:
+        test/test_c build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c: build/test/out/test/test_c/_t_/src/test_x/mock_qux.o
+        test/test_c/test_x build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c: build/test/out/test/test_c/test_x/_t_/src/mock_qux.o
+  - placements:
+      mocks:
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.c
+      - build/test/mocks/test/test_c/_t_/src/test_x/mock_qux.h
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.c
+      - build/test/mocks/test/test_c/test_x/_t_/src/mock_qux.h

@@ -7,6 +7,7 @@
 
 
 require 'spec_helper'
+require 'fuzz'
 require 'migration_helper'
 require 'migration/edit/operations'
 require 'migration/verify/verifier'
@@ -17,7 +18,7 @@ require 'migration/verify/verifier'
 # declared effects describe, losing no comment it does not report dropped.
 #
 # The inputs are random but repeatable. Set MIGRATION_FUZZ_SEED to try others, and
-# MIGRATION_FUZZ_ITERATIONS for more of them. A failure names the seed and iteration.
+# MIGRATION_FUZZ_ITERATIONS for more of them. A failure names the seed and run.
 describe 'Migration editing of fuzzed configuration' do
   include MigrationHelper
 
@@ -120,15 +121,9 @@ describe 'Migration editing of fuzzed configuration' do
     end
   end
 
-  def seed
-    return Integer( ENV.fetch( 'MIGRATION_FUZZ_SEED', '20261217' ) )
-  end
+  let(:fuzz) { Fuzz.new( seed_var: 'MIGRATION_FUZZ_SEED', seed: 20261217, runs_var: 'MIGRATION_FUZZ_ITERATIONS', runs: 100 ) }
 
-  def iterations
-    return Integer( ENV.fetch( 'MIGRATION_FUZZ_ITERATIONS', '100' ) )
-  end
-
-  let(:random) { Random.new( seed ) }
+  let(:random) { fuzz.random }
 
   def bytes_for(lines, final_newline: random.rand < 0.9)
     eol = ["\n", "\r\n"].sample( random: random )
@@ -218,22 +213,22 @@ describe 'Migration editing of fuzzed configuration' do
     end
   end
 
-  def failure(iteration, bytes, log, error)
-    return "Fuzz seed #{seed}, iteration #{iteration}: #{error.class}: #{error.message}\n" \
+  def failure(bytes, log, error)
+    return "#{error.class}: #{error.message}\n" \
            "Operations: #{log.join( ' | ' )}\nText before the last operation:\n#{@current}\n" \
            "Input:\n#{bytes.dup.force_encoding( Encoding::UTF_8 )}"
   end
 
   it 'reads and writes back every file byte for byte' do
-    iterations.times do |iteration|
+    fuzz.each_run do
       bytes = bytes_for( FuzzYaml.new( random ).lines )
       written = Migration::TextWriter.render( Migration::SourceText.read( bytes ) )
-      expect( written ).to eq( bytes ), "Fuzz seed #{seed}, iteration #{iteration}: round trip changed the file"
+      expect( written ).to eq( bytes ), 'round trip changed the file'
     end
   end
 
   it 'edits only as declared, refusing what it cannot do safely and losing no comment silently' do
-    iterations.times do |iteration|
+    fuzz.each_run do
       bytes = bytes_for( FuzzYaml.new( random ).lines )
       log = []
       begin
@@ -241,7 +236,7 @@ describe 'Migration editing of fuzzed configuration' do
         doc = Migration::ConfigDocument.build( source: Migration::SourceText.read( bytes ), filename: 'fuzz.yml', loader: migration_loader )
         run_operations( doc, log )
       rescue StandardError => e
-        raise RSpec::Expectations::ExpectationNotMetError, failure( iteration, bytes, log, e )
+        raise RSpec::Expectations::ExpectationNotMetError, failure( bytes, log, e )
       end
     end
   end

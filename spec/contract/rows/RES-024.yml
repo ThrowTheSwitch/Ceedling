@@ -1,0 +1,33 @@
+id: RES-024
+title: A real header named by a macro that another header defines
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/config.h: |
+    #define BOARD_HEADER "board.h"
+  src/board.h: |
+    #ifndef BOARD_H
+    #define BOARD_H
+    int board_id(void);
+    #endif
+  src/board.c: |
+    #include "board.h"
+    int board_id(void) { return 4; }
+  test/test_board.c: |
+    #include "unity.h"
+    #include "config.h"
+    #include BOARD_HEADER
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_board(void) { TEST_ASSERT_EQUAL_INT(4, board_id()); }
+project:
+  :paths:
+    :include: [src]
+target: ~

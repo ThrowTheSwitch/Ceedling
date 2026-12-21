@@ -1,0 +1,71 @@
+id: CLI-011
+title: The paths tasks list each kind of path the project paths find
+modes: [none]
+tree:
+  src/AdcModel.h: |
+    #ifndef ADCMODEL_H
+    #define ADCMODEL_H
+    int AdcModel_Get(void);
+    #endif
+  src/AdcModel.c: |
+    #include "AdcModel.h"
+    int AdcModel_Get(void) { return 1; }
+  src/AdcHardware.h: |
+    #ifndef ADCHARDWARE_H
+    #define ADCHARDWARE_H
+    int AdcHardware_Get(void);
+    #endif
+  src/AdcHardware.c: |
+    #include "AdcHardware.h"
+    int AdcHardware_Get(void) { return 1; }
+  src/Main.h: |
+    #ifndef MAIN_H
+    #define MAIN_H
+    int Main_Get(void);
+    #endif
+  src/Main.c: |
+    #include "Main.h"
+    int Main_Get(void) { return 1; }
+  test/support/UnityHelper.h: |
+    #ifndef UNITYHELPER_H
+    #define UNITYHELPER_H
+    void UnityHelper_Noop(void);
+    #endif
+  test/support/UnityHelper.c: |
+    #include "UnityHelper.h"
+    void UnityHelper_Noop(void) {}
+  test/platform/at91sam7s256.c: |
+    int at91sam7s256_placeholder = 0;
+  test/adc/TestAdcModel.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  test/adc/TestAdcHardware.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  test/TestMain.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+project:
+  :project:
+    :test_file_prefix: Test
+  :paths:
+    :test: ['+:test/**', '-:test/support', '-:test/platform']
+    :source: [src/**]
+    :include: [src/**]
+    :support: [test/support, test/platform]
+steps:
+  - build: paths:include
+    listing: true
+  - build: paths:source
+    listing: true
+  - build: paths:support
+    listing: true
+  - build: paths:test
+    listing: true
+target: ~

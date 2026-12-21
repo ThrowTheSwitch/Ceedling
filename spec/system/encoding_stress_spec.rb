@@ -18,14 +18,7 @@ require 'spec_system_helper'
 ENCODING_STRESS_LOCALE = (ENV.fetch('LC_ALL', nil) || ENV.fetch('LANG', nil) || 'C').freeze
 
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before :all do
     skip "Default-encoding stress testing is only supported on Linux" unless RUBY_PLATFORM.include?('linux')

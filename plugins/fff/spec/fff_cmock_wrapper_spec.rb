@@ -259,4 +259,106 @@ describe FffCMockWrapper do
 
   end
 
+  # A host such as Ceedling hands a :logger, which takes each message with its level and
+  # decides itself what to show, so the fake prints nothing and its verbosity gates nothing
+  context 'with a logging hook' do
+
+    def logged_by_fake(verbosity)
+      logged = []
+      expect { fake( :verbosity => verbosity, :logger => ->( level, message ) { logged << [level, message] } ) }.not_to output.to_stdout
+      return logged
+    end
+
+    it 'hands the hook each message with its level, at every verbosity' do
+      path = File.join( @root, 'mocks', 'mock_bar' )
+
+      [0, 1, 2, 3].each do |verbosity|
+        expect( logged_by_fake( verbosity ) ).to eq( [
+          [:info,  'Creating fake functions for bar...'],
+          [:debug, "Creating fake functions: #{path}.h and #{path}.c"]
+        ] )
+      end
+    end
+
+    it 'still writes the fake' do
+      files = fake( :logger => ->( _level, _message ) {} )
+
+      expect( files[:h].join( "\n" ) ).to include( 'DECLARE_FAKE_VOID_FUNC0(bar_turn_on' )
+    end
+
+  end
+
+  # The wrapper takes CMock's name, so whatever Ceedling asks of CMock it asks of the wrapper,
+  # such as the module generator's skeleton of a header. A skeleton is CMock's alone, so the
+  # real CMock, kept as RealCMock, writes it.
+  context 'standing in for CMock' do
+
+    # A namespace where CMock is loaded, as Ceedling loads it before its plugins
+    let(:real)      { Class.new }
+    let(:namespace) { Module.new.tap { |namespace| namespace.const_set( :CMock, real ) } }
+
+    it 'keeps the real CMock as RealCMock' do
+      expect( RealCMock ).not_to be( FffCMockWrapper )
+      expect( RealCMock.instance_method( :setup_skeletons ) ).not_to be_nil
+    end
+
+    it 'keeps a CMock loaded before it as RealCMock, and takes its name' do
+      expect { FffCMockWrapper.stand_in_for_cmock( namespace ) }.not_to output.to_stderr
+
+      expect( namespace::RealCMock ).to be( real )
+      expect( namespace::CMock ).to be( FffCMockWrapper )
+    end
+
+    # Loading the plugin has already stood in for CMock at the top level
+    it 'leaves the top level as loading the plugin left it' do
+      FffCMockWrapper.stand_in_for_cmock
+
+      expect( CMock ).to be( FffCMockWrapper )
+      expect( RealCMock ).not_to be( FffCMockWrapper )
+    end
+
+    it 'stands in once, however often it is asked' do
+      2.times { FffCMockWrapper.stand_in_for_cmock( namespace ) }
+
+      expect( namespace::RealCMock ).to be( real )
+    end
+
+    it 'writes a skeleton of a header as CMock does' do
+      src = File.join( @root, 'skeletons' )
+      FffCMockWrapper.new( :mock_path => File.join( @root, 'mocks' ), :skeleton_path => src, :verbosity => 0 ).setup_skeletons( @header )
+
+      expect( File.read( File.join( src, 'bar.c' ) ) ).to include( 'void bar_turn_on(void)' )
+    end
+
+  end
+
+  # CMock takes its options as nothing, a hash or a YAML file's name, so the fake does too,
+  # and only a hash can hold a logger
+  context 'from each kind of options CMock takes' do
+
+    it 'takes the logger from any kind of hash' do
+      logged  = []
+      options = Class.new( Hash ).new.merge!( :logger => ->( level, message ) { logged << [level, message] } )
+      wrapper = FffCMockWrapper.new( options )
+
+      expect { wrapper.send( :log, :info, 'plain' ) }.not_to output.to_stdout
+      expect( logged ).to eq( [[:info, 'plain']] )
+    end
+
+    it 'prints as CMock does when built from no options' do
+      wrapper = FffCMockWrapper.new( nil )
+
+      expect { wrapper.send( :log, :info, 'plain' ) }.to output( "plain\n" ).to_stdout
+    end
+
+    it 'prints as CMock does when built from a YAML file of options' do
+      yaml = File.join( @root, 'cmock.yml' )
+      File.write( yaml, ":cmock:\n  :verbosity: 3\n" )
+      wrapper = FffCMockWrapper.new( yaml )
+
+      expect { wrapper.send( :log, :debug, 'detail' ) }.to output( "detail\n" ).to_stdout
+    end
+
+  end
+
 end

@@ -1,0 +1,120 @@
+id: GEN-006
+title: One layout under each spelling of its roots
+modes: [none, all]
+tree:
+  src/a/util.h: |
+    #ifndef A_UTIL_H
+    #define A_UTIL_H
+    int a_util(void);
+    #endif
+  src/a/util.c: |
+    #include "util.h"
+    int a_util(void) { return 1; }
+  src/b/util.h: |
+    #ifndef B_UTIL_H
+    #define B_UTIL_H
+    int b_util(void);
+    #endif
+  src/b/util.c: |
+    #include "util.h"
+    int b_util(void) { return 2; }
+  src/c/drv.h: |
+    #ifndef C_DRV_H
+    #define C_DRV_H
+    int drv_read(void);
+    #endif
+  src/main.c: |
+    #include "a/util.h"
+    int main(void) { return a_util() - 1; }
+  test/test_u.c: |
+    #include "unity.h"
+    #include "a/util.h"
+    #include "b/util.h"
+    #include "c/mock_drv.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_both(void) { drv_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL(1, a_util()); TEST_ASSERT_EQUAL(2, b_util()); TEST_ASSERT_EQUAL(3, drv_read()); }
+project:
+  :project:
+    :release_build: true
+steps:
+  - build: test:all
+  - build: release
+divergences:
+  - at: resolved test/test_u.c "c/mock_drv.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+legs:
+  plain:
+    project:
+      :paths:
+        :test: [test/**]
+        :source: [src/**]
+        :include: [src/**]
+  dot_slash:
+    project:
+      :paths:
+        :test: [./test/**]
+        :source: [./src/**]
+        :include: [./src/**]
+  absolute:
+    project:
+      :paths:
+        :test: ['%{app}/test/**']
+        :source: ['%{app}/src/**']
+        :include: ['%{app}/src/**']
+  backslash:
+    project:
+      :paths:
+        :test: ['test\**']
+        :source: ['src\**']
+        :include: ['src\**']
+target:
+  none/plain:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  none/dot_slash:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  none/absolute:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  none/backslash:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  all/plain:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  all/dot_slash:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  all/absolute:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}
+  all/backslash:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.c
+          - build/test/mocks/test/test_u/_t_/src/c/mock_drv.h
+    - {}

@@ -1,0 +1,3611 @@
+---
+id: RES-017
+compiler:
+- lib/motor.c "motor.h": lib/motor.h
+  lib/motor.h "config.h": src/hw/config.h
+  lib/motor.h "app/config.h": lib/app/config.h
+  test/test_motor.c "motor.h": lib/motor.h
+current:
+  linux:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/fallback_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/fallback_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/fallback_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.out...
+          Executing:
+          - Running test_motor.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/fallback_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.out:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/fallback_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes...'
+          - Parsing test_motor.c for build directive macros...
+          - Parsing test_motor.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed: []
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/raw/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/directives_only/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_motor:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_motor.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_motor.c for include path build directive macros...
+          - Parsing test_motor.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_motor.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_motor.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_motor.c...
+          - Parsing test_motor.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_motor.c...
+          Test Runners:
+          - Generating runner for test_motor.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_motor.c...
+          - Compiling test/test_motor::motor.c...
+          - Compiling test/test_motor::test_motor_runner.c...
+          - Compiling test/test_motor::unity.c...
+          Building Test Executables:
+          - Linking test_motor.exe...
+          Executing:
+          - Running test_motor.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_motor.c "motor.h": lib/motor.h
+        test/test_motor.c "motor.h" source:
+        - lib/motor.c
+      search_paths:
+        tests:
+          test/test_motor:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_motor/_t_
+            - src/hw
+            - lib
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_motor test/test_motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor lib/motor.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - build/test/mocks/test/test_motor/_t_
+          - src/hw
+          - lib
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_motor build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_motor/_t_/test_motor.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_motor_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_motor/_t_/fallback_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/full_expansion/test/test_motor.c
+        - build/test/preprocess/files/test/test_motor/_t_/test/test_motor.c
+        objects:
+          test/test_motor build/test/runners/test/test_motor_runner.c: build/test/out/test/test_motor/_t_/test_motor_runner.o
+          test/test_motor build/vendor/unity/src/unity.c: build/test/out/test/test_motor/_t_/unity.o
+          test/test_motor lib/motor.c: build/test/out/test/test_motor/_t_/lib/motor.o
+          test/test_motor test/test_motor.c: build/test/out/test/test_motor/_t_/test/test_motor.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_motor_runner.c
+      link_set:
+        build/test/out/test/test_motor/_t_/test_motor.exe:
+        - test/test_motor.c
+        - lib/motor.c
+        - build/test/runners/test/test_motor_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_motor test/test_motor.c:
+          - raw: test/test_motor.c
+            path: test/test_motor.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor lib/motor.c:
+          - raw: lib/motor.c
+            path: lib/motor.c
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/test/runners/test/test_motor_runner.c:
+          - raw: build/test/runners/test/test_motor_runner.c
+            path: build/test/runners/test/test_motor_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: lib/motor.h
+            path: lib/motor.h
+          - raw: src/hw/config.h
+            path: src/hw/config.h
+          - raw: lib/app/config.h
+            path: lib/app/config.h
+          test/test_motor build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

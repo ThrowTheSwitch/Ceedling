@@ -1,0 +1,33 @@
+id: LINK-004
+title: A Unity helper named by its header compiles the source beside it into a test that mocks
+modes: [none, tests, all]
+tree:
+  src/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_read(void);
+    #endif
+  test/support/unity_helper.h: |
+    #ifndef UNITY_HELPER_H
+    #define UNITY_HELPER_H
+    #define UNITY_HELPER_VALUE 1
+    #endif
+  test/support/unity_helper.c: |
+    int unity_helper_value(void) { return 1; }
+  test/unit/test_foo.c: |
+    #include "unity.h"
+    #include "mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_mocked(void) { foo_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, foo_read()); }
+project:
+  :paths:
+    :test: ['test/unit', 'test/support']
+    :include: ['src/**']
+  :cmock:
+    :unity_helper_path: ['test/support/unity_helper.h']
+divergences:
+  - at: resolved test/unit/test_foo.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

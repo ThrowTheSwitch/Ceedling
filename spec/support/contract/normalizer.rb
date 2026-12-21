@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'pathname'
 require 'contract/contract'
 
 module Contract
@@ -23,14 +24,22 @@ module Contract
     # Dir.mktmpdir names, as Ruby forms them
     TMPNAME = /d\d{8}-\d+-[0-9a-z]+/.freeze
 
-    def initialize(workspace)
+    # A build directory that stands for a shortened root, `_<name>_<8 hex digits>`. The
+    # digits hash the root's spelling, which holds a far directory's temporary name.
+    MARKER = %r{(?<![^/])(_[^/]+_)[0-9A-F]{8}(?![^/])}.freeze
+
+    # `base` is the directory a relative path in a build's output is relative to, which is
+    # the directory Ceedling ran in. It defaults to the project root.
+    def initialize(workspace, base: nil)
       @app   = Normalizer.slashed( workspace.app )
+      @base  = Normalizer.slashed( base || workspace.app )
       @roots = [
         [workspace.app,  ''],
         [workspace.far,  '%{far}/'],
         [workspace.root, '../'],
         [CHECKOUT,       '%{ceedling}/']
       ].map { |dir, prefix| [Normalizer.slashed( dir ), prefix] }
+      @climbs = climbs( workspace.app )
     end
 
     # One path in the comparable spelling
@@ -38,11 +47,15 @@ module Contract
       text = Normalizer.slashed( Normalizer.unquote( raw.to_s.strip ) )
       return text if text.empty?
 
+      # A relative path names a place under the directory Ceedling ran in
+      text = Normalizer.slashed( File.expand_path( text, @base ) ) if @base != @app && !Normalizer.absolute?( text )
+
       # A climb out of the project into the checkout or the far directory is spelled as
-      # those roots are, since its length depends on where the workspace sits
+      # those roots are, since its length depends on where the workspace sits. A climb
+      # that returns to the project is spelled from the project root.
       if text.start_with?( '../' )
         expanded = Normalizer.slashed( File.expand_path( text, @app ) )
-        text = expanded if @roots.any? { |dir, prefix| prefix.start_with?( '%' ) && Normalizer.within?( expanded, dir ) }
+        text = expanded if @roots.any? { |dir, prefix| (prefix.empty? || prefix.start_with?( '%' )) && Normalizer.within?( expanded, dir ) }
       end
 
       if Normalizer.absolute?( text )
@@ -52,19 +65,24 @@ module Contract
         text = prefix + text[root.length..-1].delete_prefix( '/' )
       end
 
-      return Normalizer.clean( text ).gsub( TMPNAME, '<tmp>' )
+      return Normalizer.mask_markers( Normalizer.clean( text ).gsub( TMPNAME, '<tmp>' ) )
     end
 
     # A path with the workspace and checkout prefixes replaced, its separators and `./`
-    # kept as written
+    # kept as written. A climb to the far directory or the checkout goes first, since a climb
+    # through the file system's root holds the root's absolute spelling, and replacing that
+    # alone would leave the climb's `..` behind.
     def raw(text)
       text = text.to_s.strip
+      @climbs.each do |climb, prefix|
+        text = text.gsub( "#{climb}/", prefix ).gsub( climb, prefix.chomp( '/' ) )
+      end
       @roots.each do |dir, prefix|
         [dir, dir.tr( '/', '\\' )].uniq.each do |spelling|
           text = text.gsub( "#{spelling}/", prefix ).gsub( "#{spelling}\\", prefix.tr( '/', '\\' ) ).gsub( spelling, prefix.chomp( '/' ) )
         end
       end
-      return text.gsub( TMPNAME, '<tmp>' )
+      return Normalizer.mask_markers( text.gsub( TMPNAME, '<tmp>' ) )
     end
 
     # Free text, such as an error line, with every workspace path made relative. Times
@@ -84,6 +102,11 @@ module Contract
     end
 
     # -------------------------------------------------------------------------
+
+    # A marker's digits replaced, so a root's marker names it without the hash of its spelling
+    def self.mask_markers(text)
+      return text.gsub( MARKER, '\\1<hash>' )
+    end
 
     def self.slashed(path)
       return path.tr( '\\', '/' )
@@ -193,6 +216,20 @@ module Contract
         when 't' then "\t"
         else Regexp.last_match( 1 )
         end
+      end
+    end
+
+    private
+
+    # The spelling of each far or checkout root as a climb from the project root, which a
+    # raw path may hold in place of the root's absolute spelling
+    def climbs(app)
+      return @roots.filter_map do |dir, prefix|
+        next unless prefix.start_with?( '%' )
+
+        [Normalizer.slashed( Pathname.new( dir ).relative_path_from( Pathname.new( app ) ).to_s ), prefix]
+      rescue ArgumentError
+        nil
       end
     end
 

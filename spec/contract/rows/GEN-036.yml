@@ -1,0 +1,124 @@
+id: GEN-036
+title: A mocked header keeps both same-named includes, one pathless and one naming a folder, in either order
+modes: [mocks, all]
+legs:
+  pathless_first:
+    note: The header includes config.h, then app/config.h
+  folder_first:
+    steps:
+      - write:
+          lib/motor.h: |
+            #ifndef MOTOR_H
+            #define MOTOR_H
+            #include "app/config.h"
+            #include "config.h"
+            static inline int motor_peek(void) { return 0; }
+            hw_t motor_run(app_t a);
+            #endif
+      - build: test:all
+    note: The header includes app/config.h, then config.h
+tree:
+  src/hw/config.h: |
+    #ifndef HW_CONFIG_H
+    #define HW_CONFIG_H
+    typedef int hw_t;
+    #endif
+  lib/app/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    typedef int app_t;
+    #endif
+  lib/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "config.h"
+    #include "app/config.h"
+    static inline int motor_peek(void) { return 0; }
+    hw_t motor_run(app_t a);
+    #endif
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "mock_motor.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_run(void) { motor_run_ExpectAndReturn(1, 9); TEST_ASSERT_EQUAL_INT(9, motor_run(1)); }
+  test/stubs/cmsis_gcc.h: |
+    #ifndef __CMSIS_GCC_H
+    #define __CMSIS_GCC_H
+    #include <stdint.h>
+    #ifndef   CMSIS_DEPRECATED
+        #define CMSIS_DEPRECATED
+    #endif
+    void __enable_irq(void);
+    void __disable_irq(void);
+    uint32_t __get_PRIMASK(void);
+    void __DSB(void);
+    #endif
+  test/test_sysint.c: |
+    #include "unity.h"
+    #include "mock_cmsis_gcc.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_enable_irq_is_mocked(void)
+    {
+      __enable_irq_Expect();
+      __enable_irq();
+    }
+    void test_get_primask_is_mocked(void)
+    {
+      __get_PRIMASK_ExpectAndReturn(1);
+      TEST_ASSERT_EQUAL_UINT32(1, __get_PRIMASK());
+    }
+project:
+  :paths:
+    :include: [src/hw/, lib/, test/stubs]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_motor.c "mock_motor.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_sysint.c "mock_cmsis_gcc.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all/folder_first:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.c
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/lib/motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+  all/pathless_first:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.c
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/lib/motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+  mocks/folder_first:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.c
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/lib/motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h
+  mocks/pathless_first:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.c
+          - build/test/mocks/test/test_motor/_t_/lib/mock_motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.c
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/mock_cmsis_gcc.h
+        copies:
+          - build/test/mocks/test/test_motor/_t_/lib/motor.h
+          - build/test/mocks/test/test_sysint/_t_/test/stubs/cmsis_gcc.h

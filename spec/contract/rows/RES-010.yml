@@ -1,0 +1,20 @@
+id: RES-010
+title: A mock's include spelled by directory below a search path that doesn't list that directory
+modes: [none, mocks, tests, all]
+tree:
+  src/drivers/foo.h: |
+    int foo_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

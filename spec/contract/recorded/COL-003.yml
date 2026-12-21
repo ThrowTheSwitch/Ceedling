@@ -1,0 +1,146 @@
+---
+id: COL-003
+compiler:
+- {}
+current:
+  linux:
+    none:
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+        markers: {}
+        mocks_read: {}
+  macos:
+    none:
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+        markers: {}
+        mocks_read: {}
+  windows:
+    none:
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          Building Release Artifact:
+          - Linking project.exe...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+        link:
+          build/release/project.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.exe:
+        - src/main.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+        markers: {}
+        mocks_read: {}

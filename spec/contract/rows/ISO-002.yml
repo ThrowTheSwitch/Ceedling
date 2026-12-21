@@ -1,0 +1,46 @@
+id: ISO-002
+title: Sibling isolation for a mocked inline header, built by MinGW GCC and by clang on Windows
+platforms: [windows]
+platform_note: Clang on Windows writes backslash separators in the .d file, which no other platform's compilers do
+modes: [tests]
+legs:
+  gcc:
+    note: MinGW GCC, the runner's gcc
+  clang:
+    cc: clang
+    note: Clang, where the runner has it
+    project:
+      :tools_test_compiler:
+        :executable: clang
+      :tools_test_linker:
+        :executable: clang
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    static inline int foo_twice(int x) { return 2 * x; }
+    #endif
+  src/drivers/helper.h: |
+    #include "foo.h"
+  test/test_helper.c: |
+    #include "unity.h"
+    #include "helper.h"
+    #include "mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_twice(void) { foo_twice_ExpectAndReturn(1, 7); TEST_ASSERT_EQUAL(7, foo_twice(1)); }
+project:
+  :paths:
+    :include: [src/drivers]
+    :source: [src/**]
+    :test: [test/**]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_helper.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  tests/clang:
+    - outcome:
+        status: pass

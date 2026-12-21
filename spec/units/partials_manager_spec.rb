@@ -12,6 +12,7 @@ require 'ceedling/partials/partials'
 require 'ceedling/partials/partializer_config'
 require 'ceedling/includes/includes'
 require 'ceedling/includes/header_search'
+require 'sequential_batchinator'
 
 describe PartialsManager do
   before(:each) do
@@ -65,9 +66,7 @@ describe PartialsManager do
   # stubbed to synchronously yield every `things` entry to the given block,
   # matching its real per-item iteration contract without pulling in Parallel.
   def stub_batchinator_exec
-    allow(@batchinator).to receive(:exec) do |things:, **, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
   end
 
   context "#stage_generate_partials" do

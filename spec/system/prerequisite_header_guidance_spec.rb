@@ -71,11 +71,8 @@ ceedling_system_tests do
       File.write( 'rtos/include/task.h', PREREQUISITE_TASK_HEADER )
       File.write( 'test/test_task.c', PREREQUISITE_TASK_TEST )
 
-      @c.remove_project_yml_option_for_test( :paths, :include )
-      @c.merge_project_yml_for_test( {
-        :project => { :use_mocks => true, :use_test_preprocessor => :mocks },
-        :paths   => { :include => ['rtos/include'] }
-      } )
+      configure_include_paths( 'rtos/include' )
+      @c.merge_project_yml_for_test( { :project => { :use_mocks => true, :use_test_preprocessor => :mocks } } )
     end
   end
 

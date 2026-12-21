@@ -18,6 +18,7 @@ require 'deep_merge'
 require_relative 'system_test_output'
 require_relative 'gem_dir_layout'
 require_relative 'system_context'
+require_relative 'system_spec_project_helpers'
 require_relative '../../system/support/common_test_cases'
 
 module CeedlingSystemSpecHelpers
@@ -41,6 +42,7 @@ end
 # Extend RSpec's DSL to include our helper above, and add system-test failure diagnostics
 RSpec.configure do |config|
   config.extend CeedlingSystemSpecHelpers
+  config.include SystemSpecProjectHelpers, file_path: %r{spec/system/}
 
   # Announce artifact preservation policy before any test runs so the developer knows
   # what will be kept. Two debug modes are available via CEEDLING_SYSTEM_TEST_KEEP:
@@ -210,40 +212,6 @@ def copy_duplicate_dup_pairs
     copy_fixture("implicit_source_header_correspondence/beta/dup.h", 'src/beta')
     copy_fixture("implicit_source_header_correspondence/beta/dup.c", 'src/beta')
   end
-end
-
-# Lays down the same-named module fixture, mirroring issue #1311's own project shape
-# -- one include root, namespaced headers, and a source tree that mirrors it.
-# `drivers` names which of the two same-basename modules to copy, so a caller can
-# stage one module for an unambiguous build or both for an ambiguous one.
-#
-# The include root is added because a `ceedling new` project has none. It is recursive
-# so the namespaced headers below it are actually collected. A non-recursive entry
-# collects none of them and no module resolves.
-#
-# `partials` and `preprocess` are the two settings that change how same-named modules
-# are handled, so each caller states what it is exercising.
-def copy_same_named_modules(*drivers, partials: false, preprocess: nil)
-  in_project do
-    drivers.each do |driver|
-      copy_fixture("same_named_modules/include/drivers/#{driver}/config.h", "include/drivers/#{driver}")
-      copy_fixture("same_named_modules/src/drivers/#{driver}/config.c", "src/drivers/#{driver}")
-    end
-
-    project = { :use_partials => partials }
-    project[:use_test_preprocessor] = preprocess unless preprocess.nil?
-
-    @c.merge_project_yml_for_test(
-      :project => project,
-      :paths   => { :include => ['include/**'] }
-    )
-  end
-end
-
-# Partials enable preprocessing of their own accord, so callers exercising Partials
-# need name only the modules.
-def copy_same_named_partial_modules(*drivers)
-  copy_same_named_modules( *drivers, partials: true )
 end
 
 def feature_asset_path(asset_file_name)
@@ -437,11 +405,9 @@ def leak_detection_available?
   return RUBY_PLATFORM.downcase.include?('linux') && sanitizers_available?
 end
 
-# Collapses the before(:all)/after(:all) SystemContext setup/teardown pair plus the
-# `ceedling new` scaffold call -- identical across every "Deployed as a gem" spec in
-# the path/name disambiguation cluster -- into one `include_context` line. `proj_prefix`
-# feeds `unique_proj_name`, matching each file's own former hardcoded prefix string.
-RSpec.shared_context "a fresh ceedling gem project" do |proj_prefix|
+# Gives a group a SystemContext in @c that holds the deployed gem, and removes the context
+# when the group is done. A group that names its own project includes this alone.
+RSpec.shared_context "a deployed ceedling gem" do
   before :all do
     @c = SystemContext.new
     @c.deploy_gem
@@ -450,6 +416,14 @@ RSpec.shared_context "a fresh ceedling gem project" do |proj_prefix|
   after :all do
     @c.done!
   end
+end
+
+# Collapses the deployed gem's setup and teardown plus the `ceedling new` scaffold call
+# -- identical across every "Deployed as a gem" spec in the path/name disambiguation
+# cluster -- into one `include_context` line. `proj_prefix` feeds `unique_proj_name`,
+# matching each file's own former hardcoded prefix string.
+RSpec.shared_context "a fresh ceedling gem project" do |proj_prefix|
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = unique_proj_name(proj_prefix) }
 

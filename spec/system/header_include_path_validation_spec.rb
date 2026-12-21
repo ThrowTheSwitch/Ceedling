@@ -28,6 +28,11 @@ require 'spec_system_helper'
 ## TEST_INCLUDE_PATH()-supplied header even when a same-named :include header
 ## would otherwise come first alphabetically.
 ##
+## Contract rows RES-006, RES-007 and LINK-018 record the ambiguous cases with the
+## NOTICE each one logs, and the disambiguated ones, which log none. LINK-018 builds
+## its disambiguated test beside the ambiguous one, and Ceedling logs one NOTICE's
+## text once per build, so the disambiguated :include case below builds alone.
+##
 ## A mock's own generated location mirrors its real header's resolved path, not
 ## the #include's own path -- so a mock's location stays stable regardless of
 ## how much disambiguating path a given #include happens to carry, and no stale
@@ -36,62 +41,25 @@ require 'spec_system_helper'
 ## notion of a recursive search path, the compiler can only find a mock via a
 ## search path pointing directly at wherever it actually lives, so that
 ## mirrored directory is folded into the test's own search paths alongside the
-## flat per-test mock root. The first test below confirms a mock whose real
-## header lives in a subdirectory compiles correctly whether its #include is
-## bare or carries a disambiguating path -- both land at the same mirrored
-## location, since both name the same real header.
+## flat per-test mock root. Contract row RES-012 records it.
 ##
 ## Test assets: assets/fixtures/header_include_path_validation/
-##   - drivers/foo.h, alt_drivers/foo.h: identical declarations of foo_value(void),
-##     no corresponding .c (mocked only) -- two same-named headers in different
-##     :include-configured subdirectories
+##   - drivers/foo.h: declares foo_value(void), with no corresponding .c (mocked only)
 ##   - bar.h: defines BAR_VALUE, a plain (non-mocked) header
-##   - other_inc/dup.h: #define DUP_VALUE 111 -- reached only via TEST_INCLUDE_PATH()
-##   - dup.h (copied to src/): #define DUP_VALUE 222 -- reached via :include
-##   - test_bare_mock.c: #include "mock_foo.h" (bare)
-##   - test_pathed_mock.c: #include "drivers/mock_foo.h" (disambiguating path)
 ##   - test_bogus_mock_path.c: #include "totally/bogus/dir/mock_foo.h"
 ##   - test_bogus_vanilla_path.c: #include "totally/bogus/dir/bar.h"
-##   - test_ambiguous_mock.c: #include "mock_foo.h" (bare), ambiguous between
-##     src/alt_drivers/foo.h and src/drivers/foo.h
+##   - other_inc/dup.h: #define DUP_VALUE 111 -- reached only via TEST_INCLUDE_PATH()
+##   - dup.h (copied to src/ and src/inc_dup/): #define DUP_VALUE 222 -- reached via :include
 ##   - test_test_include_path_outranks_include.c: TEST_INCLUDE_PATH("other_inc"),
 ##     then #include "dup.h" (bare), ambiguous between other_inc/dup.h and src/dup.h
+##   - test_include_outranks_test_include_path.c: TEST_INCLUDE_PATH("other_inc"),
+##     then #include "inc_dup/dup.h", reaching src/inc_dup/dup.h alone
 ##
 
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "header_path_validation"
 
   describe "Deployed as a gem" do
-
-    # =========================================================================
-    describe "A mock whose real header lives in a subdirectory" do
-    # =========================================================================
-
-      before do
-        in_project do
-          copy_fixture("header_include_path_validation/drivers/foo.h", 'src/drivers')
-          copy_fixture("header_include_path_validation/test_bare_mock.c", 'test')
-          copy_fixture("header_include_path_validation/test_pathed_mock.c", 'test')
-        end
-      end
-
-      it "compiles whether the #include is bare or carries a disambiguating path" do
-        in_project do
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to_not match(/Ambiguous/)
-          expect(output).to match(/TESTED:\s+2/)
-          expect(output).to match(/PASSED:\s+2/)
-
-          # A mock's location mirrors its real header's resolved path, not whatever path its
-          # own #include happened to write, so both tests' mocks land at the identical
-          # location -- each #include names the same real header, drivers/foo.h.
-          expect(File.exist?('build/test/mocks/test/test_bare_mock/_t_/drivers/mock_foo.h')).to be true
-          expect(File.exist?('build/test/mocks/test/test_pathed_mock/_t_/drivers/mock_foo.h')).to be true
-        end
-      end
-
-    end
 
     # =========================================================================
     describe "A bogus path ahead of a mocked header's filename" do
@@ -136,49 +104,6 @@ ceedling_system_tests do
     end
 
     # =========================================================================
-    describe "A mocked header whose same name exists in two configured :include directories" do
-    # =========================================================================
-
-      before do
-        in_project do
-          copy_fixture("header_include_path_validation/drivers/foo.h", 'src/drivers')
-          copy_fixture("header_include_path_validation/alt_drivers/foo.h", 'src/alt_drivers')
-          copy_fixture("header_include_path_validation/test_ambiguous_mock.c", 'test')
-        end
-      end
-
-      it "resolves to the first candidate by search-path order, logging a NOTICE naming the other" do
-        in_project do
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/Multiple files matched/)
-          expect(output).to match(/alt_drivers[\/\\]foo\.h/)
-          expect(output).to match(/drivers[\/\\]foo\.h/)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-
-          # alt_drivers sorts ahead of drivers within :include's single src/** glob,
-          # so the generated mock mirrors alt_drivers/foo.h's own location.
-          expect(File.exist?('build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h')).to be true
-        end
-      end
-
-      it "resolves to the non-default candidate when disambiguated by path, logging nothing" do
-        in_project do
-          copy_fixture("header_include_path_validation/test_pathed_mock_ambiguous.c", 'test')
-          output = @c.ceedling_build_exec("test:test_pathed_mock_ambiguous.c")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to_not match(/Multiple files matched/)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
-
-          expect(File.exist?('build/test/mocks/test/test_pathed_mock_ambiguous/_t_/drivers/mock_foo.h')).to be true
-        end
-      end
-
-    end
-
-    # =========================================================================
     describe "A plain (non-mocked) header reachable both via TEST_INCLUDE_PATH() and :include" do
     # =========================================================================
 
@@ -187,18 +112,6 @@ ceedling_system_tests do
           copy_fixture("header_include_path_validation/other_inc/dup.h", 'other_inc')
           copy_fixture("header_include_path_validation/dup.h", 'src')
           copy_fixture("header_include_path_validation/test_test_include_path_outranks_include.c", 'test')
-        end
-      end
-
-      it "resolves to the TEST_INCLUDE_PATH()-supplied header, ranked ahead of :include" do
-        in_project do
-          output = @c.ceedling_build_exec("test:all")
-          expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/Multiple files matched/)
-          expect(output).to match(/other_inc[\/\\]dup\.h/)
-          expect(output).to match(/src[\/\\]dup\.h/)
-          expect(output).to match(/TESTED:\s+1/)
-          expect(output).to match(/PASSED:\s+1/)
         end
       end
 

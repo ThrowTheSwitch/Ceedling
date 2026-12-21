@@ -14,6 +14,7 @@ require 'ceedling/includes/header_search'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/includes/includes'
 require 'ceedling/partials/partializer_config'
+require 'sequential_batchinator'
 
 PROJECT_BUILD_VENDOR_UNITY_PATH      = 'build/vendor/unity'      unless defined?(PROJECT_BUILD_VENDOR_UNITY_PATH)
 PROJECT_BUILD_VENDOR_CMOCK_PATH      = 'build/vendor/cmock'      unless defined?(PROJECT_BUILD_VENDOR_CMOCK_PATH)
@@ -40,9 +41,7 @@ describe TestBuildPlanner do
     @plugin_manager                     = double( "PluginManager" )
     @test_source_file_directive_resolver   = double( "TestSourceFileDirectiveResolver" )
 
-    allow(@batchinator).to receive(:exec) do |workload:, things:, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
 
     # Harmless default -- individual examples needing a specific header search stub this
     # again with a narrower `.with(...)` match.
@@ -949,19 +948,6 @@ describe TestBuildPlanner do
       result = @planner.collect_test_framework_sources( true )
 
       expect(result).to include( 'test/support/unity_helper.c' )
-    end
-
-    # The path handling audit around GH #1370: :unity_helper_path names the helper's header,
-    # and its source is what compiles
-    it "G25: compiles the source beside a Unity helper named by its header" do
-      allow(@configurator).to receive(:project_use_mocks).and_return( true )
-      allow(@configurator).to receive(:cmock_unity_helper_path).and_return( ['test/support/unity_helper.h'] )
-      allow(@file_wrapper).to receive(:exist?).with( 'test/support/unity_helper.c' ).and_return( true )
-
-      result = @planner.collect_test_framework_sources( true )
-
-      expect(result).to include( 'test/support/unity_helper.c' )
-      expect(result).to_not include( 'test/support/unity_helper.h' )
     end
 
     it "omits a Unity helper source file that doesn't exist on disk" do

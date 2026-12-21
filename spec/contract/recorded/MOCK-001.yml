@@ -17,6 +17,7 @@ current:
           - 'Parsing test_foox.c for user & system #includes...'
           - Parsing test_foox.c for build directive macros...
           - Parsing test_foox.c for test case names...
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -57,6 +58,7 @@ current:
           - 'Parsing test_foox.c for user & system #includes...'
           - Parsing test_foox.c for build directive macros...
           - Parsing test_foox.c for test case names...
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -101,6 +103,7 @@ current:
           - Collecting search paths, flags, and defines for test_foox.c...
           Collecting More Test Context:
           - 'Extracting #includes from test_foox.c...'
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -150,6 +153,7 @@ current:
           - Collecting search paths, flags, and defines for test_foox.c...
           Collecting More Test Context:
           - 'Extracting #includes from test_foox.c...'
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -198,6 +202,7 @@ current:
           - 'Parsing test_foox.c for user & system #includes...'
           - Parsing test_foox.c for build directive macros...
           - Parsing test_foox.c for test case names...
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -238,6 +243,7 @@ current:
           - 'Parsing test_foox.c for user & system #includes...'
           - Parsing test_foox.c for build directive macros...
           - Parsing test_foox.c for test case names...
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -282,6 +288,7 @@ current:
           - Collecting search paths, flags, and defines for test_foox.c...
           Collecting More Test Context:
           - 'Extracting #includes from test_foox.c...'
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -331,6 +338,7 @@ current:
           - Collecting search paths, flags, and defines for test_foox.c...
           Collecting More Test Context:
           - 'Extracting #includes from test_foox.c...'
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -379,6 +387,7 @@ current:
           - 'Parsing test_foox.c for user & system #includes...'
           - Parsing test_foox.c for build directive macros...
           - Parsing test_foox.c for test case names...
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -419,6 +428,7 @@ current:
           - 'Parsing test_foox.c for user & system #includes...'
           - Parsing test_foox.c for build directive macros...
           - Parsing test_foox.c for test case names...
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -463,6 +473,7 @@ current:
           - Collecting search paths, flags, and defines for test_foox.c...
           Collecting More Test Context:
           - 'Extracting #includes from test_foox.c...'
+        tests:
       resolved: {}
       search_paths:
         tests:
@@ -512,6 +523,7 @@ current:
           - Collecting search paths, flags, and defines for test_foox.c...
           Collecting More Test Context:
           - 'Extracting #includes from test_foox.c...'
+        tests:
       resolved: {}
       search_paths:
         tests:

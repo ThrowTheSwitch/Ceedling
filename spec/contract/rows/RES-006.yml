@@ -1,0 +1,31 @@
+id: RES-006
+title: A mock's bare include, with the header in two include directories, takes the first by search-path order
+modes: [none, mocks, tests, all]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_value(void);
+    #endif
+  src/alt_drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    int foo_value(void);
+    #endif
+  test/test_ambiguous_mock.c: |
+    #include "unity.h"
+    #include "mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo_value(void) { foo_value_ExpectAndReturn(111); TEST_ASSERT_EQUAL(111, foo_value()); }
+project:
+  :paths:
+    :include: [src/**]
+divergences:
+  - at: resolved test/test_ambiguous_mock.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+steps:
+  - build: test:all
+    messages: true
+target: ~

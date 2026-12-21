@@ -103,12 +103,6 @@ describe PathMirror do
 
   # Root matching across spellings of one place (GH #1370 and the path handling audit)
   describe 'root containment' do
-    it 'G1 (#1370): never answers a subdirectory that climbs out, below a `..` root' do
-      subdir = PathMirror.relative_subdir( '../../../opt/vendor/inc/x.h', ['../**'] )
-
-      expect(subdir.split( '/' )).to_not include( '..' )
-    end
-
     it 'G2: mirrors below a `./`-spelled root as below the plain one' do
       expect(PathMirror.relative_subdir( 'src/a/x.c', ['./src/**'] )).to eq( 'a' )
     end

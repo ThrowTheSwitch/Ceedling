@@ -11,8 +11,8 @@ require 'spec_system_helper'
 ## wondrous_forest Example Project
 ## ==================================
 ##
-## `files:*`/`paths:*` reporting, previously checked here too, now lives
-## solely in files_paths_reporting_spec.rb. The examples-listing check is
+## Contract rows CLI-010 and CLI-011 cover `files:*`/`paths:*` reporting,
+## so this spec doesn't repeat it. The examples-listing check is
 ## dropped as redundant (kept only in example_temp_sensor_spec.rb), and
 ## `test:pattern[Sensor]` is dropped as redundant with
 ## pinned_thread_count_spec.rb/delta_builds_spec.rb's own pattern-test
@@ -24,14 +24,7 @@ require 'spec_system_helper'
 ceedling_system_tests do
   include CommonSystemTestCases
 
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = "wondrous_forest" }
 

@@ -5,6 +5,8 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'yaml'
+require 'find'
 require 'contract/contract'
 require 'contract/directives'
 require 'contract/normalizer'
@@ -15,25 +17,49 @@ module Contract
   # report a row's current column records.
   #
   # The sections are `outcome`, `resolved`, `search_paths`, `placements`, `link_set` and
-  # `entered`. Every path in them is normalized (see Normalizer), and `entered` keeps
-  # each raw spelling beside it.
+  # `entered`, and those the step asks for. Every path in them is normalized (see
+  # Normalizer), and `entered` keeps each raw spelling beside it.
   class Report
 
     SECTIONS     = %w[outcome resolved search_paths placements link_set entered].freeze
+    # Sections a report holds only when its step asks for them
+    OPTIONAL_SECTIONS = %w[listing messages results directories].freeze
     STANDIN_MARK = '// Ceedling stand-in header'.freeze
     # A tool's or a test's own error line is preferred to the exception Ceedling raises
     # around it
     COMPILER_ERROR = /\berror:|:FAIL:|undefined reference|multiple definition|Undefined symbols|duplicate symbol/.freeze
     ERROR_LINE     = /\b(error|EXCEPTION|ERROR)\b:|:FAIL:|undefined reference|Undefined symbols/.freeze
+    # The last of the lines Ceedling prints before it runs a task
+    WORKING_DIRECTORY = '> Working directory:'.freeze
+    # The file in the build root that lists each shortened root by its marker
+    BUILD_ROOTS_FILE = 'build_roots.yml'.freeze
+
+    # The progress lines Executing logs after a test summary: each executable Ceedling runs,
+    # alone or under Valgrind, and a delta build's reuse of cached results
+    RUNNING = /\A(Running \S+( under Valgrind)?|Skipping test execution for .+)\.\.\.\z/.freeze
+
+    # The summary line Unity prints for each test executable it runs
+    UNITY_SUMMARY = /\A(\d+) Tests (\d+) Failures (\d+) Ignored\s*\z/.freeze
+
+    # A labeled line another thread may print between a heading and the blank lines around it
+    LABELED = /\A(WARNING|NOTICE):/.freeze
+
+    # A failed test's results file, which Ceedling reads ahead of a passing one
+    FAILED_RESULTS = '.fail'.freeze
 
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
-    # build links objects an earlier one compiled.
-    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {})
-      return new( probe, output, status, workspace, tree, mock_prefix, objects ).to_h
+    # build links objects an earlier one compiled. `build_root` is the project's build root
+    # as its project file spells it, expanded from `work`, the directory Ceedling ran in,
+    # which is the project root unless the step names another. `listing` adds the task's
+    # own output lines, `messages` the build's WARNING and NOTICE lines, `results` each
+    # test's results file, and `directories` lists each directory it names.
+    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {}, build_root: 'build', work: nil, **asked)
+      return new( probe, output, status, workspace, tree, mock_prefix, objects, build_root: build_root, work: work, **asked ).to_h
     end
 
-    def initialize(probe, output, status, workspace, tree, mock_prefix, objects)
+    def initialize(probe, output, status, workspace, tree, mock_prefix, objects, build_root: 'build', work: nil,
+                   listing: false, messages: false, results: false, directories: [])
       @probe       = probe || {}
       @output      = output.to_s
       @status      = status
@@ -41,14 +67,18 @@ module Contract
       @tree        = tree
       @mock_prefix = mock_prefix
       @objects     = objects
-      @norm        = Normalizer.new( workspace )
+      @build_root  = build_root
+      @work        = work || workspace.app
+      @asked       = { 'listing' => listing, 'messages' => messages, 'results' => results, 'directories' => !directories.empty? }
+      @directories = directories
+      @norm        = Normalizer.new( workspace, base: @work )
       @testables   = (Array( @probe['builds'] ).last || {})['testables'] || {}
 
       Array( @probe['compiles'] ).each { |compile| @objects[norm( compile['object'] )] = norm( compile['source'] ) }
     end
 
     def to_h
-      return {
+      report = {
         'outcome'      => outcome,
         'resolved'     => resolved,
         'search_paths' => search_paths,
@@ -56,6 +86,8 @@ module Contract
         'link_set'     => link_set,
         'entered'      => entered
       }
+      OPTIONAL_SECTIONS.each { |section| report[section] = send( section ) if @asked[section] }
+      return report
     end
 
     private
@@ -74,6 +106,8 @@ module Contract
     # `stages` holds each stage heading's progress lines, so a delta build shows which
     # stages did work. Tool output and guidance text are left out of them, since their
     # wording varies by compiler and release, and the error line carries the failure.
+    # `tests` holds the counts of the tests that ran, since an exit status can't tell a test
+    # that ran from one the runner never found.
     def outcome
       stages = log_stages
       stage, error = first_error( stages, COMPILER_ERROR ) || first_error( stages, ERROR_LINE ) || [nil, nil]
@@ -83,8 +117,103 @@ module Contract
         'status' => @status.to_i.zero? ? 'pass' : 'fail',
         'stage'  => stage,
         'error'  => error,
-        'stages' => stages.transform_values { |lines| lines.select { |line| line.end_with?( '...' ) } }
+        'stages' => stages.transform_values { |lines| lines.select { |line| line.end_with?( '...' ) } },
+        'tests'  => test_counts
       }
+    end
+
+    # The tests every executable ran, summed from Unity's summary lines. Nil when no
+    # executable ran, as in a release build, one that stopped first, or a delta build that
+    # reused cached results.
+    def test_counts
+      summaries = log_lines.map { |line| line.match( UNITY_SUMMARY ) }.compact
+      return nil if summaries.empty?
+
+      tested, failed, ignored = [1, 2, 3].map { |group| summaries.sum { |match| match[group].to_i } }
+      return { 'tested' => tested, 'passed' => tested - failed - ignored, 'failed' => failed, 'ignored' => ignored }
+    end
+
+    # ------------------------------------------------------------------------- listing
+
+    # The lines a task printed after Ceedling's own start-up lines, normalized, without
+    # blank lines. A listing task such as `files:header` prints nothing else.
+    def listing
+      lines = log_lines
+      start = lines.index { |line| line.start_with?( WORKING_DIRECTORY ) }
+      lines = lines[(start + 1)..-1] unless start.nil?
+      return lines.reject { |line| line.strip.empty? }
+    end
+
+    # ------------------------------------------------------------------------ messages
+
+    # Every WARNING and NOTICE line in the whole output, normalized and sorted. Configuration
+    # warnings print before setup completes, so the whole output counts. Threads log in no
+    # fixed order, so the lines are sorted, and a repeated line stays, so its count shows.
+    # A message's later lines are left out, since another thread's line may follow it.
+    def messages
+      lines = @output.gsub( "\r\n", "\n" ).lines.map( &:chomp )
+      return lines.select { |line| line.match?( LABELED ) }.map { |line| @norm.text( line ) }.sort
+    end
+
+    # ------------------------------------------------------------------------- results
+
+    # Each test's counts from the results file it has on disk after the build, and whether
+    # this build ran the test, reused its cached results or reached neither, so an earlier
+    # build's file is told apart. A delta build that reuses cached results prints no Unity
+    # summary, so only these files hold its counts. Ceedling removes both of a test's files
+    # before it runs the test again, and a failing one is read ahead of a passing one, as
+    # Ceedling reads cached results. `none` for a test with no results file.
+    def results
+      ran = Array( @probe['fixtures'] ).to_h { |fixture| [fixture['test'], fixture['ran'] ? 'ran' : 'reused'] }
+      return @testables.map { |name, testable| [name, results_of( testable['results_pass'], ran[name] || 'none' )] }.sort.to_h
+    end
+
+    def results_of(passed, execution)
+      return 'none' if passed.to_s.empty?
+
+      file = [passed.to_s.sub( /\.[^.\/\\]+\z/, FAILED_RESULTS ), passed.to_s].find { |path| File.file?( File.expand_path( path, @work ) ) }
+      return 'none' if file.nil?
+
+      counts = YAML.safe_load( File.read( File.expand_path( file, @work ) ), permitted_classes: [Symbol] )[:counts]
+      return {
+        'file'      => norm( file ),
+        'execution' => execution,
+        'tested'    => counts[:total],
+        'passed'    => counts[:passed],
+        'failed'    => counts[:failed],
+        'ignored'   => counts[:ignored]
+      }
+    end
+
+    # --------------------------------------------------------------------- directories
+
+    # Every file at or below each directory the step names, and each empty directory with a
+    # trailing `/`, normalized and sorted. A directory is named from the project root, as a
+    # tree path is, wherever the step ran. One that holds the project leaves the project
+    # out, since the tree and the other sections show its files. `missing` for a directory
+    # that doesn't exist.
+    def directories
+      return @directories.to_h do |dir|
+        base = @workspace.locate( dir )
+        next [dir, 'missing'] unless File.directory?( base )
+
+        [dir, listed( base ).sort]
+      end
+    end
+
+    def listed(base)
+      found = []
+      Find.find( base ) do |path|
+        next if path == base
+
+        Find.prune if path == @workspace.app
+        if File.directory?( path )
+          found << "#{norm( path )}/" if Dir.empty?( path )
+        else
+          found << norm( path )
+        end
+      end
+      return found
     end
 
     # The first stage heading and line matching `pattern`, nil when none does
@@ -105,12 +234,19 @@ module Contract
     end
 
     # Each heading's progress lines. A heading is a line its own width of dashes
-    # underlines, or a line ending `...` that stands alone between blank lines. A test
-    # summary, which a dashed line opens, and the build failure summary belong to no stage.
+    # underlines, or a line ending `...` that stands alone between blank lines. Another
+    # thread's WARNING or NOTICE may land between such a heading and a blank line, so
+    # those lines don't count against standing alone. A test summary, which a dashed line
+    # opens, and the build failure summary belong to no stage.
+    # Unity prints a summary after each executable, so the next executable's `Running`
+    # line, or the line reusing cached results, resumes the stage the summary paused. Other
+    # lines after a summary, such as a coverage tool's compiles with no heading of their
+    # own, belong to no stage.
     def log_stages
       lines   = log_lines
       stages  = {}
       current = nil
+      paused  = nil
 
       lines.each_with_index do |line, index|
         following = lines[index + 1]
@@ -118,30 +254,41 @@ module Contract
         dashes    = line.match?( /\A-+\z/ )
 
         if line.strip == 'BUILD FAILURE SUMMARY' || line.match?( /\ACeedling (operations completed|could not complete)/ )
-          current = nil
+          current = paused = nil
           next
         end
 
         underlined = !following.nil? && following.match?( /\A-+\z/ ) && following.length == line.length && !line.strip.empty?
-        alone      = previous.strip.empty? && line.end_with?( '...' ) && (following.nil? || following.strip.empty?)
+        alone      = line.end_with?( '...' ) && blank_beside?( lines, index, -1 ) && blank_beside?( lines, index, 1 )
 
         if (underlined || alone) && !dashes
           current = line.strip
+          paused  = nil
           stages[current] ||= []
           next
         end
 
         next if dashes && previous.strip == current
         if dashes
+          paused  = current unless current.nil?
           current = nil
           next
         end
+        current = paused if current.nil? && !paused.nil? && line.match?( RUNNING )
         next if current.nil? || line.strip.empty?
 
         stages[current] << line.strip
       end
 
       return stages
+    end
+
+    # Whether the nearest line in `step`'s direction that isn't a WARNING or NOTICE is blank.
+    # The log's start and end count as blank.
+    def blank_beside?(lines, index, step)
+      index += step
+      index += step while index.between?( 0, lines.size - 1 ) && lines[index].match?( LABELED )
+      return !index.between?( 0, lines.size - 1 ) || lines[index].strip.empty?
     end
 
     # ------------------------------------------------------------------------ resolved
@@ -277,7 +424,7 @@ module Contract
         walk( paths['preprocess_files'] ).each { |path| files['preprocessed'] << norm( path ) }
 
         runner = testable.dig( 'runner', 'output_filepath' )
-        files['runners'] << norm( runner ) if runner && File.file?( File.join( @workspace.app, runner ) )
+        files['runners'] << norm( runner ) if runner && File.file?( File.join( @work, runner ) )
 
         (testable['mocks'] || {}).each_value do |mock|
           mock_headers[mock['include_path'].to_s] = @norm.raw( mock['source'] ) unless mock['partial']
@@ -288,6 +435,8 @@ module Contract
       result['objects']      = Array( @probe['compiles'] ).map { |item| ["#{item['module_name']} #{norm( item['source'] )}", norm( item['object'] )] }.sort.to_h
       result['mock_headers'] = mock_headers.sort.to_h
       result['isolation']    = isolation
+      roots = build_roots
+      result['build_roots']  = roots unless roots.empty?
       result['generated']    = {
         'mocks'   => Array( @probe['mocks'] ).map { |mock| norm( mock['header_file'] ) }.uniq.sort,
         'runners' => Array( @probe['runners'] ).map { |runner| norm( runner['runner_file'] ) }.uniq.sort
@@ -295,8 +444,27 @@ module Contract
       return result
     end
 
+    # The roots a build shortened, as the build root's listing names them: each marker and
+    # the root it stands for. Empty when the build shortened none. A marker's digits are
+    # masked, so two roots whose markers differ only there would share one key, and that fails.
+    def build_roots
+      file = File.expand_path( File.join( @build_root, BUILD_ROOTS_FILE ), @work )
+      return {} unless File.file?( file )
+
+      listed = (YAML.safe_load( File.read( file ) ) || {}).group_by { |marker, _| Normalizer.mask_markers( marker ) }
+      listed.each do |key, entries|
+        next if entries.size == 1
+
+        roots = entries.map { |_, root| "'#{norm( root )}'" }.sort
+        raise "Marker #{key} in #{BUILD_ROOTS_FILE} stands for shortened roots #{roots.join( ' and ' )} " \
+              "once its digits are masked, so the report cannot tell them apart. Give a row's long roots distinct names."
+      end
+
+      return listed.to_h { |key, entries| [key, norm( entries.first.last )] }.sort.to_h
+    end
+
     def mock_kind(path)
-      head = File.binread( File.join( @workspace.app, path ), STANDIN_MARK.length ).to_s
+      head = File.binread( File.join( @work, path ), STANDIN_MARK.length ).to_s
       return 'standins' if head == STANDIN_MARK
       return 'mocks' if File.basename( path ).start_with?( @mock_prefix )
 
@@ -307,7 +475,7 @@ module Contract
     def walk(dir)
       return [] if dir.nil?
 
-      base = File.join( @workspace.app, dir )
+      base = File.join( @work, dir )
       return [] unless File.directory?( base )
 
       return Dir.glob( '**/*', base: base ).select { |path| File.file?( File.join( base, path ) ) }.map { |path| File.join( dir, path ) }
@@ -344,7 +512,7 @@ module Contract
     def entered
       dependencies = {}
       Array( @probe['compiles'] ).each do |compile|
-        file = File.join( @workspace.app, compile['dependencies'].to_s )
+        file = File.join( @work, compile['dependencies'].to_s )
         next if compile['dependencies'].to_s.empty? || !File.file?( file )
 
         listed = Normalizer.parse_d( File.binread( file ) ).filter_map { |token| entry( token ) }
@@ -357,7 +525,7 @@ module Contract
         raw = testable.dig( 'preprocess', 'directives_only', 'filepath' )
         next if raw.nil?
 
-        file = File.join( @workspace.app, raw )
+        file = File.join( @work, raw )
         next unless File.file?( file )
 
         text = File.binread( file )

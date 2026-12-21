@@ -36,7 +36,7 @@ describe Contract::Loader do
 
   it "names a target's sections as a report holds them" do
     require 'contract/report'
-    expect( Contract::Loader::TARGET_SECTIONS ).to eq( ['task'] + Contract::Report::SECTIONS )
+    expect( Contract::Loader::TARGET_SECTIONS ).to eq( ['task'] + Contract::Report::SECTIONS + Contract::Report::OPTIONAL_SECTIONS )
   end
 
   it 'rejects a target section the report does not have' do
@@ -52,7 +52,8 @@ describe Contract::Loader do
 
   # A delta row's target may leave its first build as recorded
   it 'takes an empty build report beside one that promises' do
-    row = parse( minimal.merge( 'target' => { 'none' => [{}, { 'outcome' => { 'status' => 'pass' } }] } ) )
+    steps = [{ 'build' => 'test:all' }, { 'build' => 'test:all' }]
+    row = parse( minimal.merge( 'steps' => steps, 'target' => { 'none' => [{}, { 'outcome' => { 'status' => 'pass' } }] } ) )
     expect( row.target['none'].first ).to eq( {} )
   end
 
@@ -91,6 +92,10 @@ describe Contract::Loader do
     expect { parse( minimal.merge( 'divergences' => [divergence] ) ) }.to raise_error( Contract::RowError, /unknown divergence key why/ )
   end
 
+  it 'accepts an ID of the collection area' do
+    expect( parse( minimal.merge( 'id' => 'COL-001' ) ).id ).to eq( 'COL-001' )
+  end
+
   it 'rejects an ID that names no behavior area' do
     expect { parse( minimal.merge( 'id' => 'AB-032' ) ) }.to raise_error( Contract::RowError, /not an area code/ )
     expect { parse( minimal.merge( 'id' => 'ISO-1' ) ) }.to raise_error( Contract::RowError, /not an area code/ )
@@ -126,6 +131,178 @@ describe Contract::Loader do
     expect( parse( minimal.merge( 'steps' => steps ) ).steps.map( &:kind ) ).to eq( %w[build write delete clobber build] )
 
     expect { parse( minimal.merge( 'steps' => [{ 'write' => { 'a.h' => "\n" } }] ) ) }.to raise_error( Contract::RowError, /at least one build step/ )
+  end
+
+  context 'a build step beyond its task' do
+    def build_step( options )
+      return parse( minimal.merge( 'steps' => [{ 'build' => 'test:all' }.merge( options )] ) ).steps.first
+    end
+
+    it 'runs a plain task with no arguments, from the project root, and records no listing' do
+      step = parse( minimal ).steps.first
+
+      expect( step.arguments ).to eq( [] )
+      expect( step.cwd ).to be_nil
+      expect( step.listing? ).to be( false )
+    end
+
+    it 'reads the arguments that go before its task, the directory it runs from and its listing' do
+      step = build_step( 'args' => ['--project', 'app/project.yml'], 'cwd' => '..', 'listing' => true )
+
+      expect( step.arg ).to eq( 'test:all' )
+      expect( step.arguments ).to eq( ['--project', 'app/project.yml'] )
+      expect( step.cwd ).to eq( '..' )
+      expect( step.listing? ).to be( true )
+    end
+
+    it 'rejects an argument list that is not a list of words, and a directory or listing of the wrong kind' do
+      expect { build_step( 'args' => '--project x' ) }.to raise_error( Contract::RowError, /args is a list of arguments/ )
+      expect { build_step( 'args' => [] ) }.to raise_error( Contract::RowError, /args is a list of arguments/ )
+      expect { build_step( 'args' => ['--project', 3] ) }.to raise_error( Contract::RowError, /args is a list of arguments/ )
+      expect { build_step( 'cwd' => ' ' ) }.to raise_error( Contract::RowError, /cwd names a directory/ )
+      expect { build_step( 'cwd' => ['..'] ) }.to raise_error( Contract::RowError, /cwd names a directory/ )
+      expect { build_step( 'listing' => 'yes' ) }.to raise_error( Contract::RowError, /listing is true or false/ )
+    end
+
+    it 'leaves them to a build step, and still rejects any other key' do
+      write = { 'write' => { 'src/a.h' => "\n" }, 'cwd' => '..' }
+      expect { parse( minimal.merge( 'steps' => [write, { 'build' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /only a build step takes args, cwd, listing, messages, results, directories/ )
+      clobber = { 'clobber' => nil, 'messages' => true }
+      expect { parse( minimal.merge( 'steps' => [clobber, { 'build' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /only a build step takes/ )
+      expect { build_step( 'dir' => '..' ) }.to raise_error( Contract::RowError, /unknown step key dir/ )
+    end
+
+    it 'rejects a step that names two kinds, or none' do
+      expect { parse( minimal.merge( 'steps' => [{ 'build' => 'test:all', 'clobber' => nil }] ) ) }.to raise_error( Contract::RowError, /mapping of one step kind/ )
+      expect { parse( minimal.merge( 'steps' => [{ 'cwd' => '..' }] ) ) }.to raise_error( Contract::RowError, /mapping of one step kind/ )
+    end
+
+    it 'accepts a target that promises a build listing' do
+      row = parse( minimal.merge( 'steps' => [{ 'build' => 'files:header', 'listing' => true }], 'target' => { 'none' => [{ 'listing' => ['Header files:'] }] } ) )
+      expect( row.target['none'].first ).to eq( 'listing' => ['Header files:'] )
+    end
+  end
+
+  # Sections a report holds only when its step asks, so no other row's recording changes
+  context 'the sections a build step opts into' do
+    def build_step( options )
+      return parse( minimal.merge( 'steps' => [{ 'build' => 'test:all' }.merge( options )] ) ).steps.first
+    end
+
+    it 'records no messages, results or directories unless the step asks' do
+      step = parse( minimal ).steps.first
+
+      expect( step.messages? ).to be( false )
+      expect( step.results? ).to be( false )
+      expect( step.directories ).to eq( [] )
+    end
+
+    it 'reads the messages and results switches and the directories to list' do
+      step = build_step( 'messages' => true, 'results' => true, 'directories' => ['build/test/mocks', '..'] )
+
+      expect( step.messages? ).to be( true )
+      expect( step.results? ).to be( true )
+      expect( step.directories ).to eq( ['build/test/mocks', '..'] )
+    end
+
+    it 'takes false for a switch, as no section' do
+      step = build_step( 'messages' => false, 'results' => false )
+
+      expect( [step.messages?, step.results?] ).to eq( [false, false] )
+    end
+
+    it 'rejects a switch that is not true or false, and directories that are not a list of paths' do
+      expect { build_step( 'messages' => 'yes' ) }.to raise_error( Contract::RowError, /messages is true or false/ )
+      expect { build_step( 'results' => 1 ) }.to raise_error( Contract::RowError, /results is true or false/ )
+      expect { build_step( 'directories' => 'build' ) }.to raise_error( Contract::RowError, /directories is a list of paths/ )
+      expect { build_step( 'directories' => [] ) }.to raise_error( Contract::RowError, /directories is a list of paths/ )
+      expect { build_step( 'directories' => ['build', ' '] ) }.to raise_error( Contract::RowError, /directories is a list of paths/ )
+      expect { build_step( 'directories' => ['build', 'build'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
+    end
+
+    # Each directory is spelled one way, so two spellings of one place can't both be listed
+    it 'writes each directory in one spelling, and finds two spellings of one place' do
+      step = build_step( 'directories' => ['./build/', 'build/test/../out', '../shared/', '%{far}/inc/.', '%{app}/src', '../app/test'] )
+      expect( step.directories ).to eq( ['build', 'build/out', '../shared', '%{far}/inc', 'src', 'test'] )
+
+      expect { build_step( 'directories' => ['build', './build/'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
+    end
+
+    # Above the workspace lie other processes' files, which differ on every run
+    it 'rejects a directory above the workspace or written absolutely' do
+      ['../..', '../../tmp', 'build/../../..', '%{far}/..', '/etc', 'C:/Windows', '\\etc', '\\\\server\\share', 'C:foo', '~/x', '~',
+       './~', '%{app}/~', 'build/../~', './~x', './C:/Windows'].each do |dir|
+        expect { build_step( 'directories' => [dir] ) }.to raise_error( Contract::RowError, /directories names #{Regexp.escape( dir )}, which lies outside the workspace/ )
+      end
+    end
+
+    # A placeholder stands alone as a path's first segment, as a tree path writes it
+    it 'rejects a placeholder that is not a whole first segment' do
+      ['%{far}x', '%{app}x', '%{app}..', 'build/%{far}/x', '%{farther}/x'].each do |dir|
+        expect { build_step( 'directories' => [dir] ) }.to raise_error( Contract::RowError, /directories names #{Regexp.escape( dir )}, which uses %\{far\} or %\{app\} other than as its first segment/ )
+      end
+    end
+
+    # macOS and Windows file systems ignore letter case, so these name one directory there
+    it 'rejects two spellings of one directory that differ only in letter case' do
+      expect { build_step( 'directories' => ['Build', 'build'] ) }.to raise_error( Contract::RowError, /directories names Build and build twice/ )
+    end
+
+    it 'rejects a target listing a directory its step does not list, or in another spelling' do
+      steps = [{ 'build' => 'test:all', 'directories' => ['./build/'] }]
+      expect( parse( minimal.merge( 'steps' => steps, 'target' => { 'none' => [{ 'directories' => { 'build' => [] } }] } ) ).steps.first.directories ).to eq( ['build'] )
+
+      ['./build/', 'out'].each do |key|
+        target = { 'none' => [{ 'directories' => { key => [] } }] }
+        expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 1 lists directory #{Regexp.escape( key )}, which its step does not; it lists build/ )
+      end
+    end
+
+    # The section maps each directory to its files, so a list could never match it
+    it 'rejects a target that promises directories as anything but a mapping' do
+      steps  = [{ 'build' => 'test:all', 'directories' => ['build'] }]
+      target = { 'none' => [{ 'directories' => ['build'] }] }
+      expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 1 promises directories as other than a mapping of each directory to its files/ )
+    end
+
+    # A build past the last step never runs, so its promise could never be met
+    it 'rejects a target that promises more or fewer builds than its steps run' do
+      expect { parse( minimal.merge( 'target' => { 'none' => [{}, { 'outcome' => { 'status' => 'pass' } }] } ) ) }.to raise_error( Contract::RowError, /target for none promises 2 builds, and its steps run 1/ )
+
+      steps = [{ 'build' => 'test:all' }, { 'build' => 'test:all' }]
+      expect { parse( minimal.merge( 'steps' => steps, 'target' => { 'none' => [{ 'outcome' => { 'status' => 'pass' } }] } ) ) }.to raise_error( Contract::RowError, /target for none promises 1 build, and its steps run 2/ )
+    end
+
+    # A target section the step doesn't ask for would never be in the report, so the
+    # target would stay pending for good
+    it 'rejects a target that promises a section its build step does not ask for' do
+      steps  = [{ 'build' => 'test:all', 'results' => true }, { 'build' => 'test:all' }]
+      target = { 'none' => [{}, { 'results' => { 'test/test_a' => { 'passed' => 1 } } }] }
+      expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 2 promises results, which its step does not ask for/ )
+
+      %w[listing messages directories].each do |section|
+        target = { 'none' => [{ section => ['x'] }] }
+        expect { parse( minimal.merge( 'target' => target ) ) }.to raise_error( Contract::RowError, /promises #{section}, which its step does not ask for/ )
+      end
+    end
+
+    it "reads a leg's own steps for the sections its target may promise" do
+      legs   = { 'gcov' => { 'steps' => [{ 'build' => 'gcov:all', 'messages' => true }] } }
+      target = { 'none/gcov' => [{ 'messages' => [] }] }
+
+      expect( parse( minimal.merge( 'legs' => legs, 'target' => target ) ).target.keys ).to eq( ['none/gcov'] )
+    end
+
+    it 'accepts a target that promises messages, results or a directory listing' do
+      steps  = [{ 'build' => 'test:all', 'messages' => true, 'results' => true, 'directories' => ['build/test/mocks'] }]
+      target = { 'none' => [{ 'messages' => ['NOTICE: a'], 'results' => { 'test/test_a' => { 'passed' => 1 } }, 'directories' => { 'build/test/mocks' => [] } }] }
+
+      expect( parse( minimal.merge( 'steps' => steps, 'target' => target ) ).target['none'].first.keys ).to eq( %w[messages results directories] )
+    end
+  end
+
+  it 'adds the new area to the IDs a row may carry' do
+    expect( parse( minimal.merge( 'id' => 'CLI-001' ) ).id ).to eq( 'CLI-001' )
   end
 
   it 'requires the ID to match the file name' do

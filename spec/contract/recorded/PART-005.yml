@@ -54,6 +54,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_a.c...
+        tests:
       resolved:
         test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b/b.h
         test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
@@ -215,6 +216,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_a.c...
+        tests:
       resolved:
         test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b/b.h
         test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
@@ -376,6 +378,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_a.c...
+        tests:
       resolved:
         test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b/b.h
         test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none

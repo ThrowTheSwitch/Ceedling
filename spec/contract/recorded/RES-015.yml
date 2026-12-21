@@ -1,0 +1,686 @@
+---
+id: RES-015
+compiler:
+- test/test_foo.c "../common/helper.h": common/helper.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting More Test Context
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_foo.c for include path build directive macros...
+          - Parsing test_foo.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_foo.c...'
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/raw/test/test_foo.c
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/test/test_foo.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_foo:
+          - raw: test/test_foo.c
+            path: test/test_foo.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/../common/helper.h
+            path: test/../common/helper.h
+        mocks_read: {}
+    mocks:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Ingesting Test Configurations
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes...'
+          - Parsing test_foo.c for build directive macros...
+          - Parsing test_foo.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Ingesting Test Configurations
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes...'
+          - Parsing test_foo.c for build directive macros...
+          - Parsing test_foo.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting More Test Context
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_foo.c for include path build directive macros...
+          - Parsing test_foo.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_foo.c...'
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/raw/test/test_foo.c
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/test/test_foo.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_foo:
+          - raw: test/test_foo.c
+            path: test/test_foo.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/../common/helper.h
+            path: test/../common/helper.h
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting More Test Context
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_foo.c for include path build directive macros...
+          - Parsing test_foo.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_foo.c...'
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/raw/test/test_foo.c
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/test/test_foo.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_foo:
+          - raw: test/test_foo.c
+            path: test/test_foo.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/../common/helper.h
+            path: test/../common/helper.h
+        mocks_read: {}
+    mocks:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Ingesting Test Configurations
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes...'
+          - Parsing test_foo.c for build directive macros...
+          - Parsing test_foo.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Ingesting Test Configurations
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes...'
+          - Parsing test_foo.c for build directive macros...
+          - Parsing test_foo.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting More Test Context
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_foo.c for include path build directive macros...
+          - Parsing test_foo.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_foo.c...'
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/raw/test/test_foo.c
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/test/test_foo.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_foo:
+          - raw: test/test_foo.c
+            path: test/test_foo.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/../common/helper.h
+            path: test/../common/helper.h
+        mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting More Test Context
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_foo.c for include path build directive macros...
+          - Parsing test_foo.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_foo.c...'
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/raw/test/test_foo.c
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/test/test_foo.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_foo:
+          - raw: test/test_foo.c
+            path: test/test_foo.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/../common/helper.h
+            path: test/../common/helper.h
+        mocks_read: {}
+    mocks:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Ingesting Test Configurations
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes...'
+          - Parsing test_foo.c for build directive macros...
+          - Parsing test_foo.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Ingesting Test Configurations
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes...'
+          - Parsing test_foo.c for build directive macros...
+          - Parsing test_foo.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting More Test Context
+        error: 'EXCEPTION: Found no file `common/helper.h` in search paths.'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_foo.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_foo.c for include path build directive macros...
+          - Parsing test_foo.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_foo.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_foo.c...'
+          - Determining Files to Be Generated...
+        tests:
+      resolved:
+        test/test_foo.c "../common/helper.h" source: []
+      search_paths:
+        tests:
+          test/test_foo:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+            final:
+            - build/test/mocks/test/test_foo/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/raw/test/test_foo.c
+        - build/test/preprocess/files/test/test_foo/_t_/directives_only/test/test_foo.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_foo:
+          - raw: test/test_foo.c
+            path: test/test_foo.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/../common/helper.h
+            path: test/../common/helper.h
+        mocks_read: {}

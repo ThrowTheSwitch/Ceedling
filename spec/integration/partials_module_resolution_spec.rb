@@ -20,13 +20,12 @@
 # sharing a basename in different directories.
 
 require 'spec_helper'
-require 'ceedling/filesystem/file_finder'
-require 'ceedling/filesystem/file_finder_helper'
 require 'ceedling/filename_extension'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/constants'
+require 'file_finder_factory'
 
 describe 'Partial module resolution (integration)' do
 
@@ -66,18 +65,18 @@ describe 'Partial module resolution (integration)' do
     file_wrapper = double('file_wrapper', check_path_length: nil)
     layout       = TestBuildLayout.new({ :configurator => @configurator, :file_wrapper => file_wrapper })
 
-    @finder = FileFinder.new({
-      :configurator      => @configurator,
-      :file_finder_helper => FileFinderHelper.new({ :loginator => loginator }),
-      :file_path_utils   => FilePathUtils.new({
+    @finder = FileFinderFactory.build(
+      configurator:      @configurator,
+      loginator:         loginator,
+      file_path_utils:   FilePathUtils.new({
         :configurator      => @configurator,
         :file_wrapper      => file_wrapper,
         :test_build_layout => layout
       }),
-      :file_wrapper      => file_wrapper,
-      :yaml_wrapper      => double('yaml_wrapper'),
-      :test_build_layout => layout
-    })
+      file_wrapper:      file_wrapper,
+      yaml_wrapper:      double('yaml_wrapper'),
+      test_build_layout: layout
+    )
   end
 
   def notices

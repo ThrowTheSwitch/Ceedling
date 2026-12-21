@@ -8,6 +8,12 @@
 require 'generate_test_runner' # Unity's test runner generator
 require 'ceedling/parsing_parcels'
 require 'ceedling/includes/includes'
+require 'ceedling/framework_logging'
+
+# Unity's runner generator writes the runner through an IO and prints nothing of its own in a
+# build. Any message it prints with its own `puts` reaches Ceedling's logger, until it takes
+# the logging hook.
+FrameworkLogging.route( UnityTestRunnerGenerator )
 
 class GeneratorTestRunner
 
@@ -19,7 +25,7 @@ class GeneratorTestRunner
   #
 
   def initialize(config:, test_file_contents:, preprocessed_file_contents: nil, parsing_parcels:)
-    @unity_runner_generator = UnityTestRunnerGenerator.new( config )
+    @unity_runner_generator = UnityTestRunnerGenerator.new( config.merge( logger: FrameworkLogging.hook ) )
     @parsing_parcels = parsing_parcels
 
     # Reduced information set

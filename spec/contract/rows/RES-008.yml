@@ -1,0 +1,22 @@
+id: RES-008
+title: A header of one path in two include roots is reached through the first root listed
+modes: [none, mocks, tests, all]
+tree:
+  a/drivers/foo.h: |
+    #define FOO_MAGIC 1
+  b/drivers/foo.h: |
+    #define FOO_MAGIC 2
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_magic(void) { TEST_ASSERT_EQUAL_INT(1, FOO_MAGIC); }
+project:
+  :paths:
+    :source: [a]
+    :include: [a, b]
+steps:
+  - build: test:all
+    messages: true
+target: ~

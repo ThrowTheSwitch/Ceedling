@@ -1,0 +1,57 @@
+id: RES-020
+title: A mock named in the wrong letter case, in a branch that is off and in one that is on
+modes: [none, mocks, tests, all]
+legs:
+  branch_off:
+    note: The branch that names the mock in the wrong case is off
+  branch_on:
+    project:
+      :defines:
+        :test: [LEGACY_NAMES]
+    note: The branch that names the mock in the wrong case is on
+  fallback_off:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The branch is off, and a plain expansion stands in for the directives-only pass
+  fallback_on:
+    project:
+      :defines:
+        :test: [LEGACY_NAMES]
+      :test_build:
+        :preprocess_force_fallback: true
+    note: The branch is on, and a plain expansion stands in for the directives-only pass
+tree:
+  src/Gpt.h: |
+    #ifndef GPT_H
+    #define GPT_H
+    void Gpt_StartTimer(void);
+    #endif
+  src/Case_01.h: |
+    #ifndef CASE_01_H
+    #define CASE_01_H
+    void OS_Timer_CPU0(void);
+    #endif
+  src/Case_01.c: |
+    #include "Gpt.h"
+    #include "Case_01.h"
+    void OS_Timer_CPU0(void) { Gpt_StartTimer(); }
+  test/test_Case_01_legacy.c: |
+    #include "unity.h"
+    #include "Case_01.h"
+    #ifdef LEGACY_NAMES
+    #include "mock_gpt.h"
+    #else
+    #include "mock_Gpt.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_timer_starts_the_hardware_timer(void) { Gpt_StartTimer_Expect(); OS_Timer_CPU0(); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_Case_01_legacy.c "mock_Gpt.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

@@ -1,0 +1,53 @@
+id: RES-029
+title: A computed include split across backslash continuations
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/device_config.h: |
+    #ifndef DEVICE_CONFIG_H
+    #define DEVICE_CONFIG_H
+    #define DEVICE_COUNT 2
+    #endif
+  src/device_extra.h: |
+    #ifndef DEVICE_EXTRA_H
+    #define DEVICE_EXTRA_H
+    #define DEVICE_EXTRA_MACRO (42)
+    #endif
+  test/test_two_lines.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #if DEVICE_COUNT > 1
+    #include \
+      PICK(device_extra)
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_two_lines(void) { TEST_PASS(); }
+  test/test_three_lines.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #if DEVICE_COUNT > 1
+    #include \
+      PICK( \
+      device_extra)
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_three_lines(void) { TEST_PASS(); }
+project:
+  :paths:
+    :include: [src]
+target: ~

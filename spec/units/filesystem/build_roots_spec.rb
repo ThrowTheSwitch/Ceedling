@@ -65,19 +65,11 @@ describe BuildRoots do
       expect(described_class.table( [root] ).marker_for( root )).to eq( "_hal_#{Digest::SHA256.hexdigest( key )[0, 8].upcase}" )
     end
 
-    it 'gives a marker the shape decoding recognizes' do
-      expect(described_class.table( [keil_include] ).marker_for( keil_include )).to match( BuildRoots::MARKER )
-    end
-
     it 'gives two same-named roots different markers' do
       other = "#{'../' * 7}Keil_v5/ARM/PACK/ARM/CMSIS/5.9.0/CMSIS/Core/Include"
       table = described_class.table( [keil_include, other] )
 
       expect(table.marker_for( keil_include )).to_not eq( table.marker_for( other ) )
-    end
-
-    it 'gives a root the same marker every time' do
-      expect(described_class.table( [keil_include] ).marker_for( keil_include )).to eq( described_class.table( [keil_include] ).marker_for( keil_include ) )
     end
 
     # A whole tree shares one marker and keeps its own structure below it

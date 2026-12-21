@@ -49,6 +49,7 @@ describe 'Contract rows' do
         merged = @recorder.merged( platform, @results.values )
         @recorder.write( merged ) if Contract.recording?
         @recorder.write( merged, File.join( Contract.out_dir, "#{row.id}.yml" ) ) if Contract.recording? || @state[:mismatch]
+        @recorder.write_logs( @results.values, Contract.out_dir ) if @state[:mismatch]
       end
 
       # The variant's result, skipping the example where the row or the leg cannot run
@@ -87,7 +88,7 @@ describe 'Contract rows' do
             next if Contract.recording?
 
             checked do
-              recorded = @recorder.compiler
+              recorded = @recorder.compiler_for( variant.leg )
               raise Contract::Mismatch, "no compiler column is recorded. Record it with CONTRACT_RECORD=1." if recorded.nil?
 
               Contract::Check.equal!( recorded, Contract::Recorder.compiler_column( result ), "#{row.id} #{variant.key} compiler column" )
@@ -117,8 +118,11 @@ describe 'Contract rows' do
                 build.report['search_paths']['tests'].each do |test, paths|
                   next if paths['test'].empty?
 
+                  # A test's own TEST_INCLUDE_PATH() directories come first in the compiler's order
+                  ahead = build.test_include_paths.find { |path, _| path.delete_suffix( File.extname( path ) ) == test }&.last || []
+
                   Contract::Check.search_order!(
-                    build.search_order, paths['test'],
+                    ( ahead + build.search_order ).uniq, paths['test'],
                     derived: paths['derived'], headers: build.headers,
                     what: "#{row.id} #{variant.key} build #{index + 1} #{test}"
                   )

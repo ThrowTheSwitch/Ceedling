@@ -8,6 +8,7 @@
 require 'ceedling/plugins/plugin'
 require 'ceedling/exceptions'
 require 'ceedling/constants'
+require 'ceedling/framework_logging'
 require 'module_generator_request'
 require 'module_generator_options'
 require 'module_generator_project'
@@ -77,10 +78,11 @@ class ModuleGenerator < Plugin
     @ceedling[:loginator].log( "#{created ? 'Created' : 'Updated'} #{path} with #{result.added.size} test(s)" )
   end
 
+  # Unity's module generator, given the logging hook for the line it prints per file
   def unity_generator(request)
     require 'module_generator_unity'
 
-    return ModuleGeneratorUnity.new( options.unity( request ) )
+    return ModuleGeneratorUnity.new( options.unity( request ).merge( logger: FrameworkLogging.hook ) )
   end
 
   # Built once per run from configuration that does not change during it

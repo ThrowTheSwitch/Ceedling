@@ -10,6 +10,7 @@ require 'ceedling/test_invoker/test_runner_generatinator'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/includes/includes'
 require 'ceedling/includes/header_search'
+require 'sequential_batchinator'
 
 describe TestRunnerGeneratinator do
   before(:each) do
@@ -20,9 +21,7 @@ describe TestRunnerGeneratinator do
     @test_context_extractor = double( "TestContextExtractor" )
     @dependinator           = double( "Dependinator" )
 
-    allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
     allow(@configurator).to receive(:test_build_preprocess_force_fallback).and_return( false )
     allow(@configurator).to receive(:project_build_vendor_ceedling_path).and_return( 'build/vendor/ceedling' )
     allow(@reportinator).to receive(:generate_module_progress).and_return( '' )

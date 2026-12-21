@@ -95,7 +95,10 @@ describe Sbom::Lockfile do
     end
 
     it 'returns names in a stable order so output does not churn' do
-      expect( lockfile.closure( ROOTS ).keys ).to eq(lockfile.closure( ROOTS.shuffle ).keys)
+      orders = [ROOTS.reverse] + (1...ROOTS.size).map { |count| ROOTS.rotate( count ) }
+      orders.each do |order|
+        expect( lockfile.closure( order ).keys ).to eq( lockfile.closure( ROOTS ).keys ), "for the roots in the order #{order.inspect}"
+      end
     end
 
     it 'ignores a root absent from the lockfile rather than inventing a version' do

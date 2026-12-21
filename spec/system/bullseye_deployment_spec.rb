@@ -22,14 +22,7 @@ ceedling_system_tests do
     # As with Gcov: coverage instrumentation plus exact-figure assertions.
     include_context "cannot be sanitized"
 
-    before :all do
-      @c = SystemContext.new
-      @c.deploy_gem
-    end
-
-    after :all do
-      @c.done!
-    end
+    include_context "a deployed ceedling gem"
 
     before { @proj_name = unique_proj_name("bullseye") }
 

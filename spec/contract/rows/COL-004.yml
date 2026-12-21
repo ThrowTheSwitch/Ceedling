@@ -1,0 +1,41 @@
+id: COL-004
+title: Generated code that entries name in the build root joins the sources, apart from what Ceedling creates there
+modes: [none]
+tree:
+  src/main.c: |
+    #include "table.h"
+    int main(void) { return table_value() - 5; }
+  src/main.h: |
+    #ifndef MAIN_H
+    #define MAIN_H
+    int main_value(void);
+    #endif
+  build/gen/table.h: |
+    #ifndef TABLE_H
+    #define TABLE_H
+    int table_value(void);
+    #endif
+  build/gen/table.c: |
+    #include "table.h"
+    int table_value(void) { return 5; }
+  build/test/mocks/test/test_m/_t_/mock_main.c: |
+    int mock_main(void) { return 0; }
+  build/test/mocks/test/test_m/_t_/mock_main.h: |
+    int mock_main(void);
+  test/test_m.c: |
+    #include "unity.h"
+    #include "table.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_table(void) { TEST_ASSERT_EQUAL(5, table_value()); }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: [src/**, build/**]
+    :include: [src/**, build/gen]
+  :files:
+    :source: ['+:build/**/*.c']
+steps:
+  - build: test:all
+  - build: release

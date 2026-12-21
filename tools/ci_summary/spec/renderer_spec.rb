@@ -78,6 +78,15 @@ describe CiSummary::Renderer do
     expect(render).to include( "| system | 900 | 0 | 3 |\n" )
   end
 
+  # A baseline from before the contract suite counted has no contract entry to compare
+  it 'shows the contract suite between integration and system' do
+    contract = legs.merge( 'Linux 3.3' => legs['Linux 3.3'].merge( 'contract' => counts(84, 0, 18) ) )
+    markdown = render( legs: contract )
+
+    expect(markdown).to include( "| integration | 348 | 0 | 15 |\n| contract | 84 | 0 | 18 |\n| system | 900 | 0 | 3 |\n" )
+    expect(markdown).not_to include( '⚠️' )
+  end
+
   it 'shows coverage with percentage-point deltas against the baseline' do
     expect(render).to include( "| units | 91.20% | ▲0.10 |\n" )
     expect(render).to include( "| combined | 90.00% | ▼1.00 |\n" )
@@ -153,8 +162,10 @@ describe CiSummary::Renderer do
     expect(markdown).to include( "| offenses | 759 | — |\n" )
   end
 
+  # A leg with no contract results, such as one from before the suite counted, shows a dash
   it 'lists every leg in a collapsed matrix' do
-    expect(render).to include( "| Windows 3.4 | 4405 / 0 / 0 | 348 / 0 / 16 | 880 / 0 / 9 |\n" )
+    expect(render).to include( "| Leg | units | integration | contract | system |\n" )
+    expect(render).to include( "| Windows 3.4 | 4405 / 0 / 0 | 348 / 0 / 16 | — | 880 / 0 / 9 |\n" )
   end
 
 end

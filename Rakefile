@@ -57,7 +57,7 @@ def repo_only!(task)
         "The released gem ships this Rakefile but none of the development files " \
         "this task needs.\n" \
         "Tasks that do work from an installed gem: specs:units, specs:integration, " \
-        "specs:system, and coverage:report."
+        "specs:contract, specs:system, and coverage:report."
 end
 
 ##
@@ -92,6 +92,15 @@ RSpec::Core::RakeTask.new('specs:integration') do |t|
   t.rspec_opts = rspec_opts_for( 'integration' )
 end
 
+# Contract rows build small projects with this checkout's own Ceedling and check each
+# against its recording and the compiler (spec/contract/README.md). Each row runs
+# bin/ceedling whole, so the rows count as system coverage.
+desc "Run contract rows only"
+RSpec::Core::RakeTask.new('specs:contract') do |t|
+  t.pattern    = 'spec/contract/**/*_spec.rb'
+  t.rspec_opts = rspec_opts_for( 'contract' )
+end
+
 desc "Run system specs only"
 RSpec::Core::RakeTask.new('specs:system') do |t|
   t.pattern    = 'spec/system/**/*_spec.rb'
@@ -99,8 +108,8 @@ RSpec::Core::RakeTask.new('specs:system') do |t|
 end
 
 # Ordered fastest to slowest so a failure surfaces as early as possible.
-desc "Run all specs: units, then integration, then system (non-debug)"
-task 'specs:all' => ['specs:units', 'specs:integration', 'specs:system']
+desc "Run all specs: units, integration, contract rows, then system (non-debug)"
+task 'specs:all' => ['specs:units', 'specs:integration', 'specs:contract', 'specs:system']
 
 # CI batch debug mode: run all system specs, keeping only failure artifacts.
 # Passing project directories are deleted immediately; passing logs are never written.
@@ -144,15 +153,17 @@ end
 # Formats four HTML reports -- units alone, integration alone, system alone, and all
 # combined -- from the raw coverage data that CEEDLING_TEST_COVERAGE test runs
 # accumulate (see .simplecov and spec/support/system/simplecov_boot.rb). Run after
-# `specs:units`, `specs:integration`, and `specs:system`/`specs:system:debug` have
-# completed with that env var set -- this task only reads back what they already
-# wrote, it doesn't run any specs itself. Sources, one per report:
+# `specs:units`, `specs:integration`, `specs:contract`, and
+# `specs:system`/`specs:system:debug` have completed with that env var set -- this
+# task only reads back what they already wrote, it doesn't run any specs itself.
+# Sources, one per report:
 #   units       -- coverage/.resultset.json, written directly by the one unit-test
 #                  process (spec_helper.rb)
 #   integration -- coverage/raw/integration/.resultset.json, written directly by the
 #                  one integration-test process (spec_helper.rb, its own coverage_dir)
 #   system      -- coverage/raw/system-<pid>-<timestamp>/.resultset.json, one small
-#                  file per system-test child process (simplecov_boot.rb). Each
+#                  file per system-test or contract-row child process
+#                  (simplecov_boot.rb). Each
 #                  process gets its own file rather than all sharing one growing
 #                  coverage/.resultset.json -- sharing one file means every single
 #                  process's exit re-reads, re-merges, and rewrites the *entire*
@@ -863,6 +874,102 @@ task 'lint:todo' => 'lint:setup' do
   # the backlog hides which files are involved, and that list is the only thing that
   # makes the backlog actionable.
   rubocop_sh '--auto-gen-config --no-exclude-limit'
+end
+
+##
+## Mutation testing tasks
+##
+## mutant changes a subject's code one small way at a time and reruns the unit specs
+## that name it. A change no spec notices points at a spec gap or at code nothing needs.
+## It is advisory and on demand: CI never runs it, and no score gates anything. See
+## spec/README.md, "Mutation testing". The gems are declared only in their own Gemfile,
+## tools/mutation/Gemfile, which adds them to the main one, so the main Gemfile and its
+## lockfile never name them. `mutation:setup` installs them on demand.
+##
+
+# Selects mutant's own Gemfile in a child process. See unbundled_sh for why the child.
+MUTATION_ENV = { 'BUNDLE_GEMFILE' => File.join( __dir__, 'tools', 'mutation', 'Gemfile' ) }.freeze
+
+def mutation_sh(cmd, &block)
+  unbundled_sh( MUTATION_ENV, cmd, &block )
+end
+
+desc "Ensure mutation testing gems (mutant, mutant-rspec) are installed"
+task 'mutation:setup' do
+  repo_only!( 'mutation:setup' )
+
+  # mutant runs each mutation in a forked process, which Windows does not have
+  if Gem.win_platform?
+    raise "Mutation testing is not available on Windows -- mutant needs fork()."
+  end
+
+  # mutant and several of its dependencies need Ruby 3.3 or later
+  if RUBY_VERSION < '3.3'
+    raise "Mutation testing needs Ruby 3.3 or later, mutant's own floor. This is Ruby #{RUBY_VERSION}."
+  end
+
+  # mutant's Gemfile inherits Ceedling's `bundler ~> 2.5`, and mutant's lockfile isn't
+  # committed. A copy of Ceedling's lockfile gives it the BUNDLED WITH line that makes a
+  # newer Bundler, such as Bundler 4, switch to the locked version, and keeps the gems
+  # mutant shares with the unit specs at Ceedling's locked versions, where mutant's own
+  # requirements allow. See tools/mutation/lockfile.rb.
+  require_relative 'tools/mutation/lockfile'
+  if MutationLockfile.seed( main: File.join( __dir__, 'Gemfile.lock' ), mutation: File.join( __dir__, 'tools', 'mutation', 'Gemfile.lock' ) )
+    puts "Seeded tools/mutation/Gemfile.lock from Gemfile.lock."
+  end
+
+  puts "Probing for mutant..."
+
+  available = mutation_sh( 'bundle exec mutant --version' ) do |cmd|
+    system( cmd, out: File::NULL, err: File::NULL )
+  end
+
+  if available
+    puts "mutant is available."
+    next
+  end
+
+  puts "mutant not found -- installing now via 'bundle install'..."
+
+  begin
+    mutation_sh( 'bundle install' ) { |cmd| sh cmd }
+  rescue StandardError
+    raise "mutant installation failed -- see the error above. Two common causes: some of " \
+          "its dependencies build native extensions, which need Ruby's headers (e.g. the " \
+          "'ruby-dev'/'ruby-devel' package on Linux), and a Bundler that must fetch the " \
+          "Bundler version Gemfile.lock names but can't, as when offline."
+  end
+
+  puts "mutant installed."
+end
+
+# The subject is a mutant expression, such as `CIdentifier`, `CIdentifier.fold` or
+# `Migration*`. The file is what loads it, as a lib/ or bin/ code `require` names it.
+# The specs default to the whole unit tier, from which mutant picks the example groups
+# whose descriptions name the subject.
+desc "Mutation-test a subject against its unit specs (e.g., rake \"mutation:run[CIdentifier,ceedling/c_identifier]\")"
+task 'mutation:run', [:subject, :file, :specs] => 'mutation:setup' do |_t, args|
+  subject = args[:subject] || raise( "A subject is required, e.g. 'CIdentifier' or 'CIdentifier.fold'" )
+  file    = args[:file]    || raise( "The file that loads the subject is required, e.g. 'ceedling/c_identifier'" )
+  specs   = args[:specs]   || 'spec/units'
+
+  require_relative 'tools/mutation/run_command'
+  command = MutationRunCommand.build( subject: subject, file: file, specs: specs )
+
+  # mutant exits non-zero when any mutation survives, which is the signal wanted here,
+  # so the message says so rather than implying the tool broke
+  mutation_sh( command ) do |cmd|
+    sh( cmd, verbose: false ) do |ok, res|
+      next if ok
+      raise "mutant reported surviving mutations or failed to run (exit #{res.exitstatus})"
+    end
+  end
+end
+
+desc "Run the mutation tooling's own specs"
+task 'mutation:specs' do
+  repo_only!( 'mutation:specs' )
+  sh 'bundle exec rspec tools/mutation/spec --format documentation'
 end
 
 ##

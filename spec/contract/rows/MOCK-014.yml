@@ -1,0 +1,41 @@
+id: MOCK-014
+title: A mock include that climbs with .. below its test's mocks directory
+modes: [none, tests, all]
+tree:
+  src/.keep: ''
+  inc/x/foo.h: |
+    int foo_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "../x/mock_foo.h"
+    void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }
+project:
+  :paths:
+    :include: [inc/**]
+steps:
+  - build: test:all
+    directories: [build/test/mocks]
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.h
+      resolved:
+        "test/test_c.c \"../x/mock_foo.h\"": inc/x/foo.h
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.h
+      resolved:
+        "test/test_c.c \"../x/mock_foo.h\"": inc/x/foo.h
+  tests:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/x/mock_foo.h
+      resolved:
+        "test/test_c.c \"../x/mock_foo.h\"": inc/x/foo.h

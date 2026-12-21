@@ -7,6 +7,7 @@
 
 require 'open3'
 require 'fileutils'
+require 'pathname'
 require 'contract/contract'
 require 'contract/directives'
 require 'contract/normalizer'
@@ -45,27 +46,40 @@ module Contract
       @cc      = cc
     end
 
-    # The compiler's answer for every directive in `tree`, keyed by Directive#key
-    def resolve(tree)
+    # The compiler's answer for every directive in `tree`, keyed by Directive#key. `cwd`
+    # names the directory, relative to the project root, that the configured paths are
+    # relative to, when a build runs from another directory.
+    def resolve(tree, cwd: nil)
       answers = {}
       Workspace.create do |scratch|
         TreeWriter.write( scratch, tree )
         normalizer = Normalizer.new( scratch )
-        includes   = search_order( scratch )
+        includes   = search_order( scratch, cwd: cwd )
+        ahead      = include_paths( scratch, tree )
 
         Directives.scan( tree ).each do |directive|
-          answers[directive.key] ||= answer( scratch, normalizer, includes, directive )
+          answers[directive.key] ||= answer( scratch, normalizer, ahead.fetch( directive.includer, [] ) + includes, directive )
         end
       end
       return answers
     end
 
     # The `-I` order the oracle searches for `tree`, normalized as a report's paths are
-    def order(tree)
+    def order(tree, cwd: nil)
       Workspace.create do |scratch|
         TreeWriter.write( scratch, tree )
         normalizer = Normalizer.new( scratch )
-        return search_order( scratch ).map { |dir| normalizer.path( dir ) }.uniq
+        return search_order( scratch, cwd: cwd ).map { |dir| normalizer.path( dir ) }.uniq
+      end
+    end
+
+    # The directories each test file's TEST_INCLUDE_PATH() directives name, normalized, by
+    # the test's path. The compiler searches them ahead of the configured paths.
+    def test_include_paths(tree)
+      Workspace.create do |scratch|
+        TreeWriter.write( scratch, tree )
+        normalizer = Normalizer.new( scratch )
+        return include_paths( scratch, tree ).transform_values { |dirs| dirs.map { |dir| normalizer.path( dir ) }.uniq }
       end
     end
 
@@ -78,10 +92,17 @@ module Contract
     end
 
     # The `-I` directories for a workspace, as the project file spells them, with globs
-    # expanded as Ceedling documents them
-    def search_order(scratch)
+    # expanded as Ceedling documents them. Relative to `cwd` when a build runs from another
+    # directory than the project root, so they are spelled absolutely then.
+    def search_order(scratch, cwd: nil)
       paths = @project[:paths] || {}
-      return INCLUDE_SECTIONS.flat_map { |section| expand( scratch, Array( paths[section] ) ) }.uniq
+      base  = cwd.nil? ? scratch.app : scratch.locate( cwd )
+      found = INCLUDE_SECTIONS.flat_map do |section|
+        dirs = expand( scratch, Array( paths[section] ), base: base )
+        section == :test ? dirs.select { |dir| holds_header?( dir, base ) } : dirs
+      end
+      found = found.map { |dir| File.expand_path( dir, base ) } unless cwd.nil?
+      return found.uniq
     end
 
     # Runs the compiler on one probe file, from the project root. Returns its stderr.
@@ -92,6 +113,11 @@ module Contract
     end
 
     private
+
+    # Each test file's TEST_INCLUDE_PATH() directories, as the scratch workspace spells them
+    def include_paths(scratch, tree)
+      return Directives.include_paths( tree ).transform_values { |dirs| dirs.map { |dir| scratch.expand( dir ) } }
+    end
 
     def answer(scratch, normalizer, includes, directive)
       return partial_answer( scratch, normalizer, includes, directive ) if directive.partial?
@@ -118,7 +144,16 @@ module Contract
       end
 
       check_angle!( scratch, includes, includer_dir, spelling, found ) if angle
-      return normalizer.path( found )
+      return collapsed( normalizer.path( found ) )
+    end
+
+    # GCC prints a climbing include's path as it joined it, `src/a/../b.h`, and MinGW prints
+    # it collapsed. Each `..` after a named directory collapses, so one answer serves every
+    # platform. A leading `../` names a file beside the project, so it stays.
+    def collapsed(path)
+      return path if path.start_with?( '<' )
+
+      return Pathname.new( path ).cleanpath.to_s
     end
 
     # The first depth-1 `-H` line names the file the probe's own `#include` entered
@@ -193,14 +228,19 @@ module Contract
     end
 
     # Ceedling's glob conventions: `x/**` is x and every directory below it, `x/*` is x
-    # and its immediate subdirectories, and a `-:` entry removes what it names
-    def expand(scratch, entries)
+    # and its immediate subdirectories, and a `-:` entry removes what it names. Each
+    # directory's parent is listed ahead of the directories below, so `x/**` over `x/a/b`
+    # and `x/c` lists x, x/a, x/a/b, x/c. A glob that starts outside the build root never
+    # yields a directory inside it.
+    def expand(scratch, entries, base: scratch.app)
       paths = []
+      build = File.expand_path( scratch.expand( (@project.dig( :project, :build_root ) || 'build').to_s ), base )
       entries.each do |entry|
-        entry    = scratch.expand( entry.to_s )
+        entry    = Normalizer.slashed( scratch.expand( entry.to_s ) )
         subtract = entry.start_with?( '-:' )
         entry    = entry.sub( /\A[-+]:/, '' )
-        found    = expand_one( scratch, entry )
+        found    = expand_one( entry, base )
+        found    = found.reject { |path| within?( File.expand_path( path, base ), build ) } unless within?( File.expand_path( entry.sub( %r{/\*\*?\z}, '' ), base ), build )
 
         if subtract
           paths.reject! { |path| found.any? { |gone| path == gone || path.start_with?( "#{gone}/" ) } }
@@ -211,18 +251,34 @@ module Contract
       return paths.uniq
     end
 
-    def expand_one(scratch, entry)
+    # Whether a directory holds a header itself. Ceedling searches a `:test` directory only then.
+    # Both glob the header names, so a dotfile never counts. This check also wants a regular
+    # file, so a directory or dangling link named like a header counts for Ceedling only.
+    def holds_header?(dir, root)
+      extensions = Array( @project.dig( :extension, :header ) || '.h' ).map( &:to_s )
+      base       = File.expand_path( dir, root )
+      return false unless File.directory?( base )
+
+      return Dir.glob( extensions.map { |ext| "*#{ext}" }, base: base ).any? { |name| File.file?( File.join( base, name ) ) }
+    end
+
+    def within?(path, dir)
+      return path == dir || path.start_with?( "#{dir.chomp( '/' )}/" )
+    end
+
+    def expand_one(entry, base)
       if entry.end_with?( '/**', '/*' )
-        base    = entry.sub( %r{/\*\*?\z}, '' )
+        root    = entry.sub( %r{/\*\*?\z}, '' )
         pattern = entry.end_with?( '/**' ) ? '**/*' : '*'
-        below   = Dir.glob( pattern, base: File.expand_path( base, scratch.app ) ).select do |path|
-          File.directory?( File.join( File.expand_path( base, scratch.app ), path ) )
+        below   = Dir.glob( pattern, base: File.expand_path( root, base ) ).select do |path|
+          File.directory?( File.join( File.expand_path( root, base ), path ) )
         end
-        return [base] + below.sort.map { |path| base == '.' ? path : "#{base}/#{path}" }
+        below = below.sort.map { |path| root == '.' ? path : "#{root}/#{path}" }
+        return ([root] + below.map { |path| File.dirname( path ) } + below).uniq
       end
 
       if entry.match?( /[*?\[{]/ )
-        return Dir.glob( entry, base: scratch.app ).select { |path| File.directory?( File.expand_path( path, scratch.app ) ) }.sort
+        return Dir.glob( entry, base: base ).select { |path| File.directory?( File.expand_path( path, base ) ) }.sort
       end
 
       return [entry]

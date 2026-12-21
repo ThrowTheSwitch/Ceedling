@@ -1,0 +1,2348 @@
+---
+id: RES-006
+compiler:
+- test/test_ambiguous_mock.c "mock_foo.h": missing
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_ambiguous_mock.c for include path build directive macros...
+          - Parsing test_ambiguous_mock.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_ambiguous_mock.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_ambiguous_mock::foo.h...
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_ambiguous_mock.c...
+          - Parsing test_ambiguous_mock.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_ambiguous_mock.c...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.c
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_ambiguous_mock:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+        mocks_read:
+          test/test_ambiguous_mock:
+            build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    mocks:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes...'
+          - Parsing test_ambiguous_mock.c for build directive macros...
+          - Parsing test_ambiguous_mock.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_ambiguous_mock::foo.h...
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes...'
+          - Parsing test_ambiguous_mock.c for build directive macros...
+          - Parsing test_ambiguous_mock.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed: []
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_ambiguous_mock.c for include path build directive macros...
+          - Parsing test_ambiguous_mock.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_ambiguous_mock.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_ambiguous_mock.c...
+          - Parsing test_ambiguous_mock.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_ambiguous_mock.c...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.c
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_ambiguous_mock:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+        mocks_read:
+          test/test_ambiguous_mock:
+            build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_ambiguous_mock.c for include path build directive macros...
+          - Parsing test_ambiguous_mock.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_ambiguous_mock.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_ambiguous_mock::foo.h...
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_ambiguous_mock.c...
+          - Parsing test_ambiguous_mock.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_ambiguous_mock.c...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.c
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_ambiguous_mock:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+        mocks_read:
+          test/test_ambiguous_mock:
+            build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    mocks:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes...'
+          - Parsing test_ambiguous_mock.c for build directive macros...
+          - Parsing test_ambiguous_mock.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_ambiguous_mock::foo.h...
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes...'
+          - Parsing test_ambiguous_mock.c for build directive macros...
+          - Parsing test_ambiguous_mock.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed: []
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_ambiguous_mock.c for include path build directive macros...
+          - Parsing test_ambiguous_mock.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_ambiguous_mock.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_ambiguous_mock.c...
+          - Parsing test_ambiguous_mock.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_ambiguous_mock.c...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.out...
+          Executing:
+          - Running test_ambiguous_mock.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.c
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.out:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_ambiguous_mock:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+        mocks_read:
+          test/test_ambiguous_mock:
+            build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_ambiguous_mock.c for include path build directive macros...
+          - Parsing test_ambiguous_mock.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_ambiguous_mock.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_ambiguous_mock::foo.h...
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_ambiguous_mock.c...
+          - Parsing test_ambiguous_mock.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_ambiguous_mock.c...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.exe...
+          Executing:
+          - Running test_ambiguous_mock.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.c
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_ambiguous_mock:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+        mocks_read:
+          test/test_ambiguous_mock:
+            build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    mocks:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes...'
+          - Parsing test_ambiguous_mock.c for build directive macros...
+          - Parsing test_ambiguous_mock.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_ambiguous_mock::foo.h...
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.exe...
+          Executing:
+          - Running test_ambiguous_mock.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/src/alt_drivers/foo.h
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_ambiguous_mock/_t_/src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes...'
+          - Parsing test_ambiguous_mock.c for build directive macros...
+          - Parsing test_ambiguous_mock.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.exe...
+          Executing:
+          - Running test_ambiguous_mock.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed: []
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_ambiguous_mock.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_ambiguous_mock.c for include path build directive macros...
+          - Parsing test_ambiguous_mock.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_ambiguous_mock.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_ambiguous_mock.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_ambiguous_mock::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_ambiguous_mock.c...
+          - Parsing test_ambiguous_mock.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_ambiguous_mock.c...
+          Test Runners:
+          - Generating runner for test_ambiguous_mock.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_ambiguous_mock.c...
+          - Compiling test/test_ambiguous_mock::mock_foo.c...
+          - Compiling test/test_ambiguous_mock::test_ambiguous_mock_runner.c...
+          - Compiling test/test_ambiguous_mock::unity.c...
+          - Compiling test/test_ambiguous_mock::cmock.c...
+          Building Test Executables:
+          - Linking test_ambiguous_mock.exe...
+          Executing:
+          - Running test_ambiguous_mock.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_ambiguous_mock.c "mock_foo.h": src/alt_drivers/foo.h
+      search_paths:
+        tests:
+          test/test_ambiguous_mock:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_ambiguous_mock/_t_
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+            - src
+            - src/alt_drivers
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+        compile:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - build/test/mocks/test/test_ambiguous_mock/_t_
+          - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers
+          - src
+          - src/alt_drivers
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/raw/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/directives_only/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/full_expansion/test/test_ambiguous_mock.c
+        - build/test/preprocess/files/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.c
+        objects:
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c: build/test/out/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.o
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c: build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock_runner.o
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c: build/test/out/test/test_ambiguous_mock/_t_/cmock.o
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c: build/test/out/test/test_ambiguous_mock/_t_/unity.o
+          test/test_ambiguous_mock test/test_ambiguous_mock.c: build/test/out/test/test_ambiguous_mock/_t_/test/test_ambiguous_mock.o
+        mock_headers:
+          mock_foo.h: src/alt_drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/alt_drivers/foo.h
+          runners:
+          - build/test/runners/test/test_ambiguous_mock_runner.c
+      link_set:
+        build/test/out/test/test_ambiguous_mock/_t_/test_ambiguous_mock.exe:
+        - test/test_ambiguous_mock.c
+        - build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+        - build/test/runners/test/test_ambiguous_mock_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_ambiguous_mock test/test_ambiguous_mock.c:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c:
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/test/runners/test/test_ambiguous_mock_runner.c:
+          - raw: build/test/runners/test/test_ambiguous_mock_runner.c
+            path: build/test/runners/test/test_ambiguous_mock_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+          test/test_ambiguous_mock build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_ambiguous_mock build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_ambiguous_mock:
+          - raw: test/test_ambiguous_mock.c
+            path: test/test_ambiguous_mock.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+            path: build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h
+          - raw: src/alt_drivers/foo.h
+            path: src/alt_drivers/foo.h
+        mocks_read:
+          test/test_ambiguous_mock:
+            build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
+      messages:
+      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'

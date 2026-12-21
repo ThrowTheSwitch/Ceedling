@@ -28,12 +28,17 @@ module Contract
 
     # One build step's report, the compiler's answers for the tree it built, and the
     # oracle's search order with the tree's headers, for comparing orders
-    Build = Struct.new( :task, :report, :compiler, :search_order, :headers, :output, :probe, keyword_init: true )
+    # `args` and `cwd` are the Ceedling arguments before the task, and the directory it ran
+    # in relative to the project root, as the step gave them.
+    Build = Struct.new( :task, :args, :cwd, :report, :compiler, :search_order, :test_include_paths, :headers, :output, :probe, keyword_init: true )
 
     # One variant's builds. `skipped` gives the reason a variant could not run here.
     Result = Struct.new( :variant, :builds, :seconds, :skipped, keyword_init: true )
 
     IMPLICIT_DECLARATION = '-Werror=implicit-function-declaration'.freeze
+
+    # The system specs' coverage boot, which starts SimpleCov in a child process
+    COVERAGE_BOOT = File.join( CHECKOUT, 'spec', 'support', 'system', 'simplecov_boot.rb' ).freeze
 
     # The project file every row starts from
     BASE_PROJECT = {
@@ -68,7 +73,7 @@ module Contract
         Workspace.create do |workspace|
           tree    = @row.tree.dup
           project = project_for( variant, workspace, probe_root )
-          oracle  = Oracle.new( project: project, cc: variant.leg.cc || Contract.cc )
+          oracle  = Oracle.new( project: project_for( variant, workspace, probe_root, expanded: false ), cc: variant.leg.cc || Contract.cc )
           objects = {}
 
           TreeWriter.write( workspace, tree )
@@ -77,7 +82,7 @@ module Contract
           steps_for( variant ).each do |step|
             case step.kind
             when 'build'
-              builds << build( step.arg, workspace, probe_root, tree, project, oracle, objects, builds.size + 1 )
+              builds << build( step, workspace, probe_root, tree, project, oracle, objects, builds.size + 1 )
             when 'clobber'
               ceedling( 'clobber', workspace, File.join( probe_root, 'clobber.json' ) )
             else
@@ -92,7 +97,10 @@ module Contract
     end
 
     # The project configuration a variant builds with, before it is written as YAML
-    def project_for(variant, workspace, probe_root)
+    #
+    # The oracle takes it unexpanded, since it expands `%{app}` and `%{far}` for its own
+    # scratch workspace.
+    def project_for(variant, workspace, probe_root, expanded: true)
       project = merge( BASE_PROJECT, @row.project )
       project = merge( project, variant.leg.project )
       project = merge( project, { project: { use_test_preprocessor: variant.mode.to_sym } } )
@@ -104,13 +112,33 @@ module Contract
         project = merge( project, { flags: { test: { compile: Array( compile ) + [IMPLICIT_DECLARATION] } } } )
       end
 
+      # A console report plugin turns Unity's own output off, and the report counts tests
+      # from that output, so every row keeps it
       plugins = project[:plugins] || {}
       project[:plugins] = plugins.merge(
-        load_paths: [probe_root] + Array( plugins[:load_paths] ),
-        enabled:    ['contract_probe'] + @row.plugins + variant.leg.plugins + Array( plugins[:enabled] )
+        load_paths:               [probe_root] + Array( plugins[:load_paths] ),
+        enabled:                  ['contract_probe'] + @row.plugins + variant.leg.plugins + Array( plugins[:enabled] ),
+        display_raw_test_results: true
       )
 
-      return expand( project, workspace )
+      return expanded ? expand( project, workspace ) : project
+    end
+
+    # The variables each `bin/ceedling` run adds to this process's environment. A run that
+    # measures the system tier loads the system specs' coverage boot in each child, so the
+    # rows count as system coverage, and keeps any options Ruby already has. RUBYOPT has
+    # no quoting, so a boot path holding whitespace is refused here, by name.
+    def child_env(record, env = ENV, boot = COVERAGE_BOOT)
+      vars = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }
+      return vars unless env['CEEDLING_TEST_COVERAGE'] == 'system'
+
+      if boot.match?( /\s/ )
+        raise "Contract rows cannot measure coverage from '#{boot}', since its path holds a space " \
+              "and RUBYOPT cannot quote one. Run them from a checkout whose path has no spaces."
+      end
+
+      options = [env['RUBYOPT'], "-r#{boot}"].reject { |option| option.to_s.empty? }
+      return vars.merge( 'RUBYOPT' => options.join( ' ' ), 'CEEDLING_TEST_COVERAGE_ROOT' => CHECKOUT )
     end
 
     private
@@ -137,9 +165,10 @@ module Contract
       FileUtils.cp( PROBE_FILE, File.join( lib, 'contract_probe.rb' ) )
     end
 
-    def build(task, workspace, probe_root, tree, project, oracle, objects, ordinal)
+    def build(step, workspace, probe_root, tree, project, oracle, objects, ordinal)
       record = File.join( probe_root, "build-#{ordinal}.json" )
-      output, status = ceedling( task, workspace, record )
+      args   = step.arguments.map { |arg| workspace.expand( arg ) }
+      output, status = ceedling( step.arg, workspace, record, args: args, cwd: step.cwd )
       probe = File.file?( record ) ? JSON.parse( File.read( record ) ) : nil
 
       report = Report.build(
@@ -149,27 +178,36 @@ module Contract
         workspace:   workspace,
         tree:        tree,
         mock_prefix: project.dig( :cmock, :mock_prefix ).to_s,
-        objects:     objects
+        objects:     objects,
+        build_root:  project.dig( :project, :build_root ).to_s,
+        work:        step.cwd.nil? ? nil : workspace.locate( step.cwd ),
+        listing:     step.listing?,
+        messages:    step.messages?,
+        results:     step.results?,
+        directories: step.directories
       )
 
       return Build.new(
-        task:         task,
+        task:         step.arg,
+        args:         step.arguments,
+        cwd:          step.cwd,
         report:       report,
-        compiler:     oracle.resolve( tree ),
-        search_order: oracle.order( tree ),
+        compiler:     oracle.resolve( tree, cwd: step.cwd ),
+        search_order: oracle.order( tree, cwd: step.cwd ),
+        test_include_paths: oracle.test_include_paths( tree ),
         headers:      oracle.headers( tree ),
         output:       output,
         probe:        probe
       )
     end
 
-    # Runs bin/ceedling in the project root. Decorations are off, so every platform logs
-    # the same text.
-    def ceedling(task, workspace, record)
+    # Runs bin/ceedling with `args` before the task, in the project root or in `cwd`, a
+    # directory named from it. Decorations are off, so every platform logs the same text.
+    def ceedling(task, workspace, record, args: [], cwd: nil)
       FileUtils.rm_f( record )
-      env = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }
-      command = [RbConfig.ruby, File.join( CHECKOUT, 'bin', 'ceedling' ), task]
-      out, err, status = Open3.capture3( env, *command, chdir: workspace.app )
+      command = [RbConfig.ruby, File.join( CHECKOUT, 'bin', 'ceedling' ), *args, task]
+      dir     = cwd.nil? ? workspace.app : workspace.locate( cwd )
+      out, err, status = Open3.capture3( child_env( record ), *command, chdir: dir )
       return (out + err).encode( 'UTF-8', invalid: :replace, undef: :replace ), status.exitstatus
     end
 
