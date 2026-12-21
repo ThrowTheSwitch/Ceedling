@@ -14,20 +14,11 @@
 
 require 'spec_helper'
 require 'path_scenario_harness'
+require 'fixtures/c_fixtures'
 require 'yaml'
 
 describe 'Path scenarios (integration)' do
   include PathScenarioHarness
-
-  TEST_C = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\nvoid test_it(void) {}\n"
-
-  def c(name)
-    "int #{name}(void) { return 0; }\n"
-  end
-
-  def h(name)
-    "int #{name}(void);\n"
-  end
 
   # --- #1387: long roots shorten to a marker in build paths -------------------------------
 
@@ -37,9 +28,9 @@ describe 'Path scenarios (integration)' do
   context '#1387: a long root outside the project and one deep inside it' do
     def files
       {
-        'app/src/main.c' => c( 'main' ), 'app/src/main.h' => h( 'main' ),
-        'app/lib/vendor/acme/hal/hal.c' => c( 'hal' ), 'app/lib/vendor/acme/hal/hal.h' => h( 'hal' ),
-        'app/test/test_m.c' => TEST_C
+        **CFixtures.c_module( 'app/src/main', 'main', include_header: false ),
+        **CFixtures.c_module( 'app/lib/vendor/acme/hal/hal', 'hal', include_header: false ),
+        'app/test/test_m.c' => CFixtures.test_file( body: "void test_it(void) {}\n" )
       }
     end
 
@@ -58,7 +49,7 @@ describe 'Path scenarios (integration)' do
     end
 
     it 'places build files below each root\'s marker, and finds each source from them exactly' do
-      in_workspace( files, far: { 'inc/os/cmsis_os2.h' => h( 'os' ) } ) do |ws, app|
+      in_workspace( files, far: { 'inc/os/cmsis_os2.h' => CFixtures.mockable_header( 'os' ) } ) do |ws, app|
         scene = scenario( scenario_yaml( ws: ws, app: app, paths: paths ) )
         table, far, hal = roots_of( scene )
         placed = placements( scene )
@@ -75,7 +66,7 @@ describe 'Path scenarios (integration)' do
     end
 
     it 'writes the roots it shortened to the build root, and removes the map once none is' do
-      in_workspace( files, far: { 'inc/os/cmsis_os2.h' => h( 'os' ) } ) do |ws, app|
+      in_workspace( files, far: { 'inc/os/cmsis_os2.h' => CFixtures.mockable_header( 'os' ) } ) do |ws, app|
         scene = scenario( scenario_yaml( ws: ws, app: app, paths: paths ) )
         table, = roots_of( scene )
 
@@ -94,9 +85,9 @@ describe 'Path scenarios (integration)' do
   context 'G2: one layout under each spelling of its roots' do
     def files
       {
-        'app/src/a/util.c' => c( 'a' ), 'app/src/b/util.c' => c( 'b' ),
-        'app/src/a/util.h' => h( 'a' ), 'app/src/b/util.h' => h( 'b' ),
-        'app/test/test_u.c' => TEST_C
+        **CFixtures.c_module( 'app/src/a/util', 'a', include_header: false ),
+        **CFixtures.c_module( 'app/src/b/util', 'b', include_header: false ),
+        'app/test/test_u.c' => CFixtures.test_file( body: "void test_it(void) {}\n" )
       }
     end
 
@@ -126,8 +117,10 @@ describe 'Path scenarios (integration)' do
     # A release compiles every collected source, so generated mocks and runners broke it
     it 'collects nothing from an existing build directory through a `:files` glob' do
       files = {
-        'app/src/main.c' => c( 'main' ), 'app/src/main.h' => h( 'main' ), 'app/test/test_m.c' => TEST_C,
-        'app/build/test/mocks/test/test_m/_t_/mock_main.c' => c( 'mock' ), 'app/build/vendor/unity/src/unity.c' => c( 'unity' )
+        **CFixtures.c_module( 'app/src/main', 'main', include_header: false ),
+        'app/test/test_m.c' => CFixtures.test_file( body: "void test_it(void) {}\n" ),
+        'app/build/test/mocks/test/test_m/_t_/mock_main.c' => CFixtures.module_source( nil, 'int mock(void) { return 0; }' ),
+        'app/build/vendor/unity/src/unity.c' => CFixtures.module_source( nil, 'int unity(void) { return 0; }' )
       }
       in_workspace( files ) do |ws, app|
         yaml  = scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['src/**'], include: ['src/**'] }, files: { source: ['+:**/*.c'] } )
@@ -144,7 +137,7 @@ describe 'Path scenarios (integration)' do
 
   context 'G12: absolute roots spelled through a symlink to the project' do
     it 'collects each file once' do
-      files = { 'app/src/main.c' => c( 'main' ), 'app/src/main.h' => h( 'main' ), 'app/test/test_m.c' => TEST_C }
+      files = { **CFixtures.c_module( 'app/src/main', 'main', include_header: false ), 'app/test/test_m.c' => CFixtures.test_file( body: "void test_it(void) {}\n" ) }
       in_workspace( files, symlink: true ) do |ws, app|
         scene = scenario( scenario_yaml( ws: ws, app: app, paths: { test: ['test/**'], source: ['src/**', '%{ws}/link/src/**'], include: ['src/**'] } ) )
 
