@@ -55,10 +55,10 @@ module CFixtures
   end
 
   # A header and the source that defines its functions, each returning `value`. Each function
-  # is a bare name, since the source defines it by name.
+  # is a bare C identifier, since the source defines it as `int name(void)`.
   def c_module(stem, *functions, value: 0, guard: nil, include_header: true)
-    whole = functions.find { |function| function.include?( '(' ) }
-    raise ArgumentError, "c_module defines functions by name, not a whole prototype: #{whole}" if whole
+    other = functions.find { |function| !function.match?( /\A[A-Za-z_][A-Za-z0-9_]*\z/ ) }
+    raise ArgumentError, "A c_module function must be a C identifier, not #{other}" if other
 
     prototypes = functions.map { |function| prototype( function ) }
     header     = guard.nil? ? lines_text( prototypes ) : guarded_header( guard, *prototypes )
