@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'yaml'
+require 'find'
 require 'contract/contract'
 require 'contract/directives'
 require 'contract/normalizer'
@@ -16,13 +17,13 @@ module Contract
   # report a row's current column records.
   #
   # The sections are `outcome`, `resolved`, `search_paths`, `placements`, `link_set` and
-  # `entered`. Every path in them is normalized (see Normalizer), and `entered` keeps
-  # each raw spelling beside it.
+  # `entered`, and those the step asks for. Every path in them is normalized (see
+  # Normalizer), and `entered` keeps each raw spelling beside it.
   class Report
 
     SECTIONS     = %w[outcome resolved search_paths placements link_set entered].freeze
     # Sections a report holds only when its step asks for them
-    OPTIONAL_SECTIONS = %w[listing].freeze
+    OPTIONAL_SECTIONS = %w[listing messages results directories].freeze
     STANDIN_MARK = '// Ceedling stand-in header'.freeze
     # A tool's or a test's own error line is preferred to the exception Ceedling raises
     # around it
@@ -43,17 +44,22 @@ module Contract
     # A labeled line another thread may print between a heading and the blank lines around it
     LABELED = /\A(WARNING|NOTICE):/.freeze
 
+    # A failed test's results file, which Ceedling reads ahead of a passing one
+    FAILED_RESULTS = '.fail'.freeze
+
     # `probe` is the probe's parsed JSON, nil when the build ended before the probe loaded.
     # `objects` maps each object to its source across a variant's builds, since a later
     # build links objects an earlier one compiled. `build_root` is the project's build root
     # as its project file spells it, expanded from `work`, the directory Ceedling ran in,
     # which is the project root unless the step names another. `listing` adds the task's
-    # own output lines.
-    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {}, build_root: 'build', work: nil, listing: false)
-      return new( probe, output, status, workspace, tree, mock_prefix, objects, build_root: build_root, work: work, listing: listing ).to_h
+    # own output lines, `messages` the build's WARNING and NOTICE lines, `results` each
+    # test's results file, and `directories` lists each directory it names.
+    def self.build(probe:, output:, status:, workspace:, tree:, mock_prefix:, objects: {}, build_root: 'build', work: nil, **asked)
+      return new( probe, output, status, workspace, tree, mock_prefix, objects, build_root: build_root, work: work, **asked ).to_h
     end
 
-    def initialize(probe, output, status, workspace, tree, mock_prefix, objects, build_root: 'build', work: nil, listing: false)
+    def initialize(probe, output, status, workspace, tree, mock_prefix, objects, build_root: 'build', work: nil,
+                   listing: false, messages: false, results: false, directories: [])
       @probe       = probe || {}
       @output      = output.to_s
       @status      = status
@@ -63,7 +69,8 @@ module Contract
       @objects     = objects
       @build_root  = build_root
       @work        = work || workspace.app
-      @listing     = listing
+      @asked       = { 'listing' => listing, 'messages' => messages, 'results' => results, 'directories' => !directories.empty? }
+      @directories = directories
       @norm        = Normalizer.new( workspace, base: @work )
       @testables   = (Array( @probe['builds'] ).last || {})['testables'] || {}
 
@@ -79,7 +86,7 @@ module Contract
         'link_set'     => link_set,
         'entered'      => entered
       }
-      report['listing'] = listing if @listing
+      OPTIONAL_SECTIONS.each { |section| report[section] = send( section ) if @asked[section] }
       return report
     end
 
@@ -135,6 +142,78 @@ module Contract
       start = lines.index { |line| line.start_with?( WORKING_DIRECTORY ) }
       lines = lines[(start + 1)..-1] unless start.nil?
       return lines.reject { |line| line.strip.empty? }
+    end
+
+    # ------------------------------------------------------------------------ messages
+
+    # Every WARNING and NOTICE line in the whole output, normalized and sorted. Configuration
+    # warnings print before setup completes, so the whole output counts. Threads log in no
+    # fixed order, so the lines are sorted, and a repeated line stays, so its count shows.
+    # A message's later lines are left out, since another thread's line may follow it.
+    def messages
+      lines = @output.gsub( "\r\n", "\n" ).lines.map( &:chomp )
+      return lines.select { |line| line.match?( LABELED ) }.map { |line| @norm.text( line ) }.sort
+    end
+
+    # ------------------------------------------------------------------------- results
+
+    # Each test's counts from the results file it has on disk after the build, and whether
+    # this build ran the test, reused its cached results or reached neither, so an earlier
+    # build's file is told apart. A delta build that reuses cached results prints no Unity
+    # summary, so only these files hold its counts. Ceedling removes both of a test's files
+    # before it runs the test again, and a failing one is read ahead of a passing one, as
+    # Ceedling reads cached results. `none` for a test with no results file.
+    def results
+      ran = Array( @probe['fixtures'] ).to_h { |fixture| [fixture['test'], fixture['ran'] ? 'ran' : 'reused'] }
+      return @testables.map { |name, testable| [name, results_of( testable['results_pass'], ran[name] || 'none' )] }.sort.to_h
+    end
+
+    def results_of(passed, execution)
+      return 'none' if passed.to_s.empty?
+
+      file = [passed.to_s.sub( /\.[^.\/\\]+\z/, FAILED_RESULTS ), passed.to_s].find { |path| File.file?( File.expand_path( path, @work ) ) }
+      return 'none' if file.nil?
+
+      counts = YAML.safe_load( File.read( File.expand_path( file, @work ) ), permitted_classes: [Symbol] )[:counts]
+      return {
+        'file'      => norm( file ),
+        'execution' => execution,
+        'tested'    => counts[:total],
+        'passed'    => counts[:passed],
+        'failed'    => counts[:failed],
+        'ignored'   => counts[:ignored]
+      }
+    end
+
+    # --------------------------------------------------------------------- directories
+
+    # Every file at or below each directory the step names, and each empty directory with a
+    # trailing `/`, normalized and sorted. A directory is named from the project root, as a
+    # tree path is, wherever the step ran. One that holds the project leaves the project
+    # out, since the tree and the other sections show its files. `missing` for a directory
+    # that doesn't exist.
+    def directories
+      return @directories.to_h do |dir|
+        base = @workspace.locate( dir )
+        next [dir, 'missing'] unless File.directory?( base )
+
+        [dir, listed( base ).sort]
+      end
+    end
+
+    def listed(base)
+      found = []
+      Find.find( base ) do |path|
+        next if path == base
+
+        Find.prune if path == @workspace.app
+        if File.directory?( path )
+          found << "#{norm( path )}/" if Dir.empty?( path )
+        else
+          found << norm( path )
+        end
+      end
+      return found
     end
 
     # The first stage heading and line matching `pattern`, nil when none does

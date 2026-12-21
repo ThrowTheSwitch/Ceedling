@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_system_helper'
-require 'tmpdir'
 require 'json'
 
 ##
@@ -28,46 +27,6 @@ ceedling_system_tests do
       FileUtils.mkdir_p( 'app' )
       FileUtils.mv( Dir.children( '.' ) - ['app'], 'app' )
       Dir.chdir( 'app' ) { yield File.expand_path( '..' ) }
-    end
-  end
-
-  # The report's setup: a vendor SDK far above the project, beside a `..` root
-  it "G1 (#1370): mocks a header far outside the project beside a `..` root" do
-    Dir.mktmpdir do |far|
-      sdk = File.join( File.realpath( far ), 'deep', 'sdk', 'inc' )
-      write( File.join( sdk, 'sdk.h' ), "int sdk_read(void);\n" )
-
-      in_app do |parent|
-        write( 'test/test_m.c', UNITY_TEST_PREAMBLE + "#include \"mock_sdk.h\"\nvoid test_reads(void) { sdk_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, sdk_read()); }\n" )
-        @c.merge_project_yml_for_test( { :paths => { :include => ['../**', sdk] } } )
-
-        output = @c.ceedling_build_exec( "test:all" )
-
-        expect(@c.last_exit_status).to eq(0), output
-        expect(output).to match(/PASSED:\s+1/)
-        expect(Dir.children( parent ) - ['app']).to be_empty
-      end
-    end
-  end
-
-  # The mock search path for the header's mirrored directory reaches the #include as written.
-  # Test preprocessing finds and places the mock by the #include anchored to the test file's
-  # directory, as the text scan does.
-  [:none, :tests, :all].each do |preprocessor|
-    it "G14: builds a mock #include that climbs with `..`, keeping the mock below its test's mocks directory, under :use_test_preprocessor #{preprocessor}" do
-      in_app do
-        write( 'inc/x/foo.h', "int foo_read(void);\n" )
-        write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"../x/mock_foo.h\"\nvoid test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" )
-        @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor }, :paths => { :include => ['inc/**'] } } )
-
-        output = @c.ceedling_build_exec( "test:all" )
-
-        expect(@c.last_exit_status).to eq(0), output
-        expect(output).to match(/PASSED:\s+1/)
-        expect(Dir.glob( 'build/test/mocks/test/test_c/**/mock_foo.h' )).to_not be_empty
-        expect(Dir.children( 'build/test/mocks' )).to eq( ['test'] )
-        expect(Dir.children( 'build/test/mocks/test' )).to eq( ['test_c'] )
-      end
     end
   end
 

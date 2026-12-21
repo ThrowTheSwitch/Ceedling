@@ -32,7 +32,9 @@ steps:
         void tearDown(void) {}
         void test_b(void) {}
   - build: test:test_c
+    results: true
   - build: test:all
+    results: true
 target:
   all:
   - placements:

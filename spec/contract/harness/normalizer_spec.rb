@@ -65,6 +65,18 @@ describe Contract::Normalizer do
     expect( beside.path( '../shared/b.h' ) ).to eq( '../shared/b.h' )
   end
 
+  # Ceedling may pass a directory of this checkout as a climb from the project, through the
+  # file system's root when the two share no directory. The whole climb stands for the
+  # checkout, so a raw spelling keeps none of it, however deep either one sits.
+  it 'names a raw climb into this checkout by %{ceedling}, however deep the workspace sits' do
+    [File.expand_path( '/tmp/ws' ), File.join( File.dirname( Contract::CHECKOUT ), 'ws' )].each do |root|
+      normalizer = described_class.new( Contract::Workspace.new( root: root, app: File.join( root, 'app' ), far: File.expand_path( '/var/far/deep/sdk' ) ) )
+      climb      = Pathname.new( File.join( Contract::CHECKOUT, 'plugins', 'fff', 'vendor', 'fff', 'fff.h' ) ).relative_path_from( Pathname.new( File.join( root, 'app' ) ) ).to_s
+
+      expect( normalizer.raw( climb ) ).to eq( '%{ceedling}/plugins/fff/vendor/fff/fff.h' ), "from #{root}"
+    end
+  end
+
   # A climb expands to an absolute path, which on Windows carries a drive, so the workspace
   # is expanded too, as a real one is
   it 'names a climb that returns to the project from its root, as an absolute path would be' do

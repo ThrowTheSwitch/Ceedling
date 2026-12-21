@@ -31,6 +31,7 @@ class ContractProbe < Plugin
       'links'      => [],
       'mocks'      => [],
       'runners'    => [],
+      'fixtures'   => [],
       'isolations' => []
     }
 
@@ -100,6 +101,12 @@ class ContractProbe < Plugin
       'runner_file' => arg_hash[:runner_file].to_s
     }
     @lock.synchronize { @record['runners'] << entry }
+  end
+
+  # Each test fixture, and whether it ran or its cached results were reused
+  def post_test_fixture_execute(arg_hash)
+    entry = { 'test' => arg_hash[:test_name].to_s, 'ran' => !arg_hash[:shell_result].nil? }
+    @lock.synchronize { @record['fixtures'] << entry }
   end
 
   def post_test_build(context, _timestamp)

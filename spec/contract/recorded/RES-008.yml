@@ -139,6 +139,8 @@ current:
           - raw: a/drivers/foo.h
             path: a/drivers/foo.h
         mocks_read: {}
+      messages:
+      - 'WARNING: No header files found in project.'
     mocks:
     - task: test:all
       outcome:
@@ -253,6 +255,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'WARNING: No header files found in project.'
     none:
     - task: test:all
       outcome:
@@ -367,6 +372,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'WARNING: No header files found in project.'
     tests:
     - task: test:all
       outcome:
@@ -502,6 +510,8 @@ current:
           - raw: a/drivers/foo.h
             path: a/drivers/foo.h
         mocks_read: {}
+      messages:
+      - 'WARNING: No header files found in project.'
   macos:
     all:
     - task: test:all
@@ -638,6 +648,8 @@ current:
           - raw: a/drivers/foo.h
             path: a/drivers/foo.h
         mocks_read: {}
+      messages:
+      - 'WARNING: No header files found in project.'
     mocks:
     - task: test:all
       outcome:
@@ -752,6 +764,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'WARNING: No header files found in project.'
     none:
     - task: test:all
       outcome:
@@ -866,6 +881,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'WARNING: No header files found in project.'
     tests:
     - task: test:all
       outcome:
@@ -1001,6 +1019,8 @@ current:
           - raw: a/drivers/foo.h
             path: a/drivers/foo.h
         mocks_read: {}
+      messages:
+      - 'WARNING: No header files found in project.'
   windows:
     all:
     - task: test:all
@@ -1137,6 +1157,8 @@ current:
           - raw: a/drivers/foo.h
             path: a/drivers/foo.h
         mocks_read: {}
+      messages:
+      - 'WARNING: No header files found in project.'
     mocks:
     - task: test:all
       outcome:
@@ -1251,6 +1273,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'WARNING: No header files found in project.'
     none:
     - task: test:all
       outcome:
@@ -1365,6 +1390,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'WARNING: No header files found in project.'
     tests:
     - task: test:all
       outcome:
@@ -1500,3 +1528,5 @@ current:
           - raw: a/drivers/foo.h
             path: a/drivers/foo.h
         mocks_read: {}
+      messages:
+      - 'WARNING: No header files found in project.'

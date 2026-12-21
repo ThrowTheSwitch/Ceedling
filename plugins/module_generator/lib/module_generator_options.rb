@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/exceptions'
+require 'ceedling/framework_logging'
 
 # The options Unity's module generator and CMock's skeleton generator need for one
 # module request, built from the project configuration.
@@ -53,7 +54,7 @@ class ModuleGeneratorOptions
 
     return {
       header: File.join( inc, "#{request.name}.h" ),
-      cmock:  @cmock_config.merge( skeleton_path: src, subdir: subdir )
+      cmock:  cmock_options( skeleton_path: src, subdir: subdir )
     }
   end
 
@@ -67,7 +68,7 @@ class ModuleGeneratorOptions
     return {
       header: File.join( inc, "#{request.name}.h" ),
       path:   File.join( [tst, (subdir unless subdir == '.'), "#{@shared[:test_prefix]}#{module_name}.c"].compact ),
-      cmock:  @cmock_config,
+      cmock:  cmock_options,
       file:   { module_name: module_name, header: "#{module_name}.h", includes: @shared[:includes][:tst],
                 boilerplate: @boilerplates[:tst], test_define: test_define, test_guard: @test_guard }
     }
@@ -145,6 +146,12 @@ class ModuleGeneratorOptions
     end
 
     return KINDS.zip( matches ).map { |kind, match| match || @collections[kind].first }
+  end
+
+  # The project's CMock configuration with `extra`, and the hook that carries CMock's
+  # messages to Ceedling's logger
+  def cmock_options(**extra)
+    return @cmock_config.merge( logger: FrameworkLogging.hook, **extra )
   end
 
 end

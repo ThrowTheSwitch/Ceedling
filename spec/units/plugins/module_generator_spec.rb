@@ -70,6 +70,19 @@ describe ModuleGenerator do
     plugin.create( request( 'Lair', pattern: 'mch' ) )
   end
 
+  # Unity's module generator prints a line for each file it writes. Those lines reach
+  # Ceedling's logger, through the hook once Unity takes it and its routed puts until then.
+  it "hands Unity's module generator the logging hook" do
+    expect(ModuleGeneratorUnity).to receive(:new).with( hash_including( pattern: 'mch', logger: FrameworkLogging.hook ) ).and_return( unity )
+    expect(unity).to receive(:generate).with( 'Lair' )
+
+    plugin.create( request( 'Lair', pattern: 'mch' ) )
+  end
+
+  it "routes Unity's module generator's own puts to the logger" do
+    expect( UnityModuleGenerator.ancestors ).to include( FrameworkLogging::Puts )
+  end
+
   it 'destroys a module with the options built for its request' do
     expect(ModuleGeneratorUnity).to receive(:new).with( hash_including( path_src: 'src' ) ).and_return( unity )
     expect(unity).to receive(:destroy).with( 'Lair' )

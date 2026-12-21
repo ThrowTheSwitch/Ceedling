@@ -26,7 +26,7 @@ legs:
     plugins: [gcov]
     project:
       :gcov:
-        :summaries: false
+        :report_task: true
     steps:
       - build: gcov:all
 divergences:

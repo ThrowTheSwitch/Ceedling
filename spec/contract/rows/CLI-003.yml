@@ -21,9 +21,16 @@ tree:
     void tearDown(void) {}
     void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
     void test_case_2(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  mixins/report.yml: |
+    :plugins:
+      :display_raw_test_results: false
+      :enabled: [report_tests_pretty_stdout]
 project:
   :paths:
     :include: [src/**]
 steps:
   - build: test:all
+  - build: summary
+    args: ['--mixin=mixins/report.yml']
+    listing: true
 target: ~

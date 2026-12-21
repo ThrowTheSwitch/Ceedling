@@ -121,12 +121,23 @@ describe GeneratorMocks do
   # A real CMock looks on disk for the Unity it uses, so building one is covered in
   # spec/integration/generators/generator_mocks_spec.rb
   describe '#manufacture' do
-    it 'builds a CMock instance from the given configuration' do
+    # In a build, Ceedling's own progress line names each mock, so the build's hook logs a
+    # framework's progress at DEBUG
+    it "builds a CMock instance from the given configuration and the build's logging hook" do
       config = { mock_path: 'out' }
       cmock  = instance_double( CMock )
-      expect( CMock ).to receive( :new ).with( config ).and_return( cmock )
+      expect( CMock ).to receive( :new ).with( { mock_path: 'out', logger: FrameworkLogging.build_hook } ).and_return( cmock )
 
       expect( @mocks.manufacture( config ) ).to be( cmock )
+    end
+
+    it "leaves the caller's configuration without the hook" do
+      config = { mock_path: 'out' }
+      allow( CMock ).to receive( :new ).and_return( instance_double( CMock ) )
+
+      @mocks.manufacture( config )
+
+      expect( config ).to eq( { mock_path: 'out' } )
     end
   end
 

@@ -25,8 +25,11 @@ steps:
         void tearDown(void) {}
         void test_b(void) {}
   - build: test:test_c
+    results: true
   - build: test:test_x
+    results: true
   - build: test:all
+    results: true
 divergences:
   - at: resolved test/test_c.c "test_x/mock_qux.h"
     kind: convention

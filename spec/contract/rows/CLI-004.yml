@@ -28,6 +28,10 @@ tree:
     void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
     void test_case_2(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
     void test_case_3(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  mixins/report.yml: |
+    :plugins:
+      :display_raw_test_results: false
+      :enabled: [report_tests_pretty_stdout]
 project:
   :paths:
     :include: [src/**]
@@ -35,13 +39,13 @@ legs:
   test:
     steps:
       - build: test:all
+      - build: summary
+        args: ['--mixin=mixins/report.yml']
+        listing: true
       - clobber: true
       - build: test:test/test_foo.c
   gcov:
     plugins: [gcov]
-    project:
-      :gcov:
-        :summaries: false
     steps:
       - build: gcov:all
 target: ~

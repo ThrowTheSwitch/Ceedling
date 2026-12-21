@@ -55,9 +55,10 @@ module Contract
 
   # One step of a row's build. `arg` is a task for `build`, files for `write`, paths for
   # `delete`, and nil for `clobber`. A `build` step may also give the Ceedling arguments
-  # that go before its task, the directory it runs from, and whether its report records
-  # the task's own output lines.
-  Step = Struct.new( :kind, :arg, :args, :cwd, :listing, keyword_init: true ) do
+  # that go before its task and the directory it runs from. It may ask its report for the
+  # task's own output lines, the build's messages, each test's results file and a listing
+  # of named directories.
+  Step = Struct.new( :kind, :arg, :args, :cwd, :listing, :messages, :results, :directories, keyword_init: true ) do
     def build?
       return kind == 'build'
     end
@@ -68,6 +69,18 @@ module Contract
 
     def listing?
       return listing == true
+    end
+
+    def messages?
+      return messages == true
+    end
+
+    def results?
+      return results == true
+    end
+
+    def directories
+      return self[:directories] || []
     end
   end
 
@@ -83,10 +96,12 @@ module Contract
     ROW_KEYS     = %w[id title platforms platform_note modes plugins tree project steps legs divergences target].freeze
     LEG_KEYS     = %w[plugins project steps requires cc note].freeze
     # The sections a build report holds, as Report::SECTIONS and Report::OPTIONAL_SECTIONS name them, plus its task
-    TARGET_SECTIONS = %w[task outcome resolved search_paths placements link_set entered listing].freeze
+    TARGET_SECTIONS = %w[task outcome resolved search_paths placements link_set entered listing messages results directories].freeze
     STEP_KINDS   = %w[build write delete clobber].freeze
     # The keys a build step takes beside its task
-    BUILD_OPTIONS = %w[args cwd listing].freeze
+    BUILD_OPTIONS = %w[args cwd listing messages results directories].freeze
+    # The build step keys that switch a section on
+    SWITCHES      = %w[listing messages results].freeze
     DIVERGENCE_KEYS  = %w[at kind note].freeze
     DIVERGENCE_KINDS = %w[defect convention].freeze
     DEFAULT_STEPS    = [Step.new( kind: 'build', arg: 'test:all' )].freeze
@@ -178,8 +193,47 @@ module Contract
           empty = build.lazy.filter_map { |section, value| empty_mapping( value, [section] ) }.first
           fail!( source, "target for #{key} build #{index + 1} promises nothing at #{empty}" ) if empty
         end
+
+        asked!( source, key, builds, row )
       end
     end
+
+    # A target promises one build per build step, since a build past the last step never
+    # runs. A section a build step asks for is in that build's report only when the step
+    # asks, and a directory only when the step lists it, in its one spelling. A target
+    # promising anything else could never be met, and would stay pending for good.
+    def self.asked!(source, key, builds, row)
+      variant = row.variants.find { |each| each.key == key }
+      steps   = (variant.leg.steps || row.steps).select( &:build? )
+      unless builds.size == steps.size
+        fail!( source, "target for #{key} promises #{builds.size} build#{builds.size == 1 ? '' : 's'}, and its steps run #{steps.size}" )
+      end
+
+      builds.zip( steps ).each_with_index do |(build, step), index|
+        build.each do |section, promise|
+          next unless SECTION_ASKED.key?( section )
+
+          fail!( source, "target for #{key} build #{index + 1} promises #{section}, which its step does not ask for" ) unless SECTION_ASKED[section].call( step )
+          next unless section == 'directories'
+
+          fail!( source, "target for #{key} build #{index + 1} promises directories as other than a mapping of each directory to its files" ) unless promise.is_a?( Hash )
+
+          promise.each_key do |dir|
+            next if step.directories.include?( dir )
+
+            fail!( source, "target for #{key} build #{index + 1} lists directory #{dir}, which its step does not; it lists #{step.directories.join( ', ' )}" )
+          end
+        end
+      end
+    end
+
+    # Whether a build step asks for each section a report holds only on request
+    SECTION_ASKED = {
+      'listing'     => ->( step ) { step.listing? },
+      'messages'    => ->( step ) { step.messages? },
+      'results'     => ->( step ) { step.results? },
+      'directories' => ->( step ) { !step.directories.empty? }
+    }.freeze
 
     # The path to the first mapping in `value` that names no key, as `a > b`, or nil
     def self.empty_mapping(value, at = [])
@@ -274,10 +328,61 @@ module Contract
       cwd = options['cwd']
       fail!( source, 'a build step cwd names a directory' ) unless cwd.nil? || (cwd.is_a?( String ) && !cwd.strip.empty?)
 
-      listing = options['listing']
-      fail!( source, 'a build step listing is true or false' ) unless listing.nil? || listing == true || listing == false
+      switches = SWITCHES.to_h do |key|
+        value = options[key]
+        fail!( source, "a build step #{key} is true or false" ) unless value.nil? || value == true || value == false
 
-      return { args: args || [], cwd: cwd, listing: listing == true }
+        [key.to_sym, value == true]
+      end
+
+      directories = options['directories']
+      paths = directories.is_a?( Array ) && !directories.empty? && directories.all? { |dir| dir.is_a?( String ) && !dir.strip.empty? }
+      fail!( source, 'a build step directories is a list of paths' ) unless directories.nil? || paths
+
+      # macOS and Windows file systems ignore letter case, so two spellings may name one place
+      directories = Array( directories ).map { |dir| directory( source, dir ) }
+      twice = directories.group_by( &:downcase ).find { |_, same| same.size > 1 }
+      fail!( source, "a build step directories names #{twice.last.uniq.join( ' and ' )} twice" ) unless twice.nil?
+
+      return { args: args || [], cwd: cwd, directories: directories, **switches }
+    end
+
+    # A directory to list in its one spelling: below the project, `..` and below it, or
+    # `%{far}` and below it, without `.` segments or climbs. Above the workspace lie other
+    # processes' files, which differ on every run, so a climb there fails, and so does a
+    # path written from a root, a drive or the home directory. A placeholder stands alone as
+    # the first segment, as a tree path writes it.
+    def self.directory(source, dir)
+      fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if dir.match?( %r{\A([\\/~]|[A-Za-z]:)} )
+
+      segments = dir.split( %r{[\\/]} )
+      far      = segments.first == '%{far}'
+      segments.shift if far || segments.first == '%{app}'
+      if segments.any? { |segment| segment.include?( '%{' ) }
+        fail!( source, "a build step directories names #{dir}, which uses %{far} or %{app} other than as its first segment" )
+      end
+
+      # Segments below the workspace root, or below the far directory
+      place = far ? [] : ['app']
+      segments.each do |segment|
+        next if segment.empty? || segment == '.'
+
+        if segment == '..'
+          fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if place.empty?
+          place.pop
+        else
+          place << segment
+        end
+      end
+
+      return File.join( '%{far}', *place ) if far
+
+      spelled = place.first == 'app' ? File.join( '.', *place.drop( 1 ) ).delete_prefix( './' ) : File.join( '..', *place )
+      # A path that starts as the home directory or a drive does once its `.` and climbs go
+      # names a place outside the workspace too
+      fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if spelled.match?( /\A(~|[A-Za-z]:)/ )
+
+      return spelled
     end
 
     def self.legs(source, value)

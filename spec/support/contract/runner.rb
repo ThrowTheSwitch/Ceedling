@@ -181,7 +181,10 @@ module Contract
         objects:     objects,
         build_root:  project.dig( :project, :build_root ).to_s,
         work:        step.cwd.nil? ? nil : workspace.locate( step.cwd ),
-        listing:     step.listing?
+        listing:     step.listing?,
+        messages:    step.messages?,
+        results:     step.results?,
+        directories: step.directories
       )
 
       return Build.new(

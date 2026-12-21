@@ -160,6 +160,11 @@ describe ModuleGeneratorOptions do
     it 'parses the header with the project CMock configuration' do
       expect(options.test( request( 'widget' ) )[:cmock]).to include( treat_as: { 'BYTE' => 'HEX8' } )
     end
+
+    # CMock's messages reach Ceedling's logger through the hook once CMock takes it
+    it "hands CMock the logging hook" do
+      expect(options.test( request( 'widget' ) )[:cmock]).to include( logger: FrameworkLogging.hook )
+    end
   end
 
   describe '#stub' do
@@ -179,6 +184,10 @@ describe ModuleGeneratorOptions do
 
     it 'builds on the project CMock configuration' do
       expect(options.stub( request( 'stubby' ) )[:cmock]).to include( treat_as: { 'BYTE' => 'HEX8' }, mock_prefix: 'mock_' )
+    end
+
+    it "hands CMock the logging hook" do
+      expect(options.stub( request( 'stubby' ) )[:cmock]).to include( logger: FrameworkLogging.hook )
     end
   end
 

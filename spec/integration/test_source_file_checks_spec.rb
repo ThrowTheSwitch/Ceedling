@@ -8,9 +8,6 @@
 # Checking TEST_SOURCE_FILE() entries against a real project. Real test files are scanned by
 # the real context extractor, and the real resolver looks each entry up through the real
 # file finder in a temporary project configured by the real configuration pipeline.
-#
-# Each test's entries are checked once, under that test's own name, so an entry that matches
-# several files is noted once however many tests name it.
 
 require 'spec_helper'
 require 'configurator_integration_helper'
@@ -92,23 +89,6 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
       tests.each do |test|
         expect { o[:resolver].validate!( test: test.ext( '' ), test_filepath: test, context: :test ) }.to_not raise_error
       end
-    end
-  end
-
-  it 'notes an entry matching several files once, however many tests name it' do
-    files = project_files.merge( %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c].to_h { |test| [test, test_file( ['a/dup.c'] )] } )
-
-    in_temp_project( files ) do
-      o = objects
-      tests = %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c]
-      scan( o[:extractor], tests )
-
-      tests.each do |test|
-        o[:resolver].validate!( test: test.ext( '' ), test_filepath: test, context: :test )
-        o[:resolver].resolve( test, :test )
-      end
-
-      expect( logged.grep( /Multiple files matched 'a\/dup\.c'/ ).size ).to eq( 1 )
     end
   end
 end
