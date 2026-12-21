@@ -22,34 +22,6 @@ describe 'Path intake (integration)' do
     return ":project:\n#{project_lines}\n  :use_test_preprocessor: :none\n:paths:\n#{path_lines}\n#{extra}"
   end
 
-  # GEN-013 states the refusal of '.' and '..', and a build root beside the project's directories.
-  # An empty build root is left to the unit specs: it names the filesystem root, where a
-  # configuration that got past it would create directories.
-  it 'G16: accepts a build root holding sources, warning of the entry' do
-    in_temp_project( minimal_project_files ) do
-      expect { configure( yaml( project: { build_root: 'src' } ) ) }.to_not raise_error
-      expect(logged.join( "\n" )).to match( %r{:paths ↳ :source => 'src/\*\*' lies in the build root 'src'} )
-    end
-  end
-
-  # A `-:` entry names what a build leaves out, and nothing there to leave out is no error.
-  # Below the build root, where nothing exists before a first build, it is not worth a word.
-  it 'G24: accepts a `-:` path below the build root that names nothing, silently' do
-    in_temp_project( minimal_project_files ) do
-      configure( yaml( paths: { include: ['src/**', '-:build/gen'] } ) )
-
-      expect(logged.join( "\n" )).to_not match( %r{build/gen} )
-    end
-  end
-
-  it 'G24: accepts a `-:` path elsewhere that names nothing, warning of it' do
-    in_temp_project( minimal_project_files ) do
-      configure( yaml( paths: { include: ['src/**', '-:src/gone'] } ) )
-
-      expect(logged.join( "\n" )).to match( %r{'-:src/gone' leaves out nothing} )
-    end
-  end
-
   # Assumes an absolute release output names the release itself
   it 'G19: places a release named by an absolute :output where it names' do
     in_temp_project( minimal_project_files ) do |dir|

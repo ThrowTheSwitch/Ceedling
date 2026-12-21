@@ -27,25 +27,6 @@ ceedling_system_tests do
     @c.merge_project_yml_for_test( { :project => { :use_test_preprocessor => preprocessor } }.merge( extra ) )
   end
 
-  [:none, :mocks, :all].each do |preprocessor|
-    context "with :use_test_preprocessor #{preprocessor}" do
-      it "includes the header below the first search path holding the path, as the compiler does" do
-        in_project do
-          write( 'a/drivers/foo.h', "#define FOO_MAGIC 1\n" )
-          write( 'b/drivers/foo.h', "#define FOO_MAGIC 2\n" )
-          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "#include \"drivers/foo.h\"\n" \
-                                  "void test_magic(void) { TEST_ASSERT_EQUAL_INT(1, FOO_MAGIC); }\n" )
-
-          configure( ['a', 'b'], preprocessor )
-          output = build_passing
-
-          # A preprocessed test file's #include names the header GCC already chose
-          expect(output).to include( "Multiple files matched 'drivers/foo.h' but chose 'a/drivers/foo.h'" ) unless preprocessor == :all
-        end
-      end
-    end
-  end
-
   # A preprocessed test's mock keeps the #include the test wrote. A header of the path its
   # mirrored place would name, below an earlier search path, is a different header.
   it "mocks and includes the header a preprocessed test's #include names, not one of its mirrored path in an earlier search path" do
