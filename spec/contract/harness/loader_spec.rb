@@ -52,7 +52,8 @@ describe Contract::Loader do
 
   # A delta row's target may leave its first build as recorded
   it 'takes an empty build report beside one that promises' do
-    row = parse( minimal.merge( 'target' => { 'none' => [{}, { 'outcome' => { 'status' => 'pass' } }] } ) )
+    steps = [{ 'build' => 'test:all' }, { 'build' => 'test:all' }]
+    row = parse( minimal.merge( 'steps' => steps, 'target' => { 'none' => [{}, { 'outcome' => { 'status' => 'pass' } }] } ) )
     expect( row.target['none'].first ).to eq( {} )
   end
 
@@ -229,9 +230,39 @@ describe Contract::Loader do
 
     # Above the workspace lie other processes' files, which differ on every run
     it 'rejects a directory above the workspace or written absolutely' do
-      ['../..', '../../tmp', 'build/../../..', '%{far}/..', '/etc', 'C:/Windows'].each do |dir|
+      ['../..', '../../tmp', 'build/../../..', '%{far}/..', '/etc', 'C:/Windows', '\\etc', '\\\\server\\share', 'C:foo', '~/x', '~'].each do |dir|
         expect { build_step( 'directories' => [dir] ) }.to raise_error( Contract::RowError, /directories names #{Regexp.escape( dir )}, which lies outside the workspace/ )
       end
+    end
+
+    # A placeholder stands alone as a path's first segment, as a tree path writes it
+    it 'rejects a placeholder that is not a whole first segment' do
+      ['%{far}x', '%{app}x', '%{app}..', 'build/%{far}/x', '%{farther}/x'].each do |dir|
+        expect { build_step( 'directories' => [dir] ) }.to raise_error( Contract::RowError, /directories names #{Regexp.escape( dir )}, which uses %\{far\} or %\{app\} other than as its first segment/ )
+      end
+    end
+
+    # macOS and Windows file systems ignore letter case, so these name one directory there
+    it 'rejects two spellings of one directory that differ only in letter case' do
+      expect { build_step( 'directories' => ['Build', 'build'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
+    end
+
+    it 'rejects a target listing a directory its step does not list, or in another spelling' do
+      steps = [{ 'build' => 'test:all', 'directories' => ['./build/'] }]
+      expect( parse( minimal.merge( 'steps' => steps, 'target' => { 'none' => [{ 'directories' => { 'build' => [] } }] } ) ).steps.first.directories ).to eq( ['build'] )
+
+      ['./build/', 'out'].each do |key|
+        target = { 'none' => [{ 'directories' => { key => [] } }] }
+        expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 1 lists directory #{Regexp.escape( key )}, which its step does not; it lists build/ )
+      end
+    end
+
+    # A build past the last step never runs, so its promise could never be met
+    it 'rejects a target that promises more or fewer builds than its steps run' do
+      expect { parse( minimal.merge( 'target' => { 'none' => [{}, { 'outcome' => { 'status' => 'pass' } }] } ) ) }.to raise_error( Contract::RowError, /target for none promises 2 builds, and its steps run 1/ )
+
+      steps = [{ 'build' => 'test:all' }, { 'build' => 'test:all' }]
+      expect { parse( minimal.merge( 'steps' => steps, 'target' => { 'none' => [{ 'outcome' => { 'status' => 'pass' } }] } ) ) }.to raise_error( Contract::RowError, /target for none promises 1 build, and its steps run 2/ )
     end
 
     # A target section the step doesn't ask for would never be in the report, so the
