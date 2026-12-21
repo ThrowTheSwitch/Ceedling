@@ -22,8 +22,18 @@ require 'ceedling/generators/generator_test_runner'
 describe FrameworkLogging do
   let(:loginator) { double( 'Loginator', log: nil ) }
 
-  before(:each) { FrameworkLogging.loginator = loginator }
-  after(:each)  { FrameworkLogging.loginator = nil }
+  # Another spec may leave Ceedling's global logger set, and an example with no logger must
+  # find none
+  before(:each) do
+    @global_loginator = $loginator
+    $loginator = nil
+    FrameworkLogging.loginator = loginator
+  end
+
+  after(:each) do
+    FrameworkLogging.loginator = nil
+    $loginator = @global_loginator
+  end
 
   # A class that prints as CMock does, with bare `puts`, and writes a file through an IO
   def printer_class
