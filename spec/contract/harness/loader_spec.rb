@@ -219,6 +219,41 @@ describe Contract::Loader do
       expect { build_step( 'directories' => ['build', 'build'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
     end
 
+    # Each directory is spelled one way, so two spellings of one place can't both be listed
+    it 'writes each directory in one spelling, and finds two spellings of one place' do
+      step = build_step( 'directories' => ['./build/', 'build/test/../out', '../shared/', '%{far}/inc/.', '%{app}/src', '../app/test'] )
+      expect( step.directories ).to eq( ['build', 'build/out', '../shared', '%{far}/inc', 'src', 'test'] )
+
+      expect { build_step( 'directories' => ['build', './build/'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
+    end
+
+    # Above the workspace lie other processes' files, which differ on every run
+    it 'rejects a directory above the workspace or written absolutely' do
+      ['../..', '../../tmp', 'build/../../..', '%{far}/..', '/etc', 'C:/Windows'].each do |dir|
+        expect { build_step( 'directories' => [dir] ) }.to raise_error( Contract::RowError, /directories names #{Regexp.escape( dir )}, which lies outside the workspace/ )
+      end
+    end
+
+    # A target section the step doesn't ask for would never be in the report, so the
+    # target would stay pending for good
+    it 'rejects a target that promises a section its build step does not ask for' do
+      steps  = [{ 'build' => 'test:all', 'results' => true }, { 'build' => 'test:all' }]
+      target = { 'none' => [{}, { 'results' => { 'test/test_a' => { 'passed' => 1 } } }] }
+      expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 2 promises results, which its step does not ask for/ )
+
+      %w[listing messages directories].each do |section|
+        target = { 'none' => [{ section => ['x'] }] }
+        expect { parse( minimal.merge( 'target' => target ) ) }.to raise_error( Contract::RowError, /promises #{section}, which its step does not ask for/ )
+      end
+    end
+
+    it "reads a leg's own steps for the sections its target may promise" do
+      legs   = { 'gcov' => { 'steps' => [{ 'build' => 'gcov:all', 'messages' => true }] } }
+      target = { 'none/gcov' => [{ 'messages' => [] }] }
+
+      expect( parse( minimal.merge( 'legs' => legs, 'target' => target ) ).target.keys ).to eq( ['none/gcov'] )
+    end
+
     it 'accepts a target that promises messages, results or a directory listing' do
       steps  = [{ 'build' => 'test:all', 'messages' => true, 'results' => true, 'directories' => ['build/test/mocks'] }]
       target = { 'none' => [{ 'messages' => ['NOTICE: a'], 'results' => { 'test/test_a' => { 'passed' => 1 } }, 'directories' => { 'build/test/mocks' => [] } }] }

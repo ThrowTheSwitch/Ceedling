@@ -341,7 +341,7 @@ describe Contract::Runner do
 
       expect( report['outcome']['tests'] ).to be_nil
       expect( report['results'] ).to eq(
-        'test/test_a' => { 'file' => 'build/test/results/test/test_a.pass', 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 }
+        'test/test_a' => { 'file' => 'build/test/results/test/test_a.pass', 'execution' => 'reused', 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 }
       )
     end
   end

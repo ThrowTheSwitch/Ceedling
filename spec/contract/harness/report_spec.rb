@@ -211,10 +211,12 @@ describe Contract::Report do
       File.write( file, YAML.dump( { source: { file: 'x.c' }, counts: counts, stdout: [], time: 0.01 } ) )
     end
 
-    # Each test's results file as Ceedling names it, from the directory it ran in
-    def probe( names, build_root: 'build' )
+    # Each test's results file as Ceedling names it, from the directory it ran in, and
+    # whether this build ran each fixture in `ran`, or reused its results
+    def probe( names, build_root: 'build', ran: {} )
       testables = names.to_h { |name| [name, { 'name' => name, 'results_pass' => "#{build_root}/test/results/#{name}.pass" }] }
-      return { 'builds' => [{ 'context' => 'test', 'testables' => testables }] }
+      fixtures  = ran.map { |name, executed| { 'test' => name, 'ran' => executed } }
+      return { 'builds' => [{ 'context' => 'test', 'testables' => testables }], 'fixtures' => fixtures }
     end
 
     it "reads each test's counts from its results file, a failing one ahead of a passing one" do
@@ -223,12 +225,23 @@ describe Contract::Report do
         results_file( workspace, 'build/test/results/test/test_b.pass', { total: 3, passed: 3, failed: 0, ignored: 0 } )
         results_file( workspace, 'build/test/results/test/test_b.fail', { total: 3, passed: 1, failed: 1, ignored: 1 } )
 
-        results = report( workspace, probe: probe( ['test/test_b', 'test/test_a'] ), results: true )['results']
+        results = report( workspace, probe: probe( ['test/test_b', 'test/test_a'], ran: { 'test/test_a' => true, 'test/test_b' => true } ), results: true )['results']
         expect( results ).to eq(
-          'test/test_a' => { 'file' => 'build/test/results/test/test_a.pass', 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 },
-          'test/test_b' => { 'file' => 'build/test/results/test/test_b.fail', 'tested' => 3, 'passed' => 1, 'failed' => 1, 'ignored' => 1 }
+          'test/test_a' => { 'file' => 'build/test/results/test/test_a.pass', 'execution' => 'ran', 'tested' => 2, 'passed' => 2, 'failed' => 0, 'ignored' => 0 },
+          'test/test_b' => { 'file' => 'build/test/results/test/test_b.fail', 'execution' => 'ran', 'tested' => 3, 'passed' => 1, 'failed' => 1, 'ignored' => 1 }
         )
         expect( results.keys ).to eq( ['test/test_a', 'test/test_b'] )
+      end
+    end
+
+    # A build that stopped before it ran a test leaves an earlier build's results file
+    it "says whether this build ran each test, reused its results, or reached neither" do
+      Contract::Workspace.create do |workspace|
+        %w[a b c].each { |name| results_file( workspace, "build/test/results/test/test_#{name}.pass", { total: 1, passed: 1, failed: 0, ignored: 0 } ) }
+
+        ran     = { 'test/test_a' => true, 'test/test_b' => false }
+        results = report( workspace, probe: probe( ['test/test_a', 'test/test_b', 'test/test_c'], ran: ran ), results: true )['results']
+        expect( results.transform_values { |entry| entry['execution'] } ).to eq( 'test/test_a' => 'ran', 'test/test_b' => 'reused', 'test/test_c' => 'none' )
       end
     end
 
