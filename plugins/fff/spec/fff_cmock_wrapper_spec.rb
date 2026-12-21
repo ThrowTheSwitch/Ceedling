@@ -293,17 +293,16 @@ describe FffCMockWrapper do
   # real CMock, kept as RealCMock, writes it.
   context 'standing in for CMock' do
 
+    # A namespace where CMock is loaded, as Ceedling loads it before its plugins
+    let(:real)      { Class.new }
+    let(:namespace) { Module.new.tap { |namespace| namespace.const_set( :CMock, real ) } }
+
     it 'keeps the real CMock as RealCMock' do
       expect( RealCMock ).not_to be( FffCMockWrapper )
       expect( RealCMock.instance_method( :setup_skeletons ) ).not_to be_nil
     end
 
-    # Ceedling loads CMock before its plugins
     it 'keeps a CMock loaded before it as RealCMock, and takes its name' do
-      namespace = Module.new
-      real      = Class.new
-      namespace.const_set( :CMock, real )
-
       expect { FffCMockWrapper.stand_in_for_cmock( namespace ) }.not_to output.to_stderr
 
       expect( namespace::RealCMock ).to be( real )
@@ -319,10 +318,6 @@ describe FffCMockWrapper do
     end
 
     it 'stands in once, however often it is asked' do
-      namespace = Module.new
-      real      = Class.new
-      namespace.const_set( :CMock, real )
-
       2.times { FffCMockWrapper.stand_in_for_cmock( namespace ) }
 
       expect( namespace::RealCMock ).to be( real )
