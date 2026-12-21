@@ -286,8 +286,12 @@ describe FffCMockWrapper do
       expect( files[:h].join( "\n" ) ).to include( 'DECLARE_FAKE_VOID_FUNC0(bar_turn_on' )
     end
 
-    # CMock takes its options as nothing, a hash or a YAML file's name, so the fake does too,
-    # and only a hash can hold a logger
+  end
+
+  # CMock takes its options as nothing, a hash or a YAML file's name, so the fake does too,
+  # and only a hash can hold a logger
+  context 'from each kind of options CMock takes' do
+
     it 'takes the logger from any kind of hash' do
       logged  = []
       options = Class.new( Hash ).new.merge!( :logger => ->( level, message ) { logged << [level, message] } )
