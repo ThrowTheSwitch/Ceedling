@@ -37,11 +37,19 @@ end # class Fff
 
 class FffCMockWrapper
 
+  # CMock's verbosity levels, by the name a message's level takes: 0 errors only, 1 warnings
+  # and errors, 2 normal, 3 verbose
+  LEVELS = { error: 0, warning: 1, info: 2, debug: 3 }.freeze
+
+  # `options` may hold a `:logger`, which takes each message as `call( level, message )`, the
+  # level one of LEVELS' names and the message unlabeled. The host then shows what it chooses,
+  # so the fake prints nothing and its verbosity gates nothing. Without one, the fake prints
+  # each message its verbosity allows, as CMock does.
   def initialize(options=nil)
     @cm_config      = CMockConfig.new(options)
     @cm_parser      = CMockHeaderParser.new(@cm_config)
-    # CMock's levels: 0 errors only, 1 warnings, 2 normal, 3 verbose
     @verbosity      = @cm_config.verbosity
+    @logger         = options.is_a?( Hash ) ? options[:logger] : nil
 
     # The additional files to include in the fake files, gathered as CMock gathers them
     @includes_h_pre_orig_header  = quoted( @cm_config.includes, @cm_config.includes_h_pre_orig_header )
@@ -60,7 +68,7 @@ class FffCMockWrapper
 
   def generate_mock(header_file_to_mock, folder=nil)
     module_name = File.basename(header_file_to_mock, '.*')
-    puts( "Creating fake functions for #{module_name}..." ) unless @verbosity < 2
+    log( :info, "Creating fake functions for #{module_name}..." )
     mock_name = @cm_config.mock_prefix + module_name + @cm_config.mock_suffix
 
     # Parse the header file so we know what to mock.
@@ -88,6 +96,13 @@ class FffCMockWrapper
 
   private
 
+  # Hands a message to the logger, or prints it when the verbosity allows its level
+  def log(level, message)
+    return @logger.call( level, message ) unless @logger.nil?
+
+    puts( message ) unless @verbosity < LEVELS.fetch( level )
+  end
+
   # The directory a fake is written to: the mock root, the folder its #include names,
   # then any configured :subdir
   def mock_path_for(folder)
@@ -105,7 +120,7 @@ class FffCMockWrapper
     c_name      = c_name_for( mock_name, folder )
     FileUtils.mkdir_p( File.dirname( path ) )
 
-    puts( "Creating fake functions: #{path}#{module_ext} and #{path}.c" ) unless @verbosity < 3
+    log( :debug, "Creating fake functions: #{path}#{module_ext} and #{path}.c" )
     File.write( "#{path}#{module_ext}", FffMockGenerator.create_mock_header( module_name, mock_name, parsed_header,
       @includes_h_pre_orig_header, @includes_h_post_orig_header, c_name: c_name, header_include: header_include( module_name, module_ext, folder ) ) )
 

@@ -6,13 +6,22 @@
 # =========================================================================
 
 require 'cmock'
+require 'ceedling/framework_logging'
+
+# CMock prints with its own `puts` in these classes. Until it takes the logging hook, their
+# messages reach Ceedling's logger this way. A plugin such as FFF may since have put its own
+# class under CMock's name, keeping the real one as RealCMock.
+[defined?( RealCMock ) ? RealCMock : CMock, CMockConfig, CMockHeaderParser].each do |klass|
+  FrameworkLogging.route( klass )
+end
 
 class GeneratorMocks
 
   constructor :configurator
 
+  # The class under CMock's name, with the build's logging hook added to its options
   def manufacture(config)
-    return CMock.new(config)
+    return CMock.new( config.merge( logger: FrameworkLogging.build_hook ) )
   end
 
   # The class that writes each mock. A plugin such as FFF puts its own in CMock's place.
@@ -26,9 +35,10 @@ class GeneratorMocks
 
     # A project sets one overall verbosity; CMock's own scale is coarser (errors
     # only, warnings and errors, normal, verbose), so this maps the finer scale
-    # down onto CMock's four levels, keeping messaging from both tools balanced
-    # rather than doubled up at every level. Middling verbosity levels settle
-    # on CMock's "warnings and errors" as a reasonable default.
+    # down onto CMock's four levels. CMock's normal messages announce each mock,
+    # which Ceedling's own progress line already does, so they print only at
+    # DEBUG. Middling verbosity levels settle on CMock's "warnings and errors".
+    # Every message CMock prints reaches Ceedling's logger (see FrameworkLogging).
     verbosity = @configurator.project_verbosity
 
     config[:verbosity] = 1
