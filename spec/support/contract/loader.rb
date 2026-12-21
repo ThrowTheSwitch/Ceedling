@@ -55,9 +55,10 @@ module Contract
 
   # One step of a row's build. `arg` is a task for `build`, files for `write`, paths for
   # `delete`, and nil for `clobber`. A `build` step may also give the Ceedling arguments
-  # that go before its task, the directory it runs from, and whether its report records
-  # the task's own output lines.
-  Step = Struct.new( :kind, :arg, :args, :cwd, :listing, keyword_init: true ) do
+  # that go before its task and the directory it runs from. It may ask its report for the
+  # task's own output lines, the build's messages, each test's results file and a listing
+  # of named directories.
+  Step = Struct.new( :kind, :arg, :args, :cwd, :listing, :messages, :results, :directories, keyword_init: true ) do
     def build?
       return kind == 'build'
     end
@@ -68,6 +69,18 @@ module Contract
 
     def listing?
       return listing == true
+    end
+
+    def messages?
+      return messages == true
+    end
+
+    def results?
+      return results == true
+    end
+
+    def directories
+      return self[:directories] || []
     end
   end
 
@@ -83,10 +96,12 @@ module Contract
     ROW_KEYS     = %w[id title platforms platform_note modes plugins tree project steps legs divergences target].freeze
     LEG_KEYS     = %w[plugins project steps requires cc note].freeze
     # The sections a build report holds, as Report::SECTIONS and Report::OPTIONAL_SECTIONS name them, plus its task
-    TARGET_SECTIONS = %w[task outcome resolved search_paths placements link_set entered listing].freeze
+    TARGET_SECTIONS = %w[task outcome resolved search_paths placements link_set entered listing messages results directories].freeze
     STEP_KINDS   = %w[build write delete clobber].freeze
     # The keys a build step takes beside its task
-    BUILD_OPTIONS = %w[args cwd listing].freeze
+    BUILD_OPTIONS = %w[args cwd listing messages results directories].freeze
+    # The build step keys that switch a section on
+    SWITCHES      = %w[listing messages results].freeze
     DIVERGENCE_KEYS  = %w[at kind note].freeze
     DIVERGENCE_KINDS = %w[defect convention].freeze
     DEFAULT_STEPS    = [Step.new( kind: 'build', arg: 'test:all' )].freeze
@@ -274,10 +289,20 @@ module Contract
       cwd = options['cwd']
       fail!( source, 'a build step cwd names a directory' ) unless cwd.nil? || (cwd.is_a?( String ) && !cwd.strip.empty?)
 
-      listing = options['listing']
-      fail!( source, 'a build step listing is true or false' ) unless listing.nil? || listing == true || listing == false
+      switches = SWITCHES.to_h do |key|
+        value = options[key]
+        fail!( source, "a build step #{key} is true or false" ) unless value.nil? || value == true || value == false
 
-      return { args: args || [], cwd: cwd, listing: listing == true }
+        [key.to_sym, value == true]
+      end
+
+      directories = options['directories']
+      paths = directories.is_a?( Array ) && !directories.empty? && directories.all? { |dir| dir.is_a?( String ) && !dir.strip.empty? }
+      fail!( source, 'a build step directories is a list of paths' ) unless directories.nil? || paths
+      twice = Array( directories ).group_by( &:itself ).find { |_, same| same.size > 1 }
+      fail!( source, "a build step directories names #{twice.first} twice" ) unless twice.nil?
+
+      return { args: args || [], cwd: cwd, directories: directories || [], **switches }
     end
 
     def self.legs(source, value)
