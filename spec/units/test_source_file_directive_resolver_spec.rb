@@ -142,6 +142,17 @@ describe TestSourceFileDirectiveResolver do
       expect(result).to eq( ['src/foo.c'] )
     end
 
+    it "does nothing and logs nothing for a subtractive entry not present in sources" do
+      sources = ['src/foo.c']
+      subtractive = { 'src/nonexistent.c' => '-:nonexistent.c' }
+
+      expect(@loginator).to_not receive(:log)
+
+      result = @resolver.remove_subtracted( sources, subtractive: subtractive, test_filepath: 'test/TestFoo.c' )
+
+      expect(result).to eq( ['src/foo.c'] )
+    end
+
     it "removes more than one subtractive entry correctly" do
       sources = ['src/foo.c', 'src/bar.c', 'src/baz.c']
       subtractive = { 'src/bar.c' => '-:bar.c', 'src/baz.c' => '-:baz.c' }

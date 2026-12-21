@@ -28,8 +28,10 @@ require 'spec_system_helper'
 ## TEST_INCLUDE_PATH()-supplied header even when a same-named :include header
 ## would otherwise come first alphabetically.
 ##
-## Contract rows RES-006, RES-007 and LINK-018 record the ambiguous cases, with the
-## NOTICE each one logs.
+## Contract rows RES-006, RES-007 and LINK-018 record the ambiguous cases with the
+## NOTICE each one logs, and the disambiguated ones, which log none. LINK-018 builds
+## its disambiguated test beside the ambiguous one, and Ceedling logs one NOTICE's
+## text once per build, so the disambiguated :include case below builds alone.
 ##
 ## A mock's own generated location mirrors its real header's resolved path, not
 ## the #include's own path -- so a mock's location stays stable regardless of
@@ -46,6 +48,12 @@ require 'spec_system_helper'
 ##   - bar.h: defines BAR_VALUE, a plain (non-mocked) header
 ##   - test_bogus_mock_path.c: #include "totally/bogus/dir/mock_foo.h"
 ##   - test_bogus_vanilla_path.c: #include "totally/bogus/dir/bar.h"
+##   - other_inc/dup.h: #define DUP_VALUE 111 -- reached only via TEST_INCLUDE_PATH()
+##   - dup.h (copied to src/ and src/inc_dup/): #define DUP_VALUE 222 -- reached via :include
+##   - test_test_include_path_outranks_include.c: TEST_INCLUDE_PATH("other_inc"),
+##     then #include "dup.h" (bare), ambiguous between other_inc/dup.h and src/dup.h
+##   - test_include_outranks_test_include_path.c: TEST_INCLUDE_PATH("other_inc"),
+##     then #include "inc_dup/dup.h", reaching src/inc_dup/dup.h alone
 ##
 
 ceedling_system_tests do
@@ -90,6 +98,33 @@ ceedling_system_tests do
           output = @c.ceedling_build_exec("test:all")
           expect(@c.last_exit_status).not_to eq(0)
           expect(output).to_not match(/TESTED:\s+1/)
+        end
+      end
+
+    end
+
+    # =========================================================================
+    describe "A plain (non-mocked) header reachable both via TEST_INCLUDE_PATH() and :include" do
+    # =========================================================================
+
+      before do
+        in_project do
+          copy_fixture("header_include_path_validation/other_inc/dup.h", 'other_inc')
+          copy_fixture("header_include_path_validation/dup.h", 'src')
+          copy_fixture("header_include_path_validation/test_test_include_path_outranks_include.c", 'test')
+        end
+      end
+
+      it "resolves to the :include-supplied header instead when disambiguated by path, logging nothing" do
+        in_project do
+          copy_fixture("header_include_path_validation/dup.h", 'src/inc_dup')
+          copy_fixture("header_include_path_validation/test_include_outranks_test_include_path.c", 'test')
+
+          output = @c.ceedling_build_exec("test:test_include_outranks_test_include_path.c")
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to_not match(/Multiple files matched/)
+          expect(output).to match(/TESTED:\s+1/)
+          expect(output).to match(/PASSED:\s+1/)
         end
       end
 
