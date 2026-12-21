@@ -51,3 +51,50 @@ current:
         mocks_read: {}
       messages:
       - 'NOTICE: Multiple files matched ''bar.c'' but chose ''src/baz/bar.c'' by search-path priority. Other candidates: src/foo/bar.c. Add more path to ''bar.c'' at its point of reference to select a different file.'
+  macos:
+    none:
+    - task: release:compile:bar.c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling bar.c...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          bar src/baz/bar.c:
+          - src
+          - src/baz
+          - src/foo
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          bar src/baz/bar.c: build/release/out/src/baz/bar.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies:
+          bar src/baz/bar.c:
+          - raw: src/baz/bar.c
+            path: src/baz/bar.c
+          - raw: src/baz/bar.h
+            path: src/baz/bar.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''bar.c'' but chose ''src/baz/bar.c'' by search-path priority. Other candidates: src/foo/bar.c. Add more path to ''bar.c'' at its point of reference to select a different file.'

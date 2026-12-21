@@ -671,3 +671,669 @@ current:
         mocks_read: {}
       messages:
       - 'NOTICE: Multiple files matched ''a/dup.c'' but chose ''src/a/dup.c'' by search-path priority. Other candidates: lib/a/dup.c. Add more path to ''a/dup.c'' at its point of reference to select a different file.'
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_m1.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_m1.c for include path build directive macros...
+          - Parsing test_m1.c for Partials directive macros...
+          - 'Parsing test_m2.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_m2.c for include path build directive macros...
+          - Parsing test_m2.c for Partials directive macros...
+          - 'Parsing test_m3.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_m3.c for include path build directive macros...
+          - Parsing test_m3.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_m1.c...
+          - Collecting search paths, flags, and defines for test_m2.c...
+          - Collecting search paths, flags, and defines for test_m3.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_m1.c...'
+          - 'Extracting #includes from test_m2.c...'
+          - 'Extracting #includes from test_m3.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_m1.c...
+          - Parsing test_m1.c for test source directive macros...
+          - Preprocessing test file test_m2.c...
+          - Parsing test_m2.c for test source directive macros...
+          - Preprocessing test file test_m3.c...
+          - Parsing test_m3.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_m1.c...
+          - Parsing test case names test_m2.c...
+          - Parsing test case names test_m3.c...
+          Test Runners:
+          - Generating runner for test_m1.c...
+          - Generating runner for test_m2.c...
+          - Generating runner for test_m3.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_m1.c...
+          - Compiling test_m2.c...
+          - Compiling test_m3.c...
+          - Compiling test/test_m1::dup.c...
+          - Compiling test/test_m1::test_m1_runner.c...
+          - Compiling test/test_m1::unity.c...
+          - Compiling test/test_m2::dup.c...
+          - Compiling test/test_m2::test_m2_runner.c...
+          - Compiling test/test_m2::unity.c...
+          - Compiling test/unit/test_m3::dup.c...
+          - Compiling test/unit/test_m3::test_m3_runner.c...
+          - Compiling test/unit/test_m3::unity.c...
+          Building Test Executables:
+          - Linking test_m1.out...
+          - Linking test_m2.out...
+          - Linking test_m3.out...
+          Executing:
+          - Running test_m1.out...
+          - Running test_m2.out...
+          - Running test_m3.out...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_m1.c "common.h": test/common.h
+        test/test_m1.c "common.h" source: []
+        test/test_m2.c "common.h": test/common.h
+        test/test_m2.c "common.h" source: []
+        test/unit/test_m3.c "common.h": test/common.h
+        test/unit/test_m3.c "common.h" source: []
+      search_paths:
+        tests:
+          test/test_m1:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m1/_t_
+            - test
+            - src
+            - src/a
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_m2:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m2/_t_
+            - test
+            - src
+            - src/a
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/unit/test_m3:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/unit/test_m3/_t_
+            - test
+            - src
+            - src/a
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_m1 test/test_m1.c:
+          - build/test/mocks/test/test_m1/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m2 test/test_m2.c:
+          - build/test/mocks/test/test_m2/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/unit/test_m3 test/unit/test_m3.c:
+          - build/test/mocks/test/unit/test_m3/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m1 src/a/dup.c:
+          - build/test/mocks/test/test_m1/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m1 build/test/runners/test/test_m1_runner.c:
+          - build/test/mocks/test/test_m1/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m1 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_m2 src/a/dup.c:
+          - build/test/mocks/test/test_m2/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m2 build/test/runners/test/test_m2_runner.c:
+          - build/test/mocks/test/test_m2/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m2 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/unit/test_m3 src/a/dup.c:
+          - build/test/mocks/test/unit/test_m3/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/unit/test_m3 build/test/runners/test/unit/test_m3_runner.c:
+          - build/test/mocks/test/unit/test_m3/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/unit/test_m3 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_m1/_t_/test_m1.out: []
+          build/test/out/test/test_m2/_t_/test_m2.out: []
+          build/test/out/test/unit/test_m3/_t_/test_m3.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_m1_runner.c
+        - build/test/runners/test/test_m2_runner.c
+        - build/test/runners/test/unit/test_m3_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_m1/_t_/directives_only/raw/test/test_m1.c
+        - build/test/preprocess/files/test/test_m1/_t_/directives_only/test/test_m1.c
+        - build/test/preprocess/files/test/test_m1/_t_/full_expansion/test/test_m1.c
+        - build/test/preprocess/files/test/test_m1/_t_/test/test_m1.c
+        - build/test/preprocess/files/test/test_m2/_t_/directives_only/raw/test/test_m2.c
+        - build/test/preprocess/files/test/test_m2/_t_/directives_only/test/test_m2.c
+        - build/test/preprocess/files/test/test_m2/_t_/full_expansion/test/test_m2.c
+        - build/test/preprocess/files/test/test_m2/_t_/test/test_m2.c
+        - build/test/preprocess/files/test/unit/test_m3/_t_/directives_only/raw/test/unit/test_m3.c
+        - build/test/preprocess/files/test/unit/test_m3/_t_/directives_only/test/unit/test_m3.c
+        - build/test/preprocess/files/test/unit/test_m3/_t_/full_expansion/test/unit/test_m3.c
+        - build/test/preprocess/files/test/unit/test_m3/_t_/test/unit/test_m3.c
+        objects:
+          test/test_m1 build/test/runners/test/test_m1_runner.c: build/test/out/test/test_m1/_t_/test_m1_runner.o
+          test/test_m1 build/vendor/unity/src/unity.c: build/test/out/test/test_m1/_t_/unity.o
+          test/test_m1 src/a/dup.c: build/test/out/test/test_m1/_t_/src/a/dup.o
+          test/test_m1 test/test_m1.c: build/test/out/test/test_m1/_t_/test/test_m1.o
+          test/test_m2 build/test/runners/test/test_m2_runner.c: build/test/out/test/test_m2/_t_/test_m2_runner.o
+          test/test_m2 build/vendor/unity/src/unity.c: build/test/out/test/test_m2/_t_/unity.o
+          test/test_m2 src/a/dup.c: build/test/out/test/test_m2/_t_/src/a/dup.o
+          test/test_m2 test/test_m2.c: build/test/out/test/test_m2/_t_/test/test_m2.o
+          test/unit/test_m3 build/test/runners/test/unit/test_m3_runner.c: build/test/out/test/unit/test_m3/_t_/test_m3_runner.o
+          test/unit/test_m3 build/vendor/unity/src/unity.c: build/test/out/test/unit/test_m3/_t_/unity.o
+          test/unit/test_m3 src/a/dup.c: build/test/out/test/unit/test_m3/_t_/src/a/dup.o
+          test/unit/test_m3 test/unit/test_m3.c: build/test/out/test/unit/test_m3/_t_/test/unit/test_m3.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_m1_runner.c
+          - build/test/runners/test/test_m2_runner.c
+          - build/test/runners/test/unit/test_m3_runner.c
+      link_set:
+        build/test/out/test/test_m1/_t_/test_m1.out:
+        - test/test_m1.c
+        - src/a/dup.c
+        - build/test/runners/test/test_m1_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_m2/_t_/test_m2.out:
+        - test/test_m2.c
+        - src/a/dup.c
+        - build/test/runners/test/test_m2_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/unit/test_m3/_t_/test_m3.out:
+        - test/unit/test_m3.c
+        - src/a/dup.c
+        - build/test/runners/test/unit/test_m3_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_m1 test/test_m1.c:
+          - raw: test/test_m1.c
+            path: test/test_m1.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m2 test/test_m2.c:
+          - raw: test/test_m2.c
+            path: test/test_m2.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/unit/test_m3 test/unit/test_m3.c:
+          - raw: test/unit/test_m3.c
+            path: test/unit/test_m3.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m1 src/a/dup.c:
+          - raw: src/a/dup.c
+            path: src/a/dup.c
+          test/test_m1 build/test/runners/test/test_m1_runner.c:
+          - raw: build/test/runners/test/test_m1_runner.c
+            path: build/test/runners/test/test_m1_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m1 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m2 src/a/dup.c:
+          - raw: src/a/dup.c
+            path: src/a/dup.c
+          test/test_m2 build/test/runners/test/test_m2_runner.c:
+          - raw: build/test/runners/test/test_m2_runner.c
+            path: build/test/runners/test/test_m2_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m2 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/unit/test_m3 src/a/dup.c:
+          - raw: src/a/dup.c
+            path: src/a/dup.c
+          test/unit/test_m3 build/test/runners/test/unit/test_m3_runner.c:
+          - raw: build/test/runners/test/unit/test_m3_runner.c
+            path: build/test/runners/test/unit/test_m3_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/unit/test_m3 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_m1:
+          - raw: test/test_m1.c
+            path: test/test_m1.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m2:
+          - raw: test/test_m2.c
+            path: test/test_m2.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/unit/test_m3:
+          - raw: test/unit/test_m3.c
+            path: test/unit/test_m3.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''a/dup.c'' but chose ''src/a/dup.c'' by search-path priority. Other candidates: lib/a/dup.c. Add more path to ''a/dup.c'' at its point of reference to select a different file.'
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_m1.c for user & system #includes...'
+          - Parsing test_m1.c for build directive macros...
+          - Parsing test_m1.c for test case names...
+          - 'Parsing test_m2.c for user & system #includes...'
+          - Parsing test_m2.c for build directive macros...
+          - Parsing test_m2.c for test case names...
+          - 'Parsing test_m3.c for user & system #includes...'
+          - Parsing test_m3.c for build directive macros...
+          - Parsing test_m3.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_m1.c...
+          - Collecting search paths, flags, and defines for test_m2.c...
+          - Collecting search paths, flags, and defines for test_m3.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_m1.c...
+          - Generating runner for test_m2.c...
+          - Generating runner for test_m3.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_m1.c...
+          - Compiling test_m2.c...
+          - Compiling test_m3.c...
+          - Compiling test/test_m1::dup.c...
+          - Compiling test/test_m1::test_m1_runner.c...
+          - Compiling test/test_m1::unity.c...
+          - Compiling test/test_m2::dup.c...
+          - Compiling test/test_m2::test_m2_runner.c...
+          - Compiling test/test_m2::unity.c...
+          - Compiling test/unit/test_m3::dup.c...
+          - Compiling test/unit/test_m3::test_m3_runner.c...
+          - Compiling test/unit/test_m3::unity.c...
+          Building Test Executables:
+          - Linking test_m1.out...
+          - Linking test_m2.out...
+          - Linking test_m3.out...
+          Executing:
+          - Running test_m1.out...
+          - Running test_m2.out...
+          - Running test_m3.out...
+        tests:
+          tested: 3
+          passed: 3
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_m1.c "common.h" source: []
+        test/test_m2.c "common.h" source: []
+        test/unit/test_m3.c "common.h" source: []
+      search_paths:
+        tests:
+          test/test_m1:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m1/_t_
+            - test
+            - src
+            - src/a
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_m2:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_m2/_t_
+            - test
+            - src
+            - src/a
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/unit/test_m3:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/unit/test_m3/_t_
+            - test
+            - src
+            - src/a
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_m1 test/test_m1.c:
+          - build/test/mocks/test/test_m1/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m2 test/test_m2.c:
+          - build/test/mocks/test/test_m2/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/unit/test_m3 test/unit/test_m3.c:
+          - build/test/mocks/test/unit/test_m3/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m1 src/a/dup.c:
+          - build/test/mocks/test/test_m1/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m1 build/test/runners/test/test_m1_runner.c:
+          - build/test/mocks/test/test_m1/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m1 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_m2 src/a/dup.c:
+          - build/test/mocks/test/test_m2/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m2 build/test/runners/test/test_m2_runner.c:
+          - build/test/mocks/test/test_m2/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_m2 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/unit/test_m3 src/a/dup.c:
+          - build/test/mocks/test/unit/test_m3/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/unit/test_m3 build/test/runners/test/unit/test_m3_runner.c:
+          - build/test/mocks/test/unit/test_m3/_t_
+          - test
+          - src
+          - src/a
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/unit/test_m3 build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_m1/_t_/test_m1.out: []
+          build/test/out/test/test_m2/_t_/test_m2.out: []
+          build/test/out/test/unit/test_m3/_t_/test_m3.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_m1_runner.c
+        - build/test/runners/test/test_m2_runner.c
+        - build/test/runners/test/unit/test_m3_runner.c
+        preprocessed: []
+        objects:
+          test/test_m1 build/test/runners/test/test_m1_runner.c: build/test/out/test/test_m1/_t_/test_m1_runner.o
+          test/test_m1 build/vendor/unity/src/unity.c: build/test/out/test/test_m1/_t_/unity.o
+          test/test_m1 src/a/dup.c: build/test/out/test/test_m1/_t_/src/a/dup.o
+          test/test_m1 test/test_m1.c: build/test/out/test/test_m1/_t_/test/test_m1.o
+          test/test_m2 build/test/runners/test/test_m2_runner.c: build/test/out/test/test_m2/_t_/test_m2_runner.o
+          test/test_m2 build/vendor/unity/src/unity.c: build/test/out/test/test_m2/_t_/unity.o
+          test/test_m2 src/a/dup.c: build/test/out/test/test_m2/_t_/src/a/dup.o
+          test/test_m2 test/test_m2.c: build/test/out/test/test_m2/_t_/test/test_m2.o
+          test/unit/test_m3 build/test/runners/test/unit/test_m3_runner.c: build/test/out/test/unit/test_m3/_t_/test_m3_runner.o
+          test/unit/test_m3 build/vendor/unity/src/unity.c: build/test/out/test/unit/test_m3/_t_/unity.o
+          test/unit/test_m3 src/a/dup.c: build/test/out/test/unit/test_m3/_t_/src/a/dup.o
+          test/unit/test_m3 test/unit/test_m3.c: build/test/out/test/unit/test_m3/_t_/test/unit/test_m3.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_m1_runner.c
+          - build/test/runners/test/test_m2_runner.c
+          - build/test/runners/test/unit/test_m3_runner.c
+      link_set:
+        build/test/out/test/test_m1/_t_/test_m1.out:
+        - test/test_m1.c
+        - src/a/dup.c
+        - build/test/runners/test/test_m1_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_m2/_t_/test_m2.out:
+        - test/test_m2.c
+        - src/a/dup.c
+        - build/test/runners/test/test_m2_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/unit/test_m3/_t_/test_m3.out:
+        - test/unit/test_m3.c
+        - src/a/dup.c
+        - build/test/runners/test/unit/test_m3_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_m1 test/test_m1.c:
+          - raw: test/test_m1.c
+            path: test/test_m1.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m2 test/test_m2.c:
+          - raw: test/test_m2.c
+            path: test/test_m2.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/unit/test_m3 test/unit/test_m3.c:
+          - raw: test/unit/test_m3.c
+            path: test/unit/test_m3.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m1 src/a/dup.c:
+          - raw: src/a/dup.c
+            path: src/a/dup.c
+          test/test_m1 build/test/runners/test/test_m1_runner.c:
+          - raw: build/test/runners/test/test_m1_runner.c
+            path: build/test/runners/test/test_m1_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m1 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_m2 src/a/dup.c:
+          - raw: src/a/dup.c
+            path: src/a/dup.c
+          test/test_m2 build/test/runners/test/test_m2_runner.c:
+          - raw: build/test/runners/test/test_m2_runner.c
+            path: build/test/runners/test/test_m2_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/test_m2 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/unit/test_m3 src/a/dup.c:
+          - raw: src/a/dup.c
+            path: src/a/dup.c
+          test/unit/test_m3 build/test/runners/test/unit/test_m3_runner.c:
+          - raw: build/test/runners/test/unit/test_m3_runner.c
+            path: build/test/runners/test/unit/test_m3_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: test/common.h
+            path: test/common.h
+          test/unit/test_m3 build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''a/dup.c'' but chose ''src/a/dup.c'' by search-path priority. Other candidates: lib/a/dup.c. Add more path to ''a/dup.c'' at its point of reference to select a different file.'

@@ -1039,6 +1039,8 @@ current:
           - raw: src/alpha/dup.h
             path: src/alpha/dup.h
         mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
     none:
     - task: test:all
       outcome:
@@ -1266,6 +1268,8 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
     tests:
     - task: test:all
       outcome:
@@ -1532,6 +1536,8 @@ current:
           - raw: src/alpha/dup.h
             path: src/alpha/dup.h
         mocks_read: {}
+      messages:
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
   windows:
     all:
     - task: test:all

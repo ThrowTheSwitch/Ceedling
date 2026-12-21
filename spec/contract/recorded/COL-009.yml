@@ -258,3 +258,257 @@ current:
         mocks_read: {}
       messages:
       - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing; no directory matches it'
+  macos:
+    none/below_build_root:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_calc.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc.c...
+          - Compiling test/test_calc::calc.c...
+          - Compiling test/test_calc::test_calc_runner.c...
+          - Compiling test/test_calc::unity.c...
+          Building Test Executables:
+          - Linking test_calc.out...
+          Executing:
+          - Running test_calc.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc.c "calc.h" source:
+        - src/calc.c
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc test/test_calc.c:
+          - build/test/mocks/test/test_calc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc src/calc.c:
+          - build/test/mocks/test/test_calc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc build/test/runners/test/test_calc_runner.c:
+          - build/test/mocks/test/test_calc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_calc/_t_/test_calc.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_calc_runner.c
+        preprocessed: []
+        objects:
+          test/test_calc build/test/runners/test/test_calc_runner.c: build/test/out/test/test_calc/_t_/test_calc_runner.o
+          test/test_calc build/vendor/unity/src/unity.c: build/test/out/test/test_calc/_t_/unity.o
+          test/test_calc src/calc.c: build/test/out/test/test_calc/_t_/src/calc.o
+          test/test_calc test/test_calc.c: build/test/out/test/test_calc/_t_/test/test_calc.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_calc_runner.c
+      link_set:
+        build/test/out/test/test_calc/_t_/test_calc.out:
+        - test/test_calc.c
+        - src/calc.c
+        - build/test/runners/test/test_calc_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc test/test_calc.c:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc src/calc.c:
+          - raw: src/calc.c
+            path: src/calc.c
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc build/test/runners/test/test_calc_runner.c:
+          - raw: build/test/runners/test/test_calc_runner.c
+            path: build/test/runners/test/test_calc_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages: []
+    none/elsewhere:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_calc.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_calc.c...
+          - Compiling test/test_calc::calc.c...
+          - Compiling test/test_calc::test_calc_runner.c...
+          - Compiling test/test_calc::unity.c...
+          Building Test Executables:
+          - Linking test_calc.out...
+          Executing:
+          - Running test_calc.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_calc.c "calc.h" source:
+        - src/calc.c
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_calc test/test_calc.c:
+          - build/test/mocks/test/test_calc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc src/calc.c:
+          - build/test/mocks/test/test_calc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc build/test/runners/test/test_calc_runner.c:
+          - build/test/mocks/test/test_calc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_calc build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_calc/_t_/test_calc.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_calc_runner.c
+        preprocessed: []
+        objects:
+          test/test_calc build/test/runners/test/test_calc_runner.c: build/test/out/test/test_calc/_t_/test_calc_runner.o
+          test/test_calc build/vendor/unity/src/unity.c: build/test/out/test/test_calc/_t_/unity.o
+          test/test_calc src/calc.c: build/test/out/test/test_calc/_t_/src/calc.o
+          test/test_calc test/test_calc.c: build/test/out/test/test_calc/_t_/test/test_calc.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_calc_runner.c
+      link_set:
+        build/test/out/test/test_calc/_t_/test_calc.out:
+        - test/test_calc.c
+        - src/calc.c
+        - build/test/runners/test/test_calc_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_calc test/test_calc.c:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc src/calc.c:
+          - raw: src/calc.c
+            path: src/calc.c
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc build/test/runners/test/test_calc_runner.c:
+          - raw: build/test/runners/test/test_calc_runner.c
+            path: build/test/runners/test/test_calc_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+          test/test_calc build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing; no directory matches it'

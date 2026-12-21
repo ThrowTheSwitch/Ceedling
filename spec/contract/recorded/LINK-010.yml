@@ -562,6 +562,8 @@ current:
           - raw: test/common.h
             path: test/common.h
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''calc.c'' but chose ''src/alpha/calc.c'' by search-path priority. Other candidates: src/beta/calc.c. Add more path to ''calc.c'' at its point of reference to select a different file.'
     none:
     - task: test:all
       outcome:
@@ -684,6 +686,8 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''calc.c'' but chose ''src/alpha/calc.c'' by search-path priority. Other candidates: src/beta/calc.c. Add more path to ''calc.c'' at its point of reference to select a different file.'
     tests:
     - task: test:all
       outcome:
@@ -827,6 +831,8 @@ current:
           - raw: test/common.h
             path: test/common.h
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''calc.c'' but chose ''src/alpha/calc.c'' by search-path priority. Other candidates: src/beta/calc.c. Add more path to ''calc.c'' at its point of reference to select a different file.'
   windows:
     all:
     - task: test:all
