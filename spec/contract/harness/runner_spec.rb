@@ -313,6 +313,39 @@ describe Contract::Runner do
     end
   end
 
+  # A second, unchanged build reuses the first one's results, so it runs no executable
+  context 'a step that opts into more sections' do
+    before( :all ) do
+      steps = [
+        { 'build' => 'test:all', 'messages' => true, 'directories' => ['build/test/mocks', '..'] },
+        { 'build' => 'test:all', 'results' => true }
+      ]
+      project = { paths: { include: ['src'], source: ['src/**', '-:src/gone'] } }
+      @builds = run( row( 'steps' => steps, 'project' => project ) ).builds
+    end
+
+    it "reports the build's messages, a configuration warning among them" do
+      expect( @builds.first.report['messages'] ).to include( a_string_matching( /\AWARNING: .*'-:src\/gone' leaves out nothing/ ) )
+      expect( @builds.last.report ).not_to have_key( 'messages' )
+    end
+
+    it 'lists the mocks directory whole, and nothing written beside the project' do
+      directories = @builds.first.report['directories']
+
+      expect( directories['build/test/mocks'] ).to include( 'build/test/mocks/test/test_a/_t_/mock_b.c', 'build/test/mocks/test/test_a/_t_/mock_b.h' )
+      expect( directories['..'] ).to eq( [] )
+    end
+
+    it 'reads the counts of a build that reused cached results from the results file' do
+      report = @builds.last.report
+
+      expect( report['outcome']['tests'] ).to be_nil
+      expect( report['results'] ).to eq(
+        'test/test_a' => { 'file' => 'build/test/results/test/test_a.pass', 'tested' => 1, 'passed' => 1, 'failed' => 0, 'ignored' => 0 }
+      )
+    end
+  end
+
   it 'skips a leg whose tool this machine lacks' do
     absent = row( 'legs' => { 'odd' => { 'requires' => ['no-such-tool-contract'] } } )
     result = run( absent )

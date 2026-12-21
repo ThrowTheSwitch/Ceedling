@@ -165,7 +165,9 @@ describe Contract::Loader do
 
     it 'leaves them to a build step, and still rejects any other key' do
       write = { 'write' => { 'src/a.h' => "\n" }, 'cwd' => '..' }
-      expect { parse( minimal.merge( 'steps' => [write, { 'build' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /only a build step takes args, cwd, listing/ )
+      expect { parse( minimal.merge( 'steps' => [write, { 'build' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /only a build step takes args, cwd, listing, messages, results, directories/ )
+      clobber = { 'clobber' => nil, 'messages' => true }
+      expect { parse( minimal.merge( 'steps' => [clobber, { 'build' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /only a build step takes/ )
       expect { build_step( 'dir' => '..' ) }.to raise_error( Contract::RowError, /unknown step key dir/ )
     end
 
@@ -177,6 +179,51 @@ describe Contract::Loader do
     it 'accepts a target that promises a build listing' do
       row = parse( minimal.merge( 'steps' => [{ 'build' => 'files:header', 'listing' => true }], 'target' => { 'none' => [{ 'listing' => ['Header files:'] }] } ) )
       expect( row.target['none'].first ).to eq( 'listing' => ['Header files:'] )
+    end
+  end
+
+  # Sections a report holds only when its step asks, so no other row's recording changes
+  context 'the sections a build step opts into' do
+    def build_step( options )
+      return parse( minimal.merge( 'steps' => [{ 'build' => 'test:all' }.merge( options )] ) ).steps.first
+    end
+
+    it 'records no messages, results or directories unless the step asks' do
+      step = parse( minimal ).steps.first
+
+      expect( step.messages? ).to be( false )
+      expect( step.results? ).to be( false )
+      expect( step.directories ).to eq( [] )
+    end
+
+    it 'reads the messages and results switches and the directories to list' do
+      step = build_step( 'messages' => true, 'results' => true, 'directories' => ['build/test/mocks', '..'] )
+
+      expect( step.messages? ).to be( true )
+      expect( step.results? ).to be( true )
+      expect( step.directories ).to eq( ['build/test/mocks', '..'] )
+    end
+
+    it 'takes false for a switch, as no section' do
+      step = build_step( 'messages' => false, 'results' => false )
+
+      expect( [step.messages?, step.results?] ).to eq( [false, false] )
+    end
+
+    it 'rejects a switch that is not true or false, and directories that are not a list of paths' do
+      expect { build_step( 'messages' => 'yes' ) }.to raise_error( Contract::RowError, /messages is true or false/ )
+      expect { build_step( 'results' => 1 ) }.to raise_error( Contract::RowError, /results is true or false/ )
+      expect { build_step( 'directories' => 'build' ) }.to raise_error( Contract::RowError, /directories is a list of paths/ )
+      expect { build_step( 'directories' => [] ) }.to raise_error( Contract::RowError, /directories is a list of paths/ )
+      expect { build_step( 'directories' => ['build', ' '] ) }.to raise_error( Contract::RowError, /directories is a list of paths/ )
+      expect { build_step( 'directories' => ['build', 'build'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
+    end
+
+    it 'accepts a target that promises messages, results or a directory listing' do
+      steps  = [{ 'build' => 'test:all', 'messages' => true, 'results' => true, 'directories' => ['build/test/mocks'] }]
+      target = { 'none' => [{ 'messages' => ['NOTICE: a'], 'results' => { 'test/test_a' => { 'passed' => 1 } }, 'directories' => { 'build/test/mocks' => [] } }] }
+
+      expect( parse( minimal.merge( 'steps' => steps, 'target' => target ) ).target['none'].first.keys ).to eq( %w[messages results directories] )
     end
   end
 
