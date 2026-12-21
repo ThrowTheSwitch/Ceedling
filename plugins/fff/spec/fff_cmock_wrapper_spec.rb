@@ -286,6 +286,31 @@ describe FffCMockWrapper do
       expect( files[:h].join( "\n" ) ).to include( 'DECLARE_FAKE_VOID_FUNC0(bar_turn_on' )
     end
 
+    # CMock takes its options as nothing, a hash or a YAML file's name, so the fake does too,
+    # and only a hash can hold a logger
+    it 'takes the logger from any kind of hash' do
+      logged  = []
+      options = Class.new( Hash ).new.merge!( :logger => ->( level, message ) { logged << [level, message] } )
+      wrapper = FffCMockWrapper.new( options )
+
+      expect { wrapper.send( :log, :info, 'plain' ) }.not_to output.to_stdout
+      expect( logged ).to eq( [[:info, 'plain']] )
+    end
+
+    it 'prints as CMock does when built from no options' do
+      wrapper = FffCMockWrapper.new( nil )
+
+      expect { wrapper.send( :log, :info, 'plain' ) }.to output( "plain\n" ).to_stdout
+    end
+
+    it 'prints as CMock does when built from a YAML file of options' do
+      yaml = File.join( @root, 'cmock.yml' )
+      File.write( yaml, ":cmock:\n  :verbosity: 3\n" )
+      wrapper = FffCMockWrapper.new( yaml )
+
+      expect { wrapper.send( :log, :debug, 'detail' ) }.to output( "detail\n" ).to_stdout
+    end
+
   end
 
 end
