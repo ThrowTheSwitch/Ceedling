@@ -910,8 +910,9 @@ task 'mutation:setup' do
 
   # mutant's Gemfile inherits Ceedling's `bundler ~> 2.5`, and mutant's lockfile isn't
   # committed. A copy of Ceedling's lockfile gives it the BUNDLED WITH line that makes a
-  # newer Bundler, such as Bundler 4, switch to the locked version, and keeps every gem
-  # mutant shares with the unit specs at Ceedling's locked version. See tools/mutation/lockfile.rb.
+  # newer Bundler, such as Bundler 4, switch to the locked version, and keeps the gems
+  # mutant shares with the unit specs at Ceedling's locked versions, where mutant's own
+  # requirements allow. See tools/mutation/lockfile.rb.
   require_relative 'tools/mutation/lockfile'
   if MutationLockfile.seed( main: File.join( __dir__, 'Gemfile.lock' ), mutation: File.join( __dir__, 'tools', 'mutation', 'Gemfile.lock' ) )
     puts "Seeded tools/mutation/Gemfile.lock from Gemfile.lock."
@@ -935,8 +936,8 @@ task 'mutation:setup' do
   rescue StandardError
     raise "mutant installation failed -- see the error above. Two common causes: some of " \
           "its dependencies build native extensions, which need Ruby's headers (e.g. the " \
-          "'ruby-dev'/'ruby-devel' package on Linux), and a newer Bundler that can't fetch " \
-          "the Bundler version Gemfile.lock names, as when offline."
+          "'ruby-dev'/'ruby-devel' package on Linux), and a Bundler that must fetch the " \
+          "Bundler version Gemfile.lock names but can't, as when offline."
   end
 
   puts "mutant installed."
