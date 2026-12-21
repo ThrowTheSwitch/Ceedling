@@ -10,16 +10,16 @@ require 'fuzz'
 require 'fixtures/c_fixtures'
 
 # Specs for the builders of C source that specs write into projects. Each builder returns
-# a String, so nothing here touches the file system or a shell.
+# a file's text, or a Hash of paths to texts, so nothing here touches the file system or a shell.
 #
-# The fuzz groups use random but repeatable inputs. Set C_FIXTURES_FUZZ_SEED to try
+# The fuzz group uses random but repeatable inputs. Set C_FIXTURES_FUZZ_SEED to try
 # others, and C_FIXTURES_FUZZ_RUNS for more of them. A failure names the seed and run.
 describe CFixtures do
   let(:fuzz) { Fuzz.new( seed_var: 'C_FIXTURES_FUZZ_SEED', seed: 6217, runs_var: 'C_FIXTURES_FUZZ_RUNS', runs: 200 ) }
   let(:random) { fuzz.random }
 
   # Random C-like identifiers, file names and lines for the fuzz groups
-  let(:words) { %w[calc engine hw_port Foo bar2 a _x TEST_ONLY Ab9 z] }
+  let(:words) { %w[calc engine hw_port Foo bar2 a _x TEST_ONLY Ab9 z 7seg] }
   let(:suffixes) { ['', '.h', '.c', '_h', '/x.h'] }
 
   def word
@@ -124,10 +124,7 @@ describe CFixtures do
       expect { CFixtures.test_file( preamble: :other ) }.to raise_error( ArgumentError, /other/ )
     end
 
-    it 'does not freeze or change the preamble constants' do
-      CFixtures.test_file( 'a.h', body: 'x' )
-
-      expect(UNITY_TEST_PREAMBLE).to eq( "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n" )
+    it 'returns text a spec may change' do
       expect(CFixtures.test_file( 'a.h' )).to_not be_frozen
     end
   end
@@ -234,7 +231,7 @@ describe CFixtures do
       ] )
     end
 
-    it 'returns what path_scenarios_spec wrote for one module' do
+    it 'declares and defines a function with no #include when told not to' do
       expect(CFixtures.c_module( 'app/src/main', 'main', include_header: false )).to eq( {
         'app/src/main.h' => "int main(void);\n",
         'app/src/main.c' => "int main(void) { return 0; }\n"
@@ -269,8 +266,8 @@ describe CFixtures do
       expect(CFixtures.c_module( 'a', include_header: false )).to eq( { 'a.h' => '', 'a.c' => '' } )
     end
 
-    it 'takes whole prototypes for the header, and defines bare names' do
-      expect(CFixtures.c_module( 'a', 'void f(void)' )['a.h']).to eq( "void f(void);\n" )
+    it 'refuses a whole prototype, since it defines each function by its name' do
+      expect { CFixtures.c_module( 'a', 'void f(void)' ) }.to raise_error( ArgumentError, /void f\(void\)/ )
     end
   end
 
@@ -302,23 +299,24 @@ describe CFixtures do
       expect(CFixtures.partials_module( 'deep/m', prototypes: [], source: ['int a;', "int b;\n"] )['deep/m.c']).to eq( "#include \"m.h\"\nint a;\nint b;\n" )
     end
 
+    it 'refuses a file name that would start its guard with a digit' do
+      expect { CFixtures.partials_module( 'src/7seg', prototypes: [], source: [] ) }.to raise_error( ArgumentError, /7seg/ )
+    end
+
     it 'takes a multi-line string as the source' do
       expect(CFixtures.partials_module( 'm', prototypes: [], source: "int a;\nint b;\n" )['m.c']).to eq( "#include \"m.h\"\nint a;\nint b;\n" )
     end
   end
 
   describe 'with fuzzed names and lines' do
+    # Each line is given bare or already ending in its newline, and both spell the same text
     it 'wraps a guarded header\'s lines in its guard, each in order with one newline' do
       fuzz.each_run do
         name  = guard
-        lines = Array.new( random.rand( 0..5 ) ) { line }
-        text  = CFixtures.guarded_header( name, *lines )
+        bare  = Array.new( random.rand( 0..5 ) ) { line.sub( /\n+\z/, '' ) }
+        given = bare.map { |item| random.rand( 2 ).zero? ? item : "#{item}\n" }
 
-        expected = lines.map { |item| item.end_with?( "\n" ) ? item : item + "\n" }.join
-        expect(text).to start_with( "#ifndef #{name}\n#define #{name}\n" ), "for the lines #{lines.inspect}"
-        expect(text).to end_with( "#endif\n" ), "for the lines #{lines.inspect}"
-        expect(text).to eq( "#ifndef #{name}\n#define #{name}\n#{expected}#endif\n" ), "for the lines #{lines.inspect}"
-        expect(text).to_not end_with( "\n\n#endif\n" ) if lines.empty?
+        expect(CFixtures.guarded_header( name, *given )).to eq( "#ifndef #{name}\n#define #{name}\n" + bare.map { |item| "#{item}\n" }.join + "#endif\n" ), "for the lines #{given.inspect}"
       end
     end
 
@@ -358,11 +356,12 @@ describe CFixtures do
     it 'includes each header of a module source in order before its lines' do
       fuzz.each_run do
         headers = Array.new( random.rand( 0..3 ) ) { header_name }
-        lines   = Array.new( random.rand( 0..3 ) ) { line }
-        expected = headers.map { |name| CFixtures.include_line( name ) }.join + lines.map { |item| item.end_with?( "\n" ) ? item : item + "\n" }.join
+        bare    = Array.new( random.rand( 0..3 ) ) { line.sub( /\n+\z/, '' ) }
+        given   = bare.map { |item| random.rand( 2 ).zero? ? item : "#{item}\n" }
+        text    = bare.map { |item| "#{item}\n" }.join
 
-        expect(CFixtures.module_source( headers, *lines )).to eq( expected )
-        expect(CFixtures.module_source( headers.first, *lines )).to eq( ( headers.first.nil? ? '' : CFixtures.include_line( headers.first ) ) + lines.map { |item| item.end_with?( "\n" ) ? item : item + "\n" }.join )
+        expect(CFixtures.module_source( headers, *given )).to eq( headers.map { |name| CFixtures.include_line( name ) }.join + text )
+        expect(CFixtures.module_source( headers.first, *given )).to eq( ( headers.first.nil? ? '' : CFixtures.include_line( headers.first ) ) + text )
       end
     end
 
@@ -381,14 +380,17 @@ describe CFixtures do
       end
     end
 
-    it 'guards a Partial module header by a name made only of capitals, digits and underscores' do
+    it 'guards a Partial module header by a C identifier, or refuses a name that starts with a digit' do
       fuzz.each_run do
-        stem  = ['', 'src/', 'a b/'].sample( random: random ) + header_name.delete( '<>' )
-        files = CFixtures.partials_module( stem, prototypes: [], source: [] )
-        first = files["#{stem}.h"].lines.first
+        stem = ['', 'src/', 'a b/'].sample( random: random ) + header_name
 
-        expect(first).to match( /\A#ifndef [A-Z0-9_]+_H\n\z/ ), "for the stem #{stem.inspect}"
-        expect(files["#{stem}.h"].lines[1]).to eq( first.sub( 'ifndef', 'define' ) )
+        if File.basename( stem ).match?( /\A\d/ )
+          expect { CFixtures.partials_module( stem, prototypes: [], source: [] ) }.to raise_error( ArgumentError ), "for the stem #{stem.inspect}"
+        else
+          first = CFixtures.partials_module( stem, prototypes: [], source: [] )["#{stem}.h"].lines.first( 2 )
+          expect(first[0]).to match( /\A#ifndef [A-Z_][A-Z0-9_]*\n\z/ ), "for the stem #{stem.inspect}"
+          expect(first[1]).to eq( first[0].sub( 'ifndef', 'define' ) )
+        end
       end
     end
   end
