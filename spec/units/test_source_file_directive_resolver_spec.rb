@@ -127,6 +127,21 @@ describe TestSourceFileDirectiveResolver do
   end
 
   describe "#remove_subtracted" do
+    it "removes a resolved subtractive path present in sources, logging one NOTICE naming the raw entry and the removed path" do
+      sources = ['src/foo.c', 'src/bar.c']
+      subtractive = { 'src/bar.c' => '-:bar.c' }
+
+      expect(@loginator).to receive(:log).with(
+        a_string_matching(/-:bar\.c/).and(a_string_matching(/src\/bar\.c/)).and(a_string_matching(/test\/TestFoo\.c/)),
+        Verbosity::COMPLAIN,
+        LogLabels::NOTICE
+      )
+
+      result = @resolver.remove_subtracted( sources, subtractive: subtractive, test_filepath: 'test/TestFoo.c' )
+
+      expect(result).to eq( ['src/foo.c'] )
+    end
+
     it "removes more than one subtractive entry correctly" do
       sources = ['src/foo.c', 'src/bar.c', 'src/baz.c']
       subtractive = { 'src/bar.c' => '-:bar.c', 'src/baz.c' => '-:baz.c' }
