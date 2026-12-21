@@ -908,6 +908,15 @@ task 'mutation:setup' do
     raise "Mutation testing needs Ruby 3.3 or later, mutant's own floor. This is Ruby #{RUBY_VERSION}."
   end
 
+  # mutant's Gemfile inherits Ceedling's `bundler ~> 2.5`, and mutant's lockfile isn't
+  # committed. A copy of Ceedling's lockfile gives it the BUNDLED WITH line that makes a
+  # newer Bundler, such as Bundler 4, switch to the locked version, and keeps every gem
+  # mutant shares with the unit specs at Ceedling's locked version. See tools/mutation/lockfile.rb.
+  require_relative 'tools/mutation/lockfile'
+  if MutationLockfile.seed( main: File.join( __dir__, 'Gemfile.lock' ), mutation: File.join( __dir__, 'tools', 'mutation', 'Gemfile.lock' ) )
+    puts "Seeded tools/mutation/Gemfile.lock from Gemfile.lock."
+  end
+
   puts "Probing for mutant..."
 
   available = mutation_sh( 'bundle exec mutant --version' ) do |cmd|
