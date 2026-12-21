@@ -377,7 +377,7 @@ module Contract
 
       return File.join( '%{far}', *place ) if far
 
-      spelled = place.first == 'app' ? File.join( '.', *place.drop( 1 ) ).sub( %r{\A\./}, '' ) : File.join( '..', *place )
+      spelled = place.first == 'app' ? File.join( '.', *place.drop( 1 ) ).delete_prefix( './' ) : File.join( '..', *place )
       # A path that starts as the home directory or a drive does once its `.` and climbs go
       # names a place outside the workspace too
       fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if spelled.match?( /\A(~|[A-Za-z]:)/ )
