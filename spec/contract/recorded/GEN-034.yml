@@ -152,20 +152,20 @@ current:
             path: build/vendor/unity/src/unity_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
           test/test_c build/test/mocks/test/test_c/_t_/drivers/mock_foo.c:
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
-          - raw: "../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -182,9 +182,9 @@ current:
             path: build/vendor/cmock/src/cmock_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -352,20 +352,20 @@ current:
             path: build/vendor/unity/src/unity_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
           test/test_c build/test/mocks/test/test_c/_t_/drivers/mock_foo.c:
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
-          - raw: "../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -382,9 +382,9 @@ current:
             path: build/vendor/cmock/src/cmock_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -557,20 +557,20 @@ current:
             path: build/vendor/unity/src/unity_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
           test/test_c build/test/mocks/test/test_c/_t_/drivers/mock_foo.c:
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -587,9 +587,9 @@ current:
             path: build/vendor/cmock/src/cmock_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -757,20 +757,20 @@ current:
             path: build/vendor/unity/src/unity_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
           test/test_c build/test/mocks/test/test_c/_t_/drivers/mock_foo.c:
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.c
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -787,9 +787,9 @@ current:
             path: build/vendor/cmock/src/cmock_internals.h
           - raw: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
             path: build/test/mocks/test/test_c/_t_/drivers/mock_foo.h
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/vendor/fff/fff.h"
+          - raw: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
             path: "%{ceedling}/plugins/fff/vendor/fff/fff.h"
-          - raw: "../../../../../../../..%{ceedling}/plugins/fff/src/fff_unity_helper.h"
+          - raw: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
             path: "%{ceedling}/plugins/fff/src/fff_unity_helper.h"
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
