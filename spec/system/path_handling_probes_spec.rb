@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_system_helper'
-require 'tmpdir'
 require 'json'
 
 ##
