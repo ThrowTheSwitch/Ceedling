@@ -326,9 +326,9 @@ describe FrameworkLogging do
       random = fuzz.random
       klass  = printer_class
       FrameworkLogging.route( klass )
+      verbosities = { warning: Verbosity::COMPLAIN, error: Verbosity::ERRORS, info: Verbosity::NORMAL }
       fuzz.each_run do
         # Each message beside the text and Ceedling verbosity it must log at
-        verbosities = { warning: Verbosity::COMPLAIN, error: Verbosity::ERRORS, info: Verbosity::NORMAL }
         drawn = Array.new( random.rand( 1..4 ) ) do
           label, level = labels.sample( random: random )
           text         = body( random )
