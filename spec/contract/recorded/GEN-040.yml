@@ -3523,6 +3523,14 @@ current:
         mocks_read:
           test/test_c:
             build/test/mocks/test/test_c/_t_/test_x/mock_qux.h: stand-in
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:test_x
       outcome:
         status: pass
@@ -3649,6 +3657,14 @@ current:
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
         mocks_read: {}
+      results:
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:all
       outcome:
         status: pass
@@ -3771,6 +3787,21 @@ current:
         mocks_read:
           test/test_c:
             build/test/mocks/test/test_c/_t_/test_x/mock_qux.h: stand-in
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     none:
     - task: test:test_c
       outcome:
@@ -4013,6 +4044,14 @@ current:
         dependencies: {}
         markers: {}
         mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:test_x
       outcome:
         status: pass
@@ -4121,6 +4160,14 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      results:
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:all
       outcome:
         status: pass
@@ -4202,6 +4249,21 @@ current:
         dependencies: {}
         markers: {}
         mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     tests:
     - task: test:test_c
       outcome:
@@ -4492,6 +4554,14 @@ current:
         mocks_read:
           test/test_c:
             build/test/mocks/test/test_c/_t_/test_x/mock_qux.h: stand-in
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:test_x
       outcome:
         status: pass
@@ -4618,6 +4688,14 @@ current:
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
         mocks_read: {}
+      results:
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:all
       outcome:
         status: pass
@@ -4734,3 +4812,18 @@ current:
         mocks_read:
           test/test_c:
             build/test/mocks/test/test_c/_t_/test_x/mock_qux.h: stand-in
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0

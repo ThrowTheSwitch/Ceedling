@@ -1393,6 +1393,10 @@ current:
         mocks_read:
           test/test_c:
             build/test/mocks/test/test_c/_t_/x/../x/mock_foo.h: stand-in
+      directories:
+        build/test/mocks:
+        - build/test/mocks/test/test_c/_t_/x/mock_foo.c
+        - build/test/mocks/test/test_c/_t_/x/mock_foo.h
     none:
     - task: test:all
       outcome:
@@ -1568,6 +1572,10 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      directories:
+        build/test/mocks:
+        - build/test/mocks/test/test_c/_t_/x/mock_foo.c
+        - build/test/mocks/test/test_c/_t_/x/mock_foo.h
     tests:
     - task: test:all
       outcome:
@@ -1767,3 +1775,7 @@ current:
         mocks_read:
           test/test_c:
             build/test/mocks/test/test_c/_t_/x/../x/mock_foo.h: stand-in
+      directories:
+        build/test/mocks:
+        - build/test/mocks/test/test_c/_t_/x/mock_foo.c
+        - build/test/mocks/test/test_c/_t_/x/mock_foo.h

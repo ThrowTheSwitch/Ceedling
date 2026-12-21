@@ -1540,6 +1540,7 @@ current:
           - raw: src/inc_dup/dup.h
             path: src/inc_dup/dup.h
         mocks_read: {}
+      messages: []
     none:
     - task: test:all
       outcome:
@@ -1730,6 +1731,8 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''dup.h'' but chose ''other_inc/dup.h'' by search-path priority. Other candidates: src/dup.h, src/inc_dup/dup.h. Add more path to ''dup.h'' at its point of reference to select a different file.'
     tests:
     - task: test:all
       outcome:
@@ -1959,3 +1962,4 @@ current:
           - raw: src/inc_dup/dup.h
             path: src/inc_dup/dup.h
         mocks_read: {}
+      messages: []

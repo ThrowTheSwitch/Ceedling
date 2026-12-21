@@ -1313,6 +1313,14 @@ current:
           - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
             path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
         mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
     - task: test:all
       outcome:
         status: pass
@@ -1506,3 +1514,18 @@ current:
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
         mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0

@@ -1443,3 +1443,80 @@ current:
             build/test/mocks/test/test_c/_t_/test_x/mock_bar.h: stand-in
           test/test_c/test_x:
             build/test/mocks/test/test_c/test_x/_t_/mock_baz.h: stand-in
+      directories:
+        build/test/mocks:
+        - build/test/mocks/test/test_c/_t_/test_x/mock_bar.c
+        - build/test/mocks/test/test_c/_t_/test_x/mock_bar.h
+        - build/test/mocks/test/test_c/test_x/_t_/mock_baz.c
+        - build/test/mocks/test/test_c/test_x/_t_/mock_baz.h
+        build/test/partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        - build/test/partials/test/test_c/test_x/_t_/
+        build/test/preprocess/includes:
+        - build/test/preprocess/includes/test/test_c/_t_/src/test_x/bar.h.yml
+        - build/test/preprocess/includes/test/test_c/_t_/src/test_x/qux.c.yml
+        - build/test/preprocess/includes/test/test_c/_t_/src/test_x/qux.h.yml
+        - build/test/preprocess/includes/test/test_c/_t_/test/test_c.c.yml
+        - build/test/preprocess/includes/test/test_c/test_x/_t_/src/baz.h.yml
+        - build/test/preprocess/includes/test/test_c/test_x/_t_/test/test_c/test_x.c.yml
+        build/test/preprocess/files:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/bar.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/bar.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/bar.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/bar.h
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/raw/src/baz.h
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/raw/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/src/baz.h
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/full_expansion/src/baz.h
+        - build/test/preprocess/files/test/test_c/test_x/_t_/full_expansion/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/src/baz.h
+        - build/test/preprocess/files/test/test_c/test_x/_t_/test/test_c/test_x.c
+        build/test/preprocess/build_directives:
+        - build/test/preprocess/build_directives/test/test_c/_t_/test_c.c.yml
+        - build/test/preprocess/build_directives/test/test_c/_t_/test_c.c_source_files.yml
+        - build/test/preprocess/build_directives/test/test_c/test_x/_t_/test_x.c.yml
+        - build/test/preprocess/build_directives/test/test_c/test_x/_t_/test_x.c_source_files.yml
+        build/test/out:
+        - build/test/out/test/test_c/_t_/cmock.o
+        - build/test/out/test/test_c/_t_/test/test_c.o
+        - build/test/out/test/test_c/_t_/test_c.exe
+        - build/test/out/test/test_c/_t_/test_c.exe.manifest
+        - build/test/out/test/test_c/_t_/test_c_runner.o
+        - build/test/out/test/test_c/_t_/test_x/ceedling_partial_qux_impl.o
+        - build/test/out/test/test_c/_t_/test_x/mock_bar.o
+        - build/test/out/test/test_c/_t_/unity.o
+        - build/test/out/test/test_c/test_x/_t_/cmock.o
+        - build/test/out/test/test_c/test_x/_t_/mock_baz.o
+        - build/test/out/test/test_c/test_x/_t_/test/test_c/test_x.o
+        - build/test/out/test/test_c/test_x/_t_/test_x.exe
+        - build/test/out/test/test_c/test_x/_t_/test_x.exe.manifest
+        - build/test/out/test/test_c/test_x/_t_/test_x_runner.o
+        - build/test/out/test/test_c/test_x/_t_/unity.o
+        build/test/dependencies:
+        - build/test/dependencies/test/test_c/_t_/cmock.d
+        - build/test/dependencies/test/test_c/_t_/test/test_c.d
+        - build/test/dependencies/test/test_c/_t_/test_c_runner.d
+        - build/test/dependencies/test/test_c/_t_/test_x/ceedling_partial_qux_impl.d
+        - build/test/dependencies/test/test_c/_t_/test_x/mock_bar.d
+        - build/test/dependencies/test/test_c/_t_/unity.d
+        - build/test/dependencies/test/test_c/test_x/_t_/cmock.d
+        - build/test/dependencies/test/test_c/test_x/_t_/mock_baz.d
+        - build/test/dependencies/test/test_c/test_x/_t_/test/test_c/test_x.d
+        - build/test/dependencies/test/test_c/test_x/_t_/test_x_runner.d
+        - build/test/dependencies/test/test_c/test_x/_t_/unity.d

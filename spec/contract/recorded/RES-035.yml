@@ -512,3 +512,257 @@ current:
           - raw: src/FeatureConfig.h
             path: src/FeatureConfig.h
         mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_FeatureConfig.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_FeatureConfig.c for include path build directive macros...
+          - Parsing test_FeatureConfig.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_FeatureConfig.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_FeatureConfig.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_FeatureConfig.c...
+          - Parsing test_FeatureConfig.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_FeatureConfig.c...
+          Test Runners:
+          - Generating runner for test_FeatureConfig.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_FeatureConfig.c...
+          - Compiling test/test_FeatureConfig::test_FeatureConfig_runner.c...
+          - Compiling test/test_FeatureConfig::unity.c...
+          Building Test Executables:
+          - Linking test_FeatureConfig.exe...
+          Executing:
+          - Running test_FeatureConfig.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_FeatureConfig.c "FeatureConfig.h": src/FeatureConfig.h
+        test/test_FeatureConfig.c "FeatureConfig.h" source: []
+      search_paths:
+        tests:
+          test/test_FeatureConfig:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_FeatureConfig/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_FeatureConfig test/test_FeatureConfig.c:
+          - build/test/mocks/test/test_FeatureConfig/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_FeatureConfig build/test/runners/test/test_FeatureConfig_runner.c:
+          - build/test/mocks/test/test_FeatureConfig/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_FeatureConfig build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_FeatureConfig/_t_/test_FeatureConfig.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_FeatureConfig_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/directives_only/raw/test/test_FeatureConfig.c
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/directives_only/test/test_FeatureConfig.c
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/full_expansion/test/test_FeatureConfig.c
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/test/test_FeatureConfig.c
+        objects:
+          test/test_FeatureConfig build/test/runners/test/test_FeatureConfig_runner.c: build/test/out/test/test_FeatureConfig/_t_/test_FeatureConfig_runner.o
+          test/test_FeatureConfig build/vendor/unity/src/unity.c: build/test/out/test/test_FeatureConfig/_t_/unity.o
+          test/test_FeatureConfig test/test_FeatureConfig.c: build/test/out/test/test_FeatureConfig/_t_/test/test_FeatureConfig.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_FeatureConfig_runner.c
+      link_set:
+        build/test/out/test/test_FeatureConfig/_t_/test_FeatureConfig.exe:
+        - test/test_FeatureConfig.c
+        - build/test/runners/test/test_FeatureConfig_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_FeatureConfig test/test_FeatureConfig.c:
+          - raw: test/test_FeatureConfig.c
+            path: test/test_FeatureConfig.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/FeatureConfig.h
+            path: src/FeatureConfig.h
+          test/test_FeatureConfig build/test/runners/test/test_FeatureConfig_runner.c:
+          - raw: build/test/runners/test/test_FeatureConfig_runner.c
+            path: build/test/runners/test/test_FeatureConfig_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/FeatureConfig.h
+            path: src/FeatureConfig.h
+          test/test_FeatureConfig build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_FeatureConfig:
+          - raw: test/test_FeatureConfig.c
+            path: test/test_FeatureConfig.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/FeatureConfig.h
+            path: src/FeatureConfig.h
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_FeatureConfig.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_FeatureConfig.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_FeatureConfig.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_FeatureConfig.c...
+          - Parsing test_FeatureConfig.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_FeatureConfig.c...
+          Test Runners:
+          - Generating runner for test_FeatureConfig.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_FeatureConfig.c...
+          - Compiling test/test_FeatureConfig::test_FeatureConfig_runner.c...
+          - Skipping compilation for 1 object (nothing changed)...
+          Building Test Executables:
+          - Linking test_FeatureConfig.exe...
+          Executing:
+          - Running test_FeatureConfig.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_FeatureConfig.c "FeatureConfig.h": src/FeatureConfig.h
+        test/test_FeatureConfig.c "FeatureConfig.h" source: []
+      search_paths:
+        tests:
+          test/test_FeatureConfig:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_FeatureConfig/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_FeatureConfig test/test_FeatureConfig.c:
+          - build/test/mocks/test/test_FeatureConfig/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_FeatureConfig build/test/runners/test/test_FeatureConfig_runner.c:
+          - build/test/mocks/test/test_FeatureConfig/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_FeatureConfig/_t_/test_FeatureConfig.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_FeatureConfig_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/directives_only/raw/test/test_FeatureConfig.c
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/directives_only/test/test_FeatureConfig.c
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/full_expansion/test/test_FeatureConfig.c
+        - build/test/preprocess/files/test/test_FeatureConfig/_t_/test/test_FeatureConfig.c
+        objects:
+          test/test_FeatureConfig build/test/runners/test/test_FeatureConfig_runner.c: build/test/out/test/test_FeatureConfig/_t_/test_FeatureConfig_runner.o
+          test/test_FeatureConfig test/test_FeatureConfig.c: build/test/out/test/test_FeatureConfig/_t_/test/test_FeatureConfig.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_FeatureConfig_runner.c
+      link_set:
+        build/test/out/test/test_FeatureConfig/_t_/test_FeatureConfig.exe:
+        - test/test_FeatureConfig.c
+        - build/test/runners/test/test_FeatureConfig_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_FeatureConfig test/test_FeatureConfig.c:
+          - raw: test/test_FeatureConfig.c
+            path: test/test_FeatureConfig.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/FeatureConfig.h
+            path: src/FeatureConfig.h
+          test/test_FeatureConfig build/test/runners/test/test_FeatureConfig_runner.c:
+          - raw: build/test/runners/test/test_FeatureConfig_runner.c
+            path: build/test/runners/test/test_FeatureConfig_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/FeatureConfig.h
+            path: src/FeatureConfig.h
+        markers:
+          test/test_FeatureConfig:
+          - raw: test/test_FeatureConfig.c
+            path: test/test_FeatureConfig.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/FeatureConfig.h
+            path: src/FeatureConfig.h
+        mocks_read: {}
