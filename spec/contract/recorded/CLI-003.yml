@@ -386,6 +386,50 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+    - task: summary
+      args:
+      - "--mixin=mixins/report.yml"
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          OVERALL TEST SUMMARY: []
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
+      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
+      - Summaries may be out of date with project sources.
+      - "--------------------"
+      - OVERALL TEST SUMMARY
+      - "--------------------"
+      - 'TESTED:  3'
+      - 'PASSED:  3'
+      - 'FAILED:  0'
+      - 'IGNORED: 0'
   windows:
     none:
     - task: test:all

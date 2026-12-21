@@ -73,3 +73,72 @@ current:
         - build/release/out/src/_t_/foo.o
         - build/release/out/src/main.o
         - build/release/project.out
+  macos:
+    none:
+    - task: release
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Determining Objects to be Built...: []
+          Building Objects:
+          - Compiling main.c...
+          - Compiling foo.c...
+          Building Release Artifact:
+          - Linking project.out...
+          - Collecting Artifacts...
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile:
+          main src/main.c:
+          - src
+          - src/_t_
+          foo src/_t_/foo.c:
+          - src
+          - src/_t_
+        link:
+          build/release/project.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects:
+          foo src/_t_/foo.c: build/release/out/src/_t_/foo.o
+          main src/main.c: build/release/out/src/main.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/release/project.out:
+        - src/main.c
+        - src/_t_/foo.c
+      entered:
+        dependencies:
+          main src/main.c:
+          - raw: src/main.c
+            path: src/main.c
+          - raw: src/_t_/foo.h
+            path: src/_t_/foo.h
+          foo src/_t_/foo.c:
+          - raw: src/_t_/foo.c
+            path: src/_t_/foo.c
+          - raw: src/_t_/foo.h
+            path: src/_t_/foo.h
+        markers: {}
+        mocks_read: {}
+      directories:
+        build/release:
+        - build/release/cache/
+        - build/release/dependencies/src/_t_/foo.d
+        - build/release/dependencies/src/main.d
+        - build/release/out/src/_t_/foo.o
+        - build/release/out/src/main.o
+        - build/release/project.out

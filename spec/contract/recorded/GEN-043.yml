@@ -290,6 +290,9 @@ current:
           - Running test_c.out...
           - Running test_x.out...
           Processing Untested Sources: []
+          'GCOV: CODE COVERAGE SUMMARY': []
+          test/test_c: []
+          test/test_c/test_x: []
         tests:
           tested: 2
           passed: 2
