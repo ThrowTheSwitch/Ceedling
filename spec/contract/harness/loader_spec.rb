@@ -230,7 +230,8 @@ describe Contract::Loader do
 
     # Above the workspace lie other processes' files, which differ on every run
     it 'rejects a directory above the workspace or written absolutely' do
-      ['../..', '../../tmp', 'build/../../..', '%{far}/..', '/etc', 'C:/Windows', '\\etc', '\\\\server\\share', 'C:foo', '~/x', '~'].each do |dir|
+      ['../..', '../../tmp', 'build/../../..', '%{far}/..', '/etc', 'C:/Windows', '\\etc', '\\\\server\\share', 'C:foo', '~/x', '~',
+       './~', '%{app}/~', 'build/../~', './~x', './C:/Windows'].each do |dir|
         expect { build_step( 'directories' => [dir] ) }.to raise_error( Contract::RowError, /directories names #{Regexp.escape( dir )}, which lies outside the workspace/ )
       end
     end
@@ -244,7 +245,7 @@ describe Contract::Loader do
 
     # macOS and Windows file systems ignore letter case, so these name one directory there
     it 'rejects two spellings of one directory that differ only in letter case' do
-      expect { build_step( 'directories' => ['Build', 'build'] ) }.to raise_error( Contract::RowError, /directories names build twice/ )
+      expect { build_step( 'directories' => ['Build', 'build'] ) }.to raise_error( Contract::RowError, /directories names Build and build twice/ )
     end
 
     it 'rejects a target listing a directory its step does not list, or in another spelling' do
@@ -255,6 +256,13 @@ describe Contract::Loader do
         target = { 'none' => [{ 'directories' => { key => [] } }] }
         expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 1 lists directory #{Regexp.escape( key )}, which its step does not; it lists build/ )
       end
+    end
+
+    # The section maps each directory to its files, so a list could never match it
+    it 'rejects a target that promises directories as anything but a mapping' do
+      steps  = [{ 'build' => 'test:all', 'directories' => ['build'] }]
+      target = { 'none' => [{ 'directories' => ['build'] }] }
+      expect { parse( minimal.merge( 'steps' => steps, 'target' => target ) ) }.to raise_error( Contract::RowError, /target for none build 1 promises directories as other than a mapping of each directory to its files/ )
     end
 
     # A build past the last step never runs, so its promise could never be met
