@@ -327,17 +327,20 @@ describe FrameworkLogging do
       klass  = printer_class
       FrameworkLogging.route( klass )
       fuzz.each_run do
-        messages = Array.new( random.rand( 1..4 ) ) do
-          label, _level = labels.sample( random: random )
-          label.nil? ? body( random ) : "#{label}: #{body( random )}"
+        # Each message beside the text and Ceedling verbosity it must log at
+        verbosities = { warning: Verbosity::COMPLAIN, error: Verbosity::ERRORS, info: Verbosity::NORMAL }
+        drawn = Array.new( random.rand( 1..4 ) ) do
+          label, level = labels.sample( random: random )
+          text         = body( random )
+          [label.nil? ? text : "#{label}: #{text}", [text, verbosities.fetch( level )]]
         end
         logged = []
         sink   = double( 'sink' )
         allow( sink ).to receive( :log ) { |text, verbosity| logged << [text, verbosity] }
         FrameworkLogging.loginator = sink
 
-        expect { klass.new.say( *messages ) }.not_to output.to_stdout
-        expect( logged ).to eq( messages.map { |m| level, t = FrameworkLogging.parse( m ); [t, FrameworkLogging::LEVELS[level]] } )
+        expect { klass.new.say( *drawn.map( &:first ) ) }.not_to output.to_stdout
+        expect( logged ).to eq( drawn.map( &:last ) )
       end
     end
   end
