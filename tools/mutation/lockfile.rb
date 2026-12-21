@@ -18,13 +18,15 @@ require 'fileutils'
 #
 # How: a copy of Ceedling's lockfile gives mutant's Gemfile that BUNDLED WITH line, so
 # Bundler switches as it does for Ceedling's Gemfile. Bundler then adds mutant's own gems
-# and keeps every other gem at the version Ceedling's lockfile pins, so mutant runs the
-# unit specs against the gems the specs run with. The copy replaces mutant's lockfile
-# whenever Ceedling's is newer, so mutant follows Ceedling's lockfile as it changes.
+# and keeps every other gem at the version Ceedling's lockfile pins, where mutant's own
+# requirements allow, so mutant runs the unit specs against the gems the specs run with.
+# The copy replaces mutant's lockfile whenever Ceedling's is newer, so mutant follows
+# Ceedling's lockfile as it changes. Git writes a changed file with the current time, so a
+# checkout or pull that changes Ceedling's lockfile makes it newer.
 module MutationLockfile
 
   # Copies `main` over `mutation` when `mutation` is missing or older. Returns whether it
-  # copied. With no `main`, as in an installed gem, which packages no tools/, it does nothing.
+  # copied. With no `main`, as in a checkout whose Gemfile.lock was deleted, it does nothing.
   def self.seed(main:, mutation:)
     return false unless File.exist?( main )
     return false if File.exist?( mutation ) && File.mtime( mutation ) >= File.mtime( main )

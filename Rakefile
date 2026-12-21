@@ -933,9 +933,10 @@ task 'mutation:setup' do
   begin
     mutation_sh( 'bundle install' ) { |cmd| sh cmd }
   rescue StandardError
-    raise "mutant installation failed -- some of its dependencies build native " \
-          "extensions, which need Ruby's headers (e.g. the 'ruby-dev'/'ruby-devel' " \
-          "package on Linux). See the error above for details."
+    raise "mutant installation failed -- see the error above. Two common causes: some of " \
+          "its dependencies build native extensions, which need Ruby's headers (e.g. the " \
+          "'ruby-dev'/'ruby-devel' package on Linux), and a newer Bundler that can't fetch " \
+          "the Bundler version Gemfile.lock names, as when offline."
   end
 
   puts "mutant installed."

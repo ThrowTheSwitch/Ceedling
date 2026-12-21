@@ -6,7 +6,7 @@
 # Gemfile, and tools/ is not packaged in the gem. mutant needs Ruby 3.3 or later. Its
 # lockfile is not committed, as .gitignore says. `rake mutation:setup` seeds it from
 # Ceedling's Gemfile.lock whenever that is newer, so it starts from Ceedling's locked gem
-# versions and BUNDLED WITH line. Without that line, a newer Bundler, such as Bundler 4,
+# versions, kept where mutant's own requirements allow, and its BUNDLED WITH line. Without that line, a newer Bundler, such as Bundler 4,
 # refuses the `bundler ~> 2.5` this Gemfile inherits rather than switching to the locked
 # version. See tools/mutation/lockfile.rb.
 eval_gemfile File.expand_path( '../../Gemfile', __dir__ )
