@@ -1,0 +1,42 @@
+id: RES-035
+title: A test case a header's macro enables runs after only that header enables it, under :all preprocessing
+modes: [all]
+tree:
+  src/FeatureConfig.h: |
+    #ifndef FEATURE_CONFIG_H
+    #define FEATURE_CONFIG_H
+
+    //#define FEATURE_X
+
+    #endif
+  test/test_FeatureConfig.c: |
+    #include "unity.h"
+    #include "FeatureConfig.h"
+
+    void test_always_runs(void)
+    {
+      TEST_PASS();
+    }
+
+    // The header alone decides whether this test case exists
+    #ifdef FEATURE_X
+    void test_feature_x_runs_when_enabled(void)
+    {
+      TEST_PASS();
+    }
+    #endif
+project:
+  :paths:
+    :include: [src]
+steps:
+  - build: test:all
+  - write:
+      src/FeatureConfig.h: |
+        #ifndef FEATURE_CONFIG_H
+        #define FEATURE_CONFIG_H
+
+        #define FEATURE_X
+
+        #endif
+  - build: test:all
+target: ~

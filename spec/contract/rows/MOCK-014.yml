@@ -14,6 +14,9 @@ tree:
 project:
   :paths:
     :include: [inc/**]
+steps:
+  - build: test:all
+    directories: [build/test/mocks]
 target:
   all:
     - placements:

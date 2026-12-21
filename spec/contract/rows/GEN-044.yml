@@ -40,6 +40,16 @@ project:
     :use_partials: true
   :paths:
     :include: [src/**]
+steps:
+  - build: test:all
+    directories:
+      - build/test/mocks
+      - build/test/partials
+      - build/test/preprocess/includes
+      - build/test/preprocess/files
+      - build/test/preprocess/build_directives
+      - build/test/out
+      - build/test/dependencies
 divergences:
   - at: resolved test/test_c.c "test_x/mock_bar.h"
     kind: convention

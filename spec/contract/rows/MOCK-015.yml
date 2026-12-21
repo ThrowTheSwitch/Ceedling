@@ -1,0 +1,19 @@
+id: MOCK-015
+title: A mock of the header below the search path TEST_INCLUDE_PATH() puts first
+modes: [none, mocks, all]
+tree:
+  a/drivers/foo.h: |
+    int a_read(void);
+  b/drivers/foo.h: |
+    int b_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    TEST_INCLUDE_PATH("b")
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { b_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, b_read()); }
+project:
+  :paths:
+    :include: [a, b]
+target: ~

@@ -30,6 +30,9 @@ tree:
 project:
   :paths:
     :include: ['../**', '%{far}/inc', '../vendor/inc']
+steps:
+  - build: test:all
+    directories: [..]
 divergences:
   - at: resolved test/test_m.c "mock_sdk.h"
     kind: convention
