@@ -46,6 +46,7 @@ class FffCMockWrapper
   # so the fake prints nothing and its verbosity gates nothing. Without one, the fake prints
   # each message its verbosity allows, as CMock does.
   def initialize(options=nil)
+    @options        = options
     @cm_config      = CMockConfig.new(options)
     @cm_parser      = CMockHeaderParser.new(@cm_config)
     @verbosity      = @cm_config.verbosity
@@ -56,6 +57,24 @@ class FffCMockWrapper
     @includes_h_post_orig_header = quoted( @cm_config.includes_h_post_orig_header )
     @includes_c_pre_header       = quoted( @cm_config.includes_c_pre_header )
     @includes_c_post_header      = quoted( @cm_config.includes_c_post_header )
+  end
+
+  # Puts this class under CMock's name in `namespace`, keeping the real CMock as RealCMock, so
+  # whatever asks CMock for a mock gets a fake. It does so once, whether or not CMock is loaded
+  # yet; Ceedling loads it before its plugins.
+  def self.stand_in_for_cmock(namespace = Object)
+    return if namespace.const_defined?( :RealCMock, false )
+
+    require 'cmock' unless namespace.const_defined?( :CMock, false )
+    namespace.const_set( :RealCMock, namespace.const_get( :CMock, false ) )
+    namespace.send( :remove_const, :CMock )
+    namespace.const_set( :CMock, self )
+  end
+
+  # A skeleton is CMock's alone, which a fake changes nothing of, so the real CMock writes it,
+  # as the module generator's stub task asks
+  def setup_skeletons(files)
+    RealCMock.new( @options ).setup_skeletons( files )
   end
 
   # Matches CMock's own entry point, which Ceedling calls with the folder a mock's
@@ -154,11 +173,4 @@ class FffCMockWrapper
 end
 
 # Switch out the CMock with FFF Mock Generator
-if !self.class.const_defined?(:RealCMock)
-  if !self.class.const_defined?(:CMock)
-    require "cmock"
-    RealCMock = CMock
-  end
-  self.class.send(:remove_const, :CMock)
-  CMock = FffCMockWrapper
-end
+FffCMockWrapper.stand_in_for_cmock
