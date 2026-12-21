@@ -1,5 +1,5 @@
 id: LINK-022
-title: A release source named by its bare basename, in two source directories, compiles the first by search-path order
+title: A release source named by its bare basename, in two source directories
 modes: [none]
 tree:
   src/foo/bar.h: |
