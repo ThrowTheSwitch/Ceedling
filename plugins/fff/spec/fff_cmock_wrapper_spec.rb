@@ -259,4 +259,33 @@ describe FffCMockWrapper do
 
   end
 
+  # A host such as Ceedling hands a :logger, which takes each message with its level and
+  # decides itself what to show, so the fake prints nothing and its verbosity gates nothing
+  context 'with a logging hook' do
+
+    def logged_by_fake(verbosity)
+      logged = []
+      expect { fake( :verbosity => verbosity, :logger => ->( level, message ) { logged << [level, message] } ) }.not_to output.to_stdout
+      return logged
+    end
+
+    it 'hands the hook each message with its level, at every verbosity' do
+      path = File.join( @root, 'mocks', 'mock_bar' )
+
+      [0, 1, 2, 3].each do |verbosity|
+        expect( logged_by_fake( verbosity ) ).to eq( [
+          [:info,  'Creating fake functions for bar...'],
+          [:debug, "Creating fake functions: #{path}.h and #{path}.c"]
+        ] )
+      end
+    end
+
+    it 'still writes the fake' do
+      files = fake( :logger => ->( _level, _message ) {} )
+
+      expect( files[:h].join( "\n" ) ).to include( 'DECLARE_FAKE_VOID_FUNC0(bar_turn_on' )
+    end
+
+  end
+
 end

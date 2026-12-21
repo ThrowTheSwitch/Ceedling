@@ -112,6 +112,20 @@ describe GeneratorTestRunner do
   end
 
   describe '#initialize / #test_cases' do
+    it "hands Unity's runner generator its configuration and the logging hook" do
+      expect( UnityTestRunnerGenerator ).to receive( :new ).with( { setup_name: 'setUp', logger: FrameworkLogging.hook } ).and_call_original
+
+      described_class.new( config: { setup_name: 'setUp' }, test_file_contents: '', parsing_parcels: @parsing_parcels )
+    end
+
+    it "leaves the caller's configuration without the hook" do
+      config = { setup_name: 'setUp' }
+
+      described_class.new( config: config, test_file_contents: '', parsing_parcels: @parsing_parcels )
+
+      expect( config ).to eq( { setup_name: 'setUp' } )
+    end
+
     it 'extracts test cases directly from source when no preprocessed content is given' do
       source = <<~SOURCE
         void setUp(void) {}
