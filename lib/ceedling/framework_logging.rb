@@ -18,8 +18,9 @@ require 'ceedling/constants'
 # Two paths lead there. The hook is the lasting one: a framework that takes a `:logger` in
 # its options hands each message, with its level, to `FrameworkLogging.hook`. Until CMock
 # and Unity take it, `route` prepends `Puts` into each class that prints, so its bare `puts`
-# calls reach the same place. A class that takes the hook prints nothing, so routing it then
-# changes nothing, and `route` can go once every framework takes the hook.
+# calls reach the same place. A framework given the hook prints nothing itself, so `route` can
+# go once every framework takes the hook and every caller in Ceedling and its plugins hands
+# it over.
 #
 # A routed `puts` can't tell a build from another task, so it logs at LEVELS. In a build,
 # GeneratorMocks still sets CMock's verbosity so CMock prints its progress messages only at

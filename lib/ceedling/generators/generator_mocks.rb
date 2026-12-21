@@ -9,9 +9,10 @@ require 'cmock'
 require 'ceedling/framework_logging'
 
 # CMock prints with its own `puts` in these classes. Until it takes the logging hook, their
-# messages reach Ceedling's logger this way. A plugin such as FFF may since have put its own
-# class under CMock's name, keeping the real one as RealCMock.
-[defined?( RealCMock ) ? RealCMock : CMock, CMockConfig, CMockHeaderParser].each do |klass|
+# messages reach Ceedling's logger this way. Plugins load later, so CMock is still the real
+# class here, and a plugin such as FFF that puts its own class under CMock's name leaves the
+# real one routed.
+[CMock, CMockConfig, CMockHeaderParser].each do |klass|
   FrameworkLogging.route( klass )
 end
 
