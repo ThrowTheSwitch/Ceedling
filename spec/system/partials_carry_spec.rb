@@ -286,8 +286,8 @@ PARTIALS_CARRY_ONCE_PORT_TEST = PARTIALS_TEST_PREAMBLE + <<~C
   void test_get_reads_the_port(void) { oport_read_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, oengine_get()); }
 C
 
-PARTIALS_CARRY_PORT_TWICE_HEADER = "#ifndef PORT_H\n#define PORT_H\nstatic inline int port_twice(int x) { return 2 * x; }\nint port_read(void);\n#endif\n"
-PARTIALS_CARRY_PORT_READ_SOURCE  = "#include \"port.h\"\nint port_read(void) { return 0; }\n"
+PARTIALS_CARRY_PORT_TWICE_HEADER = CFixtures.guarded_header( 'PORT_H', 'static inline int port_twice(int x) { return 2 * x; }', 'int port_read(void);' )
+PARTIALS_CARRY_PORT_READ_SOURCE  = CFixtures.module_source( 'port.h', 'int port_read(void) { return 0; }' )
 
 ceedling_system_tests do
   include_context "a fresh ceedling gem project", "partials_carry"
@@ -343,7 +343,7 @@ ceedling_system_tests do
       in_project do
         @c.merge_project_yml_for_test( { :test_build => { :preprocess_force_fallback => fallback } } )
         File.write( 'src/gpio.h', PARTIALS_CARRY_GPIO_HEADER )
-        File.write( 'src/blink.h', "#ifndef BLINK_H\n#define BLINK_H\nint blink_on(void);\n#endif\n" )
+        File.write( 'src/blink.h', CFixtures.guarded_header( 'BLINK_H', 'int blink_on(void);' ) )
         File.write( 'src/blink.c', PARTIALS_CARRY_BLINK_SOURCE )
         File.write( 'test/test_blink.c', PARTIALS_CARRY_BLINK_TEST )
 
@@ -356,7 +356,7 @@ ceedling_system_tests do
     in_project do
       FileUtils.mkdir_p( 'src/hw' )
       File.write( 'src/hw/port.h', PARTIALS_CARRY_HW_PORT_HEADER )
-      File.write( 'src/engine.h', "#ifndef ENGINE_H\n#define ENGINE_H\nint engine_get(void);\n#endif\n" )
+      File.write( 'src/engine.h', CFixtures.guarded_header( 'ENGINE_H', 'int engine_get(void);' ) )
       File.write( 'src/engine.c', PARTIALS_CARRY_HW_ENGINE_SOURCE )
       File.write( 'test/test_engine.c', PARTIALS_CARRY_HW_ENGINE_TEST )
 
@@ -366,7 +366,7 @@ ceedling_system_tests do
 
   it "builds a module tested and mocked in one test whose source never includes its own header" do
     in_project do
-      File.write( 'src/valve.h', "#ifndef VALVE_H\n#define VALVE_H\nint valve_open(void);\n#endif\n" )
+      File.write( 'src/valve.h', CFixtures.guarded_header( 'VALVE_H', 'int valve_open(void);' ) )
       File.write( 'src/valve.c', PARTIALS_CARRY_VALVE_SOURCE )
       File.write( 'test/test_valve.c', PARTIALS_CARRY_VALVE_TEST )
 
@@ -382,7 +382,7 @@ ceedling_system_tests do
       FileUtils.mkdir_p( 'test/support' )
       File.write( 'test/support/sensor_port_mocked.inc', '' )
       File.write( 'src/sensor_interface.h', PARTIALS_CARRY_SENSOR_INTERFACE_HEADER )
-      File.write( 'src/sensor_manager.h', "#ifndef SENSOR_MANAGER_H\n#define SENSOR_MANAGER_H\nint sensor_get(void);\n#endif\n" )
+      File.write( 'src/sensor_manager.h', CFixtures.guarded_header( 'SENSOR_MANAGER_H', 'int sensor_get(void);' ) )
       File.write( 'src/sensor_manager.c', PARTIALS_CARRY_SENSOR_MANAGER_SOURCE )
       File.write( 'test/test_sensor_manager.c', PARTIALS_CARRY_SENSOR_TEST )
       @c.merge_project_yml_for_test( { :paths => { :support => ['test/support'] } } )
@@ -398,8 +398,8 @@ ceedling_system_tests do
   it "keeps a mocked module's private helper for the module that uses it" do
     in_project do
       File.write( 'src/pins.h', PARTIALS_CARRY_PINS_HEADER )
-      File.write( 'src/led.h', "#ifndef LED_H\n#define LED_H\nvoid led_on(void);\n#endif\n" )
-      File.write( 'src/led.c', "#include \"led.h\"\n#include \"pins.h\"\nvoid led_on(void) { pins_write(pins_mask(3)); }\n" )
+      File.write( 'src/led.h', CFixtures.guarded_header( 'LED_H', 'void led_on(void);' ) )
+      File.write( 'src/led.c', CFixtures.module_source( ['led.h', 'pins.h'], 'void led_on(void) { pins_write(pins_mask(3)); }' ) )
       File.write( 'test/test_led.c', PARTIALS_CARRY_LED_TEST )
 
       build_passing( 1 )
@@ -409,8 +409,8 @@ ceedling_system_tests do
   it "leaves a mocked #pragma once header's helpers behind with a notice, and still builds" do
     in_project do
       File.write( 'src/oport.h', PARTIALS_CARRY_ONCE_PORT_HEADER )
-      File.write( 'src/oengine.h', "#ifndef OENGINE_H\n#define OENGINE_H\nint oengine_get(void);\n#endif\n" )
-      File.write( 'src/oengine.c', "#include \"oengine.h\"\n#include \"oport.h\"\nint oengine_get(void) { return oport_read() + 1; }\n" )
+      File.write( 'src/oengine.h', CFixtures.guarded_header( 'OENGINE_H', 'int oengine_get(void);' ) )
+      File.write( 'src/oengine.c', CFixtures.module_source( ['oengine.h', 'oport.h'], 'int oengine_get(void) { return oport_read() + 1; }' ) )
       File.write( 'test/test_oengine.c', PARTIALS_CARRY_ONCE_PORT_TEST )
 
       output = build_passing( 1 )
@@ -425,7 +425,7 @@ ceedling_system_tests do
     def port_project(port_h:, port_c:, engine_c:, test:, extra: {})
       File.write( 'src/port.h', port_h )
       File.write( 'src/port.c', port_c )
-      File.write( 'src/engine.h', "#ifndef ENGINE_H\n#define ENGINE_H\nint engine_get(void);\n#endif\n" )
+      File.write( 'src/engine.h', CFixtures.guarded_header( 'ENGINE_H', 'int engine_get(void);' ) )
       File.write( 'src/engine.c', engine_c )
       extra.each { |path, text| File.write( path, text ) }
       File.write( 'test/test_engine.c', PARTIALS_TEST_PREAMBLE + test + "void setUp(void) {}\nvoid tearDown(void) {}\n" )
@@ -436,9 +436,9 @@ ceedling_system_tests do
     it "subtracts a declared function from a public mock" do
       in_project do
         port_project(
-          port_h: "#ifndef PORT_H\n#define PORT_H\nint port_read(void);\nint port_write(int v);\n#endif\n",
-          port_c: "#include \"port.h\"\nint port_read(void) { return 0; }\nint port_write(int v) { return v; }\n",
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_write( port_read() ) + 1; }\n",
+          port_h: CFixtures.guarded_header( 'PORT_H', 'int port_read(void);', 'int port_write(int v);' ),
+          port_c: CFixtures.module_source( 'port.h', 'int port_read(void) { return 0; }', 'int port_write(int v) { return v; }' ),
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_write( port_read() ) + 1; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_PUBLIC_MODULE(port)\nMOCK_PARTIAL_CONFIG(port, -port_write)\n" \
                 "int port_write(int v) { return 2 * v; }\n" \
                 "void test_get(void) { port_read_ExpectAndReturn(20); TEST_ASSERT_EQUAL_INT(41, engine_get()); }\n"
@@ -452,8 +452,8 @@ ceedling_system_tests do
       in_project do
         port_project(
           port_h: PARTIALS_CARRY_PORT_TWICE_HEADER, port_c: PARTIALS_CARRY_PORT_READ_SOURCE,
-          extra: { 'src/board.h' => "#ifndef BOARD_H\n#define BOARD_H\n#include \"port.h\"\n#define BOARD_ID 1\n#endif\n" },
-          engine_c: "#include \"engine.h\"\n#include \"board.h\"\n#include \"port.h\"\nint engine_get(void) { return port_twice(port_read()) + BOARD_ID; }\n",
+          extra: { 'src/board.h' => CFixtures.guarded_header( 'BOARD_H', '#include "port.h"', '#define BOARD_ID 1' ) },
+          engine_c: CFixtures.module_source( ['engine.h', 'board.h', 'port.h'], 'int engine_get(void) { return port_twice(port_read()) + BOARD_ID; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_PUBLIC_MODULE(port)\n" \
                 "void test_get(void) { port_read_ExpectAndReturn(20); TEST_ASSERT_EQUAL_INT(41, engine_get()); }\n"
         )
@@ -466,7 +466,7 @@ ceedling_system_tests do
       in_project do
         port_project(
           port_h: PARTIALS_CARRY_PORT_TWICE_HEADER, port_c: PARTIALS_CARRY_PORT_READ_SOURCE,
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_read() + 1; }\n",
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_read() + 1; }' ),
           test: "#include \"port.h\"\n#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_PUBLIC_MODULE(port)\n" \
                 "void test_get(void) { port_read_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, engine_get()); }\n"
         )
@@ -481,8 +481,8 @@ ceedling_system_tests do
         port_project(
           port_h: "#ifndef PORT_H\n#define PORT_H\n#include \"rev.h\"\n#if PORT_REV > 2\nstatic const int port_gain = 1;\n#endif\n" \
                   "#if PORT_REV <= 2\nstatic const int port_gain = 2;\n#endif\nint port_read(void);\n#endif\n",
-          port_c: PARTIALS_CARRY_PORT_READ_SOURCE, extra: { 'src/rev.h' => "#ifndef REV_H\n#define REV_H\n#define PORT_REV 3\n#endif\n" },
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_read() + 1; }\n",
+          port_c: PARTIALS_CARRY_PORT_READ_SOURCE, extra: { 'src/rev.h' => CFixtures.guarded_header( 'REV_H', '#define PORT_REV 3' ) },
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_read() + 1; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_PUBLIC_MODULE(port)\n" \
                 "void test_get(void) { port_read_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, engine_get()); }\n"
         )
@@ -494,10 +494,10 @@ ceedling_system_tests do
     it "leaves behind a table naming a function the mock leaves undefined" do
       in_project do
         port_project(
-          port_h: "#ifndef PORT_H\n#define PORT_H\ntypedef int (*port_fn_t)(void);\nint port_a(void);\n" \
-                  "static inline int port_raw(void) { return 0; }\nstatic const port_fn_t port_handlers[] = { port_a };\n#endif\n",
-          port_c: "#include \"port.h\"\nint port_a(void) { return 5; }\n",
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_raw() + 1; }\n",
+          port_h: CFixtures.guarded_header( 'PORT_H', 'typedef int (*port_fn_t)(void);', 'int port_a(void);',
+                                            'static inline int port_raw(void) { return 0; }', 'static const port_fn_t port_handlers[] = { port_a };' ),
+          port_c: CFixtures.module_source( 'port.h', 'int port_a(void) { return 5; }' ),
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_raw() + 1; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_PRIVATE_MODULE(port)\n" \
                 "void test_get(void) { port_raw_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, engine_get()); }\n"
         )
@@ -509,9 +509,9 @@ ceedling_system_tests do
     it "declares an extern the way the header does, not the way the source sizes it" do
       in_project do
         port_project(
-          port_h: "#ifndef PORT_H\n#define PORT_H\nextern int port_buf[];\nint port_read(void);\n#endif\n",
-          port_c: "#include \"port.h\"\n#define PORT_BUF_LEN 4\nint port_buf[PORT_BUF_LEN];\nint port_read(void) { return port_buf[0]; }\n",
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_read() + 1; }\n",
+          port_h: CFixtures.guarded_header( 'PORT_H', 'extern int port_buf[];', 'int port_read(void);' ),
+          port_c: CFixtures.module_source( 'port.h', '#define PORT_BUF_LEN 4', 'int port_buf[PORT_BUF_LEN];', 'int port_read(void) { return port_buf[0]; }' ),
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_read() + 1; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_ALL_MODULE(port)\n" \
                 "void test_get(void) { port_read_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, engine_get()); }\n"
         )
@@ -523,11 +523,11 @@ ceedling_system_tests do
     it "leaves behind a prototype a function-like macro of its name rewrites" do
       in_project do
         port_project(
-          port_h: "#ifndef PORT_H\n#define PORT_H\nvoid *port_alloc(unsigned n);\n#define port_alloc(n) port_alloc_dbg((n), __LINE__)\n" \
-                  "void *port_alloc_dbg(unsigned n, int line);\nstatic inline int port_raw(void) { return 0; }\n#endif\n",
-          port_c: "#include \"port.h\"\n#undef port_alloc\nvoid *port_alloc(unsigned n) { (void)n; return 0; }\n" \
-                  "void *port_alloc_dbg(unsigned n, int line) { (void)n; (void)line; return 0; }\n",
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_raw() + 1; }\n",
+          port_h: CFixtures.guarded_header( 'PORT_H', 'void *port_alloc(unsigned n);', '#define port_alloc(n) port_alloc_dbg((n), __LINE__)',
+                                            'void *port_alloc_dbg(unsigned n, int line);', 'static inline int port_raw(void) { return 0; }' ),
+          port_c: CFixtures.module_source( 'port.h', '#undef port_alloc', 'void *port_alloc(unsigned n) { (void)n; return 0; }',
+                                           'void *port_alloc_dbg(unsigned n, int line) { (void)n; (void)line; return 0; }' ),
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_raw() + 1; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include MOCK_PARTIAL_PRIVATE_MODULE(port)\n" \
                 "void test_get(void) { port_raw_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, engine_get()); }\n"
         )
@@ -540,10 +540,10 @@ ceedling_system_tests do
     it "explains what another Partial goes without from a module the test both tests and mocks" do
       in_project do
         port_project(
-          port_h: "#ifndef PORT_H\n#define PORT_H\nstatic inline int port_twice(int x) { return 2 * x; }\nstatic const int port_k = 1;\n" \
-                  "int port_read(void);\nint port_scaled(void);\n#endif\n",
-          port_c: "#include \"port.h\"\nint port_read(void) { return 0; }\nint port_scaled(void) { return port_twice(port_read()); }\n",
-          engine_c: "#include \"engine.h\"\n#include \"port.h\"\nint engine_get(void) { return port_twice(port_read()) + port_k; }\n",
+          port_h: CFixtures.guarded_header( 'PORT_H', 'static inline int port_twice(int x) { return 2 * x; }', 'static const int port_k = 1;',
+                                            'int port_read(void);', 'int port_scaled(void);' ),
+          port_c: CFixtures.module_source( 'port.h', 'int port_read(void) { return 0; }', 'int port_scaled(void) { return port_twice(port_read()); }' ),
+          engine_c: CFixtures.module_source( ['engine.h', 'port.h'], 'int engine_get(void) { return port_twice(port_read()) + port_k; }' ),
           test: "#include TEST_PARTIAL_PUBLIC_MODULE(engine)\n#include TEST_PARTIAL_MODULE(port)\nTEST_PARTIAL_CONFIG(port, port_scaled)\n" \
                 "#include MOCK_PARTIAL_MODULE(port)\nMOCK_PARTIAL_CONFIG(port, port_read)\n" \
                 "void test_get(void) { port_read_ExpectAndReturn(20); TEST_ASSERT_EQUAL_INT(41, engine_get()); }\n"
