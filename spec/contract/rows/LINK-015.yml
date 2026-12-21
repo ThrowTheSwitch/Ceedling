@@ -38,4 +38,7 @@ tree:
 project:
   :paths:
     :include: ['src/**']
+steps:
+  - build: test:all
+    messages: true
 target: ~

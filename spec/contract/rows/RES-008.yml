@@ -16,4 +16,7 @@ project:
   :paths:
     :source: [a]
     :include: [a, b]
+steps:
+  - build: test:all
+    messages: true
 target: ~

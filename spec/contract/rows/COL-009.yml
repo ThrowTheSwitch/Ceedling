@@ -1,0 +1,33 @@
+id: COL-009
+title: 'A -: path that names nothing is silent below the build root and warned of elsewhere'
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(int a);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(int a) { return a + 1; }
+  test/test_calc.c: |
+    #include "unity.h"
+    #include "calc.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc(void) { TEST_ASSERT_EQUAL_INT(2, calc(1)); }
+steps:
+  - build: test:all
+    messages: true
+legs:
+  below_build_root:
+    project:
+      :paths:
+        :include: ['src/**', '-:build/gen']
+    note: Nothing exists below the build root before a first build, so the entry is not worth a word
+  elsewhere:
+    project:
+      :paths:
+        :include: ['src/**', '-:src/gone']
+    note: A path outside the build root that names nothing is a likely typo
+target: ~
