@@ -304,10 +304,18 @@ describe FffCMockWrapper do
       real      = Class.new
       namespace.const_set( :CMock, real )
 
-      FffCMockWrapper.stand_in_for_cmock( namespace )
+      expect { FffCMockWrapper.stand_in_for_cmock( namespace ) }.not_to output.to_stderr
 
       expect( namespace::RealCMock ).to be( real )
       expect( namespace::CMock ).to be( FffCMockWrapper )
+    end
+
+    # Loading the plugin has already stood in for CMock at the top level
+    it 'leaves the top level as loading the plugin left it' do
+      FffCMockWrapper.stand_in_for_cmock
+
+      expect( CMock ).to be( FffCMockWrapper )
+      expect( RealCMock ).not_to be( FffCMockWrapper )
     end
 
     it 'stands in once, however often it is asked' do

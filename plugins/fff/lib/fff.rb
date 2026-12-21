@@ -65,7 +65,7 @@ class FffCMockWrapper
   def self.stand_in_for_cmock(namespace = Object)
     return if namespace.const_defined?( :RealCMock, false )
 
-    require 'cmock' unless namespace.const_defined?( :CMock, false )
+    require 'cmock'
     namespace.const_set( :RealCMock, namespace.const_get( :CMock, false ) )
     namespace.send( :remove_const, :CMock )
     namespace.const_set( :CMock, self )
