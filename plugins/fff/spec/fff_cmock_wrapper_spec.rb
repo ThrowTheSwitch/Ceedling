@@ -288,6 +288,47 @@ describe FffCMockWrapper do
 
   end
 
+  # The wrapper takes CMock's name, so whatever Ceedling asks of CMock it asks of the wrapper,
+  # such as the module generator's skeleton of a header. A skeleton is CMock's alone, so the
+  # real CMock, kept as RealCMock, writes it.
+  context 'standing in for CMock' do
+
+    it 'keeps the real CMock as RealCMock' do
+      expect( RealCMock ).not_to be( FffCMockWrapper )
+      expect( RealCMock.instance_method( :setup_skeletons ) ).not_to be_nil
+    end
+
+    # Ceedling loads CMock before its plugins
+    it 'keeps a CMock loaded before it as RealCMock, and takes its name' do
+      namespace = Module.new
+      real      = Class.new
+      namespace.const_set( :CMock, real )
+
+      FffCMockWrapper.stand_in_for_cmock( namespace )
+
+      expect( namespace::RealCMock ).to be( real )
+      expect( namespace::CMock ).to be( FffCMockWrapper )
+    end
+
+    it 'stands in once, however often it is asked' do
+      namespace = Module.new
+      real      = Class.new
+      namespace.const_set( :CMock, real )
+
+      2.times { FffCMockWrapper.stand_in_for_cmock( namespace ) }
+
+      expect( namespace::RealCMock ).to be( real )
+    end
+
+    it 'writes a skeleton of a header as CMock does' do
+      src = File.join( @root, 'skeletons' )
+      FffCMockWrapper.new( :mock_path => File.join( @root, 'mocks' ), :skeleton_path => src, :verbosity => 0 ).setup_skeletons( @header )
+
+      expect( File.read( File.join( src, 'bar.c' ) ) ).to include( 'void bar_turn_on(void)' )
+    end
+
+  end
+
   # CMock takes its options as nothing, a hash or a YAML file's name, so the fake does too,
   # and only a hash can hold a logger
   context 'from each kind of options CMock takes' do
