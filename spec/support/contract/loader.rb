@@ -198,19 +198,29 @@ module Contract
       end
     end
 
-    # A section a build step asks for is in that build's report only when the step asks, so
-    # a target promising it for another build could never be met, and would stay pending
+    # A target promises one build per build step, since a build past the last step never
+    # runs. A section a build step asks for is in that build's report only when the step
+    # asks, and a directory only when the step lists it, in its one spelling. A target
+    # promising anything else could never be met, and would stay pending for good.
     def self.asked!(source, key, builds, row)
       variant = row.variants.find { |each| each.key == key }
       steps   = (variant.leg.steps || row.steps).select( &:build? )
+      unless builds.size == steps.size
+        fail!( source, "target for #{key} promises #{builds.size} build#{builds.size == 1 ? '' : 's'}, and its steps run #{steps.size}" )
+      end
 
-      builds.each_with_index do |build, index|
-        step = steps[index]
-        build.each_key do |section|
+      builds.zip( steps ).each_with_index do |(build, step), index|
+        build.each do |section, promise|
           next unless SECTION_ASKED.key?( section )
-          next if !step.nil? && SECTION_ASKED[section].call( step )
 
-          fail!( source, "target for #{key} build #{index + 1} promises #{section}, which its step does not ask for" )
+          fail!( source, "target for #{key} build #{index + 1} promises #{section}, which its step does not ask for" ) unless SECTION_ASKED[section].call( step )
+          next unless section == 'directories' && promise.is_a?( Hash )
+
+          promise.each_key do |dir|
+            next if step.directories.include?( dir )
+
+            fail!( source, "target for #{key} build #{index + 1} lists directory #{dir}, which its step does not; it lists #{step.directories.join( ', ' )}" )
+          end
         end
       end
     end
@@ -327,8 +337,9 @@ module Contract
       paths = directories.is_a?( Array ) && !directories.empty? && directories.all? { |dir| dir.is_a?( String ) && !dir.strip.empty? }
       fail!( source, 'a build step directories is a list of paths' ) unless directories.nil? || paths
 
+      # macOS and Windows file systems ignore letter case, so two spellings may name one place
       directories = Array( directories ).map { |dir| directory( source, dir ) }
-      twice = directories.group_by( &:itself ).find { |_, same| same.size > 1 }
+      twice = directories.group_by( &:downcase ).find { |_, same| same.size > 1 }
       fail!( source, "a build step directories names #{twice.first} twice" ) unless twice.nil?
 
       return { args: args || [], cwd: cwd, directories: directories, **switches }
@@ -336,16 +347,22 @@ module Contract
 
     # A directory to list in its one spelling: below the project, `..` and below it, or
     # `%{far}` and below it, without `.` segments or climbs. Above the workspace lie other
-    # processes' files, which differ on every run, so a climb there or an absolute path fails.
+    # processes' files, which differ on every run, so a climb there fails, and so does a
+    # path written from a root, a drive or the home directory. A placeholder stands alone as
+    # the first segment, as a tree path writes it.
     def self.directory(source, dir)
-      far      = dir.start_with?( '%{far}' )
-      text     = dir.sub( /\A%\{(far|app)\}/, '' )
-      absolute = text.start_with?( '/' ) || text.match?( %r{\A[A-Za-z]:[\\/]} )
-      fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if absolute && text == dir
+      fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if dir.match?( %r{\A([\\/~]|[A-Za-z]:)} )
+
+      segments = dir.split( %r{[\\/]} )
+      far      = segments.first == '%{far}'
+      segments.shift if far || segments.first == '%{app}'
+      if segments.any? { |segment| segment.include?( '%{' ) }
+        fail!( source, "a build step directories names #{dir}, which uses %{far} or %{app} other than as its first segment" )
+      end
 
       # Segments below the workspace root, or below the far directory
       place = far ? [] : ['app']
-      text.split( %r{[\\/]} ).each do |segment|
+      segments.each do |segment|
         next if segment.empty? || segment == '.'
 
         if segment == '..'
