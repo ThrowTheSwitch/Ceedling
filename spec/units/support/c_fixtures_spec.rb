@@ -18,7 +18,7 @@ describe CFixtures do
   let(:fuzz) { Fuzz.new( seed_var: 'C_FIXTURES_FUZZ_SEED', seed: 6217, runs_var: 'C_FIXTURES_FUZZ_RUNS', runs: 200 ) }
   let(:random) { fuzz.random }
 
-  # Random C-like identifiers, file names and lines for the fuzz groups
+  # Random C-like identifiers, file names and lines for the fuzz group
   let(:words) { %w[calc engine hw_port Foo bar2 a _x TEST_ONLY Ab9 z 7seg] }
   let(:suffixes) { ['', '.h', '.c', '_h', '/x.h'] }
 
@@ -146,6 +146,10 @@ describe CFixtures do
       expect(CFixtures.guarded_header( 'A_H', "int a;\nint b;\n" )).to eq( "#ifndef A_H\n#define A_H\nint a;\nint b;\n#endif\n" )
     end
 
+    it 'keeps a blank line after a line that ends in two newlines' do
+      expect(CFixtures.guarded_header( 'A_H', "int a;\n\n" )).to eq( "#ifndef A_H\n#define A_H\nint a;\n\n#endif\n" )
+    end
+
     it 'writes an empty line as a blank line' do
       expect(CFixtures.guarded_header( 'A_H', '' )).to eq( "#ifndef A_H\n#define A_H\n\n#endif\n" )
     end
@@ -269,6 +273,11 @@ describe CFixtures do
     it 'refuses a whole prototype, since it defines each function by its name' do
       expect { CFixtures.c_module( 'a', 'void f(void)' ) }.to raise_error( ArgumentError, /void f\(void\)/ )
     end
+
+    it 'refuses any function name that is not a C identifier' do
+      expect { CFixtures.c_module( 'a', 'void f' ) }.to raise_error( ArgumentError, /void f/ )
+      expect { CFixtures.c_module( 'a', '7seg' ) }.to raise_error( ArgumentError, /7seg/ )
+    end
   end
 
   describe '.partials_module' do
@@ -309,14 +318,17 @@ describe CFixtures do
   end
 
   describe 'with fuzzed names and lines' do
-    # Each line is given bare or already ending in its newline, and both spell the same text
+    # Each line is given bare, ending in its newline, or ending in a blank line too. The first
+    # two spell the same text.
     it 'wraps a guarded header\'s lines in its guard, each in order with one newline' do
       fuzz.each_run do
         name  = guard
         bare  = Array.new( random.rand( 0..5 ) ) { line.sub( /\n+\z/, '' ) }
-        given = bare.map { |item| random.rand( 2 ).zero? ? item : "#{item}\n" }
+        ends  = bare.map { ['', "\n", "\n\n"].sample( random: random ) }
+        given = bare.zip( ends ).map { |item, tail| item + tail }
+        text  = bare.zip( ends ).map { |item, tail| item + (tail == "\n\n" ? tail : "\n") }.join
 
-        expect(CFixtures.guarded_header( name, *given )).to eq( "#ifndef #{name}\n#define #{name}\n" + bare.map { |item| "#{item}\n" }.join + "#endif\n" ), "for the lines #{given.inspect}"
+        expect(CFixtures.guarded_header( name, *given )).to eq( "#ifndef #{name}\n#define #{name}\n" + text + "#endif\n" ), "for the lines #{given.inspect}"
       end
     end
 
@@ -353,12 +365,14 @@ describe CFixtures do
       end
     end
 
+    # Lines are given as in the guarded header's property above
     it 'includes each header of a module source in order before its lines' do
       fuzz.each_run do
         headers = Array.new( random.rand( 0..3 ) ) { header_name }
         bare    = Array.new( random.rand( 0..3 ) ) { line.sub( /\n+\z/, '' ) }
-        given   = bare.map { |item| random.rand( 2 ).zero? ? item : "#{item}\n" }
-        text    = bare.map { |item| "#{item}\n" }.join
+        ends    = bare.map { ['', "\n", "\n\n"].sample( random: random ) }
+        given   = bare.zip( ends ).map { |item, tail| item + tail }
+        text    = bare.zip( ends ).map { |item, tail| item + (tail == "\n\n" ? tail : "\n") }.join
 
         expect(CFixtures.module_source( headers, *given )).to eq( headers.map { |name| CFixtures.include_line( name ) }.join + text )
         expect(CFixtures.module_source( headers.first, *given )).to eq( ( headers.first.nil? ? '' : CFixtures.include_line( headers.first ) ) + text )
@@ -368,7 +382,7 @@ describe CFixtures do
     it 'returns a header and source that name each other, for any stem' do
       fuzz.each_run do
         stem      = ['', 'src/', 'a/b/', 'x-y/'].sample( random: random ) + word
-        functions = Array.new( random.rand( 0..3 ) ) { word }
+        functions = Array.new( random.rand( 0..3 ) ) { word }.grep( /\A[A-Za-z_]/ )
         files     = CFixtures.c_module( stem, *functions )
 
         expect(files.keys).to eq( ["#{stem}.h", "#{stem}.c"] )
