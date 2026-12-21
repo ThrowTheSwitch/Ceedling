@@ -27,6 +27,17 @@ describe 'Path intake (integration)' do
   # that names nothing. An empty build root is left to the unit specs: it names the
   # filesystem root, where a configuration that got past it would create directories.
 
+  # A `-:` entry names what a build leaves out, and nothing there to leave out is no error.
+  # Below the build root, where nothing exists before a first build, it is not worth a word,
+  # at any verbosity, which a row's default-verbosity messages can't show.
+  it 'G24: accepts a `-:` path below the build root that names nothing, silently' do
+    in_temp_project( minimal_project_files ) do
+      configure( yaml( paths: { include: ['src/**', '-:build/gen'] } ) )
+
+      expect(logged.join( "\n" )).to_not match( %r{build/gen} )
+    end
+  end
+
   # Assumes an absolute release output names the release itself
   it 'G19: places a release named by an absolute :output where it names' do
     in_temp_project( minimal_project_files ) do |dir|
