@@ -214,7 +214,9 @@ module Contract
           next unless SECTION_ASKED.key?( section )
 
           fail!( source, "target for #{key} build #{index + 1} promises #{section}, which its step does not ask for" ) unless SECTION_ASKED[section].call( step )
-          next unless section == 'directories' && promise.is_a?( Hash )
+          next unless section == 'directories'
+
+          fail!( source, "target for #{key} build #{index + 1} promises directories as other than a mapping of each directory to its files" ) unless promise.is_a?( Hash )
 
           promise.each_key do |dir|
             next if step.directories.include?( dir )
@@ -340,7 +342,7 @@ module Contract
       # macOS and Windows file systems ignore letter case, so two spellings may name one place
       directories = Array( directories ).map { |dir| directory( source, dir ) }
       twice = directories.group_by( &:downcase ).find { |_, same| same.size > 1 }
-      fail!( source, "a build step directories names #{twice.first} twice" ) unless twice.nil?
+      fail!( source, "a build step directories names #{twice.last.uniq.join( ' and ' )} twice" ) unless twice.nil?
 
       return { args: args || [], cwd: cwd, directories: directories, **switches }
     end
@@ -374,7 +376,13 @@ module Contract
       end
 
       return File.join( '%{far}', *place ) if far
-      return place.first == 'app' ? File.join( '.', *place.drop( 1 ) ).sub( %r{\A\./}, '' ) : File.join( '..', *place )
+
+      spelled = place.first == 'app' ? File.join( '.', *place.drop( 1 ) ).sub( %r{\A\./}, '' ) : File.join( '..', *place )
+      # A path that starts as the home directory or a drive does once its `.` and climbs go
+      # names a place outside the workspace too
+      fail!( source, "a build step directories names #{dir}, which lies outside the workspace" ) if spelled.match?( /\A(~|[A-Za-z]:)/ )
+
+      return spelled
     end
 
     def self.legs(source, value)
