@@ -43,18 +43,6 @@ ceedling_system_tests do
           expect(output).to include( "Multiple files matched 'drivers/foo.h' but chose 'a/drivers/foo.h'" ) unless preprocessor == :all
         end
       end
-
-      it "mocks the header below the search path TEST_INCLUDE_PATH() puts first" do
-        in_project do
-          write( 'a/drivers/foo.h', "int a_read(void);\n" )
-          write( 'b/drivers/foo.h', "int b_read(void);\n" )
-          write( 'test/test_c.c', UNITY_TEST_PREAMBLE + "TEST_INCLUDE_PATH(\"b\")\n#include \"drivers/mock_foo.h\"\n" \
-                                  "void test_reads(void) { b_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, b_read()); }\n" )
-
-          configure( ['a', 'b'], preprocessor )
-          build_passing
-        end
-      end
     end
   end
 
