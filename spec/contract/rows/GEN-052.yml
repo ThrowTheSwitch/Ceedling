@@ -2,6 +2,7 @@ id: GEN-052
 title: A release build places a source in a directory named like a test's root at its own path
 modes: [none]
 tree:
+  test/.keep: ''
   src/_t_/foo.h: |
     #ifndef FOO_H
     #define FOO_H

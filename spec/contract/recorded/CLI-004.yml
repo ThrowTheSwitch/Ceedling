@@ -3,6 +3,7 @@ id: CLI-004
 compiler:
 - src/calc.c "calc.h": src/calc.h
 - src/calc.c "calc.h": src/calc.h
+- src/calc.c "calc.h": src/calc.h
 compiler_legs:
   gcov:
   - src/calc.c "calc.h": src/calc.h
@@ -55,6 +56,11 @@ current:
           - Running test_foo.out...
           - Running test_foo.out...
           Processing Untested Sources: []
+          'GCOV: CODE COVERAGE SUMMARY': []
+          test/test_foo: []
+          test/integration/test_foo: []
+          test/unit/test_foo: []
+          Untested Source Files: []
         tests:
           tested: 6
           passed: 6
@@ -469,6 +475,50 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+    - task: summary
+      args:
+      - "--mixin=mixins/report.yml"
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          OVERALL TEST SUMMARY: []
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
+      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
+      - Summaries may be out of date with project sources.
+      - "--------------------"
+      - OVERALL TEST SUMMARY
+      - "--------------------"
+      - 'TESTED:  6'
+      - 'PASSED:  6'
+      - 'FAILED:  0'
+      - 'IGNORED: 0'
     - task: test:test/test_foo.c
       outcome:
         status: pass

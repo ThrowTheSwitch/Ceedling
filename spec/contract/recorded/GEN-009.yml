@@ -280,6 +280,9 @@ current:
           test/test_m:
             build/test/mocks/test/test_m/_t_/mock_cmsis.h: stand-in
             build/test/mocks/test/test_m/_t_/mock_sdk.h: stand-in
+      directories:
+        "..":
+        - "../vendor/inc/cmsis.h"
     none:
     - task: test:all
       outcome:
@@ -515,6 +518,9 @@ current:
             path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}
+      directories:
+        "..":
+        - "../vendor/inc/cmsis.h"
     tests:
     - task: test:all
       outcome:
@@ -779,6 +785,9 @@ current:
           test/test_m:
             build/test/mocks/test/test_m/_t_/mock_cmsis.h: stand-in
             build/test/mocks/test/test_m/_t_/mock_sdk.h: stand-in
+      directories:
+        "..":
+        - "../vendor/inc/cmsis.h"
   macos:
     all:
     - task: test:all
