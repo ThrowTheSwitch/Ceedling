@@ -6,12 +6,7 @@
 # =========================================================================
 
 require 'fileutils'
-
-# The Unity test file opening that defines an empty setUp() and tearDown()
-UNITY_TEST_PREAMBLE = "#include \"unity.h\"\nvoid setUp(void) {}\nvoid tearDown(void) {}\n".freeze
-
-# The Partials test file opening, whose test defines its own setUp() and tearDown() or none
-PARTIALS_TEST_PREAMBLE = "#include \"unity.h\"\n#include \"ceedling.h\"\n".freeze
+require 'fixtures/c_fixtures' # defines UNITY_TEST_PREAMBLE and PARTIALS_TEST_PREAMBLE
 
 # The steps system specs repeat while they set up a project and build it, written for
 # examples that hold a SystemContext in @c and run in the project's directory.

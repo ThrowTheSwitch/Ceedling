@@ -19,6 +19,7 @@
 require 'spec_helper'
 require 'spec_integration_helper'
 require 'partials_generation_integration_helper'
+require 'fixtures/c_fixtures'
 
 describe 'What a Partial carries' do
 
@@ -49,8 +50,8 @@ describe 'What a Partial carries' do
     it 'links a call to an inline function whose external definition the module provides' do
       @result = generate_partial(
         module_name: 'engine',
-        header: "#ifndef ENGINE_H\n#define ENGINE_H\nint engine_get(void);\n#endif\n",
-        source: "#include \"engine.h\"\n#include \"engine_api.h\"\nextern inline int engine_get_twice(void);\nint engine_get(void) { return 1; }\n",
+        header: CFixtures.guarded_header( 'ENGINE_H', 'int engine_get(void);' ),
+        source: CFixtures.module_source( ['engine.h', 'engine_api.h'], 'extern inline int engine_get_twice(void);', 'int engine_get(void) { return 1; }' ),
         source_includes: ['engine.h', 'engine_api.h'],
         extra: { 'engine_api.h' => engine_api_h },
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
@@ -68,8 +69,8 @@ describe 'What a Partial carries' do
       it "links a call to an inline function the module declares as `#{declaration}`" do
         @result = generate_partial(
           module_name: 'engine',
-          header: "#ifndef ENGINE_H\n#define ENGINE_H\nint engine_get(void);\n#endif\n",
-          source: "#include \"engine.h\"\n#include \"engine_api.h\"\n#{declaration}\nint engine_get(void) { return 1; }\n",
+          header: CFixtures.guarded_header( 'ENGINE_H', 'int engine_get(void);' ),
+          source: CFixtures.module_source( ['engine.h', 'engine_api.h'], declaration, 'int engine_get(void) { return 1; }' ),
           source_includes: ['engine.h', 'engine_api.h'],
           extra: { 'engine_api.h' => engine_api_h },
           tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
@@ -85,8 +86,8 @@ describe 'What a Partial carries' do
     it 'compiles a call to a function the source declares extern' do
       @result = generate_partial(
         module_name: 'ticker',
-        header: "#ifndef TICKER_H\n#define TICKER_H\nint ticker_get(void);\n#endif\n",
-        source: "#include \"ticker.h\"\nextern int board_tick(void);\nint ticker_get(void) { return board_tick() + 1; }\n",
+        header: CFixtures.guarded_header( 'TICKER_H', 'int ticker_get(void);' ),
+        source: CFixtures.module_source( 'ticker.h', 'extern int board_tick(void);', 'int ticker_get(void) { return board_tick() + 1; }' ),
         source_includes: ['ticker.h'], mocks_expose: nil
       )
 
@@ -98,8 +99,8 @@ describe 'What a Partial carries' do
     it 'compiles a call to a function the header declares and another module defines' do
       @result = generate_partial(
         module_name: 'counter',
-        header: "#ifndef COUNTER_H\n#define COUNTER_H\nint counter_get(void);\nint board_tick(void);\n#endif\n",
-        source: "#include \"counter.h\"\nint counter_get(void) { return board_tick() + 1; }\n",
+        header: CFixtures.guarded_header( 'COUNTER_H', 'int counter_get(void);', 'int board_tick(void);' ),
+        source: CFixtures.module_source( 'counter.h', 'int counter_get(void) { return board_tick() + 1; }' ),
         source_includes: ['counter.h'], mocks_expose: nil
       )
 
@@ -119,10 +120,10 @@ describe 'What a Partial carries' do
     it 'compiles when a function-like macro defined later shares a prototype\'s name' do
       @result = generate_partial(
         module_name: 'pooled',
-        header: "#ifndef POOLED_H\n#define POOLED_H\nvoid *pool_alloc(unsigned n);\nvoid *pooled_buf(void);\n#endif\n",
-        source: "#include \"pooled.h\"\n#include \"pool_dbg.h\"\nvoid *pooled_buf(void) { return pool_alloc(4); }\n",
+        header: CFixtures.guarded_header( 'POOLED_H', 'void *pool_alloc(unsigned n);', 'void *pooled_buf(void);' ),
+        source: CFixtures.module_source( ['pooled.h', 'pool_dbg.h'], 'void *pooled_buf(void) { return pool_alloc(4); }' ),
         source_includes: ['pooled.h', 'pool_dbg.h'],
-        extra: { 'pool_dbg.h' => "#ifndef POOL_DBG_H\n#define POOL_DBG_H\nvoid *pool_alloc_dbg(unsigned n, int line);\n#define pool_alloc(n) pool_alloc_dbg((n), __LINE__)\n#endif\n" },
+        extra: { 'pool_dbg.h' => CFixtures.guarded_header( 'POOL_DBG_H', 'void *pool_alloc_dbg(unsigned n, int line);', '#define pool_alloc(n) pool_alloc_dbg((n), __LINE__)' ) },
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
 
@@ -139,8 +140,8 @@ describe 'What a Partial carries' do
     it 'links a selected call to a subtracted function against the test stub' do
       @result = generate_partial(
         module_name: 'reporter',
-        header: "#ifndef REPORTER_H\n#define REPORTER_H\nint reporter_poll(void);\nint reporter_report(void);\n#endif\n",
-        source: "#include \"reporter.h\"\nint reporter_poll(void) { return 1; }\nint reporter_report(void) { return reporter_poll() + 1; }\n",
+        header: CFixtures.guarded_header( 'REPORTER_H', 'int reporter_poll(void);', 'int reporter_report(void);' ),
+        source: CFixtures.module_source( 'reporter.h', 'int reporter_poll(void) { return 1; }', 'int reporter_report(void) { return reporter_poll() + 1; }' ),
         source_includes: ['reporter.h'],
         tests_expose: PartializerConfig::PUBLIC, tests_subtract: ['reporter_poll'], mocks_expose: nil
       )
@@ -159,8 +160,8 @@ describe 'What a Partial carries' do
     it 'compiles a selected call to a static inline helper' do
       @result = generate_partial(
         module_name: 'clamped',
-        header: "#ifndef CLAMPED_H\n#define CLAMPED_H\nstatic inline int clamp(int v) { return v > 9 ? 9 : v; }\nint clamped_get(int v);\n#endif\n",
-        source: "#include \"clamped.h\"\nint clamped_get(int v) { return clamp(v); }\n",
+        header: CFixtures.guarded_header( 'CLAMPED_H', 'static inline int clamp(int v) { return v > 9 ? 9 : v; }', 'int clamped_get(int v);' ),
+        source: CFixtures.module_source( 'clamped.h', 'int clamped_get(int v) { return clamp(v); }' ),
         source_includes: ['clamped.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -174,8 +175,8 @@ describe 'What a Partial carries' do
     it 'leaves out a helper nothing kept calls, so its own calls never have to compile' do
       @result = generate_partial(
         module_name: 'quiet',
-        header: "#ifndef QUIET_H\n#define QUIET_H\nstatic void raw_write(void);\nstatic inline void log_raw(void) { raw_write(); }\nint quiet_get(void);\n#endif\n",
-        source: "#include \"quiet.h\"\nstatic void raw_write(void) { }\nint quiet_get(void) { return 1; }\n",
+        header: CFixtures.guarded_header( 'QUIET_H', 'static void raw_write(void);', 'static inline void log_raw(void) { raw_write(); }', 'int quiet_get(void);' ),
+        source: CFixtures.module_source( 'quiet.h', 'static void raw_write(void) { }', 'int quiet_get(void) { return 1; }' ),
         source_includes: ['quiet.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -190,8 +191,8 @@ describe 'What a Partial carries' do
     it 'carries a helper that a macro calls' do
       @result = generate_partial(
         module_name: 'macroed',
-        header: "#ifndef MACROED_H\n#define MACROED_H\n#define CLAMP(x) clamp(x)\nstatic inline int clamp(int v) { return v > 9 ? 9 : v; }\nint macroed_get(int v);\n#endif\n",
-        source: "#include \"macroed.h\"\nint macroed_get(int v) { return CLAMP(v); }\n",
+        header: CFixtures.guarded_header( 'MACROED_H', '#define CLAMP(x) clamp(x)', 'static inline int clamp(int v) { return v > 9 ? 9 : v; }', 'int macroed_get(int v);' ),
+        source: CFixtures.module_source( 'macroed.h', 'int macroed_get(int v) { return CLAMP(v); }' ),
         source_includes: ['macroed.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -206,8 +207,8 @@ describe 'What a Partial carries' do
     it 'links a helper whose function-scope static was promoted' do
       @result = generate_partial(
         module_name: 'ticks',
-        header: "#ifndef TICKS_H\n#define TICKS_H\nstatic inline int counter(void) { static int n = 0; return ++n; }\nint ticks_next(void);\n#endif\n",
-        source: "#include \"ticks.h\"\nint ticks_next(void) { return counter(); }\n",
+        header: CFixtures.guarded_header( 'TICKS_H', 'static inline int counter(void) { static int n = 0; return ++n; }', 'int ticks_next(void);' ),
+        source: CFixtures.module_source( 'ticks.h', 'int ticks_next(void) { return counter(); }' ),
         source_includes: ['ticks.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -220,8 +221,8 @@ describe 'What a Partial carries' do
     it 'compiles a helper that calls a function the test mocks' do
       @result = generate_partial(
         module_name: 'noted',
-        header: "#ifndef NOTED_H\n#define NOTED_H\nvoid noted_log(int code);\nstatic inline void note(int code) { noted_log(code); }\nint noted_get(int v);\n#endif\n",
-        source: "#include \"noted.h\"\nvoid noted_log(int code) { (void)code; }\nint noted_get(int v) { note(v); return v + 1; }\n",
+        header: CFixtures.guarded_header( 'NOTED_H', 'void noted_log(int code);', 'static inline void note(int code) { noted_log(code); }', 'int noted_get(int v);' ),
+        source: CFixtures.module_source( 'noted.h', 'void noted_log(int code) { (void)code; }', 'int noted_get(int v) { note(v); return v + 1; }' ),
         source_includes: ['noted.h'],
         tests_expose: PartializerConfig::PUBLIC,
         mocks_expose: PartializerConfig::ACCUMULATE, mocks_add: ['noted_log']
@@ -259,9 +260,9 @@ describe 'What a Partial carries' do
 
       @result = generate_partial(
         module_name: 'sensor_manager',
-        header: "#ifndef SENSOR_MANAGER_H\n#define SENSOR_MANAGER_H\nint sensor_get(void);\n#endif\n",
-        source: "#include \"sensor_manager.h\"\n#include \"sensor_interface.h\"\n" \
-                "int sensor_get(void) { sensor_reading_t r = sensor_inf_read(); return sensor_twice(r.raw) * sensor_table[0]; }\n",
+        header: CFixtures.guarded_header( 'SENSOR_MANAGER_H', 'int sensor_get(void);' ),
+        source: CFixtures.module_source( ['sensor_manager.h', 'sensor_interface.h'],
+                                         'int sensor_get(void) { sensor_reading_t r = sensor_inf_read(); return sensor_twice(r.raw) * sensor_table[0]; }' ),
         source_includes: ['sensor_manager.h', 'sensor_interface.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil,
         partials: other_partial( 'sensor_interface', mocked: true ), dir: dir
@@ -276,10 +277,9 @@ describe 'What a Partial carries' do
     it 'carries no helper that only a member access names' do
       @result = generate_partial(
         module_name: 'buffers',
-        header: "#ifndef BUFFERS_H\n#define BUFFERS_H\n" \
-                "typedef struct buf { int len; int (*size)(const struct buf *b); } buf_t;\n" \
-                "static int size(const buf_t *b) { return b->len; }\nint buffers_get(const buf_t *b);\n#endif\n",
-        source: "#include \"buffers.h\"\nint buffers_get(const buf_t *b) { return b->size(b); }\n",
+        header: CFixtures.guarded_header( 'BUFFERS_H', 'typedef struct buf { int len; int (*size)(const struct buf *b); } buf_t;',
+                                          'static int size(const buf_t *b) { return b->len; }', 'int buffers_get(const buf_t *b);' ),
+        source: CFixtures.module_source( 'buffers.h', 'int buffers_get(const buf_t *b) { return b->size(b); }' ),
         source_includes: ['buffers.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -294,10 +294,9 @@ describe 'What a Partial carries' do
     it 'compiles a helper a selected body passes as a callback' do
       @result = generate_partial(
         module_name: 'ticker',
-        header: "#ifndef TICKER_H\n#define TICKER_H\ntypedef int (*ticker_cb_t)(int);\n" \
-                "static inline int doubled(int v) { return v * 2; }\n" \
-                "void ticker_register(ticker_cb_t cb);\nvoid ticker_init(void);\n#endif\n",
-        source: "#include \"ticker.h\"\nvoid ticker_init(void) { ticker_register(doubled); }\n",
+        header: CFixtures.guarded_header( 'TICKER_H', 'typedef int (*ticker_cb_t)(int);', 'static inline int doubled(int v) { return v * 2; }',
+                                          'void ticker_register(ticker_cb_t cb);', 'void ticker_init(void);' ),
+        source: CFixtures.module_source( 'ticker.h', 'void ticker_init(void) { ticker_register(doubled); }' ),
         source_includes: ['ticker.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -312,8 +311,8 @@ describe 'What a Partial carries' do
     it 'links a plain inline helper through its extern inline prototype' do
       @result = generate_partial(
         module_name: 'twicer',
-        header: "#ifndef TWICER_H\n#define TWICER_H\nint twicer_base(void);\ninline int twicer_twice(void) { return 2 * twicer_base(); }\nint twicer_get(void);\n#endif\n",
-        source: "#include \"twicer.h\"\nextern inline int twicer_twice(void);\nint twicer_base(void) { return 21; }\nint twicer_get(void) { return twicer_twice(); }\n",
+        header: CFixtures.guarded_header( 'TWICER_H', 'int twicer_base(void);', 'inline int twicer_twice(void) { return 2 * twicer_base(); }', 'int twicer_get(void);' ),
+        source: CFixtures.module_source( 'twicer.h', 'extern inline int twicer_twice(void);', 'int twicer_base(void) { return 21; }', 'int twicer_get(void) { return twicer_twice(); }' ),
         source_includes: ['twicer.h'],
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
@@ -332,9 +331,9 @@ describe 'What a Partial carries' do
       @result = generate_partial(
         module_name: 'onceful',
         header: "#pragma once\nstatic inline int clamp(int v) { return v > 9 ? 9 : v; }\nint onceful_get(int v);\n",
-        source: "#include \"onceful.h\"\n#include \"onceful_cfg.h\"\nint onceful_get(int v) { return clamp(v) + ONCEFUL_BIAS; }\n",
+        source: CFixtures.module_source( ['onceful.h', 'onceful_cfg.h'], 'int onceful_get(int v) { return clamp(v) + ONCEFUL_BIAS; }' ),
         source_includes: ['onceful.h', 'onceful_cfg.h'],
-        extra: { 'onceful_cfg.h' => "#ifndef ONCEFUL_CFG_H\n#define ONCEFUL_CFG_H\n#include \"onceful.h\"\n#define ONCEFUL_BIAS 0\n#endif\n" },
+        extra: { 'onceful_cfg.h' => CFixtures.guarded_header( 'ONCEFUL_CFG_H', '#include "onceful.h"', '#define ONCEFUL_BIAS 0' ) },
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: nil
       )
 
@@ -353,10 +352,10 @@ describe 'What a Partial carries' do
     def generate_repeats(suppress:)
       generate_partial(
         module_name: 'repeats',
-        header: "#ifndef REPEATS_H\n#define REPEATS_H\nint board_tick(void);\nint repeats_get(void);\n#endif\n",
-        source: "#include \"repeats.h\"\n#include \"repeats_board.h\"\nextern int board_tick(void);\nint repeats_get(void) { return board_tick(); }\n",
+        header: CFixtures.guarded_header( 'REPEATS_H', 'int board_tick(void);', 'int repeats_get(void);' ),
+        source: CFixtures.module_source( ['repeats.h', 'repeats_board.h'], 'extern int board_tick(void);', 'int repeats_get(void) { return board_tick(); }' ),
         source_includes: ['repeats.h', 'repeats_board.h'],
-        extra: { 'repeats_board.h' => "#ifndef REPEATS_BOARD_H\n#define REPEATS_BOARD_H\nint board_tick(void);\n#endif\n" },
+        extra: { 'repeats_board.h' => CFixtures.guarded_header( 'REPEATS_BOARD_H', 'int board_tick(void);' ) },
         suppress_redundant_decls: suppress, mocks_expose: nil
       )
     end
@@ -395,8 +394,8 @@ describe 'What a Partial carries' do
     it 'keeps _Noreturn, so its callers compile under -Wall -Werror' do
       @result = generate_partial(
         module_name: 'parser',
-        header: "#ifndef PARSER_H\n#define PARSER_H\nint parser_parse(int x);\n#endif\n",
-        source: "#include \"parser.h\"\nstatic _Noreturn void fatal(void) { for (;;) {} }\nint parser_parse(int x) { if (x >= 0) return x; fatal(); }\n",
+        header: CFixtures.guarded_header( 'PARSER_H', 'int parser_parse(int x);' ),
+        source: CFixtures.module_source( 'parser.h', 'static _Noreturn void fatal(void) { for (;;) {} }', 'int parser_parse(int x) { if (x >= 0) return x; fatal(); }' ),
         source_includes: ['parser.h'], mocks_expose: nil
       )
 
@@ -411,8 +410,8 @@ describe 'What a Partial carries' do
   context 'variables' do
   # ---------------------------------------------------------------------------
 
-    let(:tally_h) { "#ifndef TALLY_H\n#define TALLY_H\nextern int board_count;\nint tally_get(void);\n#endif\n" }
-    let(:tally_c) { "#include \"tally.h\"\nint tally_get(void) { return board_count + 1; }\n" }
+    let(:tally_h) { CFixtures.guarded_header( 'TALLY_H', 'extern int board_count;', 'int tally_get(void);' ) }
+    let(:tally_c) { CFixtures.module_source( 'tally.h', 'int tally_get(void) { return board_count + 1; }' ) }
 
     # The weak definition gives way, even where common symbols are off and two definitions collide
     it 'links a real definition of an extern variable over the weak one' do
@@ -452,8 +451,8 @@ describe 'What a Partial carries' do
     it 'keeps an array\'s size for a test\'s sizeof' do
       @result = generate_partial(
         module_name: 'table',
-        header: "#ifndef TABLE_H\n#define TABLE_H\nextern const int lut[];\nint table_get(int i);\n#endif\n",
-        source: "#include \"table.h\"\nconst int lut[4] = { 1, 2, 3, 4 };\nint table_get(int i) { return lut[i]; }\n",
+        header: CFixtures.guarded_header( 'TABLE_H', 'extern const int lut[];', 'int table_get(int i);' ),
+        source: CFixtures.module_source( 'table.h', 'const int lut[4] = { 1, 2, 3, 4 };', 'int table_get(int i) { return lut[i]; }' ),
         source_includes: ['table.h'], mocks_expose: nil
       )
 
@@ -465,8 +464,8 @@ describe 'What a Partial carries' do
     it 'writes no definition of an extern variable of an opaque struct' do
       @result = generate_partial(
         module_name: 'handle',
-        header: "#ifndef HANDLE_H\n#define HANDLE_H\nstruct handle_s;\nextern struct handle_s the_handle;\nstruct handle_s *handle_get(void);\n#endif\n",
-        source: "#include \"handle.h\"\nstruct handle_s *handle_get(void) { return &the_handle; }\n",
+        header: CFixtures.guarded_header( 'HANDLE_H', 'struct handle_s;', 'extern struct handle_s the_handle;', 'struct handle_s *handle_get(void);' ),
+        source: CFixtures.module_source( 'handle.h', 'struct handle_s *handle_get(void) { return &the_handle; }' ),
         source_includes: ['handle.h'], mocks_expose: nil
       )
 
@@ -486,7 +485,7 @@ describe 'What a Partial carries' do
       @result = generate_partial(
         module_name: 'branchy',
         header: "#ifndef BRANCHY_H\n#define BRANCHY_H\n#if BOARD_REV > 2\nint board_tick(int);\n#else\nlong board_tick(int);\n#endif\nint branchy_get(void);\n#endif\n",
-        source: "#include \"branchy.h\"\nint branchy_get(void) { return (int)board_tick(1); }\n",
+        source: CFixtures.module_source( 'branchy.h', 'int branchy_get(void) { return (int)board_tick(1); }' ),
         source_includes: ['branchy.h'], mode: :fallback, mocks_expose: nil
       )
 
@@ -505,8 +504,8 @@ describe 'What a Partial carries' do
     it 'keeps it out of the mock and carries its prototype instead' do
       @result = generate_partial(
         module_name: 'mocked',
-        header: "#ifndef MOCKED_H\n#define MOCKED_H\nint mocked_get(void);\n#endif\n",
-        source: "#include \"mocked.h\"\n#include \"engine_api.h\"\nextern inline int engine_get_twice(void);\nstatic int mocked_base(void) { return 41; }\nint mocked_get(void) { return mocked_base() + 1; }\n",
+        header: CFixtures.guarded_header( 'MOCKED_H', 'int mocked_get(void);' ),
+        source: CFixtures.module_source( ['mocked.h', 'engine_api.h'], 'extern inline int engine_get_twice(void);', 'static int mocked_base(void) { return 41; }', 'int mocked_get(void) { return mocked_base() + 1; }' ),
         source_includes: ['mocked.h', 'engine_api.h'],
         extra: { 'engine_api.h' => engine_api_h },
         tests_expose: PartializerConfig::PUBLIC, mocks_expose: PartializerConfig::PRIVATE

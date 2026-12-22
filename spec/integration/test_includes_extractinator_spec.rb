@@ -22,6 +22,7 @@
 require 'spec_helper'
 require 'spec_integration_helper'
 require 'test_includes_harness'
+require 'fixtures/c_fixtures'
 
 describe 'Test file #include extraction (integration)' do
   include_context 'requires gcc'
@@ -47,7 +48,7 @@ describe 'Test file #include extraction (integration)' do
   # Issue #1083, Case 1: only the branch that is on can build, and the other branches'
   # headers don't exist
   CASE_1_TREE = {
-    'src/Gpt.h'          => "void Gpt_StartTimer(void);\n",
+    'src/Gpt.h'          => CFixtures.mockable_header( 'void Gpt_StartTimer(void)' ),
     'test/test_Case_01.c' => <<~C
       #if defined(UNITTEST_HW_DEPENDANT_MOCK_NEEDED)
         #if (TARGET_BOARD_HARDWARE == HW_TYPE_1)
@@ -78,8 +79,8 @@ describe 'Test file #include extraction (integration)' do
       # folders the test's #include never wrote. CMock and the runner name the mock by its #include.
       it 'names a mock by the #include the test wrote, not its header\'s mirrored folder' do
         tree = {
-          'src/include/task.h' => "int task_run(int x);\n",
-          'test/test_task.c'   => "#include \"mock_task.h\"\n"
+          'src/include/task.h' => CFixtures.mockable_header( 'int task_run(int x)' ),
+          'test/test_task.c'   => CFixtures.test_file( 'mock_task.h', preamble: :none )
         }
 
         extract_in_mode( tree, 'test_task.c' ) do |harness, testable|
@@ -90,9 +91,9 @@ describe 'Test file #include extraction (integration)' do
 
       it 'keeps same-named mocks apart by the folders the test wrote' do
         tree = {
-          'src/x/a/foo.h'  => "int a_read(void);\n",
-          'src/y/b/foo.h'  => "int b_read(void);\n",
-          'test/test_ab.c' => "#include \"a/mock_foo.h\"\n#include \"b/mock_foo.h\"\n"
+          'src/x/a/foo.h'  => CFixtures.mockable_header( 'a_read' ),
+          'src/y/b/foo.h'  => CFixtures.mockable_header( 'b_read' ),
+          'test/test_ab.c' => CFixtures.test_file( 'a/mock_foo.h', 'b/mock_foo.h', preamble: :none )
         }
 
         extract_in_mode( tree, 'test_ab.c' ) do |harness, _testable|
@@ -105,7 +106,7 @@ describe 'Test file #include extraction (integration)' do
       it 'keeps a real header that a macro from another header names' do
         tree = {
           'src/config.h'     => "#define BOARD_HEADER \"board.h\"\n",
-          'src/board.h'      => "int board_id(void);\n",
+          'src/board.h'      => CFixtures.mockable_header( 'board_id' ),
           'test/test_board.c' => "#include \"config.h\"\n#include BOARD_HEADER\n"
         }
 
@@ -118,8 +119,8 @@ describe 'Test file #include extraction (integration)' do
       # the directory its #include implies, and its stand-in reaches the header through it
       it 'reaches a header no search path lists through the directory its #include implies' do
         tree = {
-          'src/path/to/sensor.h' => "int sensor_read(void);\n",
-          'test/test_sensor.c'   => "#include \"mock_sensor.h\"\n"
+          'src/path/to/sensor.h' => CFixtures.mockable_header( 'sensor_read' ),
+          'test/test_sensor.c'   => CFixtures.test_file( 'mock_sensor.h', preamble: :none )
         }
 
         extract_in_mode( tree, 'test_sensor.c', include_paths: ['.'], all_headers: ['src/path/to/sensor.h'] ) do |harness, testable|
@@ -132,7 +133,7 @@ describe 'Test file #include extraction (integration)' do
       # The candidates include scanned mocks the preprocessor then discards; their
       # directories serve the second pass and are dropped once it has decided
       it 'narrows mock search paths to the mocks the build uses' do
-        tree = CASE_1_TREE.merge( 'src/hw/Gpt_HwType1.h' => "void Gpt_StartTimer(void);\n" )
+        tree = CASE_1_TREE.merge( 'src/hw/Gpt_HwType1.h' => CFixtures.mockable_header( 'void Gpt_StartTimer(void)' ) )
 
         extract_in_mode( tree, 'test_Case_01.c' ) do |_harness, testable|
           expect(testable.mock_search_paths).to eq( ['build/mocks/test_Case_01'] )
@@ -177,9 +178,9 @@ describe 'Test file #include extraction (integration)' do
       # Nothing then checks the text scan, so it stands as the test's list, as a best effort
       it 'keeps the text-scan #includes when both passes fail' do
         tree = {
-          'src/Gpt.h'           => "void Gpt_StartTimer(void);\n",
+          'src/Gpt.h'           => CFixtures.mockable_header( 'void Gpt_StartTimer(void)' ),
           'src/stop.h'          => "#error stops the second pass\n",
-          'test/test_Case_01.c' => "#include \"stop.h\"\n#include \"mock_Gpt.h\"\n"
+          'test/test_Case_01.c' => CFixtures.test_file( 'stop.h', 'mock_Gpt.h', preamble: :none )
         }
 
         extract_in_mode( tree, 'test_Case_01.c', bare_tool: IntegrationSpecHelpers::FAILING_BARE_TOOL ) do |harness, _testable|
@@ -192,8 +193,8 @@ describe 'Test file #include extraction (integration)' do
       # nothing. Validation rejects it; this shows the last line of defense.
       it 'keeps the text-scan #includes when the second pass\'s output has no line markers' do
         tree = {
-          'src/Gpt.h'         => "void Gpt_StartTimer(void);\n",
-          'test/test_Mixed.c' => "#include \"Gpt.h\"\n#include \"mock_Gpt.h\"\n"
+          'src/Gpt.h'         => CFixtures.mockable_header( 'void Gpt_StartTimer(void)' ),
+          'test/test_Mixed.c' => CFixtures.test_file( 'Gpt.h', 'mock_Gpt.h', preamble: :none )
         }
 
         extract_in_mode( tree, 'test_Mixed.c', flags: ['-P'] ) do |harness, _testable|
@@ -212,7 +213,7 @@ describe 'Test file #include extraction (integration)' do
       it 'still drops mocks in branches that are off when the second pass fails' do
         tree = CASE_1_TREE.merge(
           'src/stop.h'          => "#error stops the second pass\n",
-          'test/test_Case_01.c' => "#include \"stop.h\"\n" + CASE_1_TREE['test/test_Case_01.c']
+          'test/test_Case_01.c' => CFixtures.test_file( 'stop.h', body: CASE_1_TREE['test/test_Case_01.c'], preamble: :none )
         )
 
         extract_in_mode( tree, 'test_Case_01.c' ) do |harness, testable|
