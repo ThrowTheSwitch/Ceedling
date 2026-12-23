@@ -181,7 +181,7 @@ The required status check. It runs last, even after failures, and fails the run 
 ### Composite actions
 
 - [`actions/setup`](actions/setup/action.yml) restores the bundle cache keyed by OS, Ruby, and `Gemfile.lock`, then sets up the requested Ruby.
-- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:parallel`, which keeps only failing projects. It takes `coverage` and `sanitizers` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`.
+- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:parallel`, which keeps only failing projects. It takes `coverage`, `sanitizers` and `part` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`, with `-part-<number>` at the end when `part` is given.
 - [`actions/run-plugin-tests`](actions/run-plugin-tests/action.yml) builds and installs the gem, then runs the FFF, Module Generator, and Dependencies plugin suites. It takes a `coverage` input.
 
 ### Shell scripts
@@ -228,7 +228,7 @@ Runs a slow suite in several processes at once, called workers. Contract rows an
 - **Workers.** One starts per processor, through the [`parallel_tests`](https://github.com/grosser/parallel_tests) gem. `CEEDLING_SPEC_PROCESSES` sets another number, so `CEEDLING_SPEC_PROCESSES=2 rake specs:system:parallel` starts two.
 - **Windows with Ruby 3.0 to 3.3 uses one worker.** [Windows Test Suite](#windows-test-suite) says why.
 - **System specs can be spread over machines.** `CEEDLING_SYSTEM_SPECS_PART=1/2` runs the first of two parts of the files, of about equal time. The parts together hold every file once, and the report checks each part’s own.
-- **System specs are divided by file.** `runtimes/<platform>.log` holds each file’s seconds from an earlier CI run, and the launcher uses them to give every worker about the same work. A file with no recorded time counts as average, so a new spec needs no entry. To refresh a log, copy `system-runtimes.log` from a `ci-results-*` artifact.
+- **System specs are divided by file.** `runtimes/<platform>.log` holds each file’s seconds from an earlier CI run, and the launcher uses them to give every worker about the same work. A file with no recorded time counts as average, so a new spec needs no entry. To refresh a log, copy `system-runtimes.log` from the `ci-results-*` artifact of a leg that runs in one job.
 - **Contract rows are divided by row.** Each worker runs the same spec file and takes its own rows, weighed by how many builds each runs. The harness’s own specs run in one process afterward.
 - **Specs that cannot share the machine** go in `SystemSuite::SERIAL`, each with its reason. They run one at a time once the workers finish.
 - **Results are merged into the file a serial run writes**, so the CI summary reads them alike. The step fails if any example fails, if a worker dies, or if any spec file or contract row did not run exactly once.

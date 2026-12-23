@@ -150,6 +150,14 @@ describe ParallelSpecs::Launcher do
       expect( shell.calls.size ).to eq( 1 )
     end
 
+    it 'starts no workers when every file must run alone' do
+      suite.serial_files = %w[a b c]
+      suite.define_singleton_method( :workers ) { |_| 0 }
+      shell.effects['bundle'] = [{ 'serial.json' => json( 'a', 'b', 'c' ) }, true]
+      expect( launcher.run ).to be( true )
+      expect( shell.calls.map { |_, command, _| command.first } ).to eq( ['bundle'] )
+    end
+
     it 'fails, and still runs the rest, when the workers fail' do
       shell.effects['run'][1] = false
       expect( launcher.run ).to be( false )

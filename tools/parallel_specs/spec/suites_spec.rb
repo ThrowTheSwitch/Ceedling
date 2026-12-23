@@ -66,6 +66,14 @@ describe ParallelSpecs::SystemSuite do
 
   before( :each ) { touch( 'spec/system/b_spec.rb', 'spec/system/a_spec.rb', 'spec/system/support/cases.rb' ) }
 
+  # A part named for the process running these specs would change what a suite holds
+  around( :each ) do |example|
+    named = ENV.delete( 'CEEDLING_SYSTEM_SPECS_PART' )
+    example.run
+  ensure
+    ENV['CEEDLING_SYSTEM_SPECS_PART'] = named
+  end
+
   it 'runs every system spec file in this checkout by default' do
     units = Dir.chdir( @root ) { described_class.new.units }
     expect( units ).to include( 'spec/system/delta_builds_spec.rb' )
@@ -165,6 +173,11 @@ describe ParallelSpecs::SystemSuite do
       expect( part( 1, 2, serial_files: alone ).serial_files ).to eq( [] )
       expect( part( 2, 2, serial_files: alone ).serial_files ).to eq( alone )
       expect( part( 2, 2, serial_files: alone ).command( 1, 'progress', 'tmp/work' ).last( 2 ) ).to eq( %w[-- spec/system/d_spec.rb] )
+    end
+
+    it 'refuses a part that would hold nothing' do
+      expect( part( 4, 4 ).units.size ).to eq( 1 )
+      expect { part( 5, 5 ).units }.to raise_error( ArgumentError, 'part 5/5 of the system specs holds no files' )
     end
 
     it 'together with the others covers every spec file in this checkout once' do

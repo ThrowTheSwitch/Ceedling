@@ -82,7 +82,10 @@ module ParallelSpecs
       @suite.prepare
     end
 
+    # With no files to share, parallel_tests would run every spec it can find
     def parallel
+      return true if @workers.zero?
+
       return execute( @suite.env, @suite.command( @workers, @format, work_dir ) )
     end
 

@@ -74,7 +74,10 @@ module ParallelSpecs
       number, count = @part
       times         = recorded
       average       = times.empty? ? 1 : times.values.sum / times.size
-      return Contract::Shard.deal( files, count ) { |file| times.fetch( file, average ) }[number - 1]
+      mine          = Contract::Shard.deal( files, count ) { |file| times.fetch( file, average ) }[number - 1]
+      raise ArgumentError, "part #{number}/#{count} of the system specs holds no files" if mine.empty?
+
+      return mine
     end
 
     # Those of the files here that cannot share the machine

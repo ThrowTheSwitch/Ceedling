@@ -28,6 +28,10 @@ module CiSummary
     FAILED          = %w[failure cancelled timed_out].freeze
     UNCOVERED_LIMIT = 20
 
+    # A suite that runs fewer than this share of the baseline's examples has lost results,
+    # as when one of the jobs a leg is spread over uploads none
+    WHOLE_SUITE = 0.75
+
 
     extend Format
 
@@ -81,6 +85,7 @@ module CiSummary
       return base_suites.filter_map do |suite, base|
         current = suites[suite]
         next "#{leg} #{suite}: no results" if current.nil?
+        next "#{leg} #{suite}: examples #{base['examples']} → #{current['examples']}" if current['examples'] < WHOLE_SUITE * base['examples']
         next "#{leg} #{suite}: pending #{base['pending']} → #{current['pending']}" if current['pending'] > base['pending']
       end
     end
