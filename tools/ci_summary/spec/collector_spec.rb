@@ -37,6 +37,15 @@ describe CiSummary::Collector do
       expect(legs).to eq( 'Windows 3.3' => { 'units' => { 'examples' => 5363, 'failures' => 0, 'pending' => 0 } } )
     end
 
+    it 'adds up a leg spread over several jobs' do
+      write_result( 'ci-results-Windows-ruby-3.0', 'units', rspec_json( 5363 ) )
+      write_result( 'ci-results-Windows-ruby-3.0-part-2', 'system', rspec_json( 300 ) )
+      write_result( 'ci-results-Windows-ruby-3.0-part-3', 'system', rspec_json( 186 ) )
+
+      expect(legs.keys).to eq( ['Windows 3.0'] )
+      expect(legs['Windows 3.0'].transform_values { |counts| counts['examples'] }).to eq( 'units' => 5363, 'system' => 486 )
+    end
+
     # A spec run killed by a timeout or a cancellation leaves its results file empty or cut short
     it 'reads an empty results file as no results for that suite, and keeps the leg’s other suites' do
       write_result( 'ci-results-Windows-ruby-3.0', 'units', '' )

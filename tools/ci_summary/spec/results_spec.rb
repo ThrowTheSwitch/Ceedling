@@ -27,9 +27,23 @@ describe CiSummary::Results do
     end
   end
 
+  describe '.add' do
+    it 'sums each count, starting from none' do
+      counts = { 'examples' => 12, 'failures' => 1, 'pending' => 3 }
+
+      expect(described_class.add( {}, counts )).to eq( counts )
+      expect(described_class.add( counts, counts )).to eq( 'examples' => 24, 'failures' => 2, 'pending' => 6 )
+    end
+  end
+
   describe '.leg_name' do
     it 'names a leg by its runner OS and Ruby version' do
       expect(described_class.leg_name( 'ci-results-Linux-ruby-3.3' )).to eq( 'Linux 3.3' )
+    end
+
+    it 'names the same leg for each artifact of a leg spread over several jobs' do
+      expect(described_class.leg_name( 'ci-results-Windows-ruby-3.0-part-2' )).to eq( 'Windows 3.0' )
+      expect(described_class.leg_name( 'ci-results-Windows-ruby-3.0-other' )).to be_nil
     end
 
     it 'returns nil for an artifact that holds no leg results' do

@@ -39,16 +39,22 @@ module Contract
       return split( rows, count, platform )[worker - 1]
     end
 
-    # `count` lists of rows with close to equal weight. The heaviest row goes first, each
-    # to the lightest list so far, and equal weights keep the rows' order.
+    # `count` lists of rows with close to equal weight
     def self.split(rows, count, platform)
+      return deal( rows, count ) { |row| weight( row, platform ) }
+    end
+
+    # `count` lists of items with close to equal weight, which the block gives for each.
+    # The heaviest item goes first, each to the lightest list so far, and equal weights
+    # keep the items' order.
+    def self.deal(items, count)
       lists   = Array.new( count ) { [] }
       weights = Array.new( count, 0 )
 
-      rows.each_with_index.sort_by { |row, index| [-weight( row, platform ), index] }.each do |row, index|
+      items.each_with_index.map { |item, index| [item, index, yield( item )] }.sort_by { |_, index, weight| [-weight, index] }.each do |item, index, weight|
         lightest = weights.index( weights.min )
-        lists[lightest] << [row, index]
-        weights[lightest] += weight( row, platform )
+        lists[lightest] << [item, index]
+        weights[lightest] += weight
       end
 
       return lists.map { |list| list.sort_by( &:last ).map( &:first ) }

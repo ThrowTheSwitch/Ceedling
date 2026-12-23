@@ -36,7 +36,7 @@ describe 'System test harness environment (integration)' do
     require 'rspec'
     require 'spec_system_helper'
 
-    cache = nil
+    cache = 'never installed'
     SystemContext.define_singleton_method( :` ) do |command|
       cache = ENV['BUNDLE_USER_CACHE'].to_s.sub( Dir.pwd, '<dir>' ) if command.include?( 'bundle install' )
       IO.popen( [RbConfig.ruby, '-e', ''], &:read )
