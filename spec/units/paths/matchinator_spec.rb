@@ -10,7 +10,7 @@ require 'fuzz'
 require 'ceedling/paths/matchinator'
 require 'ceedling/filesystem/working_dir'
 
-# The working directory is stubbed, so nothing here reads the disk. Examples of drives run on
+# The working directory is stubbed, so nothing here depends on the disk. Examples of drives run on
 # Windows alone, since only there does Ruby resolve one. Other Windows examples run
 # anywhere, with the platform stubbed.
 describe Matchinator do
@@ -233,7 +233,9 @@ describe Matchinator do
   describe 'fuzzed paths' do
     let(:fuzz)   { Fuzz.new( seed_var: 'MATCHINATOR_FUZZ_SEED', seed: 1218, runs_var: 'MATCHINATOR_FUZZ_RUNS', runs: 400 ) }
     let(:random) { fuzz.random }
-    let(:names)  { %w[a b A src Src build Build build2 xbuild foo.h Foo.h .. ..] }
+    # On Windows, Ruby gives a path's last segment the letter case it has on the disk, so these
+    # are names no drive is likely to hold
+    let(:names)  { %w[qa qb QA qsrc Qsrc qbuild Qbuild qbuild2 xqbuild qfoo.h Qfoo.h .. ..] }
     let(:keys)   { [Matchinator::EXACT, Matchinator::FOLD] }
     let(:root)   { File.expand_path( '/' ).sub( /\A[a-z](?=:)/ ) { |drive| drive.upcase } }
 

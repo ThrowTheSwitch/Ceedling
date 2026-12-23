@@ -99,12 +99,13 @@ describe ConfiguratorBuilder do
     end
   end
 
-  # A FileList stand-in that records the glob patterns a collection asks for, so a unit
-  # spec can read which files a collection would gather without a filesystem
+  # A FileList stand-in that records the glob patterns a collection asks for and the
+  # revisions applied to it, so a unit spec can read which files a collection would gather
+  # without a filesystem
   class RecordingFileList
     include Enumerable
 
-    attr_reader :patterns
+    attr_reader :patterns, :revisions
 
     def initialize(found = [])
       @found    = found
@@ -115,6 +116,7 @@ describe ConfiguratorBuilder do
     def resolve()          = self
     def include?(file)     = @found.include?( file )
     def each(&block)       = @found.each( &block )
+    def revise(revisions)  = tap { @revisions = revisions }
   end
 
   describe 'built values' do
@@ -334,22 +336,21 @@ describe ConfiguratorBuilder do
         )
       end
 
-      # Each collection's FileList, and the revisions applied to it
+      # What a collection gives, and each FileList it made
       def collect(found = [])
         lists = []
         allow(@file_wrapper).to receive(:instantiate_file_list) { (lists << RecordingFileList.new( found )).last }
-        allow(@collection_utils).to receive(:revise_filelist) { |list, revisions| [list, revisions] }
+        allow(@collection_utils).to receive(:revise_filelist) { |list, revisions| list.revise( revisions ) }
         result = yield
         return result, lists
       end
 
       it 'collects tests by test-file prefix and revises them by :files ↳ :test' do
         (collection, list), = collect { @builder.collect_tests( in_hash ) }
-        file_list, revisions = list
 
         expect(collection[:collection_all_tests]).to eq( list )
-        expect(file_list.patterns).to eq( ['test/test_*.c'] )
-        expect(revisions).to eq( ['+:extra/test_x.c'] )
+        expect(list.patterns).to eq( ['test/test_*.c'] )
+        expect(list.revisions).to eq( ['+:extra/test_x.c'] )
       end
 
       it 'collects no assembly when neither build uses it' do
@@ -361,18 +362,18 @@ describe ConfiguratorBuilder do
 
       it 'collects assembly from source and support paths when a build uses it' do
         result, = collect { @builder.collect_assembly( in_hash.merge( test_build_use_assembly: true ) ) }
-        file_list, revisions = result[:collection_all_assembly]
+        file_list = result[:collection_all_assembly]
 
         expect(file_list.patterns).to eq( ['src/*.s', 'src/*.S', 'support/*.s', 'support/*.S'] )
-        expect(revisions).to eq( ['+:a.s'] )
+        expect(file_list.revisions).to eq( ['+:a.s'] )
       end
 
       it 'collects sources from source paths and revises them by :files ↳ :source' do
         result, = collect { @builder.collect_source( in_hash, [] ) }
-        file_list, revisions = result[:collection_all_source]
+        file_list = result[:collection_all_source]
 
         expect(file_list.patterns).to eq( ['src/*.c'] )
-        expect(revisions).to eq( ['-:src/skip.c'] )
+        expect(file_list.revisions).to eq( ['-:src/skip.c'] )
         expect(@loginator).to_not have_received(:log)
       end
 
@@ -417,24 +418,24 @@ describe ConfiguratorBuilder do
       it 'collects headers from test, support, and include paths' do
         result, = collect { @builder.collect_headers( in_hash ) }
 
-        expect(result[:collection_all_headers].first.patterns).to eq( ['test/*.h', 'support/*.h', 'inc/*.h'] )
+        expect(result[:collection_all_headers].patterns).to eq( ['test/*.h', 'support/*.h', 'inc/*.h'] )
       end
 
       it 'collects release input from sources, plus assembly and CException when in use' do
         hash = in_hash.merge( release_build_use_assembly: true, project_use_exceptions: true )
         result, = collect { @builder.collect_release_build_input( hash ) }
-        file_list, revisions = result[:collection_release_build_input]
+        file_list = result[:collection_release_build_input]
 
         expect(file_list.patterns).to eq( ['v/cexception/*.c', 'src/*.c', 'src/*.s', 'src/*.S'] )
-        expect(revisions).to eq( ['-:src/skip.c', '+:a.s'] )
+        expect(file_list.revisions).to eq( ['-:src/skip.c', '+:a.s'] )
       end
 
       it 'collects existing test build input from vendor, test, support, and source paths' do
         result, = collect { @builder.collect_existing_test_build_input( in_hash.merge( project_use_mocks: true ) ) }
-        file_list, revisions = result[:collection_existing_test_build_input]
+        file_list = result[:collection_existing_test_build_input]
 
         expect(file_list.patterns).to eq( ['v/unity/*.c', 'v/cmock/*.c', 'test/*.c', 'support/*.c', 'src/*.c'] )
-        expect(revisions).to eq( ['+:extra/test_x.c', '-:src/skip.c'] )
+        expect(file_list.revisions).to eq( ['+:extra/test_x.c', '-:src/skip.c'] )
       end
 
       it 'links CException into a release only when exceptions are in use' do
