@@ -1413,6 +1413,16 @@ describe "Includes reconciliation" do
       expect("#{result[0]}").to eq("#include <sys/stat.h>")
     end
 
+    # A `.` segment names no directory, so `./stat.h` carries no more path than `stat.h`
+    it "prefers a system header's own path over a same-named header written with a leading ./", pending: 'counts a . segment as path' do
+      bare   = [Include.new("./stat.h"), Include.new("sys/stat.h")]
+      system = [SystemInclude.new("/usr/include/sys/stat.h")]
+
+      result = Includes.reconcile(bare: bare, user: [], system: system)
+
+      expect(result.map(&:to_s)).to eq(["#include <sys/stat.h>"])
+    end
+
     it "falls back to a same-filename bare entry when nothing corresponds by path" do
       # The compiler's real search-path structure can diverge from a directive's own
       # literal spelling (a symlinked or vendored include root, for instance), so a
@@ -1490,6 +1500,15 @@ describe "Includes reconciliation" do
       expect(result.map(&:to_s)).to contain_exactly(
         '#include "sensors/adc/config.h"', '#include "drivers/adc/config.h"'
       )
+    end
+
+    it "distinguishes same-named headers by directories, never by a . segment", pending: 'counts a . segment as path' do
+      bare = [Include.new("foo.h"), Include.new("sub/foo.h")]
+      user = [UserInclude.new("test/./foo.h"), UserInclude.new("src/sub/foo.h")]
+
+      result = Includes.reconcile(bare: bare, user: user, system: [])
+
+      expect(result.map(&:to_s)).to contain_exactly('#include "test/foo.h"', '#include "sub/foo.h"')
     end
 
     it "disambiguates three colliding basenames at once, each needing only its own minimal suffix" do

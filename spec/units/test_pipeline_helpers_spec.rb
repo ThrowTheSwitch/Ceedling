@@ -96,5 +96,36 @@ describe TestPipelineHelpers do
       TestPipelineHelpersIncluder.new( @configurator, preprocessinator, dependinator )
         .register_preprocessed_dependencies( 'build/target', 'build/out/test_a.c' )
     end
+
+    # The files registered of those an output entered, with mocks generated in `mocks/test_a/_t_`
+    def registered(entered, build_root: 'build')
+      preprocessinator = double( "Preprocessinator", preprocessed_dependencies: entered )
+      dependinator     = double( "Dependinator" )
+      allow(@configurator).to receive(:project_build_root).and_return( build_root )
+
+      kept = nil
+      allow(dependinator).to receive(:register) { |_target, files:| kept = files }
+
+      TestPipelineHelpersIncluder.new( @configurator, preprocessinator, dependinator )
+        .register_preprocessed_dependencies( 'build/target', 'build/out/test_a.c' )
+
+      return kept
+    end
+
+    it "leaves out a mock generated in the test's own mock root outside the build root", pending: 'asks about the build root alone' do
+      expect( registered( ['test/test_a.c', 'mocks/test_a/_t_/mock_b.h', 'mocks/hand/config.h'] ) ).to eq( ['test/test_a.c', 'mocks/hand/config.h'] )
+    end
+
+    it "leaves out files below the build root however they are spelled", pending: 'compared as text' do
+      entered = ['src/a.h', './build/test/mocks/mock_b.h', File.expand_path( 'build/test/mocks/mock_c.h' )]
+
+      expect( registered( entered ) ).to eq( ['src/a.h'] )
+    end
+
+    it "leaves out files below the build root in another letter case on Windows", pending: 'compared as text' do
+      stub_const( 'ProjectPaths::WINDOWS', true )
+
+      expect( registered( ['src/a.h', 'Build/test/mocks/mock_b.h'] ) ).to eq( ['src/a.h'] )
+    end
   end
 end

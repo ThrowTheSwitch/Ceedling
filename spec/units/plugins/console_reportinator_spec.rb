@@ -329,6 +329,10 @@ describe ConsoleReportinator do
   # indistinguishable in the summary. Only a label that carries enough trailing path tells
   # the reader which module a line belongs to.
   describe '#disambiguated_labels' do
+    it 'splits a path written with backslashes into its segments' do
+      expect( reportinator.send(:display_segments, 'src\\uart\\config.c') ).to eq( ['src', 'uart', 'config.c'] )
+    end
+
     it 'labels a unique basename by basename alone' do
       labels = reportinator.send(:disambiguated_labels, ['src/foo.c', 'src/bar.c'])
 

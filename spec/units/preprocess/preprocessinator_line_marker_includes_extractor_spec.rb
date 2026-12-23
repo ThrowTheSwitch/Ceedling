@@ -200,6 +200,21 @@ describe PreprocessinatorLineMarkerIncludesExtractor do
       expect( paths_of(includes) ).to eq( ['/proj/test/common/helper.h'] )
     end
 
+    # The compiler joins `#include "./../common/helper.h"` to the including file's directory
+    # as written. A `.` names no directory, so the `..` climbs from the one before it.
+    it 'climbs from the directory before a . segment in an absolute marker path', pending: 'counts a . segment as a directory' do
+      { '/proj/test/unit' => '/proj/test/common/helper.h', 'C:/proj/test/unit' => 'C:/proj/test/common/helper.h' }.each do |dir, header|
+        content = <<~OUTPUT
+          # 1 "#{dir}/test_dotdot.c"
+          # 1 "#{dir}/./../common/helper.h" 1
+        OUTPUT
+
+        includes = @extractor.extract_includes_from_string( content, "#{dir}/test_dotdot.c", described_class::USER )
+
+        expect( paths_of(includes) ).to eq( [header] )
+      end
+    end
+
     it 'collapses a .. segment in an absolute Windows drive-letter marker path, preserving the drive letter' do
       # Collapsed with a plain segment walk, not File.expand_path -- which is
       # CWD/drive-dependent and would silently inject the CURRENT process's own
