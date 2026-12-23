@@ -33,9 +33,10 @@ module ParallelSpecs
       return count
     end
 
+    # `root` is the checkout to run in, whose earlier worker results are deleted.
     # `results_dir` receives the merged results, named as a serial run names them, and
     # `summary` is the file that GitHub shows on the run's page. Either may be nil.
-    def initialize(suite, workers:, format:, root: ROOT, results_dir: nil, summary: nil, shell: Kernel, out: $stdout)
+    def initialize(suite, workers:, format:, root:, results_dir: nil, summary: nil, shell: Kernel, out: $stdout)
       @suite       = suite
       @workers     = suite.workers( workers )
       @format      = format

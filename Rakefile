@@ -128,6 +128,7 @@ def parallel_specs(task, suite_class)
 
   passed = ParallelSpecs::Launcher.new(
     ParallelSpecs.const_get( suite_class ).new,
+    root:        ParallelSpecs::ROOT,
     workers:     ParallelSpecs::Launcher.workers,
     format:      ENV['CI_RSPEC_PROGRESS_FORMAT'] ? 'progress' : 'documentation',
     results_dir: ENV['CI_RESULTS_DIR'],
