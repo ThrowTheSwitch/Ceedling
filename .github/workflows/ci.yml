@@ -159,7 +159,7 @@ jobs:
     # Pinned: ruby/setup-ruby has no pre-built Ruby 3.0, 3.1, or 3.5 preview for ubuntu-26.04,
     # which ubuntu-latest became in October 2026. The 3.5 leg also carries the ASan+UBSan build.
     runs-on: ubuntu-24.04
-    timeout-minutes: 60  # About twice the longest green run, 21 min
+    timeout-minutes: 45  # About twice the longest run, 22 min on the coverage leg
     strategy:
       fail-fast: false
       matrix:
@@ -254,7 +254,7 @@ jobs:
       # bin/ceedling whole, so on the coverage leg the rows count as system coverage,
       # written where Generate Combined Coverage Report below merges it.
       - name: Contract rows
-        timeout-minutes: 15  # Linux has needed under a minute
+        timeout-minutes: 15  # It has needed 6 min at most, on the coverage leg
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
@@ -381,7 +381,7 @@ jobs:
       # flavor beside it leaves leaks off, for telling a leak from a memory
       # error or UB when something does fire.
       - name: Run System Tests
-        timeout-minutes: 45  # About twice the longest green run, 19 min
+        timeout-minutes: 30  # About twice the longest run, 14 min on the coverage leg
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
@@ -433,7 +433,7 @@ jobs:
     needs: [changes, generate-docs]
     if: success() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: windows-latest
-    timeout-minutes: 120  # About twice the longest green run, 55 min
+    timeout-minutes: 120  # Room for the system tests' own limit and every other step
     strategy:
       fail-fast: false
       matrix:
@@ -488,7 +488,7 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        timeout-minutes: 40  # Windows has needed 15 min, and each new row adds to it
+        timeout-minutes: 30  # It has needed 11 min, and each new row adds to it
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
@@ -529,7 +529,7 @@ jobs:
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
       - name: Run System Tests
-        timeout-minutes: 100  # About twice the longest green run, 50 min
+        timeout-minutes: 75  # It has needed 14 min, and hosted Windows runners differ in speed by 2.5 times
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
@@ -562,7 +562,7 @@ jobs:
     needs: [changes, generate-docs]
     if: success() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: macos-latest
-    timeout-minutes: 60  # About twice the longest green run, 20 min
+    timeout-minutes: 45  # About twice the longest run
     strategy:
       fail-fast: false
       matrix:
@@ -618,7 +618,7 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        timeout-minutes: 15  # Linux has needed under a minute
+        timeout-minutes: 15  # It has needed 6 min at most
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
@@ -665,7 +665,7 @@ jobs:
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
       - name: Run System Tests
-        timeout-minutes: 45  # About twice the longest green run, 18 min
+        timeout-minutes: 30  # It has needed 11 min
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
