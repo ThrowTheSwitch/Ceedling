@@ -121,7 +121,7 @@ It runs the example projects with `LC_ALL=C`, under which Ruby’s default exter
 
 RuboCop on Ruby 3.3, scoped to the Lint, Metrics, Security, and Performance departments. Pre-existing offenses are recorded in `.rubocop_todo.yml`, so only new ones are reported, annotated inline on the pull request diff. The job is advisory: `continue-on-error` keeps a finding from failing the run, though the summary still lists the job as failed. It runs in parallel with everything else.
 
-The job also runs [`lint_workflows.sh`](#shell-scripts) over the workflows and their scripts, whether or not RuboCop finds anything.
+The job also runs [`lint_workflows.sh`](#shell-scripts) over the workflows and the scripts beside them, whether or not RuboCop finds anything. Commands inside the composite actions are not checked.
 
 ### Validate Ceedling Gem Build
 
