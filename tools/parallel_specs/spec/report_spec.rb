@@ -36,8 +36,8 @@ describe ParallelSpecs::Report do
     }
   end
 
-  def report(workers, units: %w[a b c], seconds: {}, wall: 12.34)
-    return described_class.new( suite.new( units ), workers: workers, seconds: seconds, wall: wall )
+  def report(workers, units: %w[a b c], seconds: {}, wall: 12.34, clean_exit: true)
+    return described_class.new( suite.new( units ), workers: workers, seconds: seconds, wall: wall, clean_exit: clean_exit )
   end
 
   let( :clean ) { { 'worker 1' => result( %w[a b], pending: 1, duration: 10.04 ), 'worker 2' => result( %w[c], duration: 5.0 ) } }
@@ -83,6 +83,19 @@ describe ParallelSpecs::Report do
 
     it 'names a unit the suite does not hold' do
       expect( report( clean, units: %w[a b] ).problems ).to eq( ['c ran but is not part of the suite'] )
+    end
+  end
+
+  describe 'a command that failed' do
+    it 'is a problem when every example passed' do
+      failed = report( clean, clean_exit: false )
+      expect( failed.problems ).to eq( ['a worker exited with an error, though every example it reported passed'] )
+      expect( failed.pass? ).to be( false )
+    end
+
+    it 'adds nothing to a failure or a problem that explains it' do
+      expect( report( clean.merge( 'worker 2' => result( %w[c], failures: 1 ) ), clean_exit: false ).problems ).to eq( [] )
+      expect( report( clean, units: %w[a b c d], clean_exit: false ).problems ).to eq( ['d never ran'] )
     end
   end
 

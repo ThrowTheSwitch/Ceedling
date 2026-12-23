@@ -112,7 +112,8 @@ describe ParallelSpecs::Launcher do
     end
 
     it "reads this process's own environment by default" do
-      expect( described_class.workers ).to eq( described_class.workers( ENV ) )
+      stub_const( 'ENV', { 'CEEDLING_SPEC_PROCESSES' => '37' } )
+      expect( described_class.workers ).to eq( 37 )
     end
 
     it 'takes one worker, and refuses anything less or other' do
@@ -153,6 +154,7 @@ describe ParallelSpecs::Launcher do
       shell.effects['run'][1] = false
       expect( launcher.run ).to be( false )
       expect( shell.calls.size ).to eq( 2 )
+      expect( out.string ).to include( 'specs: failed', 'a worker exited with an error' )
     end
 
     # Kernel#system answers nil for a command it could not start
@@ -207,7 +209,7 @@ describe ParallelSpecs::Launcher do
     end
 
     it 'writes them beside the workers without such a place' do
-      launcher.run
+      expect( launcher( results_dir: '', summary: '' ).run ).to be( true )
       expect( read( 'tmp/parallel_specs/system/system.json' )['summary'] ).to include( 'example_count' => 3 )
     end
 

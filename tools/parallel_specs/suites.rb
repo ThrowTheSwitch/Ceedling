@@ -27,13 +27,15 @@ module ParallelSpecs
 
   # The system specs, divided by file.
   #
-  # Each example changes its process's working directory and environment, so these specs
-  # can share a machine but not a process.
+  # Each example changes its process's working directory and environment, so no two can
+  # share a process. Nearly all can share a machine.
   class SystemSuite
 
     # Spec files that cannot share the machine, each with its reason. They run one at a
     # time once the workers finish.
-    SERIAL = {}.freeze
+    SERIAL = {
+      'spec/system/build_record_spec.rb' => "writes build_info.yml and GIT_COMMIT_SHA in the root that every worker's Ceedling reads"
+    }.freeze
 
     RUNTIME_LOGGER = 'ParallelTests::RSpec::RuntimeLogger'.freeze
 

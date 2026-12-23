@@ -18,12 +18,14 @@ module ParallelSpecs
     SLOWEST = 10
 
     # `workers` maps each worker's name to its parsed RSpec JSON, or nil when it left none.
-    # `seconds` maps units to their run times, and `wall` is the whole run's.
-    def initialize(suite, workers:, seconds:, wall:)
+    # `seconds` maps units to their run times, and `wall` is the whole run's. `clean_exit`
+    # is whether every command that ran the workers succeeded.
+    def initialize(suite, workers:, seconds:, wall:, clean_exit:)
       @suite   = suite
       @workers = workers
       @seconds = seconds
       @wall    = wall
+      @clean   = clean_exit
     end
 
     def pass?
@@ -32,7 +34,7 @@ module ParallelSpecs
 
     # Why the results cannot stand for the whole suite, one sentence each
     def problems
-      return @problems ||= silent + unrun + repeated + unknown
+      return @problems ||= (silent + unrun + repeated + unknown).then { |found| found + unexplained( found ) }
     end
 
     # RSpec's own JSON shape, as a serial run of the suite would have written it
@@ -116,6 +118,14 @@ module ParallelSpecs
       return @ran ||= examples.each_with_object( {} ) do |(name, list), ran|
         list.map { |example| @suite.unit( example ) }.uniq.each { |unit| (ran[unit] ||= []) << name }
       end
+    end
+
+    # RSpec fails its command for a failing example, so only a failure that nothing else
+    # accounts for is a problem of its own: a crash after the results were written.
+    def unexplained(found)
+      return [] if @clean || found.any? || failures.positive?
+
+      return ['a worker exited with an error, though every example it reported passed']
     end
 
     def silent

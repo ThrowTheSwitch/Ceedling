@@ -35,14 +35,14 @@ module ParallelSpecs
 
     # `root` is the checkout to run in, whose earlier worker results are deleted.
     # `results_dir` receives the merged results, named as a serial run names them, and
-    # `summary` is the file that GitHub shows on the run's page. Either may be nil.
+    # `summary` is the file that GitHub shows on the run's page. Either may be nil or empty.
     def initialize(suite, workers:, format:, root:, results_dir: nil, summary: nil, shell: Kernel, out: $stdout)
       @suite       = suite
       @workers     = suite.workers( workers )
       @format      = format
       @root        = root
-      @results_dir = results_dir
-      @summary     = summary
+      @results_dir = results_dir unless results_dir.to_s.empty?
+      @summary     = summary unless summary.to_s.empty?
       @shell       = shell
       @out         = out
     end
@@ -51,11 +51,13 @@ module ParallelSpecs
     def run
       prepare
       started = now
-      ok      = [parallel, serial].all?
-      report  = Report.new( @suite, workers: worker_results, seconds: @suite.seconds( full( work_dir ) ), wall: now - started )
+      clean   = [parallel, serial].all?
+      report  = Report.new(
+        @suite, workers: worker_results, seconds: @suite.seconds( full( work_dir ) ), wall: now - started, clean_exit: clean
+      )
 
       publish( report )
-      return ok && report.pass?
+      return report.pass?
     end
 
     # The workers' own output, relative to the root, as the commands name it

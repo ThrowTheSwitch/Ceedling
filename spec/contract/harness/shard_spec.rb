@@ -51,7 +51,8 @@ describe Contract::Shard do
     end
 
     it "reads this process's own environment by default" do
-      expect( described_class.number ).to eq( described_class.number( ENV ) )
+      stub_const( 'ENV', worker( 3, 4 ) )
+      expect( described_class.number ).to eq( 3 )
     end
   end
 
@@ -88,7 +89,8 @@ describe Contract::Shard do
     end
 
     it "reads this process's own environment by default" do
-      expect( described_class.select( rows, platform: 'linux' ) ).to eq( described_class.select( rows, platform: 'linux', env: ENV ) )
+      stub_const( 'ENV', worker( 2, 3 ) )
+      expect( described_class.select( rows, platform: 'linux' ) ).to eq( described_class.split( rows, 3, 'linux' )[1] )
     end
   end
 
@@ -146,7 +148,8 @@ describe Contract::Shard do
     end
 
     it "reads this process's own environment by default" do
-      expect( described_class.timings_name( 'linux' ) ).to eq( described_class.timings_name( 'linux', ENV ) )
+      stub_const( 'ENV', worker( 2, 4 ) )
+      expect( described_class.timings_name( 'linux' ) ).to eq( 'timings-linux-2.txt' )
     end
   end
 

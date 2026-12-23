@@ -6,12 +6,13 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-# Check the workflows, and every shell script they run, for mistakes.
+# Check the workflows, and the shell scripts beside them, for mistakes.
 #
 # Usage: lint_workflows.sh
 #
 # actionlint checks each workflow's syntax and expressions, and passes the commands in its
 # `run:` steps to shellcheck. The scripts beside the workflows go to shellcheck directly.
+# Commands inside the composite actions (`.github/actions`) are not checked.
 #
 # The PATH must hold shellcheck, as it does on GitHub's Linux runners. An actionlint on the
 # PATH is used as it is, whatever its version. Without one, the version below is downloaded
