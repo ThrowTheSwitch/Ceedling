@@ -1,0 +1,629 @@
+# Generated for one experiment and never merged
+name: Parallel Specs Experiment
+on:
+  pull_request:
+    branches:
+    - master
+concurrency:
+  group: experiment-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  generate-docs:
+    name: Docs Bundle
+    uses: ./.github/workflows/_generate-docs.yml
+  linux-contract:
+    name: Linux 3.4 contract
+    needs:
+    - generate-docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Apply Workaround for Ruby toolcache Gem Directory Permissions
+      run: |
+        sudo chmod -R go-w /opt/hostedtoolcache/Ruby/**/**/lib/ruby/gems/**/gems || true
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Measure contract specs
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/measure_parallel_specs.sh contract serial
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Linux-contract
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  linux-system:
+    name: Linux 3.4 system
+    needs:
+    - generate-docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Apply Workaround for Ruby toolcache Gem Directory Permissions
+      run: |
+        sudo chmod -R go-w /opt/hostedtoolcache/Ruby/**/**/lib/ruby/gems/**/gems || true
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Install Subversion for Dependencies Plugin Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet subversion
+    - name: Install gdb for Backtrace Feature Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet gdb
+    - name: Install valgrind for Valgrind Feature Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet valgrind
+    - name: Ensure cppcheck Cache Destination Is Writable
+      run: |
+        sudo mkdir -p /usr/local/share/cppcheck
+        sudo chown -R "$(id -u):$(id -g)" /usr/local/share/cppcheck
+    - name: Cache cppcheck binary and data files
+      id: cache-cppcheck
+      uses: actions/cache@v6
+      with:
+        path: |
+          /usr/local/bin/cppcheck
+          /usr/local/share/cppcheck
+        key: cppcheck-${{ env.CPPCHECK_VERSION }}-linux
+      env:
+        CPPCHECK_VERSION: 2.16.0
+    - name: 'Build and Install cppcheck for Tests of Ceedling Plugin: Cppcheck'
+      if: steps.cache-cppcheck.outputs.cache-hit != 'true'
+      env:
+        CPPCHECK_VERSION: 2.16.0
+      run: |
+        sudo apt-get install --assume-yes --quiet cmake
+        wget -q https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz -O cppcheck.tar.gz
+        tar xzf cppcheck.tar.gz
+        cmake -S cppcheck-${CPPCHECK_VERSION} -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
+        cmake --build cppcheck-build --parallel $(nproc)
+        sudo cmake --install cppcheck-build
+    - name: 'Install GCovr for Tests of Ceedling Plugin: Gcov'
+      run: |
+        pip install --break-system-packages gcovr
+    - name: 'Install ReportGenerator for Tests of Ceedling Plugin: Gcov'
+      run: |
+        mkdir --parents $HOME/.dotnet/tools
+        echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Measure system specs
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/measure_parallel_specs.sh system serial
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Linux-system
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  windows-contract:
+    name: Windows 3.4 contract
+    needs:
+    - generate-docs
+    runs-on: windows-latest
+    timeout-minutes: 200
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Disable Windows Defender real-time monitoring
+      shell: powershell
+      run: Set-MpPreference -DisableRealtimeMonitoring $true
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Measure contract specs
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/measure_parallel_specs.sh contract serial
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Windows-contract
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  windows-system:
+    name: Windows 3.4 system
+    needs:
+    - generate-docs
+    runs-on: windows-latest
+    timeout-minutes: 200
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Disable Windows Defender real-time monitoring
+      shell: powershell
+      run: Set-MpPreference -DisableRealtimeMonitoring $true
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: 'Install GCovr for Tests of Ceedling Plugin: Gcov'
+      run: |
+        pip install gcovr
+    - name: 'Install ReportGenerator for Tests of Ceedling Plugin: Gcov'
+      run: |
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    - name: 'Install cppcheck for Tests of Ceedling Plugin: Cppcheck'
+      run: |
+        choco upgrade cppcheck -y --version=2.16.0
+        echo "C:\Program Files\Cppcheck" >> $env:GITHUB_PATH
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Measure system specs
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/measure_parallel_specs.sh system serial
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Windows-system
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  macos-contract:
+    name: macOS 3.4 contract
+    needs:
+    - generate-docs
+    runs-on: macos-latest
+    timeout-minutes: 200
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Install Gem Dependencies
+      run: |
+        bundle config set --local force_ruby_platform true
+        bundle install
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Measure contract specs
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/measure_parallel_specs.sh contract serial
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-macOS-contract
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  macos-system:
+    name: macOS 3.4 system
+    needs:
+    - generate-docs
+    runs-on: macos-latest
+    timeout-minutes: 200
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Install Gem Dependencies
+      run: |
+        bundle config set --local force_ruby_platform true
+        bundle install
+    - name: 'Install cppcheck for Tests of Ceedling Plugin: Cppcheck'
+      run: |
+        brew untap aws/tap || true
+        brew install cppcheck
+    - name: 'Install GCovr for Tests of Ceedling Plugin: Gcov'
+      run: |
+        pip install --break-system-packages gcovr
+    - name: 'Install ReportGenerator for Tests of Ceedling Plugin: Gcov'
+      run: |
+        mkdir -p $HOME/.dotnet/tools
+        echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Measure system specs
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/measure_parallel_specs.sh system serial
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-macOS-system
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  linux-drill:
+    name: Linux 3.4 drill
+    needs:
+    - generate-docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Apply Workaround for Ruby toolcache Gem Directory Permissions
+      run: |
+        sudo chmod -R go-w /opt/hostedtoolcache/Ruby/**/**/lib/ruby/gems/**/gems || true
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Drill
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/drill_parallel_specs.sh
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Linux-drill
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  windows-drill:
+    name: Windows 3.4 drill
+    needs:
+    - generate-docs
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Disable Windows Defender real-time monitoring
+      shell: powershell
+      run: Set-MpPreference -DisableRealtimeMonitoring $true
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.4
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Drill
+      shell: bash
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+      run: .github/workflows/drill_parallel_specs.sh
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Windows-drill
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  linux-coverage:
+    name: Linux 3.3 coverage
+    needs:
+    - generate-docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.3
+    - name: Apply Workaround for Ruby toolcache Gem Directory Permissions
+      run: |
+        sudo chmod -R go-w /opt/hostedtoolcache/Ruby/**/**/lib/ruby/gems/**/gems || true
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Install Subversion for Dependencies Plugin Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet subversion
+    - name: Install gdb for Backtrace Feature Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet gdb
+    - name: Install valgrind for Valgrind Feature Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet valgrind
+    - name: Ensure cppcheck Cache Destination Is Writable
+      run: |
+        sudo mkdir -p /usr/local/share/cppcheck
+        sudo chown -R "$(id -u):$(id -g)" /usr/local/share/cppcheck
+    - name: Cache cppcheck binary and data files
+      id: cache-cppcheck
+      uses: actions/cache@v6
+      with:
+        path: |
+          /usr/local/bin/cppcheck
+          /usr/local/share/cppcheck
+        key: cppcheck-${{ env.CPPCHECK_VERSION }}-linux
+      env:
+        CPPCHECK_VERSION: 2.16.0
+    - name: 'Build and Install cppcheck for Tests of Ceedling Plugin: Cppcheck'
+      if: steps.cache-cppcheck.outputs.cache-hit != 'true'
+      env:
+        CPPCHECK_VERSION: 2.16.0
+      run: |
+        sudo apt-get install --assume-yes --quiet cmake
+        wget -q https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz -O cppcheck.tar.gz
+        tar xzf cppcheck.tar.gz
+        cmake -S cppcheck-${CPPCHECK_VERSION} -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
+        cmake --build cppcheck-build --parallel $(nproc)
+        sudo cmake --install cppcheck-build
+    - name: 'Install GCovr for Tests of Ceedling Plugin: Gcov'
+      run: |
+        pip install --break-system-packages gcovr
+    - name: 'Install ReportGenerator for Tests of Ceedling Plugin: Gcov'
+      run: |
+        mkdir --parents $HOME/.dotnet/tools
+        echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: Units
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+        CI_RESULTS_DIR: tmp/ci
+        CEEDLING_TEST_COVERAGE: units
+      run: rake specs:units
+    - name: Integration
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+        CI_RESULTS_DIR: tmp/ci
+        CEEDLING_TEST_COVERAGE: integration
+      run: rake specs:integration
+    - name: Contract
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+        CI_RESULTS_DIR: tmp/ci
+        CEEDLING_TEST_COVERAGE: system
+      run: rake specs:contract:parallel
+    - name: System
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+        CI_RESULTS_DIR: tmp/ci
+        CEEDLING_TEST_COVERAGE: system
+      run: rake specs:system:parallel
+    - name: Plugins
+      uses: ./.github/actions/run-plugin-tests
+      with:
+        coverage: system
+    - name: Report
+      env:
+        CI_RESULTS_DIR: tmp/ci
+      run: rake coverage:report
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Linux-coverage
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
+  linux-sanitizers:
+    name: Linux 3.5 sanitizers
+    needs:
+    - generate-docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+    - name: Checkout Latest Repo
+      uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Set Up Ruby Test Environment
+      uses: ./.github/actions/setup
+      with:
+        ruby: 3.5
+    - name: Apply Workaround for Ruby toolcache Gem Directory Permissions
+      run: |
+        sudo chmod -R go-w /opt/hostedtoolcache/Ruby/**/**/lib/ruby/gems/**/gems || true
+    - name: Install Gem Dependencies
+      run: |
+        bundle install
+    - name: Install Subversion for Dependencies Plugin Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet subversion
+    - name: Install gdb for Backtrace Feature Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet gdb
+    - name: Install valgrind for Valgrind Feature Testing
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install --assume-yes --quiet valgrind
+    - name: Ensure cppcheck Cache Destination Is Writable
+      run: |
+        sudo mkdir -p /usr/local/share/cppcheck
+        sudo chown -R "$(id -u):$(id -g)" /usr/local/share/cppcheck
+    - name: Cache cppcheck binary and data files
+      id: cache-cppcheck
+      uses: actions/cache@v6
+      with:
+        path: |
+          /usr/local/bin/cppcheck
+          /usr/local/share/cppcheck
+        key: cppcheck-${{ env.CPPCHECK_VERSION }}-linux
+      env:
+        CPPCHECK_VERSION: 2.16.0
+    - name: 'Build and Install cppcheck for Tests of Ceedling Plugin: Cppcheck'
+      if: steps.cache-cppcheck.outputs.cache-hit != 'true'
+      env:
+        CPPCHECK_VERSION: 2.16.0
+      run: |
+        sudo apt-get install --assume-yes --quiet cmake
+        wget -q https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz -O cppcheck.tar.gz
+        tar xzf cppcheck.tar.gz
+        cmake -S cppcheck-${CPPCHECK_VERSION} -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
+        cmake --build cppcheck-build --parallel $(nproc)
+        sudo cmake --install cppcheck-build
+    - name: 'Install GCovr for Tests of Ceedling Plugin: Gcov'
+      run: |
+        pip install --break-system-packages gcovr
+    - name: 'Install ReportGenerator for Tests of Ceedling Plugin: Gcov'
+      run: |
+        mkdir --parents $HOME/.dotnet/tools
+        echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+        dotnet tool install --global dotnet-reportgenerator-globaltool
+    - name: Download Docs Bundle
+      uses: actions/download-artifact@v8
+      with:
+        name: gem-docs-site-local
+        path: site-local/
+    - name: System
+      env:
+        CI_RSPEC_PROGRESS_FORMAT: true
+        CONTRACT_OUT: tmp/contract
+        CI_RESULTS_DIR: tmp/ci
+        CEEDLING_TEST_SANITIZERS: asan_ubsan_leaks
+      run: rake specs:system:parallel
+    - name: Upload Results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: exp-Linux-sanitizers
+        path: |
+          tmp/ci/
+          tmp/contract/
+          specout/
+        if-no-files-found: ignore
+        retention-days: 14
