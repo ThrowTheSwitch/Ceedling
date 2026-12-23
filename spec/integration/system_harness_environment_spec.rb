@@ -19,6 +19,7 @@ describe 'System test harness environment (integration)' do
   # Prints the workers' variables as a child of the harness sees them, then as the harness
   # itself does afterward
   harness = <<~'RUBY'
+    require 'bundler'
     require 'rspec'
     require 'spec_helper'
     require 'system_context'
@@ -33,6 +34,7 @@ describe 'System test harness environment (integration)' do
   # Installs the gem the specs share, with every command replaced by one that only succeeds.
   # Prints the cache `bundle install` would use, with the install's own directory as `<dir>`.
   installer = <<~'RUBY'
+    require 'bundler'
     require 'rspec'
     require 'spec_system_helper'
 
