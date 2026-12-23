@@ -286,7 +286,7 @@ class FileFinder
     # is Ceedling's own, so only the module's mirrored subdirectory below it means anything
     # to the author.
     modules = candidates.map do |candidate|
-      @file_path_utils.module_from_partial_filename( candidate.delete_prefix( root + '/' ) )
+      @file_path_utils.module_from_partial_filename( Matchinator.subpath_below( root, candidate ) || candidate )
     end.compact.uniq.sort
 
     # The hint only helps when a candidate actually has a directory to name.

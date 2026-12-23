@@ -15,6 +15,7 @@ require 'ceedling/filename_extension'
 require 'ceedling/rake_app/rakefile_component_resolver'
 require 'ceedling/config/build_root_policy'
 require 'ceedling/filesystem/build_roots'
+require 'ceedling/paths/matchinator'
 require 'ceedling/exceptions'
 
 class ConfiguratorBuilder
@@ -502,13 +503,14 @@ class ConfiguratorBuilder
     return list.resolve()
   end
 
-  # `files` less any of `tests`, compared as collected, warning of any
+  # `files` less any of `tests`, warning of any. Windows compares without regard to case.
   def without_tests(files, tests, warn: true)
-    mixed_in = files.to_a & tests.to_a
-    return files if mixed_in.empty?
+    test_keys = tests.to_a.map( &Matchinator::KEY ).to_set
+    kept      = files.to_a.reject { |file| test_keys.include?( Matchinator::KEY.call( file ) ) }
+    return files if kept.length == files.to_a.length
 
     @loginator.log( 'Test file paths and source file paths overlap -- test files have been filtered out of the source file collection', Verbosity::COMPLAIN ) if warn
-    return @file_wrapper.instantiate_file_list_literal( files.to_a - mixed_in ).resolve()
+    return @file_wrapper.instantiate_file_list_literal( kept ).resolve()
   end
 
 end

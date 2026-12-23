@@ -388,6 +388,21 @@ describe ConfiguratorBuilder do
         expect(@loginator).to have_received(:log).with(/overlap/, Verbosity::COMPLAIN)
       end
 
+      # Windows names one file in any letter case
+      it 'filters out a test the sources spell in another letter case on Windows alone' do
+        allow(@file_wrapper).to receive(:instantiate_file_list_literal) { |files| RecordingFileList.new( files ) }
+
+        { true => ['src/a.c'], false => ['src/a.c', 'Src/test_a.c'] }.each do |windows, kept|
+          stub_const( 'ProjectPaths::WINDOWS', windows )
+          result, = collect do
+            allow(@collection_utils).to receive(:revise_filelist).and_return( ['src/a.c', 'Src/test_a.c'] )
+            @builder.collect_source( in_hash, ['src/Test_a.c'] )
+          end
+
+          expect(result[:collection_all_source].to_a).to eq( kept )
+        end
+      end
+
       it 'filters any test out of the release input, without warning again' do
         allow(@file_wrapper).to receive(:instantiate_file_list_literal) { |files| RecordingFileList.new( files ) }
         result, = collect do
