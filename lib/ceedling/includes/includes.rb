@@ -415,7 +415,7 @@ class Includes
     candidates = bare.select { |bare_include| bare_include.filename == File.basename(filepath) }
     corresponding = candidates.select { |bare_include| paths_correspond?(bare_include.filepath, filepath) }
     pool = corresponding.empty? ? candidates : corresponding
-    return pool.max_by { |bare_include| bare_include.filepath.split(/[\\\/]/).reject(&:empty?).length }
+    return pool.max_by { |bare_include| Matchinator.segments( bare_include.filepath ).length }
   end
   private_class_method :best_bare_match
 
@@ -430,8 +430,8 @@ class Includes
   # unique among the group, falling back to `filepath` in full only if every
   # shorter suffix remains ambiguous.
   def self.disambiguating_user_include_path(sibling_filepaths, filepath)
-    segments = filepath.split(/[\\\/]/).reject(&:empty?)
-    others = (sibling_filepaths - [filepath]).map { |fp| fp.split(/[\\\/]/).reject(&:empty?) }
+    segments = Matchinator.segments( filepath )
+    others = (sibling_filepaths - [filepath]).map { |sibling| Matchinator.segments( sibling ) }
 
     (2..segments.length).each do |n|
       suffix = segments.last(n)

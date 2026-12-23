@@ -1414,7 +1414,7 @@ describe "Includes reconciliation" do
     end
 
     # A `.` segment names no directory, so `./stat.h` carries no more path than `stat.h`
-    it "prefers a system header's own path over a same-named header written with a leading ./", pending: 'counts a . segment as path' do
+    it "prefers a system header's own path over a same-named header written with a leading ./" do
       bare   = [Include.new("./stat.h"), Include.new("sys/stat.h")]
       system = [SystemInclude.new("/usr/include/sys/stat.h")]
 
@@ -1502,7 +1502,7 @@ describe "Includes reconciliation" do
       )
     end
 
-    it "distinguishes same-named headers by directories, never by a . segment", pending: 'counts a . segment as path' do
+    it "distinguishes same-named headers by directories, never by a . segment" do
       bare = [Include.new("foo.h"), Include.new("sub/foo.h")]
       user = [UserInclude.new("test/./foo.h"), UserInclude.new("src/sub/foo.h")]
 
