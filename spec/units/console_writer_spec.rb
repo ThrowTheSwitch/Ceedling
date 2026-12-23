@@ -134,6 +134,16 @@ describe ConsoleWriter do
       expect( @reader.read_nonblock( 100 ) ).to eq( "a\n" )
     end
 
+    # Reopening $stdout onto a file makes it a File
+    it 'writes through a duplicate of a stream that leads to a file' do
+      Tempfile.create( 'console' ) do |file|
+        allow( file ).to receive( :fileno ).and_return( 1 )
+        described_class.write( file, 'text' )
+        expect( copies.size ).to eq( 1 )
+        expect( File.read( file.path ) ).to eq( 'text' )
+      end
+    end
+
     it 'writes directly to a stream that is neither stdout nor stderr' do
       allow( @stream ).to receive( :fileno ).and_return( 3 )
       described_class.write( @stream, 'text' )
