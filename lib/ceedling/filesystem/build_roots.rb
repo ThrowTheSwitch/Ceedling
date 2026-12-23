@@ -78,7 +78,7 @@ module BuildRoots
     return outermost( roots.map( &:to_s ).uniq { |root| ProjectPaths.absolute( root ) } ).filter_map do |root|
       encoded = BuildSubpath.encode( root, release: true )
       # A file Ceedling ships is already placed briefly below `_ceedling_`
-      next if encoded.start_with?( BuildSubpath::INSTALLED_SEGMENT )
+      next if Matchinator.segments( encoded ).first == BuildSubpath::INSTALLED_SEGMENT
 
       marker = marker( root, encoded, windows )
       [root, marker] if marker.length < encoded.length

@@ -42,7 +42,7 @@ describe BuildRoots do
       expect(table.entries).to be_empty
     end
 
-    it 'shortens a root in a project directory named like the one Ceedling keeps for its own files', pending: 'compared as text' do
+    it 'shortens a root in a project directory named like the one Ceedling keeps for its own files' do
       root = '_ceedling_tools/vendor/acme/sdk/include'
 
       expect(described_class.table( [root] ).marker_for( root )).to eq( expected_marker( root, 'include' ) )
