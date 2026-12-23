@@ -259,7 +259,7 @@ jobs:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
           CEEDLING_TEST_COVERAGE: ${{ matrix.ruby == '3.3' && 'system' || 'false' }}
-        run: rake specs:contract
+        run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
         if: always()
@@ -292,6 +292,11 @@ jobs:
       - name: Run Coverage Report Specs
         timeout-minutes: 15  # It has needed 2 min at most
         run: rake coverage:specs
+
+      # The parallel spec launcher's own specs, which live in tools/ for the same reason
+      - name: Run Parallel Spec Launcher Specs
+        timeout-minutes: 15  # It has needed a minute at most
+        run: rake parallel_specs:specs
 
       # Install gdb for backtrace feature testing
       - name: Install gdb for Backtrace Feature Testing
@@ -339,10 +344,10 @@ jobs:
           CPPCHECK_VERSION: '2.16.0'
         run: |
           sudo apt-get install --assume-yes --quiet cmake
-          wget -q https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz -O cppcheck.tar.gz
+          wget -q https://github.com/danmar/cppcheck/archive/refs/tags/"${CPPCHECK_VERSION}".tar.gz -O cppcheck.tar.gz
           tar xzf cppcheck.tar.gz
-          cmake -S cppcheck-${CPPCHECK_VERSION} -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
-          cmake --build cppcheck-build --parallel $(nproc)
+          cmake -S "cppcheck-${CPPCHECK_VERSION}" -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
+          cmake --build cppcheck-build --parallel "$(nproc)"
           sudo cmake --install cppcheck-build
 
       # --break-system-packages is required on Ubuntu 24.04+
@@ -356,8 +361,8 @@ jobs:
       # https://stackoverflow.com/questions/59010890/github-action-how-to-restart-the-session
       - name: "Install ReportGenerator for Tests of Ceedling Plugin: Gcov"
         run: |
-          mkdir --parents $HOME/.dotnet/tools
-          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          mkdir --parents "$HOME/.dotnet/tools"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           dotnet tool install --global dotnet-reportgenerator-globaltool
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
@@ -487,7 +492,7 @@ jobs:
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: rake specs:contract
+        run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
         if: always()
@@ -617,7 +622,7 @@ jobs:
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: rake specs:contract
+        run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
         if: always()
@@ -654,8 +659,8 @@ jobs:
       # https://stackoverflow.com/questions/59010890/github-action-how-to-restart-the-session
       - name: "Install ReportGenerator for Tests of Ceedling Plugin: Gcov"
         run: |
-          mkdir -p $HOME/.dotnet/tools
-          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          mkdir -p "$HOME/.dotnet/tools"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           dotnet tool install --global dotnet-reportgenerator-globaltool
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
@@ -917,7 +922,7 @@ jobs:
           image="$RUNNER_TEMP/ceedling-fs.img"
           if ! { sudo apt-get update -qq && sudo apt-get install --assume-yes --quiet dosfstools > /dev/null &&
                  truncate -s 64M "$image" && mkfs.vfat "$image" > /dev/null && sudo mkdir -p /mnt/ceedling-fs &&
-                 sudo mount -o loop,uid=$(id -u),gid=$(id -g) "$image" /mnt/ceedling-fs; }; then
+                 sudo mount -o loop,uid="$(id -u)",gid="$(id -g)" "$image" /mnt/ceedling-fs; }; then
             echo '::warning::The FAT image could not be made or mounted, so the FAT run is skipped'
             exit 0
           fi
@@ -986,6 +991,12 @@ jobs:
       - name: Lint Ruby Source
         run: |
           bundle exec rake lint
+
+      # Findings here are advisory too, like the rest of this job. Runs even when RuboCop
+      # finds something, so neither hides the other.
+      - name: Lint Workflows
+        if: ${{ !cancelled() }}
+        run: .github/workflows/lint_workflows.sh
 
 
   # Job: Build the Ceedling gem once all tests pass
@@ -1264,7 +1275,7 @@ jobs:
 
           bad=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key')
           if [ -n "$bad" ]; then
-            echo "::error::Failed or cancelled: $(echo $bad)"
+            echo "::error::Failed or cancelled: ${bad//$'\n'/ }"
             exit 1
           fi
 
@@ -1279,7 +1290,7 @@ jobs:
           if [ "$CODE" = "true" ]; then
             skipped=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result == "skipped") | .key')
             if [ -n "$skipped" ]; then
-              echo "::error::Code changed but these jobs were skipped: $(echo $skipped)"
+              echo "::error::Code changed but these jobs were skipped: ${skipped//$'\n'/ }"
               exit 1
             fi
             echo "Code change: every job ran and passed."

@@ -7,7 +7,7 @@
 
 # Internal composite action — not intended to be triggered directly.
 # Called after the explicit Run Unit Tests step in each tests-* job in ci.yml.
-# Runs only system tests (rake specs:system:debug) in CI batch debug mode:
+# Runs only system tests (rake specs:system:parallel), one worker process per processor:
 # only failing project directories and logs are preserved; passing artifacts
 # are deleted immediately so they don't accumulate on disk during the run.
 #
@@ -15,7 +15,7 @@
 # default shell. Steps using `uses:` (action calls) do not need `shell:`.
 
 name: 'Run Ceedling System Test Suite'
-description: 'Download docs artifact, run rake specs:system:debug (CI batch debug mode — failures only preserved), upload failure artifacts'
+description: 'Download docs artifact, run rake specs:system:parallel (failures only preserved), upload failure artifacts'
 
 inputs:
   ruby:
@@ -45,8 +45,8 @@ runs:
         name: gem-docs-site-local
         path: site-local/
 
-    # Run system tests in CI batch debug mode.
-    # specs:system:debug sets CEEDLING_SYSTEM_TEST_KEEP='failures' before invoking specs:system,
+    # Run the spec files in parallel worker processes (see tools/parallel_specs).
+    # specs:system:parallel sets CEEDLING_SYSTEM_TEST_KEEP='failures', as specs:system:debug does,
     # so only failing project directories and logs are preserved; passing artifacts are discarded.
     - name: Run System Tests
       shell: bash
@@ -57,7 +57,7 @@ runs:
         # is what lets a second kind of instrumentation (leak detection) become
         # another value here instead of another input.
         CEEDLING_TEST_SANITIZERS: ${{ inputs.sanitizers }}
-      run: rake specs:system:debug
+      run: rake specs:system:parallel
 
     # Upload system test failure logs and temp project directories on test job failure.
     # In 'failures' mode, passing artifacts are never created, so there is nothing to clean up

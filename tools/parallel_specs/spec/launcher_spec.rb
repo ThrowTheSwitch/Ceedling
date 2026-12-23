@@ -191,6 +191,16 @@ describe ParallelSpecs::Launcher do
       expect( read( 'ci/results/system-parallel.json' ) ).to include( 'suite' => 'system', 'work' => 3.0 )
     end
 
+    # Copied from there into tools/parallel_specs/runtimes to divide later runs by
+    it "keeps the workers' time log, when they left one" do
+      launcher( results_dir: 'ci' ).run
+      expect( Dir.children( File.join( @root, 'ci' ) ) ).to match_array( %w[system.json system-parallel.json] )
+
+      shell.effects['run'].first['runtimes.log'] = "a:1.0\n"
+      launcher( results_dir: 'ci' ).run
+      expect( File.read( File.join( @root, 'ci/system-runtimes.log' ) ) ).to eq( "a:1.0\n" )
+    end
+
     it 'writes them beside the workers without such a place' do
       launcher.run
       expect( read( 'tmp/parallel_specs/system/system.json' )['summary'] ).to include( 'example_count' => 3 )

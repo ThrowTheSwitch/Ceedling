@@ -113,16 +113,19 @@ module ParallelSpecs
     def publish(report)
       markdown = Page.render( report )
       @out.puts( '', markdown )
-
-      write( "#{@suite.name}.json", report.merged )
-      write( "#{@suite.name}-parallel.json", report.metrics )
       File.write( @summary, "#{markdown}\n", mode: 'a' ) unless @summary.nil?
+
+      write( '.json', JSON.pretty_generate( report.merged ) )
+      write( '-parallel.json', JSON.pretty_generate( report.metrics ) )
+      runtimes = File.join( full( work_dir ), 'runtimes.log' )
+      write( '-runtimes.log', File.read( runtimes ) ) if File.file?( runtimes )
     end
 
-    def write(name, data)
+    # Writes one of the suite's results files, where CI collects them or beside the workers'
+    def write(ending, text)
       results = full( @results_dir || work_dir )
       FileUtils.mkdir_p( results )
-      File.write( File.join( results, name ), JSON.pretty_generate( data ) )
+      File.write( File.join( results, "#{@suite.name}#{ending}" ), text )
     end
 
   end

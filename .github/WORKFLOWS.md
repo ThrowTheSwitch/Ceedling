@@ -64,6 +64,8 @@ Posting takes two workflows because of fork permissions. A pull request from a f
 
 All test jobs run with `fail-fast: false`, so one failing leg never hides another.
 
+The Linux, Windows, and macOS suites run their two slowest steps, the contract rows and the system specs, in several worker processes at once. See [`tools/parallel_specs`](#toolsparallel_specs).
+
 ### Classify Changes
 
 Decides whether the change touches code. See [Required check and documentation-only changes](#required-check-and-documentation-only-changes). Every test, lint, and gem build job waits on it.
@@ -78,8 +80,8 @@ Ruby 3.0 through 3.5 on `ubuntu-latest`. This is the most complete leg, and two 
 
 1. Check out with submodules, and set up Ruby through [`actions/setup`](#composite-actions).
 2. Apply the toolcache permissions workaround (see [Special matrix legs](#special-matrix-legs)), then `bundle install`.
-3. Run unit specs, then integration specs. Both run before the slow tool installs, so their failures surface early.
-4. Run the specs of the SBOM generator, the CI summary, and the coverage report tooling, which live in `tools/` and so are outside the shipped suites.
+3. Run unit specs, then integration specs, then contract rows. All run before the slow tool installs, so their failures surface early.
+4. Run the specs of the SBOM generator, the build record generator, the CI summary, the coverage report tooling, and the parallel spec launcher, which live in `tools/` and so are outside the shipped suites.
 5. Install gdb and valgrind, then cppcheck 2.16.0. cppcheck is built from source and cached by version.
 6. Install gcovr and ReportGenerator.
 7. Run system specs through [`run-system-tests`](#composite-actions), then plugin tests through [`run-plugin-tests`](#composite-actions).
@@ -93,7 +95,7 @@ Ruby 3.0 through 3.4 on `windows-latest`. Ruby 3.5 is not yet available on Windo
 1. Check out with submodules.
 2. Turn off Windows Defender real-time scanning, which otherwise adds 5 to 15 minutes per run.
 3. Set up Ruby and `bundle install`.
-4. Run unit and integration specs.
+4. Run unit and integration specs, then contract rows.
 5. Install gcovr, ReportGenerator, and cppcheck 2.16.0 through Chocolatey, with cppcheck’s install directory placed ahead of the Chocolatey shim on `PATH`.
 6. Run system and plugin tests, then upload the leg’s CI results.
 
@@ -103,7 +105,7 @@ Ruby 3.1 through 3.5 on `macos-latest` (Apple Silicon), where `gcc` is Apple Cla
 
 1. Check out with submodules and set up Ruby.
 2. Run `bundle install` with `force_ruby_platform`, which works around mixed lockfile platform strings on ARM64.
-3. Run unit and integration specs.
+3. Run unit and integration specs, then contract rows.
 4. Install cppcheck through Homebrew, then gcovr and ReportGenerator. gdb and valgrind are unavailable, and their specs detect that and skip.
 5. Run system and plugin tests, then upload the leg’s CI results.
 
@@ -118,6 +120,8 @@ It runs the example projects with `LC_ALL=C`, under which Ruby’s default exter
 ### Lint Ruby Source
 
 RuboCop on Ruby 3.3, scoped to the Lint, Metrics, Security, and Performance departments. Pre-existing offenses are recorded in `.rubocop_todo.yml`, so only new ones are reported, annotated inline on the pull request diff. The job is advisory: `continue-on-error` keeps a finding from failing the run, though the summary still lists the job as failed. It runs in parallel with everything else.
+
+The job also runs [`lint_workflows.sh`](#shell-scripts) over the workflows and their scripts, whether or not RuboCop finds anything.
 
 ### Validate Ceedling Gem Build
 
@@ -173,13 +177,14 @@ The required status check. It runs last, even after failures, and fails the run 
 ### Composite actions
 
 - [`actions/setup`](actions/setup/action.yml) restores the bundle cache keyed by OS, Ruby, and `Gemfile.lock`, then sets up the requested Ruby.
-- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:debug`, which keeps only failing projects. It takes `coverage` and `sanitizers` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`.
+- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:parallel`, which keeps only failing projects. It takes `coverage` and `sanitizers` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`.
 - [`actions/run-plugin-tests`](actions/run-plugin-tests/action.yml) builds and installs the gem, then runs the FFF, Module Generator, and Dependencies plugin suites. It takes a `coverage` input.
 
 ### Shell scripts
 
 - [`workflows/stamp_gem_version.sh`](workflows/stamp_gem_version.sh) converts a tag to a RubyGems version (`v1.1.0-pre.1` becomes `1.1.0.pre.1`) and stamps it into `lib/version.rb`. It empties the `.dev` marker so the build reports a bare version.
 - [`workflows/extract_changelog.sh`](workflows/extract_changelog.sh) writes the body of one version’s section from `docs/Changelog.md`, and exits 1 when the section is absent.
+- [`workflows/lint_workflows.sh`](workflows/lint_workflows.sh) checks the workflows with `actionlint`, and the scripts here with `shellcheck`. Run it before pushing a change to either. It uses an `actionlint` already on the `PATH`, or on Linux downloads a pinned version and verifies its checksum.
 - [`workflows/docs_deployment.sh`](workflows/docs_deployment.sh) decides where a release or pre-release tag publishes documentation, and prints the Rake task and version for `_deploy-docs.yml`.
 
 ### Rake tasks the workflows run
@@ -187,10 +192,10 @@ The required status check. It runs last, even after failures, and fails the run 
 | Task | Used by | Does |
 |---|---|---|
 | `specs:units`, `specs:integration` | Test jobs | Run the shipped unit and integration suites |
-| `specs:contract` | Test jobs | Run the shipped contract rows |
-| `specs:system:debug` | `run-system-tests` | Run system specs, keeping only failing projects |
+| `specs:contract:parallel` | Test jobs | Run the shipped contract rows in parallel workers |
+| `specs:system:parallel` | `run-system-tests` | Run system specs in parallel workers, keeping only failing projects |
 | `spec:system:debug:<name>` | Locale and encoding stress jobs | Run one system spec file the same way |
-| `sbom:specs`, `build_info:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
+| `sbom:specs`, `build_info:specs`, `ci:summary:specs`, `coverage:specs`, `parallel_specs:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
 | `coverage:report` | Linux Ruby 3.3 | Merge coverage into reports, each named for its suites, and summary data |
 | `lint` | Lint Ruby Source | Run RuboCop |
 | `docs:build:local` | `_generate-docs.yml` | Build the documentation bundle the gem ships |
@@ -211,6 +216,24 @@ The CI summary’s renderer. It is excluded from the gem, like the SBOM generato
 | `diff_coverage.rb` | Turns a zero-context diff and per-line hits into diff coverage |
 | `renderer.rb` and `format.rb` | Build the markdown from in-memory data |
 | `collector.rb` | Reads the gathered files and writes the summary and baseline. It is the only part that touches the filesystem, and it makes no network or shell calls. |
+
+### `tools/parallel_specs`
+
+Runs a slow suite in several processes at once, called workers. Contract rows and system specs spend nearly all their time waiting for Ceedling and the compiler, so several can share one machine. It is excluded from the gem. `rake specs:contract` and `rake specs:system` run the same examples in one process and need none of it.
+
+- **Workers.** One starts per processor, through the [`parallel_tests`](https://github.com/grosser/parallel_tests) gem. `CEEDLING_SPEC_PROCESSES` sets another number, so `CEEDLING_SPEC_PROCESSES=2 rake specs:system:parallel` starts two.
+- **System specs are divided by file.** `runtimes/<platform>.log` holds each file’s seconds from an earlier CI run, and the launcher uses them to give every worker about the same work. A file with no recorded time counts as average, so a new spec needs no entry. To refresh a log, copy `system-runtimes.log` from a `ci-results-*` artifact.
+- **Contract rows are divided by row.** Each worker runs the same spec file and takes its own rows, weighed by how many builds each runs. The harness’s own specs run in one process afterward.
+- **Specs that cannot share the machine** go in `SystemSuite::SERIAL`, each with its reason. They run one at a time once the workers finish.
+- **Results are merged into the file a serial run writes**, so the CI summary reads them alike. The step fails if any example fails, if a worker dies, or if any spec file or contract row did not run exactly once.
+- **Each run reports where its time went**, in the job’s summary and in `<suite>-parallel.json` beside the results.
+
+| File | Role |
+|---|---|
+| `suites.rb` | Names each suite’s files or rows, and the command its workers run |
+| `launcher.rb` | Starts the workers, then publishes the results |
+| `report.rb` | Merges what the workers report, and finds anything missing or repeated |
+| `page.rb` | Shows the report as Markdown |
 
 ## Action dependencies
 
