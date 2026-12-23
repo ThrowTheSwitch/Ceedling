@@ -100,6 +100,17 @@ describe Contract::Shard do
       expect( described_class.split( rows, 2, 'linux' ).map { |list| ids( list ) } ).to eq( [%w[RES-903], %w[RES-900 RES-901 RES-902]] )
     end
 
+    # Weights 3, 3, 2, 2, 1: the last row belongs to the third worker of the three
+    it 'gives each row to the least loaded worker' do
+      rows = [3, 3, 2, 2, 1].each_with_index.map { |builds, n| row( "RES-90#{n}", builds: builds ) }
+      expect( described_class.split( rows, 3, 'linux' ).map { |list| ids( list ) } ).to eq( [%w[RES-900 RES-904], %w[RES-901], %w[RES-902 RES-903]] )
+    end
+
+    it 'deals out many rows of equal weight in turn' do
+      rows = (100..160).map { |n| row( "RES-#{n}" ) }
+      expect( ids( described_class.split( rows, 2, 'linux' ).first ) ).to eq( (100..160).step( 2 ).map { |n| "RES-#{n}" } )
+    end
+
     it 'keeps the order of rows of equal weight, and of each list' do
       rows = (1..5).map { |n| row( "RES-90#{n}" ) }
       expect( described_class.split( rows, 2, 'linux' ).map { |list| ids( list ) } ).to eq( [%w[RES-901 RES-903 RES-905], %w[RES-902 RES-904]] )

@@ -53,7 +53,7 @@ module ParallelSpecs
 
     # What must run exactly once: every spec file
     def units
-      return Dir.glob( 'spec/system/**/*_spec.rb', base: @root ).sort
+      return Dir.glob( 'spec/system/**/*_spec.rb', base: @root )
     end
 
     # The spec file an example came from. Its `file_path` would name a shared example's
@@ -84,7 +84,7 @@ module ParallelSpecs
 
     # Each file's seconds, from the log the workers share
     def seconds(work_dir)
-      return ParallelSpecs.read_seconds( File.join( work_dir, 'runtimes.log' ), /\A(.+):([\d.]+(?:e-?\d+)?)\z/ )
+      return ParallelSpecs.read_seconds( File.join( work_dir, 'runtimes.log' ), /\A(.+):([\d.]+(?:e-\d+)?)\z/ )
     end
 
     private
@@ -118,7 +118,7 @@ module ParallelSpecs
 
     # What must run exactly once: every row, and every spec file of the harness
     def units
-      return Dir.glob( 'spec/contract/rows/*.yml', base: @root ).map { |path| File.basename( path, '.yml' ) }.sort + serial_files
+      return Dir.glob( 'spec/contract/rows/*.yml', base: @root ).map { |path| File.basename( path, '.yml' ) } + serial_files
     end
 
     # The row an example checks, or else the spec file it came from
@@ -127,7 +127,7 @@ module ParallelSpecs
     end
 
     def serial_files
-      return Dir.glob( 'spec/contract/**/*_spec.rb', base: @root ).sort - [ROWS_SPEC]
+      return Dir.glob( 'spec/contract/**/*_spec.rb', base: @root ) - [ROWS_SPEC]
     end
 
     def env
@@ -166,7 +166,7 @@ module ParallelSpecs
     private
 
     def timings
-      return Dir.glob( "timings-#{@platform}-*.txt", base: @out_dir ).sort.map { |name| File.join( @out_dir, name ) }
+      return Dir.glob( "timings-#{@platform}-*.txt", base: @out_dir ).map { |name| File.join( @out_dir, name ) }
     end
 
   end

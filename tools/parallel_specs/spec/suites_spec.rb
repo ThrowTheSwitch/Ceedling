@@ -202,9 +202,10 @@ describe ParallelSpecs::ContractSuite do
     expect( File.read( File.join( out_dir, 'timings-linux.txt' ) ) ).to eq( "MOCK-001       1.5s\nRES-002        2.0s\ntotal          3.5s\n" )
   end
 
-  it "reads this platform's timings by default" do
+  it "reads this platform's timings, from the harness's own folder, by default" do
     touch( "out/timings-#{Contract.platform}-1.txt", text: "RES-002       2.0s\n" )
-    expect( described_class.new( root: @root, out_dir: out_dir ).seconds( 'unused' ) ).to eq( 'RES-002' => 2.0 )
+    allow( Contract ).to receive( :out_dir ).and_return( out_dir )
+    expect( described_class.new( root: @root ).seconds( 'unused' ) ).to eq( 'RES-002' => 2.0 )
   end
 
   it 'writes no timings when no worker left any' do

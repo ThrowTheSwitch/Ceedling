@@ -213,6 +213,24 @@ describe ParallelSpecs::Launcher do
       expect( read( 'tmp/parallel_specs/system/system.json' )['summary'] ).to include( 'example_count' => 3 )
     end
 
+    it 'reads results as UTF-8 whatever the locale' do
+      shell.effects['run'].first['worker-2.json'] = JSON.generate( JSON.parse( json( 'b' ) ).merge( 'version' => 'é' ) )
+      shell.effects['run'].first['worker-1.json'] = shell.effects['run'].first['worker-2.json'].sub( '"b"', '"a"' )
+      external = Encoding.default_external
+      verbose, $VERBOSE = $VERBOSE, nil
+      Encoding.default_external = Encoding::US_ASCII
+      expect( launcher.run ).to be( true )
+      expect( File.binread( File.join( @root, 'tmp/parallel_specs/system/system.json' ) ) ).to include( 'é'.b )
+    ensure
+      Encoding.default_external = external
+      $VERBOSE = verbose
+    end
+
+    it 'prints to stdout by default' do
+      expect { described_class.new( suite, workers: 8, format: 'progress', root: @root, shell: shell ).run }
+        .to output( /Parallel system specs: passed/ ).to_stdout
+    end
+
     it 'measures the whole run, and asks the suite for its times' do
       allow( Process ).to receive( :clock_gettime ).with( Process::CLOCK_MONOTONIC ).and_return( 100.0, 107.5 )
       launcher.run

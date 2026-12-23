@@ -94,7 +94,7 @@ module ParallelSpecs
     end
 
     def execute(env, command)
-      return @shell.system( env, *command, chdir: @root ) == true
+      return @shell.system( env, *command, chdir: @root )
     end
 
     # Every worker that should have reported, whether or not it did

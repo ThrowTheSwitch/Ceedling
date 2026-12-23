@@ -81,6 +81,17 @@ describe ParallelSpecs::Report do
       expect( report( { 'worker 1' => result( %w[a a b c] ) } ).problems ).to eq( [] )
     end
 
+    it 'names a command that failed though every example passed' do
+      failed = report( clean, clean_exit: false )
+      expect( failed.problems ).to eq( ['a worker exited with an error, though every example it reported passed'] )
+      expect( failed.pass? ).to be( false )
+    end
+
+    it 'leaves out a failed command that a failure or another problem explains' do
+      expect( report( clean.merge( 'worker 2' => result( %w[c], failures: 1 ) ), clean_exit: false ).problems ).to eq( [] )
+      expect( report( clean, units: %w[a b c d], clean_exit: false ).problems ).to eq( ['d never ran'] )
+    end
+
     it 'names a unit the suite does not hold' do
       expect( report( clean, units: %w[a b] ).problems ).to eq( ['c ran but is not part of the suite'] )
     end
@@ -91,24 +102,17 @@ describe ParallelSpecs::Report do
       expect( report( clean ).failed ).to eq( [] )
     end
 
+    it 'takes a missing count of errors as none' do
+      bare = result( %w[a b c] )
+      bare['summary'].delete( 'errors_outside_of_examples_count' )
+      expect( report( { 'worker 1' => bare } ).failed ).to eq( [] )
+    end
+
     it 'names each failing example, then each worker with errors outside its examples' do
       bad = result( %w[c], errors: 2 )
       bad['examples'] = [{ 'id' => './c[1:1]', 'full_description' => 'C works', 'status' => 'failed' },
                          { 'id' => './c[1:2]', 'full_description' => 'C rests', 'status' => 'passed' }]
       expect( report( clean.merge( 'worker 2' => bad ) ).failed ).to eq( ['./c[1:1] C works', 'worker 2 had errors outside its examples: 2'] )
-    end
-  end
-
-  describe 'a command that failed' do
-    it 'is a problem when every example passed' do
-      failed = report( clean, clean_exit: false )
-      expect( failed.problems ).to eq( ['a worker exited with an error, though every example it reported passed'] )
-      expect( failed.pass? ).to be( false )
-    end
-
-    it 'adds nothing to a failure or a problem that explains it' do
-      expect( report( clean.merge( 'worker 2' => result( %w[c], failures: 1 ) ), clean_exit: false ).problems ).to eq( [] )
-      expect( report( clean, units: %w[a b c d], clean_exit: false ).problems ).to eq( ['d never ran'] )
     end
   end
 
@@ -169,6 +173,16 @@ describe ParallelSpecs::Report do
       metrics = report( { 'worker 1' => result( %w[a b], duration: 4.0 ), 'serial' => result( %w[c], duration: 40.0 ) } ).metrics
       expect( metrics ).to include( 'balance' => 1.0, 'work' => 44.0 )
       expect( metrics['workers'].map { |worker| worker['name'] } ).to eq( ['worker 1', 'serial'] )
+    end
+
+    it 'measures the balance against the busiest worker, whichever it is' do
+      times = [2.0, 6.0, 3.0].each_with_index.to_h { |seconds, n| ["worker #{n}", result( [n.to_s], duration: seconds + 0.04 )] }
+      expect( report( times ).metrics ).to include( 'balance' => 0.61, 'work' => 11.0 )
+    end
+
+    it 'gives tenths of a second' do
+      metrics = report( { 'worker 1' => result( %w[a], duration: 1.26 ), 'worker 2' => result( %w[b], duration: 0.14 ) }, seconds: { 'a' => 1.26 } ).metrics
+      expect( metrics ).to include( 'work' => 1.4, 'slowest' => [{ 'unit' => 'a', 'seconds' => 1.3 }] )
     end
 
     it 'has no balance when no worker reported' do
