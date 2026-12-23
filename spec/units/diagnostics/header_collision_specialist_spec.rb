@@ -228,6 +228,14 @@ describe HeaderCollisionSpecialist do
       expect( prescriptions( output ) ).to eq( [] )
     end
 
+    it 'prescribes for a directory whose name only begins with a generated directory\'s' do
+      reached( 'build/vendor/unity2/a.h', 'build/vendor/unity2/b.h' )
+
+      notices = prescriptions( "build/vendor/unity2/a.h:1:1: error: redefinition of 'x'\n" )
+
+      expect( notices ).to match( [include( "This header shares the directory 'build/vendor/unity2'" )] )
+    end
+
     it 'prescribes nothing for output with no collision wording' do
       reached( '/project/include/ifx_core.h', '/project/include/tle9974.h' )
 
@@ -263,6 +271,73 @@ describe HeaderCollisionSpecialist do
       expect( notices.size ).to eq( 2 )
       expect( notices[0] ).to include( "'/project/library/gpio.h'" )
       expect( notices[1] ).to include( "'/project/include'" )
+    end
+  end
+
+  # A compiler may print a drive letter in lower case where Ceedling spells it in upper case.
+  # Off Windows a drive reads as a directory's name, so these examples run on every host.
+  describe 'a compiler that prints paths in another letter case on Windows' do
+    before(:each) do
+      stub_const( 'ProjectPaths::WINDOWS', true )
+      allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( { 'gpio.h' => 'C:/project/library/gpio.h' } )
+      allow( @test_substitutions ).to receive( :generated_dirs ).with( @testable ).and_return( ['C:/project/build/test/mocks/a_test'] )
+    end
+
+    # A directory listing, for a compilation that wrote no .d file
+    def listed(*names)
+      allow( @file_wrapper ).to receive( :directory? ).and_return( true )
+      allow( @file_wrapper ).to receive( :directory_entries ).and_return( names )
+    end
+
+    it 'draws only the substituted-header notice for a substituted header', pending: 'compared as text' do
+      reached( 'C:/project/library/gpio.h', 'C:/project/library/driverlib.h' )
+
+      notices = prescriptions(
+        "c:/project/library/gpio.h:12:8: error: redefinition of 'struct gpio'\n" \
+        "c:/project/library/driverlib.h:4:4: note: previous definition is here\n"
+      )
+
+      expect( notices ).to match( [include( "this test's mock of 'gpio.h' may be colliding with its real content ('C:/project/library/gpio.h')" )] )
+    end
+
+    it 'draws the shared-directory notice for a neighbor the .d file lists', pending: 'compared as text' do
+      reached( 'C:/project/include/ifx_core.h', 'C:/project/include/tle9974.h' )
+
+      notices = prescriptions( "c:/project/include/ifx_core.h:20:16: error: conflicting types for 'ifx_t'\n" )
+
+      expect( notices ).to match( [include( "This header shares the directory 'c:/project/include' with other headers this test's compilation reaches.\n" )] )
+    end
+
+    it 'draws nothing for Ceedling\'s own mock directory', pending: 'compared as text' do
+      reached( 'C:/project/build/test/mocks/a_test/mock_a.h', 'C:/project/build/test/mocks/a_test/mock_b.h' )
+
+      output = "c:/project/build/test/mocks/a_test/mock_a.h:1:1: error: redefinition of 'x'\n" \
+               "c:/project/build/test/mocks/a_test/mock_b.h:2:2: note: previous definition is here\n"
+
+      expect( prescriptions( output ) ).to eq( [] )
+    end
+
+    it 'draws nothing for a lone header the .d file lists' do
+      reached( 'C:/project/include/ifx_core.h' )
+
+      expect( prescriptions( "c:/project/include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" ) ).to eq( [] )
+    end
+
+    it 'draws nothing for a lone header its directory lists', pending: 'counts one header as two' do
+      listed( 'Ifx_Core.h' )
+
+      expect( prescriptions( "c:/project/include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" ) ).to eq( [] )
+    end
+
+    it 'draws one notice for a header the output spells two ways', pending: 'counts one directory as two' do
+      listed( 'ifx_core.h', 'tle9974.h' )
+
+      notices = prescriptions(
+        "c:/project/include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" \
+        "C:/project/include/ifx_core.h:11:16: note: previous definition is here\n"
+      )
+
+      expect( notices ).to match( [include( "involving 'ifx_core.h'.", "This header shares the directory 'c:/project/include'" )] )
     end
   end
 end
