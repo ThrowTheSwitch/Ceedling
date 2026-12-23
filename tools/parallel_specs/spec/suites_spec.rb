@@ -67,7 +67,7 @@ describe ParallelSpecs::SystemSuite do
   before( :each ) { touch( 'spec/system/b_spec.rb', 'spec/system/a_spec.rb', 'spec/system/support/cases.rb' ) }
 
   it 'runs every system spec file in this checkout by default' do
-    units = described_class.new.units
+    units = Dir.chdir( @root ) { described_class.new.units }
     expect( units ).to include( 'spec/system/delta_builds_spec.rb' )
     expect( units.size ).to eq( Dir[File.join( ParallelSpecs::ROOT, 'spec/system/**/*_spec.rb' )].size )
   end
@@ -146,7 +146,7 @@ describe ParallelSpecs::ContractSuite do
   end
 
   it 'runs every shipped row and harness spec by default' do
-    units = described_class.new.units
+    units = Dir.chdir( @root ) { described_class.new.units }
     expect( units ).to include( 'RES-001', 'spec/contract/harness/shard_spec.rb' )
     expect( units ).not_to include( 'spec/contract/contract_rows_spec.rb' )
   end

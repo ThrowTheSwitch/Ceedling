@@ -181,9 +181,7 @@ describe ParallelSpecs::Launcher do
       shell.effects['run'].first.delete( 'worker-2.json' )
       expect( launcher.run ).to be( false )
     end
-  end
 
-  describe 'what a run publishes' do
     it 'writes the merged results and the metrics where CI collects them' do
       launcher( results_dir: 'ci/results' ).run
 
@@ -222,6 +220,18 @@ describe ParallelSpecs::Launcher do
 
       expect( out.string ).to start_with( "\n### Parallel system specs: passed\n" )
       expect( File.read( page ) ).to eq( "earlier\n#{out.string.delete_prefix( "\n" )}\n" )
+    end
+
+    # A suite of its own name, so the run clears no real results
+    it 'works from this checkout unless given another root' do
+      allow( suite ).to receive( :name ).and_return( 'launcher_spec' )
+      shell.effects.clear
+      described_class.new( suite, workers: 1, format: 'progress', shell: shell, out: out ).run
+
+      expect( shell.calls.map { |call| call.last[:chdir] }.uniq ).to eq( [ParallelSpecs::ROOT] )
+      expect( ParallelSpecs::ROOT ).to eq( File.expand_path( '../../..', __dir__ ) )
+    ensure
+      FileUtils.rm_rf( File.join( ParallelSpecs::ROOT, 'tmp/parallel_specs/launcher_spec' ) )
     end
   end
 

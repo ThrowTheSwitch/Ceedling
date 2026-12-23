@@ -24,8 +24,8 @@ module ParallelSpecs
     WORKERS_ENV = 'CEEDLING_SPEC_PROCESSES'
 
     def self.workers(env = ENV, processors: Etc.nprocessors)
-      value = env[WORKERS_ENV].to_s.strip
-      return processors if value.empty?
+      value = env[WORKERS_ENV].to_s
+      return processors if value.strip.empty?
 
       count = Integer( value, 10, exception: false )
       raise ArgumentError, "#{WORKERS_ENV} must be a whole number of 1 or more, not '#{value}'" if count.nil? || count < 1
