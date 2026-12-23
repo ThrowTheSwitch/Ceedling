@@ -81,9 +81,14 @@ describe TestPipelineHelpers do
     end
   end
 
-  # A preprocessor output depends on every file it read. Generated files below the build
-  # root derive from those project files and would only ever look changed.
+  # A preprocessor output depends on every project file it read. The files Ceedling
+  # generates derive from those and would only ever look changed.
   describe "#register_preprocessed_dependencies" do
+    # A test whose mocks, when it has a mock root, are generated in its own directory there
+    def testable(mocks: nil)
+      return TestInvokerTypes::Testable.new( name: 'test_a', paths: { mocks: mocks }.compact )
+    end
+
     it "registers the project files an output entered, leaving out those below the build root" do
       preprocessinator = double( "Preprocessinator" )
       dependinator     = double( "Dependinator" )
@@ -94,7 +99,7 @@ describe TestPipelineHelpers do
       expect(dependinator).to receive(:register).with( 'build/target', files: ['test/test_a.c', 'src/config.h', 'builder/b.h'] )
 
       TestPipelineHelpersIncluder.new( @configurator, preprocessinator, dependinator )
-        .register_preprocessed_dependencies( 'build/target', 'build/out/test_a.c' )
+        .register_preprocessed_dependencies( 'build/target', 'build/out/test_a.c', testable )
     end
 
     # The files registered of those an output entered, with mocks generated in `mocks/test_a/_t_`
@@ -107,22 +112,22 @@ describe TestPipelineHelpers do
       allow(dependinator).to receive(:register) { |_target, files:| kept = files }
 
       TestPipelineHelpersIncluder.new( @configurator, preprocessinator, dependinator )
-        .register_preprocessed_dependencies( 'build/target', 'build/out/test_a.c' )
+        .register_preprocessed_dependencies( 'build/target', 'build/out/test_a.c', testable( mocks: 'mocks/test_a/_t_' ) )
 
       return kept
     end
 
-    it "leaves out a mock generated in the test's own mock root outside the build root", pending: 'asks about the build root alone' do
+    it "leaves out a mock generated in the test's own mock root outside the build root" do
       expect( registered( ['test/test_a.c', 'mocks/test_a/_t_/mock_b.h', 'mocks/hand/config.h'] ) ).to eq( ['test/test_a.c', 'mocks/hand/config.h'] )
     end
 
-    it "leaves out files below the build root however they are spelled", pending: 'compared as text' do
+    it "leaves out files below the build root however they are spelled" do
       entered = ['src/a.h', './build/test/mocks/mock_b.h', File.expand_path( 'build/test/mocks/mock_c.h' )]
 
       expect( registered( entered ) ).to eq( ['src/a.h'] )
     end
 
-    it "leaves out files below the build root in another letter case on Windows", pending: 'compared as text' do
+    it "leaves out files below the build root in another letter case on Windows" do
       stub_const( 'ProjectPaths::WINDOWS', true )
 
       expect( registered( ['src/a.h', 'Build/test/mocks/mock_b.h'] ) ).to eq( ['src/a.h'] )

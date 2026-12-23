@@ -116,7 +116,7 @@ module IntegrationSpecHelpers
     def run_source(filepath, tracker:, test: 'test_widget')
       config   = Partials::ConfigFileInfo.new( filepath: filepath )
       testable = TestInvokerTypes::Testable.new(
-        name: test, filepath: "test/#{test}.c", preprocess_flags: [], preprocess_defines: [], search_paths: ['src']
+        name: test, filepath: "test/#{test}.c", paths: {}, preprocess_flags: [], preprocess_defines: [], search_paths: ['src']
       )
       state = TestInvokerTypes::PipelineState.new(
         testables: { test.to_sym => testable }, partials_headers: [], context: :test, options: [], lock: Mutex.new,

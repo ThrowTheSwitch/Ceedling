@@ -1589,6 +1589,7 @@ describe TestBuildExecutor do
 
       @testable = TestInvokerTypes::Testable.new(
         :name             => 'a_test',
+        :paths            => {},
         :preprocess_flags => [], :preprocess_defines => [], :search_paths => []
       )
       mock = TestInvokerTypes::MockWork.new(

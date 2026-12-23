@@ -70,6 +70,7 @@ describe TestFilePreprocessinator do
       @testable = TestInvokerTypes::Testable.new(
         :name               => 'a_test',
         :filepath           => 'test/TestFoo.c',
+        :paths              => {},
         :preprocess         => { :directives_only => { :filepath => nil } },
         :preprocess_flags   => [], :preprocess_defines => [], :search_paths => [],
         :runner             => TestInvokerTypes::RunnerInfo.new( :output_filepath => 'build/test/runners/TestFoo_runner.c', :input_filepath => nil )
@@ -193,7 +194,7 @@ describe TestFilePreprocessinator do
         .and_return( entered )
 
       @testable = TestInvokerTypes::Testable.new(
-        :name => 'a_test', :filepath => 'test/TestFoo.c', :preprocess => { :directives_only => { :filepath => nil } },
+        :name => 'a_test', :filepath => 'test/TestFoo.c', :paths => {}, :preprocess => { :directives_only => { :filepath => nil } },
         :preprocess_flags => [], :preprocess_defines => [], :search_paths => [],
         :runner => TestInvokerTypes::RunnerInfo.new( :output_filepath => 'build/test/runners/TestFoo_runner.c', :input_filepath => nil )
       )

@@ -86,7 +86,7 @@ class PartialFilesPreprocessinator
     @dependinator.register( target, files: [work.config.filepath], meta: meta )
 
     raw_expansion = path( work, :raw_expansion )
-    register_preprocessed_dependencies( target, raw_expansion ) if @file_wrapper.exist?( raw_expansion )
+    register_preprocessed_dependencies( target, raw_expansion, testable ) if @file_wrapper.exist?( raw_expansion )
 
     return target
   end
@@ -132,7 +132,7 @@ class PartialFilesPreprocessinator
     outputs = [path( work, :includes_list ), config.raw_directives_only_filepath, config.raw_expansion_filepath, config.expansion_filepath]
 
     @dependinator.register( target, outputs: outputs.compact )
-    register_preprocessed_dependencies( target, config.raw_expansion_filepath )
+    register_preprocessed_dependencies( target, config.raw_expansion_filepath, work.testable )
     @dependinator.mark_fresh( target )
   end
 
