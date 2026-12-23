@@ -24,8 +24,8 @@ module ConsoleWriter
   # The descriptors of stdout and stderr, which Ruby redirects
   REDIRECTED = [1, 2].freeze
 
-  # Each stream's one duplicate. Duplicating a stream that leads to a file resets the position
-  # the two share, so doing it for each write could overwrite another process's text.
+  # Each stream's one duplicate, made at its first use. It leads where the stream led then, so
+  # it does not follow a later `reopen` of the stream.
   @copies = {}.compare_by_identity
   @lock   = Mutex.new
 
@@ -47,9 +47,17 @@ module ConsoleWriter
   private_class_method :redirected?
 
   def self.copy_of(stream)
-    return @lock.synchronize { @copies[stream] ||= stream.dup }
+    return @lock.synchronize { @copies[stream] ||= duplicate( stream ) }
   end
   private_class_method :copy_of
+
+  # Reopens a file object onto the stream. `IO#dup` instead sets the stream's position to where
+  # it just was. Processes that share an output file share that position, so text another one
+  # writes in between would be overwritten.
+  def self.duplicate(stream)
+    return File.open( File::NULL, 'w' ).reopen( stream )
+  end
+  private_class_method :duplicate
 
   # The text with the line endings the stream itself would write. Windows ends a line with a
   # carriage return and a newline, but on a pipe it does so only for descriptors 1 and 2.

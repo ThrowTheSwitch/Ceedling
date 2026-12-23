@@ -38,9 +38,11 @@ describe ConsoleWriter do
 
     it 'keeps text already waiting in the stream ahead of its own' do
       @stream.sync = false
-      @stream.print( 'first ' )
-      described_class.write( @stream, 'second' )
-      expect( @reader.read_nonblock( 100 ) ).to eq( 'first second' )
+      @stream.print( 'one ' )
+      described_class.write( @stream, 'two ' )
+      @stream.print( 'three ' )
+      described_class.write( @stream, 'four' )
+      expect( @reader.read_nonblock( 100 ) ).to eq( 'one two three four' )
     end
 
     it 'raises when the console is gone' do
@@ -66,8 +68,8 @@ describe ConsoleWriter do
     # The duplicates made of the stream
     let( :copies ) do
       [].tap do |made|
-        allow( @stream ).to receive( :dup ).and_wrap_original do |original|
-          original.call.tap { |copy| made << copy.binmode }
+        allow( described_class ).to receive( :duplicate ).and_wrap_original do |original, stream|
+          original.call( stream ).tap { |copy| made << copy.binmode }
         end
       end
     end
@@ -88,9 +90,16 @@ describe ConsoleWriter do
       end
     end
 
-    # A second duplicate would reset the position it shares with the stream
     it 'makes one duplicate of a stream, however many threads write' do
-      Array.new( 8 ) { Thread.new { 20.times { described_class.write( @stream, '.' ) } } }.each( &:join )
+      threads = Array.new( 8 ) do
+        Thread.new do
+          20.times { described_class.write( @stream, '.' ) }
+          nil
+        rescue StandardError => e
+          e
+        end
+      end
+      expect( threads.filter_map( &:value ) ).to be_empty
       expect( copies.size ).to eq( 1 )
       expect( @reader.read_nonblock( 1000 ) ).to eq( '.' * 160 )
     end
@@ -139,23 +148,35 @@ describe ConsoleWriter do
 
     it 'writes to the stream itself, with its line endings as given' do
       allow( @stream ).to receive( :fileno ).and_return( 1 )
-      expect( @stream ).not_to receive( :dup )
+      expect( described_class ).not_to receive( :duplicate )
       @stream.binmode
       described_class.write( @stream, "a\nb\n" )
       expect( received ).to eq( "a\nb\n" )
     end
   end
 
-  # Builds that share one output file, as with `> build.log`, each write through a descriptor
-  # of their own that shares its position
-  it 'loses no text when several processes share one output file' do
-    script = "require 'ceedling/console_writer'; 300.times { |n| ConsoleWriter.write( $stdout, \"line \#{ARGV[0]} \#{n}\\n\" ) }"
-    lib    = File.expand_path( '../../lib', __dir__ )
+  # Builds that share one output file, as with `> build.log`, share its position. Each write
+  # here goes through a new stream object, and so through a new duplicate on Windows.
+  def lines_in_shared_file(setup)
+    script = <<~RUBY
+      require 'ceedling/console_writer'
+      #{setup}
+      100.times do |n|
+        ConsoleWriter.write( IO.for_fd( 1, 'w', autoclose: false ), "line \#{ARGV[0]} \#{n}\n" )
+      end
+    RUBY
+    lib = File.expand_path( '../../lib', __dir__ )
     Tempfile.create( 'shared' ) do |file|
       runs = Array.new( 4 ) { |id| Process.spawn( RbConfig.ruby, '-I', lib, '-e', script, id.to_s, out: file ) }
       runs.each { |pid| Process.wait( pid ) }
-      wanted = (0...4).flat_map { |id| (0...300).map { |n| "line #{id} #{n}" } }
-      expect( File.readlines( file.path, chomp: true ) ).to match_array( wanted )
+      return File.readlines( file.path, chomp: true )
+    end
+  end
+
+  { 'as this system does' => '', 'as on Windows' => 'def SystemWrapper.windows? = true' }.each do |way, setup|
+    it "loses no text when several processes share one output file, writing #{way}" do
+      wanted = (0...4).flat_map { |id| (0...100).map { |n| "line #{id} #{n}" } }
+      expect( lines_in_shared_file( setup ) ).to match_array( wanted )
     end
   end
 end
