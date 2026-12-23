@@ -88,6 +88,53 @@ describe Contract::Runner do
       expect( env['RUBYOPT'] ).to eq( "-rbundler/setup -r#{boot}" )
     end
 
+    # SimpleCov prints a notice when it sees them, which would show up in a row's report
+    it 'hides from Ceedling that a parallel worker runs it' do
+      env = runner.child_env( '/rec.yml', 'TEST_ENV_NUMBER' => '2', 'PARALLEL_TEST_GROUPS' => '4', 'PARALLEL_PID_FILE' => '/pids' )
+
+      expect( env ).to include( 'TEST_ENV_NUMBER' => nil, 'PARALLEL_TEST_GROUPS' => nil, 'PARALLEL_PID_FILE' => nil )
+    end
+
+    context 'in a worker that Bundler started' do
+      let( :env ) do
+        { 'CONTRACT_OUTSIDE_BUNDLER' => '1', 'RUBYOPT' => '-rbundler/setup', 'BUNDLE_GEMFILE' => '/repo/Gemfile', 'PATH' => '/gems:/bin',
+          'BUNDLER_ORIG_RUBYOPT' => '-w', 'BUNDLER_ORIG_PATH' => '/bin',
+          'BUNDLER_ORIG_BUNDLE_GEMFILE' => 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL' }
+      end
+
+      it 'runs Ceedling with the variables Bundler replaced' do
+        expect( runner.child_env( '/rec.yml', env ) ).to include( 'RUBYOPT' => '-w', 'BUNDLE_GEMFILE' => nil, 'BUNDLER_ORIG_PATH' => nil )
+      end
+
+      # Windows names it `Path`, which Bundler does not find and records as not set.
+      # Unsetting it would leave Ceedling without a compiler.
+      it 'never changes the path' do
+        ['/bin', 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL'].each do |kept|
+          changed = runner.child_env( '/rec.yml', env.merge( 'BUNDLER_ORIG_PATH' => kept, 'BUNDLER_ORIG_Path' => kept ) )
+          expect( changed.keys ).not_to include( 'PATH', 'Path' )
+        end
+      end
+
+      it 'adds the coverage boot to the original options' do
+        expect( runner.child_env( '/rec.yml', env.merge( 'CEEDLING_TEST_COVERAGE' => 'system' ) )['RUBYOPT'] ).to eq( "-w -r#{boot}" )
+
+        env['BUNDLER_ORIG_RUBYOPT'] = 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL'
+        expect( runner.child_env( '/rec.yml', env.merge( 'CEEDLING_TEST_COVERAGE' => 'system' ) )['RUBYOPT'] ).to eq( "-r#{boot}" )
+      end
+
+      it "leaves Bundler alone in a serial run, and in a parallel run under it" do
+        env.delete( 'CONTRACT_OUTSIDE_BUNDLER' )
+        expect( runner.child_env( '/rec.yml', env ).keys ).to contain_exactly( 'CONTRACT_PROBE_OUT', 'CEEDLING_DECORATORS' )
+      end
+
+      # Bundler's own names for what it keeps, read from the Bundler that runs these specs
+      it 'knows how Bundler marks what it keeps' do
+        require 'bundler'
+        expect( WorkerEnvironment::KEPT ).to eq( Bundler::EnvironmentPreserver::BUNDLER_PREFIX )
+        expect( WorkerEnvironment::UNSET ).to eq( Bundler::EnvironmentPreserver::INTENTIONALLY_NIL )
+      end
+    end
+
     # RUBYOPT splits on whitespace and has no quoting, so a boot path holding a space
     # would make every Ceedling run fail with an invalid-switch error
     it 'refuses a coverage boot whose path holds a space, naming the path' do

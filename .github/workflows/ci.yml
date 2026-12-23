@@ -159,7 +159,7 @@ jobs:
     # Pinned: ruby/setup-ruby has no pre-built Ruby 3.0, 3.1, or 3.5 preview for ubuntu-26.04,
     # which ubuntu-latest became in October 2026. The 3.5 leg also carries the ASan+UBSan build.
     runs-on: ubuntu-24.04
-    timeout-minutes: 60  # About twice the longest green run, 21 min
+    timeout-minutes: 45  # About twice the longest run, 22 min on the coverage leg
     strategy:
       fail-fast: false
       matrix:
@@ -254,12 +254,12 @@ jobs:
       # bin/ceedling whole, so on the coverage leg the rows count as system coverage,
       # written where Generate Combined Coverage Report below merges it.
       - name: Contract rows
-        timeout-minutes: 15  # Linux has needed under a minute
+        timeout-minutes: 15  # It has needed 6 min at most, on the coverage leg
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
           CEEDLING_TEST_COVERAGE: ${{ matrix.ruby == '3.3' && 'system' || 'false' }}
-        run: rake specs:contract
+        run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
         if: always()
@@ -292,6 +292,11 @@ jobs:
       - name: Run Coverage Report Specs
         timeout-minutes: 15  # It has needed 2 min at most
         run: rake coverage:specs
+
+      # The parallel spec launcher's own specs, which live in tools/ for the same reason
+      - name: Run Parallel Spec Launcher Specs
+        timeout-minutes: 15  # It has needed a minute at most
+        run: rake parallel_specs:specs
 
       # Install gdb for backtrace feature testing
       - name: Install gdb for Backtrace Feature Testing
@@ -339,10 +344,10 @@ jobs:
           CPPCHECK_VERSION: '2.16.0'
         run: |
           sudo apt-get install --assume-yes --quiet cmake
-          wget -q https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz -O cppcheck.tar.gz
+          wget -q https://github.com/danmar/cppcheck/archive/refs/tags/"${CPPCHECK_VERSION}".tar.gz -O cppcheck.tar.gz
           tar xzf cppcheck.tar.gz
-          cmake -S cppcheck-${CPPCHECK_VERSION} -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
-          cmake --build cppcheck-build --parallel $(nproc)
+          cmake -S "cppcheck-${CPPCHECK_VERSION}" -B cppcheck-build -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DFILESDIR=/usr/local/share/cppcheck
+          cmake --build cppcheck-build --parallel "$(nproc)"
           sudo cmake --install cppcheck-build
 
       # --break-system-packages is required on Ubuntu 24.04+
@@ -356,8 +361,8 @@ jobs:
       # https://stackoverflow.com/questions/59010890/github-action-how-to-restart-the-session
       - name: "Install ReportGenerator for Tests of Ceedling Plugin: Gcov"
         run: |
-          mkdir --parents $HOME/.dotnet/tools
-          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          mkdir --parents "$HOME/.dotnet/tools"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           dotnet tool install --global dotnet-reportgenerator-globaltool
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
@@ -376,7 +381,7 @@ jobs:
       # flavor beside it leaves leaks off, for telling a leak from a memory
       # error or UB when something does fire.
       - name: Run System Tests
-        timeout-minutes: 45  # About twice the longest green run, 19 min
+        timeout-minutes: 30  # About twice the longest run, 14 min on the coverage leg
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
@@ -428,7 +433,7 @@ jobs:
     needs: [changes, generate-docs]
     if: success() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: windows-latest
-    timeout-minutes: 120  # About twice the longest green run, 55 min
+    timeout-minutes: 120  # Room for the contract rows' and system tests' own limits
     strategy:
       fail-fast: false
       matrix:
@@ -483,11 +488,11 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        timeout-minutes: 40  # Windows has needed 15 min, and each new row adds to it
+        timeout-minutes: 30  # More than twice the longest run, 12 min
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: rake specs:contract
+        run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
         if: always()
@@ -524,7 +529,7 @@ jobs:
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
       - name: Run System Tests
-        timeout-minutes: 100  # About twice the longest green run, 50 min
+        timeout-minutes: 75  # About twice the longest run, 35 min, as hosted Windows runners differ in speed by 3 times
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
@@ -557,7 +562,7 @@ jobs:
     needs: [changes, generate-docs]
     if: success() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: macos-latest
-    timeout-minutes: 60  # About twice the longest green run, 20 min
+    timeout-minutes: 45  # About twice the longest run
     strategy:
       fail-fast: false
       matrix:
@@ -613,11 +618,11 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        timeout-minutes: 15  # Linux has needed under a minute
+        timeout-minutes: 15  # It has needed 6 min at most
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
-        run: rake specs:contract
+        run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
         if: always()
@@ -654,13 +659,13 @@ jobs:
       # https://stackoverflow.com/questions/59010890/github-action-how-to-restart-the-session
       - name: "Install ReportGenerator for Tests of Ceedling Plugin: Gcov"
         run: |
-          mkdir -p $HOME/.dotnet/tools
-          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          mkdir -p "$HOME/.dotnet/tools"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           dotnet tool install --global dotnet-reportgenerator-globaltool
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
       - name: Run System Tests
-        timeout-minutes: 45  # About twice the longest green run, 18 min
+        timeout-minutes: 30  # It has needed 11 min
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
@@ -917,7 +922,7 @@ jobs:
           image="$RUNNER_TEMP/ceedling-fs.img"
           if ! { sudo apt-get update -qq && sudo apt-get install --assume-yes --quiet dosfstools > /dev/null &&
                  truncate -s 64M "$image" && mkfs.vfat "$image" > /dev/null && sudo mkdir -p /mnt/ceedling-fs &&
-                 sudo mount -o loop,uid=$(id -u),gid=$(id -g) "$image" /mnt/ceedling-fs; }; then
+                 sudo mount -o loop,uid="$(id -u)",gid="$(id -g)" "$image" /mnt/ceedling-fs; }; then
             echo '::warning::The FAT image could not be made or mounted, so the FAT run is skipped'
             exit 0
           fi
@@ -986,6 +991,12 @@ jobs:
       - name: Lint Ruby Source
         run: |
           bundle exec rake lint
+
+      # Findings here are advisory too, like the rest of this job. Runs even when RuboCop
+      # finds something, so neither hides the other.
+      - name: Lint Workflows
+        if: ${{ !cancelled() }}
+        run: .github/workflows/lint_workflows.sh
 
 
   # Job: Build the Ceedling gem once all tests pass
@@ -1264,7 +1275,7 @@ jobs:
 
           bad=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key')
           if [ -n "$bad" ]; then
-            echo "::error::Failed or cancelled: $(echo $bad)"
+            echo "::error::Failed or cancelled: ${bad//$'\n'/ }"
             exit 1
           fi
 
@@ -1279,7 +1290,7 @@ jobs:
           if [ "$CODE" = "true" ]; then
             skipped=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result == "skipped") | .key')
             if [ -n "$skipped" ]; then
-              echo "::error::Code changed but these jobs were skipped: $(echo $skipped)"
+              echo "::error::Code changed but these jobs were skipped: ${skipped//$'\n'/ }"
               exit 1
             fi
             echo "Code change: every job ran and passed."

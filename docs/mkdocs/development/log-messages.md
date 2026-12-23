@@ -137,6 +137,20 @@ The verbosity level sets who sees a message. The label tells the reader what kin
 
 At `Verbosity::COMPLAIN` the label `WARNING:` is automatic, so pass a label only when it differs, as `LogLabels::NOTICE` does.
 
+## Printing to the console
+
+Log through `@loginator`, never with `puts` or `$stdout`. The loginator prints messages in order, follows the user's verbosity and copies each message to the log file.
+
+Direct printing has another problem on Windows. Ruby starts a program there by pointing its own `$stdout` and `$stderr` at the program for a moment. A line another thread prints in that moment lands in the program's captured output. The line is missing from the console, and Ceedling can read it as a test's results.
+
+Output that must bypass the loginator goes through `ConsoleWriter`, which prints safely while programs start. The TeamCity plugin uses it, since TeamCity needs each message at once and at any verbosity.
+
+```ruby
+require 'ceedling/console_writer'
+
+ConsoleWriter.write( $stdout, "##teamcity[testStarted name='test_add']\n" )
+```
+
 ## Repeats
 
 A warning or notice logs once per cause in a run, at its cause's first occurrence. A cause is the same text with the same specifics. Many tests can meet one cause, and one fix serves them all. So the first message names its test, and later occurrences log only at `Verbosity::OBNOXIOUS`. Tests build in parallel, so keep the record of logged causes thread-safe.

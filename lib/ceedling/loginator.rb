@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/constants'
+require 'ceedling/console_writer'
 
 # Loginator handles console and file output of logging statements
 
@@ -94,13 +95,7 @@ class Loginator
                 console_msg = format( message, verbosity, label, @decorators )
 
                 # Write to output stream after optionally removing any problematic characters
-                stream.print( sanitize( console_msg, @decorators ) )
-
-                # Flush immediately.
-                # Required on Windows where $stdout connected to a pipe is fully buffered.
-                # Without an explicit flush, messages sit in Ruby's IO buffer and can be lost
-                # when the process exits before the C runtime drains the buffer.
-                stream.flush
+                ConsoleWriter.write( stream, sanitize( console_msg, @decorators ) )
               end
             end
           rescue ThreadError
@@ -111,7 +106,7 @@ class Loginator
           # reported anomaly for a mute build. Interrupt and SignalException are
           # delivered to the main thread, not here, so nothing is being swallowed.
           rescue Exception => e # rubocop:disable Lint/RescueException
-            puts e.inspect
+            ConsoleWriter.write( $stdout, "#{e.inspect}\n" )
           end
         end
       end
@@ -259,11 +254,7 @@ class Loginator
     prepend = decorate( '', label ) if @decorators && label != LogLabels::AUTO && label != LogLabels::NONE
 
     # Write directly to stdout — no queue, no verbosity check, no text labels
-    $stdout.print( sanitize( insert_prepend(prepend, message), @decorators ) )
-
-    # Flush immediately.
-    # Required on Windows where $stdout connected to a pipe is fully buffered
-    $stdout.flush()
+    ConsoleWriter.write( $stdout, sanitize( insert_prepend(prepend, message), @decorators ) )
   end
 
 

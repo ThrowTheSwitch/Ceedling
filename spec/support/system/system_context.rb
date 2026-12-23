@@ -14,6 +14,7 @@ require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/verbosinator'
 require 'ceedling/yaml_wrapper'
 require_relative 'gem_dir_layout'
+require_relative '../worker_environment'
 
 class SystemContext
   class VerificationFailed < RuntimeError; end
@@ -106,7 +107,9 @@ class SystemContext
         # (e.g. `bundle install --path vendor/bundle`). Without it, this nested
         # install inherits the outer Bundler's env and fails to find its own
         # dependencies under a completely different Gemfile.
+        cache = WorkerEnvironment.bundler_cache( Dir.pwd )
         deploy_output = Bundler.with_unbundled_env do
+          ENV.update( cache )
           output  = `bundle config set --local path '#{shared_gem.install_dir}' 2>&1`
           # --prefer-local: Without it, Bundler resolves gems (e.g. `benchmark`) fresh from
           # rubygems repository even when Ruby's default-gem copy satisfies the Gemfile constraint.
@@ -243,6 +246,7 @@ class SystemContext
         ENV['LC_ALL'] = 'en_US.UTF-8'
 
         sanitizers.each { |name, value| ENV[name] = value }
+        ENV.update( WorkerEnvironment.removals )
 
         yield
       end

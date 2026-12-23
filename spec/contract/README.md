@@ -4,6 +4,8 @@ The contract tier states what Ceedling does with a project's files and configura
 
 Run the tier with `rake specs:contract`, which `rake specs:all` also runs. It needs the compiler as `gcc`, as Ceedling's defaults do.
 
+From a clone, `rake specs:contract:parallel` runs the same rows in several processes at once, as CI does. Each process takes a share of the rows (`Contract::Shard`). Recording works the same either way.
+
 ## Coverage
 
 SimpleCov reports Ceedling's coverage in three tiers and a combined total.
@@ -24,7 +26,7 @@ The tier lives in spec code only, and finds everything through this checkout, so
 | `spec/contract/recorded/<ID>.yml` | The row's recorded current and compiler columns, written by the recorder |
 | `spec/contract/contract_rows_spec.rb` | One example group per row file |
 | `spec/contract/harness/*_spec.rb` | Specs of the harness itself |
-| `spec/support/contract/` | The loader, tree writer, runner, report, oracle, normalizer and recorder |
+| `spec/support/contract/` | The loader, shard splitter, tree writer, runner, report, oracle, normalizer and recorder |
 | `spec/support/contract/probe/contract_probe.rb` | The Ceedling plugin the runner enables to observe a build |
 
 ## Row IDs
@@ -154,7 +156,7 @@ Where current and compiler both answer a resolved entry and differ, the row must
 
 `CONTRACT_RECORD=1 bundle exec rspec spec/contract` rewrites the running platform's sections in each recorded file, and the compiler column. Variants that cannot run here keep what was recorded. While recording, the current and compiler checks are skipped, and the divergence checks still run.
 
-On a mismatch, or while recording, a row also writes its whole recorded file, with this platform's live sections merged in, to `$CONTRACT_OUT/<ID>.yml`. On a mismatch it also writes Ceedling's output for each build of each variant that ran to `$CONTRACT_OUT/<ID>-<variant>-<build>.log`, with any `/` in the variant written as `-`. Each log holds the build's stdout, then its stderr, as the runner captured them. The row's logs from an earlier run are removed first. A mismatch that happens once can then still be read from the run's artifact. Each run writes the time per row and the tier's total to `$CONTRACT_OUT/timings-<platform>.txt`. `CONTRACT_OUT` defaults to `ceedling-contract` in the system temporary directory. CI uploads it as an artifact on every run, so a platform's sections can be recorded from a CI run by copying its files into `recorded/`.
+On a mismatch, or while recording, a row also writes its whole recorded file, with this platform's live sections merged in, to `$CONTRACT_OUT/<ID>.yml`. On a mismatch it also writes Ceedling's output for each build of each variant that ran to `$CONTRACT_OUT/<ID>-<variant>-<build>.log`, with any `/` in the variant written as `-`. Each log holds the build's stdout, then its stderr, as the runner captured them. The row's logs from an earlier run are removed first. A mismatch that happens once can then still be read from the run's artifact. Each run writes the time per row and the tier's total to `$CONTRACT_OUT/timings-<platform>.txt`. A parallel run also leaves one such file per process, with its number at the end of the name. `CONTRACT_OUT` defaults to `ceedling-contract` in the system temporary directory. CI uploads it as an artifact on every run, so a platform's sections can be recorded from a CI run by copying its files into `recorded/`.
 
 ## Adding a row
 

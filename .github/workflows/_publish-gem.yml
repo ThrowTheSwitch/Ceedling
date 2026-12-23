@@ -137,6 +137,7 @@ jobs:
 
           echo "found=false" >> "$GITHUB_OUTPUT"
 
+          # shellcheck disable=SC2129
           if .github/workflows/extract_changelog.sh "${SEMVER}" "docs/Changelog.md" "${BODY_FILE}"; then
             # Write the extracted markdown content as a multi-line step output.
             # A unique timestamp-based delimiter guards against any text in the changelog
