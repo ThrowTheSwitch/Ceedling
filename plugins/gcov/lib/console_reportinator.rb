@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/filesystem/path_mirror'
+require 'ceedling/paths/matchinator'
 require 'gcov_reportinator'
 
 class ConsoleReportinator < GcovReportinator
@@ -104,7 +105,7 @@ class ConsoleReportinator < GcovReportinator
   end
 
   def display_segments(path)
-    return path.split( %r{[\\/]} ).reject(&:empty?)
+    return Matchinator.segments( path )
   end
 
   def log_untested_sources_section(untested_sources)

@@ -267,7 +267,8 @@ class FilePathUtils
   end
 
   # A build path as it would be spelled without shortened roots: each marker segment becomes
-  # its root's encoded spelling. For matching patterns written against build paths.
+  # its root's encoded spelling. For matching patterns written against build paths. Splits so
+  # that every separator survives, which Matchinator.segments would drop.
   def expanded_build_path(path)
     table = build_roots
     return path if table.empty?

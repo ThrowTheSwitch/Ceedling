@@ -113,7 +113,8 @@ class FileFinderHelper
     return handle_missing_file(filename, complain)
   end
 
-  # The files ending in `filename` spelled in another letter case
+  # The files ending in `filename` spelled in another letter case. A slip is judged by the text
+  # as typed. By segments, `./Foo.h` would match more files, and any match stops the build.
   def letter_case_slips(filename, files)
     pattern = /(?:\\|\/|^)(#{Regexp.escape(filename)})$/i
     return files.find_all { |file| (tail = file[pattern, 1]) && tail != filename }
@@ -129,6 +130,8 @@ class FileFinderHelper
     @loginator.log( warning, Verbosity::COMPLAIN )
   end
 
+  # Keeps empty pieces, unlike Matchinator.segments. The one before a leading `/` scores two
+  # absolute paths closer than an absolute path and a relative one.
   def reversed_pieces(path)
     return path.split( /(?:\\|\/)/ ).reverse
   end

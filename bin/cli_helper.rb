@@ -433,10 +433,8 @@ class CliHelper
       # Skip anything that's not a directory
       next if !@file_wrapper.directory?( path )
 
-      # Split the directory path into elements, indexing the last one
-      project = (path.split( File::SEPARATOR ))[-1]
-
-      examples << project
+      # A listing's entry is named by its last path segment
+      examples << File.basename( path )
     end
 
     return examples

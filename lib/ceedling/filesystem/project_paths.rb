@@ -107,11 +107,6 @@ module ProjectPaths
     return full[prefix.length..]
   end
 
-  # A path's segments, `.` and empty segments dropped
-  def self.segments(path)
-    return path.to_s.split( %r{[\\/]} ).reject { |segment| segment.empty? || segment == '.' }
-  end
-
   def self.absolute?(path)
     return path.start_with?( '/' ) || path.match?( %r{\A[A-Za-z]:/} )
   end
@@ -151,6 +146,7 @@ module ProjectPaths
     return File.expand_path( path, working_dir ).squeeze( '/' ).sub( /\A[a-z](?=:)/ ) { |drive| drive.upcase }
   end
 
+  # Splits for itself, since Matchinator builds on this module
   def self.unc_absolute(path)
     server, share, *rest = path.split( '/' ).reject { |segment| segment.empty? || segment == '.' }
     kept = rest.each_with_object( [] ) { |segment, resolved| segment == '..' ? resolved.pop : resolved.push( segment ) }

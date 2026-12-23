@@ -7,6 +7,7 @@
 
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 # Directory listings of headers, each indexed by filename, listed once for a search
 class HeaderListings
@@ -76,7 +77,7 @@ class HeaderSearch
     rest  = query.delete_prefix( root )
     root  = (ProjectPaths.unc?( root ) ? '//' : '/') if root.start_with?( '/' )
 
-    return root + ProjectPaths.segments( rest ).join( '/' )
+    return root + Matchinator.segments( rest ).join( '/' )
   end
 
   # The ways a query names headers, tried in turn: the compiler's join first
@@ -189,7 +190,7 @@ class HeaderSearch
   def joinable?(query)
     return false if PathMatcher.absolute?( query ) or File.dirname( query ).match?( GLOB_CHARACTERS )
 
-    return !ProjectPaths.segments( query ).include?( '..' )
+    return !Matchinator.segments( query ).include?( '..' )
   end
 
   def nameable?(query)

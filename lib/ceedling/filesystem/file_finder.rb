@@ -14,6 +14,7 @@ require 'ceedling/filesystem/path_mirror'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/matchinator'
 
 class FileFinder
 
@@ -148,8 +149,8 @@ class FileFinder
       # deeper down, such as one an earlier build left, ends with the same folder and name.
       # A flat object path names no subdirectory, so the name alone still finds a mock
       # anywhere below the root.
-      exact      = ProjectPaths.segments( File.join( mocks_root, _source_file ) )
-      found_file = collection.find { |file| ProjectPaths.segments( file ) == exact }
+      exact      = Matchinator.segments( File.join( mocks_root, _source_file ) )
+      found_file = collection.find { |file| Matchinator.segments( file ) == exact }
       found_file ||= @file_finder_helper.find_file_in_collection( _source_file, collection, :ignore )
       generated  = [_source_file, collection]
 

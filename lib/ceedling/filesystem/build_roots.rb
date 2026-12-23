@@ -9,6 +9,7 @@
 require 'digest/sha2'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/matchinator'
 
 # Which configured roots a build path spells by a short marker instead of their whole
 # location, and what each marker is.
@@ -94,7 +95,7 @@ module BuildRoots
 
   def self.marker(root, encoded, windows)
     key  = windows ? encoded.downcase : encoded
-    name = ProjectPaths.segments( ProjectPaths.absolute( root ) ).last.to_s.delete( ':' ).sub( /\A_+/, '' )
+    name = Matchinator.segments( ProjectPaths.absolute( root ) ).last.to_s.delete( ':' ).sub( /\A_+/, '' )
     name = 'root' if name.empty?
 
     return "_#{name}_#{Digest::SHA256.hexdigest( key )[0, HASH_LENGTH].upcase}"

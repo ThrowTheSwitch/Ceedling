@@ -7,6 +7,7 @@
 
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 # Answers the question build output asks when it wants to avoid same-basename
 # collisions: given a resolved file and the raw (still possibly glob/decorator-laden)
@@ -49,11 +50,10 @@ class PathMirror
     return containing_subdir( File.dirname( filepath ), clean_roots )
   end
 
-  # A path as lowercased segments, split on either separator. One spelling for every caller
-  # that matches trailing path segments rather than whole paths, so all of them agree on
-  # what a segment is and on case folding.
+  # A path as lowercased segments, for measuring how much of their ends two paths share in
+  # any letter case
   def self.path_segments(path)
-    path.downcase.split( %r{[\\/]} ).reject(&:empty?)
+    return Matchinator.segments( path ).map( &Matchinator::FOLD )
   end
 
   # As `relative_subdir`, but takes roots already reduced by `clean_roots` instead of

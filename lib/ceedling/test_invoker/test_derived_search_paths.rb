@@ -10,6 +10,7 @@ require 'ceedling/includes/includes'
 require 'ceedling/includes/header_search'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/derived_search_path_notices'
 
@@ -82,7 +83,7 @@ class TestDerivedSearchPaths
   def placed?(include)
     return true if include.directory_relative? or PathMatcher.absolute?( include.filepath )
 
-    return ProjectPaths.segments( include.filepath ).include?( '..' )
+    return Matchinator.segments( include.filepath ).include?( '..' )
   end
 
   # The directory `include` implies for its header, or nil when it needs none or is refused
