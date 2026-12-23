@@ -433,7 +433,7 @@ jobs:
     needs: [changes, generate-docs]
     if: success() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: windows-latest
-    timeout-minutes: 135  # Room for the contract rows' and system tests' own limits
+    timeout-minutes: 120  # Room for the contract rows' and system tests' own limits
     strategy:
       fail-fast: false
       matrix:
@@ -488,7 +488,7 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        timeout-minutes: 50  # About twice the longest run, 26 min with one worker
+        timeout-minutes: 30  # More than twice the longest run, 12 min
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
           CONTRACT_OUT: tmp/contract
@@ -529,7 +529,7 @@ jobs:
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
       - name: Run System Tests
-        timeout-minutes: 75  # It has needed 14 min, and hosted Windows runners differ in speed by 2.5 times
+        timeout-minutes: 75  # About twice the longest run, 35 min, as hosted Windows runners differ in speed by 3 times
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
