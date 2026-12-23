@@ -274,6 +274,16 @@ describe HeaderCollisionSpecialist do
     end
   end
 
+  # The compiler prints a header as the #include reached it, so one directory has many texts
+  it 'draws one notice for two headers whose directory the output spells two ways' do
+    notices = prescriptions(
+      "test/../inc/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" \
+      "inc/tle9974.h:11:16: note: previous definition is here\n"
+    )
+
+    expect( notices.size ).to eq( 1 )
+  end
+
   # A compiler may print a drive letter in lower case where Ceedling spells it in upper case.
   # Off Windows a drive reads as a directory's name, so these examples run on every host.
   describe 'a compiler that prints paths in another letter case on Windows' do
@@ -289,7 +299,7 @@ describe HeaderCollisionSpecialist do
       allow( @file_wrapper ).to receive( :directory_entries ).and_return( names )
     end
 
-    it 'draws only the substituted-header notice for a substituted header', pending: 'compared as text' do
+    it 'draws only the substituted-header notice for a substituted header' do
       reached( 'C:/project/library/gpio.h', 'C:/project/library/driverlib.h' )
 
       notices = prescriptions(
@@ -300,7 +310,7 @@ describe HeaderCollisionSpecialist do
       expect( notices ).to match( [include( "this test's mock of 'gpio.h' may be colliding with its real content ('C:/project/library/gpio.h')" )] )
     end
 
-    it 'draws the shared-directory notice for a neighbor the .d file lists', pending: 'compared as text' do
+    it 'draws the shared-directory notice for a neighbor the .d file lists' do
       reached( 'C:/project/include/ifx_core.h', 'C:/project/include/tle9974.h' )
 
       notices = prescriptions( "c:/project/include/ifx_core.h:20:16: error: conflicting types for 'ifx_t'\n" )
@@ -308,7 +318,7 @@ describe HeaderCollisionSpecialist do
       expect( notices ).to match( [include( "This header shares the directory 'c:/project/include' with other headers this test's compilation reaches.\n" )] )
     end
 
-    it 'draws nothing for Ceedling\'s own mock directory', pending: 'compared as text' do
+    it 'draws nothing for Ceedling\'s own mock directory' do
       reached( 'C:/project/build/test/mocks/a_test/mock_a.h', 'C:/project/build/test/mocks/a_test/mock_b.h' )
 
       output = "c:/project/build/test/mocks/a_test/mock_a.h:1:1: error: redefinition of 'x'\n" \
@@ -320,16 +330,16 @@ describe HeaderCollisionSpecialist do
     it 'draws nothing for a lone header the .d file lists' do
       reached( 'C:/project/include/ifx_core.h' )
 
-      expect( prescriptions( "c:/project/include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" ) ).to eq( [] )
+      expect( prescriptions( "c:/Project/Include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" ) ).to eq( [] )
     end
 
-    it 'draws nothing for a lone header its directory lists', pending: 'counts one header as two' do
+    it 'draws nothing for a lone header its directory lists' do
       listed( 'Ifx_Core.h' )
 
-      expect( prescriptions( "c:/project/include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" ) ).to eq( [] )
+      expect( prescriptions( "c:/Project/Include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" ) ).to eq( [] )
     end
 
-    it 'draws one notice for a header the output spells two ways', pending: 'counts one directory as two' do
+    it 'draws one notice for a header the output spells two ways' do
       listed( 'ifx_core.h', 'tle9974.h' )
 
       notices = prescriptions(

@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/diagnostics/build_step_doctor'
+require 'ceedling/paths/matchinator'
 require 'ceedling/reportinator'
 
 # Explains an #error directive that guards a header against inclusion without a prerequisite.
@@ -137,7 +138,7 @@ class PrerequisiteHeaderSpecialist
     return false if source.nil? || mocks.nil?
     return false unless File.basename( source ).start_with?( @configurator.cmock_mock_prefix )
 
-    return File.expand_path( source ).start_with?( File.join( File.expand_path( mocks ), '' ) )
+    return Matchinator.contains?( mocks, source )
   end
 
   # Whether the #error is in the source or in a header the source includes
@@ -152,7 +153,9 @@ class PrerequisiteHeaderSpecialist
     return output.scan( INCLUDED_FROM ).flatten
   end
 
+  # Whether two paths name one file. A compiler may spell one in another letter case than
+  # Ceedling does, which counts for nothing on Windows.
   def same_file?(path, other)
-    return File.expand_path( path ) == File.expand_path( other )
+    return Matchinator.subpath_below( other, path ) == ''
   end
 end

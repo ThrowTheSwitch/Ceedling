@@ -8,6 +8,9 @@
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/toolchain_output'
 require 'ceedling/diagnostics/header_collision_guidance'
+require 'ceedling/filesystem/path_spellings'
+require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 # Explains compiler errors where one translation unit declares a name twice or two ways.
 #
@@ -65,9 +68,14 @@ class HeaderCollisionSpecialist
 
   # The substituted header, as `[basename, real path]`, that a mentioned path names
   def substituted_culprit(testable, mentioned)
-    return @test_substitutions.real_headers( testable ).find do |basename, real_path|
-      mentioned.any? { |m| File.basename( m ) == basename && File.expand_path( m ) == File.expand_path( real_path ) }
-    end
+    places = mentioned.map { |header| place( header ) }
+    return @test_substitutions.real_headers( testable ).find { |_, real_path| places.include?( place( real_path ) ) }
+  end
+
+  # A path as compared. A compiler may spell one in another letter case than Ceedling does,
+  # which names the same place on Windows.
+  def place(path)
+    return PathSpellings.key( ProjectPaths.absolute( path ) )
   end
 
   # A named header beside other headers, none of them substituted, may have reached its
@@ -86,31 +94,39 @@ class HeaderCollisionSpecialist
     end
   end
 
-  # The headers the output names, grouped by their expanded directory
+  # The headers the output names, each place once, as `[directory, headers]` pairs. Headers
+  # group by place, and a directory keeps its first header's spelling, since a listing reads it.
   def named_by_directory(output)
-    return ToolchainOutput.headers( output ).group_by { |header| File.dirname( File.expand_path( header ) ) }
+    headers = ToolchainOutput.headers( output ).uniq { |header| place( header ) }
+    groups  = headers.group_by { |header| File.dirname( place( header ) ) }.values
+
+    return groups.map { |group| [File.dirname( ProjectPaths.absolute( group.first ) ), group] }
   end
 
   def within?(dir, roots)
-    return roots.any? { |root| dir == root || dir.start_with?( root + '/' ) }
+    return roots.any? { |root| Matchinator.contains?( root, dir ) }
   end
 
-  # Every header the .d file lists, expanded, or nil without a .d file
+  # Every header the .d file lists, or nil without a .d file
   def reached_headers(dependencies)
     return nil if dependencies.nil? || !@file_wrapper.exist?( dependencies )
 
     files = @gcc_dependency_parser.parse( @file_wrapper.read( dependencies ) ).values.flatten
-    return files.select { |file| header?( file ) }.map { |file| File.expand_path( file ) }.uniq
+    return files.select { |file| header?( file ) }
   end
 
   def excluded_dirs(testable)
-    substituted = @test_substitutions.real_headers( testable ).values.map { |real_path| File.dirname( File.expand_path( real_path ) ) }
-    return substituted + @test_substitutions.generated_dirs( testable ).map { |dir| File.expand_path( dir ) }
+    substituted = @test_substitutions.real_headers( testable ).values.map { |real_path| File.dirname( real_path ) }
+    return substituted + @test_substitutions.generated_dirs( testable )
   end
 
+  # Whether the directory holds more than one header, counting places, since the output and
+  # the .d file or listing may each spell one header their own way
   def neighbors?(dir, headers, reached)
-    beside = reached ? reached.select { |header| File.dirname( header ) == dir } : listed_headers( dir )
-    return (beside | headers.map { |header| File.expand_path( header ) }).size > 1
+    beside = (reached || listed_headers( dir )).map { |header| place( header ) }
+    beside = beside.select { |header| File.dirname( header ) == place( dir ) }
+
+    return (beside | headers.map { |header| place( header ) }).size > 1
   end
 
   def listed_headers(dir)
