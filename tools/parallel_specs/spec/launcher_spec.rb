@@ -222,6 +222,12 @@ describe ParallelSpecs::Launcher do
       expect( metrics['slowest'].first['unit'] ).to eq( File.join( @root, 'tmp/parallel_specs/system' ) )
     end
 
+    # A piped stdout holds text back, and Rake's own error would come out ahead of it
+    it 'prints the report before anything that follows it' do
+      expect( out ).to receive( :flush ).and_call_original
+      launcher.run
+    end
+
     it "prints the report, and adds it to GitHub's summary" do
       page = File.join( @root, 'summary.md' )
       File.write( page, "earlier\n" )

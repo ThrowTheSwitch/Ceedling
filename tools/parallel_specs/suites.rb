@@ -95,7 +95,7 @@ module ParallelSpecs
       log = "tools/parallel_specs/runtimes/#{@platform}.log"
       return ['--group-by', 'filesize'] unless File.file?( File.join( @root, log ) )
 
-      return ['--group-by', 'runtime', '--runtime-log', log]
+      return ['--group-by', 'runtime', '--runtime-log', log, '--allowed-missing', '100']
     end
 
   end

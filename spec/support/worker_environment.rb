@@ -20,4 +20,19 @@ module WorkerEnvironment
     return NAMES.select { |name| env.key?( name ) }.to_h { |name| [name, nil] }
   end
 
+  # Bundler keeps each variable it replaces under this prefix, and this value for one that
+  # was not set
+  KEPT  = 'BUNDLER_ORIG_'.freeze
+  UNSET = 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL'.freeze
+
+  # The changes that put back what Bundler replaced to start a worker, none in a serial
+  # run. Workers start through `bundle exec`, and a Ceedling under test must not load this
+  # repository's own bundle because of it.
+  def self.originals(env = ENV)
+    return {} unless env.key?( 'PARALLEL_TEST_GROUPS' )
+
+    kept = env.to_h.select { |name, _| name.start_with?( KEPT ) }
+    return kept.transform_values { nil }.merge( kept.to_h { |name, value| [name.delete_prefix( KEPT ), value == UNSET ? nil : value] } )
+  end
+
 end

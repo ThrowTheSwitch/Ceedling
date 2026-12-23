@@ -129,9 +129,10 @@ module Contract
     # measures the system tier loads the system specs' coverage boot in each child, so the
     # rows count as system coverage, and keeps any options Ruby already has. RUBYOPT has
     # no quoting, so a boot path holding whitespace is refused here, by name. In a parallel
-    # worker, the variables that mark it as one are unset.
+    # worker, the variables that mark it as one are unset, and Bundler's are put back.
     def child_env(record, env = ENV, boot = COVERAGE_BOOT)
-      vars = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }.merge( WorkerEnvironment.removals( env ) )
+      worker = WorkerEnvironment.removals( env ).merge( WorkerEnvironment.originals( env ) )
+      vars   = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }.merge( worker )
       return vars unless env['CEEDLING_TEST_COVERAGE'] == 'system'
 
       if boot.match?( /\s/ )
@@ -139,7 +140,7 @@ module Contract
               "and RUBYOPT cannot quote one. Run them from a checkout whose path has no spaces."
       end
 
-      options = [env['RUBYOPT'], "-r#{boot}"].reject { |option| option.to_s.empty? }
+      options = [worker.fetch( 'RUBYOPT', env['RUBYOPT'] ), "-r#{boot}"].reject { |option| option.to_s.empty? }
       return vars.merge( 'RUBYOPT' => options.join( ' ' ), 'CEEDLING_TEST_COVERAGE_ROOT' => CHECKOUT )
     end
 

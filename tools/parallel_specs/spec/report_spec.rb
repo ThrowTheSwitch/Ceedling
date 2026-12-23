@@ -86,6 +86,19 @@ describe ParallelSpecs::Report do
     end
   end
 
+  describe '#failed' do
+    it 'is empty when nothing failed' do
+      expect( report( clean ).failed ).to eq( [] )
+    end
+
+    it 'names each failing example, then each worker with errors outside its examples' do
+      bad = result( %w[c], errors: 2 )
+      bad['examples'] = [{ 'id' => './c[1:1]', 'full_description' => 'C works', 'status' => 'failed' },
+                         { 'id' => './c[1:2]', 'full_description' => 'C rests', 'status' => 'passed' }]
+      expect( report( clean.merge( 'worker 2' => bad ) ).failed ).to eq( ['./c[1:1] C works', 'worker 2 had errors outside its examples: 2'] )
+    end
+  end
+
   describe 'a command that failed' do
     it 'is a problem when every example passed' do
       failed = report( clean, clean_exit: false )

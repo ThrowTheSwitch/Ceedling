@@ -101,7 +101,9 @@ describe ParallelSpecs::SystemSuite do
 
   it "divides the files by the platform's recorded times" do
     touch( 'tools/parallel_specs/runtimes/linux.log' )
-    expect( suite.command( 3, 'progress', 'tmp/work' )[8, 4] ).to eq( ['--group-by', 'runtime', '--runtime-log', 'tools/parallel_specs/runtimes/linux.log'] )
+    expect( suite.command( 3, 'progress', 'tmp/work' )[8, 6] ).to eq(
+      ['--group-by', 'runtime', '--runtime-log', 'tools/parallel_specs/runtimes/linux.log', '--allowed-missing', '100']
+    )
 
     other = described_class.new( root: @root, platform: 'macos' )
     expect( other.command( 3, 'progress', 'tmp/work' )[8, 2] ).to eq( %w[--group-by filesize] )

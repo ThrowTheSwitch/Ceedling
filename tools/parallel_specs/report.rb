@@ -16,6 +16,8 @@ module ParallelSpecs
   class Report
 
     SLOWEST = 10
+    OUTSIDE = 'errors_outside_of_examples_count'.freeze
+    COUNTS  = ['example_count', 'failure_count', 'pending_count', OUTSIDE].freeze
 
     # `workers` maps each worker's name to its parsed RSpec JSON, or nil when it left none.
     # `seconds` maps units to their run times, and `wall` is the whole run's. `clean_exit`
@@ -35,6 +37,14 @@ module ParallelSpecs
     # Why the results cannot stand for the whole suite, one sentence each
     def problems
       return @problems ||= (silent + unrun + repeated + unknown).then { |found| found + unexplained( found ) }
+    end
+
+    # What failed, one line each: every failing example, then each worker with errors
+    # outside its examples, such as a file that does not load
+    def failed
+      return examples.values.flatten( 1 ).filter_map do |example|
+        example.values_at( 'id', 'full_description' ).join( ' ' ) if example['status'] == 'failed'
+      end + outside
     end
 
     # RSpec's own JSON shape, as a serial run of the suite would have written it
@@ -82,13 +92,9 @@ module ParallelSpecs
     # Each problem counts as an error outside the examples, which the CI summary reports
     # as a failure
     def totals
-      return {
-        'duration'                         => @wall,
-        'example_count'                    => total( 'example_count' ),
-        'failure_count'                    => total( 'failure_count' ),
-        'pending_count'                    => total( 'pending_count' ),
-        'errors_outside_of_examples_count' => total( 'errors_outside_of_examples_count' ) + problems.size
-      }
+      counts = COUNTS.to_h { |key| [key, total( key )] }
+      counts[OUTSIDE] += problems.size
+      return counts.merge( 'duration' => @wall )
     end
 
     def workers
@@ -110,7 +116,7 @@ module ParallelSpecs
     end
 
     def failures
-      return total( 'failure_count' ) + total( 'errors_outside_of_examples_count' )
+      return total( 'failure_count' ) + total( OUTSIDE )
     end
 
     # The workers that ran each unit
@@ -126,6 +132,11 @@ module ParallelSpecs
       return [] if @clean || found.any? || failures.positive?
 
       return ['a worker exited with an error, though every example it reported passed']
+    end
+
+    def outside
+      bad = results.select { |_, result| result['summary'][OUTSIDE].to_i.positive? }
+      return bad.map { |name, result| "#{name} had errors outside its examples: #{result['summary'][OUTSIDE]}" }
     end
 
     def silent

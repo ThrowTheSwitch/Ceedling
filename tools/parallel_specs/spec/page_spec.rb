@@ -12,9 +12,9 @@ require_relative '../page'
 describe ParallelSpecs::Page do
 
   # Stands in for a report, with only what the page asks of one
-  def report(pass:, problems: [], balance: 0.75, workers: [], slowest: [])
+  def report(pass:, problems: [], balance: 0.75, workers: [], slowest: [], failed: [])
     metrics = { 'suite' => 'system', 'wall' => 12.3, 'work' => 15.0, 'balance' => balance, 'workers' => workers, 'slowest' => slowest }
-    return Struct.new( :pass?, :problems, :metrics, :summary_line ).new( pass, problems, metrics, '3 examples, 0 failures, 1 pending' )
+    return Struct.new( :pass?, :problems, :failed, :metrics, :summary_line ).new( pass, problems, failed, metrics, '3 examples, 0 failures, 1 pending' )
   end
 
   it 'shows a whole run in two tables' do
@@ -34,6 +34,11 @@ describe ParallelSpecs::Page do
       | --- | --- |
       | a | 8.0 |
     MARKDOWN
+  end
+
+  it 'names what failed after the problems' do
+    page = described_class.render( report( pass: false, problems: ['a never ran'], failed: ['./b_spec.rb[1:1] B works'] ) )
+    expect( page ).to include( "- **a never ran**\n- **./b_spec.rb[1:1] B works**\n" )
   end
 
   it 'leads with the problems, and leaves out a table with no rows' do

@@ -114,14 +114,18 @@ module ParallelSpecs
     end
 
     def publish(report)
-      markdown = Page.render( report )
-      @out.puts( '', markdown )
-      File.write( @summary, "#{markdown}\n", mode: 'a' ) unless @summary.nil?
-
+      show( Page.render( report ) )
       write( '.json', JSON.pretty_generate( report.merged ) )
       write( '-parallel.json', JSON.pretty_generate( report.metrics ) )
       runtimes = File.join( full( work_dir ), 'runtimes.log' )
       write( '-runtimes.log', File.read( runtimes ) ) if File.file?( runtimes )
+    end
+
+    # Flushed at once, or a piped stdout would hold it back past Rake's own error
+    def show(markdown)
+      @out.puts( '', markdown )
+      @out.flush
+      File.write( @summary, "#{markdown}\n", mode: 'a' ) unless @summary.nil?
     end
 
     # Writes one of the suite's results files, where CI collects them or beside the workers'

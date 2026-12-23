@@ -16,11 +16,19 @@ module ParallelSpecs
       metrics = report.metrics
       return [
         "### Parallel #{metrics['suite']} specs: #{report.pass? ? 'passed' : 'failed'}\n",
-        "#{report.summary_line} in #{metrics['wall']} s, for #{metrics['work']} s of work. Balance #{metrics['balance'] || 'unknown'}.\n",
-        report.problems.map { |problem| "- **#{problem}**\n" }.join,
+        "#{report.summary_line} #{timing( metrics )}\n",
+        bullets( report.problems + report.failed ),
         table( %w[Worker Seconds Examples], metrics['workers'] ),
         table( %w[Slowest Seconds], metrics['slowest'] )
       ].reject( &:empty? ).join( "\n" )
+    end
+
+    def timing(metrics)
+      return "in #{metrics['wall']} s, for #{metrics['work']} s of work. Balance #{metrics['balance'] || 'unknown'}."
+    end
+
+    def bullets(lines)
+      return lines.map { |line| "- **#{line}**\n" }.join
     end
 
     def table(titles, rows)
