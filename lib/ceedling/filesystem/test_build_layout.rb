@@ -7,7 +7,6 @@
 
 require 'ceedling/constants'
 require 'ceedling/filesystem/build_subpath'
-require 'ceedling/filesystem/project_paths'
 require 'ceedling/paths/matchinator'
 
 # Where each test's own build files go. Each kind of file has a base directory every test
@@ -96,7 +95,7 @@ class TestBuildLayout
     root = root( kind, name )
     return nil if root.nil?
 
-    return ProjectPaths.subdir_below( root, path )
+    return Matchinator.subpath_below( root, path )
   end
 
   private
@@ -105,7 +104,7 @@ class TestBuildLayout
   def held(path, context)
     found = KINDS.filter_map do |kind|
       base = base( kind, context: context )
-      rest = base.nil? ? nil : ProjectPaths.subdir_below( base, path )
+      rest = base.nil? ? nil : Matchinator.subpath_below( base, path )
       rest && Matchinator.segments( rest )
     end
 

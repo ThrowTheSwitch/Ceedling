@@ -6,11 +6,11 @@
 # =========================================================================
 
 require 'ceedling/constants'
-require 'ceedling/filesystem/project_paths'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/test_build_validations'
 require 'ceedling/includes/includes'
+require 'ceedling/paths/matchinator'
 
 class TestBuildPlanner
 
@@ -176,7 +176,7 @@ class TestBuildPlanner
       # roots rather than a configured source root, so nothing in the standard roots
       # mirrors them. Without these, two same-named mocks or modules collapse onto one
       # object filename. Known here rather than in the project's configuration.
-      generated_roots = [testable.paths[:partials], testable.paths[:mocks]].compact
+      generated_roots = @file_path_utils.generated_roots( testable.name )
 
       test_objects     = @file_path_utils.form_test_build_objects_filelist(
         testable.paths[:build], compilations, extra_roots: generated_roots
@@ -344,7 +344,7 @@ class TestBuildPlanner
     return subdir if root.nil?
 
     placement = @mock_locator.placement( mocks_root: root, subdir: subdir, include_path: include.filepath )
-    return ProjectPaths.subdir_below( root, placement.directory ) || subdir
+    return Matchinator.subpath_below( root, placement.directory ) || subdir
   end
 
   # One mock's identity within its test. A mock directly in the mock root keeps the bare

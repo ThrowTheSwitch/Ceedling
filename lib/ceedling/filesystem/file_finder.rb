@@ -351,10 +351,10 @@ class FileFinder
   # object output, e.g. build/valgrind/out/...), or test build input queried without a test
   # identity, falls back to the bare basename.
   def mirrored_query(filepath, release:, test:, context:)
-    return [source_tree_query( filepath ), false] unless ProjectPaths.contains?( @configurator.project_build_root, filepath )
+    return [source_tree_query( filepath ), false] unless Matchinator.contains?( @configurator.project_build_root, filepath )
 
     root     = placement_root( release, test, context )
-    subdir   = root.nil? ? nil : ProjectPaths.subdir_below( root, File.dirname( filepath ) )
+    subdir   = root.nil? ? nil : Matchinator.subpath_below( root, File.dirname( filepath ) )
     basename = File.basename( filepath ).ext('')
     return [basename, false] if subdir.nil? || subdir.empty?
 
@@ -425,7 +425,7 @@ class FileFinder
 
     # Compared as directories. A directory merely beginning with the build root's own name
     # is an ordinary relative directory and still names its module.
-    return '' if ProjectPaths.contains?( root, dir )
+    return '' if Matchinator.contains?( root, dir )
 
     return dir
   end

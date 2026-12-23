@@ -151,7 +151,7 @@ class TestDerivedSearchPaths
 
   # A bare name's header outside the working directory may sit among forwarding headers
   def bare_outside_project?(text, header)
-    return (File.dirname( text ) == '.' and !ProjectPaths.contains?( ProjectPaths.working_dir, header ))
+    return (File.dirname( text ) == '.' and !Matchinator.contains?( ProjectPaths.working_dir, header ))
   end
 
   # The header a mock's #include asks for, and the text the compiled #include names. A
@@ -179,12 +179,12 @@ class TestDerivedSearchPaths
   # one the compiler rejects, and no directory is added for it
   def listed?(header, search)
     dir = File.dirname( header )
-    return search.paths.any? { |path| ProjectPaths.subdir_below( path, dir ) == '' }
+    return search.paths.any? { |path| Matchinator.subpath_below( path, dir ) == '' }
   end
 
   # Ceedling's own vendor and generated headers
   def below_build_root?(header)
-    return ProjectPaths.contains?( @configurator.project_build_root, header )
+    return Matchinator.contains?( @configurator.project_build_root, header )
   end
 
 end

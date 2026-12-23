@@ -480,6 +480,10 @@ describe TestBuildPlanner do
       allow(@file_path_utils).to receive(:form_mock_output_path) do |root, subdir|
         subdir.nil? || subdir.empty? ? root : File.join( root, subdir )
       end
+      # This test's own roots, the ones its generated sources mirror from
+      allow(@file_path_utils).to receive(:generated_roots).with( @testable.name ) do
+        [@testable.paths[:partials], @testable.paths[:mocks]].compact
+      end
       allow(@file_path_utils).to receive(:form_test_executable_filepath).and_return( 'build/test/out/a_test/TestFoo.exe' )
       allow(@file_path_utils).to receive(:form_pass_results_filepath).and_return( 'build/test/results/a_test/TestFoo.pass' )
     end

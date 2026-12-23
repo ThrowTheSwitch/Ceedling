@@ -489,6 +489,8 @@ class ConfiguratorBuilder
     return @file_path_collection_utils.revise_filelist( list, revisions, **build_exclusions( in_hash ) )
   end
 
+  # What collection leaves out. PathExclusions weighs the build root by how near it lies to a
+  # file, which containment can't tell. A reserved directory leaves out all it holds.
   def build_exclusions(in_hash)
     return { exclude: [in_hash[:project_build_root]].compact, reserved: BuildRootPolicy.reserved( in_hash ) }
   end

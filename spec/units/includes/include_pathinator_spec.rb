@@ -79,7 +79,7 @@ describe IncludePathinator do
         ['build/test/mocks/a.h'],
         ['build/test/mocks/a.h', 'build/test/mocks/b.h']
       )
-      expect(ProjectPaths).to receive(:contains?).once.and_call_original
+      expect(Matchinator).to receive(:contains?).once.and_call_original
 
       expect(@pathinator.header_search(['build/test/mocks']).flat).to eq( ['build/test/mocks/a.h'] )
       expect(@pathinator.header_search(['build/test/mocks']).flat).to eq( ['build/test/mocks/a.h', 'build/test/mocks/b.h'] )

@@ -12,6 +12,7 @@ require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/includes/header_search'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/paths/matchinator'
 
 class IncludePathinator
 
@@ -167,7 +168,7 @@ class IncludePathinator
     listing = @file_wrapper.directory_listing( @configurator.extension_header.glob_patterns( path ) ).freeze
     return listing if remembered == LISTED_FRESH
 
-    kept = ProjectPaths.contains?( @configurator.project_build_root, path ) ? LISTED_FRESH : listing
+    kept = Matchinator.contains?( @configurator.project_build_root, path ) ? LISTED_FRESH : listing
     @listings_lock.synchronize { @listings[key] ||= kept }
     return listing
   end

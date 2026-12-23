@@ -67,49 +67,10 @@ describe ProjectPaths do
 
     it 'reads a doubled leading separator as the filesystem root', **POSIX_ONLY do
       expect(ProjectPaths.absolute( '//usr/include' )).to eq( '/usr/include' )
-      expect(ProjectPaths.contains?( '/usr', '//usr/include' )).to be true
     end
 
     it 'keeps a UNC path\'s `..` below its share', **WINDOWS_ONLY do
       expect(ProjectPaths.absolute( '//srv/sh/a/../../../x' )).to eq( '//srv/sh/x' )
-    end
-  end
-
-  describe '.subdir_below' do
-    it 'names the directories from a root down to a path below it' do
-      expect(ProjectPaths.subdir_below( 'src', 'src/drv/uart' )).to eq( 'drv/uart' )
-      expect(ProjectPaths.subdir_below( 'src', 'src' )).to eq( '' )
-    end
-
-    it 'finds nothing below a root that only shares a path\'s leading text' do
-      expect(ProjectPaths.subdir_below( 'src', 'src2/x' )).to be_nil
-    end
-
-    it 'finds nothing below `..` for a path climbing past it' do
-      expect(ProjectPaths.subdir_below( '..', '../../vendor/inc' )).to be_nil
-      expect(ProjectPaths.subdir_below( '..', '../vendor/inc' )).to eq( 'vendor/inc' )
-    end
-
-    it 'compares every spelling of a root and a path' do
-      expect(ProjectPaths.subdir_below( './src', File.join( @ws, 'app/src/a' ) )).to eq( 'a' )
-      expect(ProjectPaths.subdir_below( File.join( @ws, 'app/src' ), 'src/a' )).to eq( 'a' )
-    end
-
-    it 'never answers a subdirectory that climbs or is absolute' do
-      roots = ['..', '../..', '.', 'src', File.join( @ws, 'vendor' ), '/']
-      paths = ['../../far/x', '../vendor/inc', 'src/a', '/opt/x', File.join( @ws, 'vendor/inc' )]
-
-      roots.product( paths ).each do |root, path|
-        subdir = ProjectPaths.subdir_below( root, path )
-        next if subdir.nil?
-
-        expect(subdir.split( '/' )).to_not include( '..' ), "#{root} below #{path}: #{subdir}"
-        expect(subdir).to_not start_with( '/' ), "#{root} below #{path}: #{subdir}"
-      end
-    end
-
-    it 'compares Windows paths without regard to case', **WINDOWS_ONLY do
-      expect(ProjectPaths.subdir_below( 'C:/Proj/Src', 'c:/proj/src/a' )).to eq( 'a' )
     end
   end
 

@@ -13,7 +13,7 @@ require 'ceedling/filesystem/working_dir'
 #
 # A place can be written many ways: relative or absolute, with `./`, `..`, `~`, backslashes,
 # or through a symlink. Intake spells each path once, relative to the working directory
-# (`canonical`). Comparisons then use whole directories, never text prefixes (`contains?`).
+# (`canonical`). Matchinator then compares paths by whole directories, never text prefixes.
 # BuildSubpath places build files from these spellings.
 #
 # Pure functions over strings, except where a function says it reads the disk, and no
@@ -87,24 +87,6 @@ module ProjectPaths
     return Pathname.new( absolute ).relative_path_from( Pathname.new( working_dir ) ).to_s
   rescue ::ArgumentError
     return absolute
-  end
-
-  # Whether `path` is `root` or lies below it, compared as whole directories. Windows folds case.
-  def self.contains?(root, path)
-    return !subdir_below( root, path ).nil?
-  end
-
-  # The directories from `root` down to `path`: '' for `root` itself, or nil when `path`
-  # doesn't lie below `root`. Never holds `..`, and is never absolute.
-  def self.subdir_below(root, path)
-    base = absolute( root )
-    full = absolute( path )
-    return '' if same?( base, full )
-
-    prefix = base.end_with?( '/' ) ? base : "#{base}/"
-    return nil unless starts_with?( full, prefix )
-
-    return full[prefix.length..]
   end
 
   def self.absolute?(path)

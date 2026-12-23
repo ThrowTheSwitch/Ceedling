@@ -8,7 +8,7 @@
 require 'ceedling/constants'
 require 'ceedling/includes/includes'
 require 'ceedling/test_invoker/test_pipeline_helpers'
-require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 # Stand-in headers: files placed where a test's mocks and Partials will be generated, so
 # the preprocessor finds something at each of their #includes before stage 8 or stage 10
@@ -86,7 +86,7 @@ class StandinHeaderinator
   # from, so that is made too. `header_include` is the text the stand-in includes the mock's
   # real header by (MockLocator#header_include).
   def write_placed_mock(test, placement, include, header_include)
-    @file_wrapper.mkdir( placement.reach ) unless ProjectPaths.contains?( placement.reach, placement.directory )
+    @file_wrapper.mkdir( placement.reach ) unless Matchinator.contains?( placement.reach, placement.directory )
     write_mock( test, File.join( placement.directory, include.filename ), include, header_include )
   end
 

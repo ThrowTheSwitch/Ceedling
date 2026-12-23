@@ -45,7 +45,8 @@ class IncludeFactory
   # `calculators/`). Knowing the current test's identity lets exactly the root be removed,
   # leaving any header-mirroring segments after it untouched. Without that identity, fall
   # back to stripping everything up through the last segment, the best a caller lacking
-  # test context can do.
+  # test context can do. That fallback matches the mock path as configured, so a path
+  # spelled another way, such as `./build/...`, stays whole.
   def strip_mock_test_subdir(filepath, test)
     return @test_build_layout.subpath( filepath, kind: :mocks, name: test ) || filepath if test
 

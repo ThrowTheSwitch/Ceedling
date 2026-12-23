@@ -183,6 +183,15 @@ describe ConfiguratorPathsValidator do
       expect(@loginator).to_not have_received(:log)
     end
 
+    it 'warns of a `-:` path that names nothing beside the build root' do
+      existing; directories
+      allow(@file_wrapper).to receive(:directory_listing).and_return([])
+
+      config = config_from_yaml( ":project:\n  :build_root: build\n:paths:\n  :source:\n    - -:build2/gen\n" )
+      expect(@validator.validate_paths_entries( config, :source )).to be true
+      expect(@loginator).to have_received(:log).with(/'-:build2\/gen' leaves out nothing/, Verbosity::COMPLAIN)
+    end
+
     it 'escapes literal brackets before globbing' do
       existing; directories('src/[legacy]')
       allow(@file_wrapper).to receive(:directory_listing).with('src/\[legacy\]').and_return(['src/[legacy]'])

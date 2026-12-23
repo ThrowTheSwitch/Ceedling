@@ -8,8 +8,8 @@
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
-require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/working_dir'
+require 'ceedling/paths/matchinator'
 require 'dependency_spec'
 require 'dependency_commands'
 require 'dependency_environment'
@@ -304,7 +304,7 @@ class Dependencies < Plugin
   # A source's object sits at the source's own path below the dependency's source path, so
   # same-named sources in different directories keep apart. Its directory is made here.
   def prepared_object(spec, source)
-    subdir = ProjectPaths.subdir_below( spec.source_path, File.dirname( source ) ) || ''
+    subdir = Matchinator.subpath_below( spec.source_path, File.dirname( source ) ) || ''
     object = File.join( spec.build_path, subdir, File.basename( source ).ext( EXTENSION_OBJECT.primary ) )
 
     @ceedling[:file_wrapper].mkdir( File.dirname( object ) )

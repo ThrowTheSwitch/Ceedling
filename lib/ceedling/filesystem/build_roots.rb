@@ -50,7 +50,7 @@ module BuildRoots
 
     # The shortened root holding an absolute path, if any. Roots are outermost, so at most one does.
     def containing(full)
-      return @absolutes.find { |_root, absolute| ProjectPaths.contains?( absolute, full ) }&.first
+      return @absolutes.find { |_root, absolute| Matchinator.contains?( absolute, full ) }&.first
     end
 
     # Each shortened root and its marker, in configuration order
@@ -89,7 +89,7 @@ module BuildRoots
     absolutes = roots.to_h { |root| [root, ProjectPaths.absolute( root )] }
 
     return roots.reject do |root|
-      absolutes.any? { |other, absolute| other != root && ProjectPaths.contains?( absolute, absolutes[root] ) }
+      absolutes.any? { |other, absolute| other != root && Matchinator.contains?( absolute, absolutes[root] ) }
     end
   end
 

@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'ceedling/filesystem/file_path_utils'
-require 'ceedling/filesystem/project_paths'
 require 'ceedling/paths/matchinator'
 
 # Answers the question build output asks when it wants to avoid same-basename
@@ -66,7 +65,7 @@ class PathMirror
   # when no root does. Roots and `dir` are compared as places, however each is spelled, so
   # the result never climbs out of its root.
   def self.containing_subdir(dir, clean_roots)
-    subdirs = clean_roots.map { |root| ProjectPaths.subdir_below( root, dir ) }.compact
+    subdirs = clean_roots.map { |root| Matchinator.subpath_below( root, dir ) }.compact
     return subdirs.min_by( &:length )
   end
   private_class_method :containing_subdir

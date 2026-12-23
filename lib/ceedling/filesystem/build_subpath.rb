@@ -87,7 +87,7 @@ module BuildSubpath
 
   # The segments of a release build's spelling of an absolute path
   def self.placed_segments(full, roots)
-    return outside_segments( full, roots ) unless ProjectPaths.contains?( ProjectPaths.working_dir, full )
+    return outside_segments( full, roots ) unless Matchinator.contains?( ProjectPaths.working_dir, full )
 
     root = roots&.containing( full )
     return root_segments( roots, root, full ) unless root.nil?
@@ -126,7 +126,7 @@ module BuildSubpath
   end
 
   def self.installed?(full)
-    return INSTALLED_DIRS.any? { |dir| ProjectPaths.contains?( dir, full ) }
+    return INSTALLED_DIRS.any? { |dir| Matchinator.contains?( dir, full ) }
   end
 
   def self.installed_segments(full)
@@ -157,7 +157,7 @@ module BuildSubpath
 
   # A path below a shortened root: the root's marker, then the path below the root
   def self.root_segments(roots, root, full)
-    below = ProjectPaths.subdir_below( ProjectPaths.absolute( root ), full )
+    below = Matchinator.subpath_below( ProjectPaths.absolute( root ), full )
     return [roots.marker_for( root )] + Matchinator.segments( below ).map { |segment| escape( segment ) }
   end
 

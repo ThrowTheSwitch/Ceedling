@@ -140,7 +140,7 @@ class HeaderSearch
   # it. Nil for none.
   def spelling(header, preferring: nil)
     target = location( header )
-    texts  = [preferring, File.basename( header )] + @paths.filter_map { |path| ProjectPaths.subdir_below( path, header ) }
+    texts  = [preferring, File.basename( header )] + @paths.filter_map { |path| Matchinator.subpath_below( path, header ) }
 
     return texts.compact.uniq.find do |text|
       found = joined( normalized( text ) ).first
@@ -151,7 +151,7 @@ class HeaderSearch
   # Whether `header` lies in the build root. The compiler's search paths include the directories
   # Ceedling generates headers in, which these paths leave out.
   def generated?(header)
-    return !@build_root.nil? && ProjectPaths.contains?( @build_root, header )
+    return !@build_root.nil? && Matchinator.contains?( @build_root, header )
   end
 
   # Every header directly in a search path, in search order
@@ -180,7 +180,7 @@ class HeaderSearch
 
   # The query itself, when it names a header at or below a search path
   def named(query)
-    return [] unless @paths.any? { |path| ProjectPaths.contains?( path, File.dirname( query ) ) }
+    return [] unless @paths.any? { |path| Matchinator.contains?( path, File.dirname( query ) ) }
 
     return [at( query )].compact
   end
