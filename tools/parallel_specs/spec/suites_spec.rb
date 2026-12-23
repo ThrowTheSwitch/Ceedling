@@ -96,6 +96,12 @@ describe ParallelSpecs do
       expect( other.command( 3, 'progress', 'tmp/work' )[8, 2] ).to eq( %w[--group-by filesize] )
     end
 
+    it 'starts no more workers than it has files to share among them' do
+      expect( suite.workers( 1 ) ).to eq( 1 )
+      expect( suite.workers( 9 ) ).to eq( 2 )
+      expect( described_class.new( root: @root, serial_files: ['spec/system/a_spec.rb'] ).workers( 9 ) ).to eq( 1 )
+    end
+
     it 'keeps a file that must run alone out of the workers' do
       alone = described_class.new( root: @root, platform: 'linux', serial_files: ['spec/system/a_spec.rb'] )
       expect( alone.serial_files ).to eq( ['spec/system/a_spec.rb'] )
@@ -146,6 +152,10 @@ describe ParallelSpecs do
       expect( suite.unit( row ) ).to eq( 'RES-002' )
       expect( suite.unit( spec ) ).to eq( 'spec/contract/harness/loader_spec.rb' )
       expect( suite.unit( 'full_description' => 'x', 'id' => 'spec/a_spec.rb[1]' ) ).to eq( 'spec/a_spec.rb' )
+    end
+
+    it 'starts every worker asked for, even beyond its rows' do
+      expect( suite.workers( 9 ) ).to eq( 9 )
     end
 
     it 'gives every worker the same command' do

@@ -35,6 +35,11 @@ describe ParallelSpecs::Launcher do
         return { 'SPLIT' => '1' }
       end
 
+      # Two of its files can share
+      def workers(count)
+        return [count, 2].min
+      end
+
       def command(workers, format, work_dir)
         return ['run', workers.to_s, format, work_dir]
       end
@@ -91,7 +96,7 @@ describe ParallelSpecs::Launcher do
   end
 
   def launcher(**options)
-    return described_class.new( suite, workers: 2, format: 'progress', root: @root, shell: shell, out: out, **options )
+    return described_class.new( suite, workers: 8, format: 'progress', root: @root, shell: shell, out: out, **options )
   end
 
   def read(path)

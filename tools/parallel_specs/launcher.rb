@@ -37,7 +37,7 @@ module ParallelSpecs
     # `summary` is the file that GitHub shows on the run's page. Either may be nil.
     def initialize(suite, workers:, format:, root: ROOT, results_dir: nil, summary: nil, shell: Kernel, out: $stdout)
       @suite       = suite
-      @workers     = workers
+      @workers     = suite.workers( workers )
       @format      = format
       @root        = root
       @results_dir = results_dir

@@ -64,6 +64,11 @@ module ParallelSpecs
       return {}
     end
 
+    # How many workers can start when `count` are asked for. Each needs a file of its own.
+    def workers(count)
+      return [count, (units - serial_files).size].min
+    end
+
     def command(workers, format, work_dir)
       options = ParallelSpecs.rspec_options( format, work_dir ) + ['--format', RUNTIME_LOGGER, '--out', "#{work_dir}/runtimes.log"]
       return [
@@ -125,6 +130,11 @@ module ParallelSpecs
 
     def env
       return { Contract::Shard::SPLIT_ENV => '1' }
+    end
+
+    # Every worker asked for starts, even one left with no rows
+    def workers(count)
+      return count
     end
 
     def command(workers, format, work_dir)
