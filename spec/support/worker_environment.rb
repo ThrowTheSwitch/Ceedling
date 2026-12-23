@@ -25,14 +25,22 @@ module WorkerEnvironment
   KEPT  = 'BUNDLER_ORIG_'.freeze
   UNSET = 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL'.freeze
 
-  # The changes that put back what Bundler replaced to start a worker, none in a serial
-  # run. Workers start through `bundle exec`, and a Ceedling under test must not load this
-  # repository's own bundle because of it.
+  # Set to `1` for workers whose launcher ran outside Bundler
+  OUTSIDE_BUNDLER = 'CONTRACT_OUTSIDE_BUNDLER'.freeze
+
+  # The changes that put back what Bundler replaced to start a worker. Workers start
+  # through `bundle exec`, and a Ceedling under test must not load this repository's own
+  # bundle because of it. There are none in a serial run, or when the whole parallel run
+  # is itself under `bundle exec`, whose gems may be visible only through Bundler.
+  #
+  # PATH stays as it is. Bundler only adds a folder to it, and on Windows, where the name
+  # is `Path`, Bundler records it as not set.
   def self.originals(env = ENV)
-    return {} unless env.key?( 'PARALLEL_TEST_GROUPS' )
+    return {} unless env[OUTSIDE_BUNDLER] == '1'
 
     kept = env.to_h.select { |name, _| name.start_with?( KEPT ) }
-    return kept.transform_values { nil }.merge( kept.to_h { |name, value| [name.delete_prefix( KEPT ), value == UNSET ? nil : value] } )
+    back = kept.to_h { |name, value| [name.delete_prefix( KEPT ), value == UNSET ? nil : value] }
+    return kept.transform_values { nil }.merge( back.reject { |name, _| name.casecmp?( 'PATH' ) } )
   end
 
 end

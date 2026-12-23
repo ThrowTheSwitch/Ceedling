@@ -161,7 +161,17 @@ describe ParallelSpecs::ContractSuite do
 
   it 'is named for its results file and asks for the rows to be split' do
     expect( suite.name ).to eq( 'contract' )
-    expect( suite.env ).to eq( 'CONTRACT_SPLIT_ROWS' => '1' )
+    expect( suite.env( {} ) ).to eq( 'CONTRACT_SPLIT_ROWS' => '1', 'CONTRACT_OUTSIDE_BUNDLER' => '1' )
+  end
+
+  # A contributor's gems may be visible only through Bundler
+  it 'keeps Bundler for the rows when the parallel run is under it' do
+    expect( suite.env( { 'RUBYOPT' => '-W0 -r/gems/lib/bundler/setup' } ) ).to eq( 'CONTRACT_SPLIT_ROWS' => '1' )
+  end
+
+  it "reads this process's own environment by default" do
+    stub_const( 'ENV', { 'RUBYOPT' => '-rbundler/setup' } )
+    expect( suite.env.keys ).to eq( ['CONTRACT_SPLIT_ROWS'] )
   end
 
   it "names its rows, then the harness's own specs, which run alone" do

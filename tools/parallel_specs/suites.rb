@@ -11,6 +11,7 @@ require 'rbconfig'
 $LOAD_PATH.unshift( File.expand_path( '../../spec/support', __dir__ ) )
 require 'contract/contract'
 require 'contract/shard'
+require 'worker_environment'
 
 # Runs the slow spec suites in several processes at once, called workers, and merges what
 # they report. Dev tooling: the gem leaves tools/ out, and the serial Rake tasks beside
@@ -130,8 +131,13 @@ module ParallelSpecs
       return Dir.glob( 'spec/contract/**/*_spec.rb', base: @root ) - [ROWS_SPEC]
     end
 
-    def env
-      return { Contract::Shard::SPLIT_ENV => '1' }
+    # Each worker takes its own rows, and gives Ceedling the Bundler this process has: none,
+    # unless the parallel run itself started under `bundle exec`
+    def env(current = ENV)
+      split = { Contract::Shard::SPLIT_ENV => '1' }
+      return split if current['RUBYOPT'].to_s.include?( 'bundler/setup' )
+
+      return split.merge( WorkerEnvironment::OUTSIDE_BUNDLER => '1' )
     end
 
     # Every worker asked for starts, even one left with no rows

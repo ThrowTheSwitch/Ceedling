@@ -97,13 +97,22 @@ describe Contract::Runner do
 
     context 'in a worker that Bundler started' do
       let( :env ) do
-        { 'PARALLEL_TEST_GROUPS' => '4', 'RUBYOPT' => '-rbundler/setup', 'BUNDLE_GEMFILE' => '/repo/Gemfile', 'PATH' => '/gems:/bin',
+        { 'CONTRACT_OUTSIDE_BUNDLER' => '1', 'RUBYOPT' => '-rbundler/setup', 'BUNDLE_GEMFILE' => '/repo/Gemfile', 'PATH' => '/gems:/bin',
           'BUNDLER_ORIG_RUBYOPT' => '-w', 'BUNDLER_ORIG_PATH' => '/bin',
           'BUNDLER_ORIG_BUNDLE_GEMFILE' => 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL' }
       end
 
       it 'runs Ceedling with the variables Bundler replaced' do
-        expect( runner.child_env( '/rec.yml', env ) ).to include( 'RUBYOPT' => '-w', 'PATH' => '/bin', 'BUNDLE_GEMFILE' => nil, 'BUNDLER_ORIG_PATH' => nil )
+        expect( runner.child_env( '/rec.yml', env ) ).to include( 'RUBYOPT' => '-w', 'BUNDLE_GEMFILE' => nil, 'BUNDLER_ORIG_PATH' => nil )
+      end
+
+      # Windows names it `Path`, which Bundler does not find and records as not set.
+      # Unsetting it would leave Ceedling without a compiler.
+      it 'never changes the path' do
+        ['/bin', 'BUNDLER_ENVIRONMENT_PRESERVER_INTENTIONALLY_NIL'].each do |kept|
+          changed = runner.child_env( '/rec.yml', env.merge( 'BUNDLER_ORIG_PATH' => kept, 'BUNDLER_ORIG_Path' => kept ) )
+          expect( changed.keys ).not_to include( 'PATH', 'Path' )
+        end
       end
 
       it 'adds the coverage boot to the original options' do
@@ -113,8 +122,8 @@ describe Contract::Runner do
         expect( runner.child_env( '/rec.yml', env.merge( 'CEEDLING_TEST_COVERAGE' => 'system' ) )['RUBYOPT'] ).to eq( "-r#{boot}" )
       end
 
-      it "leaves a serial run's Bundler alone" do
-        env.delete( 'PARALLEL_TEST_GROUPS' )
+      it "leaves Bundler alone in a serial run, and in a parallel run under it" do
+        env.delete( 'CONTRACT_OUTSIDE_BUNDLER' )
         expect( runner.child_env( '/rec.yml', env ).keys ).to contain_exactly( 'CONTRACT_PROBE_OUT', 'CEEDLING_DECORATORS' )
       end
 
