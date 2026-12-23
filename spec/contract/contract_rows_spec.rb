@@ -8,9 +8,11 @@
 require 'spec_helper'
 require 'contract/runner'
 require 'contract/recorder'
+require 'contract/shard'
 
 # One example group per row file in spec/contract/rows. Each row builds every variant
-# once, before its examples, and each example checks one column of one variant.
+# once, before its examples, and each example checks one column of one variant. A
+# parallel run gives each of its workers a share of the rows (Contract::Shard).
 describe 'Contract rows' do
 
   platform = Contract.platform
@@ -22,12 +24,10 @@ describe 'Contract rows' do
     next if timings.empty?
 
     FileUtils.mkdir_p( Contract.out_dir )
-    lines = timings.map { |id, seconds| format( '%-10s %7.1fs', id, seconds ) }
-    lines << format( '%-10s %7.1fs', 'total', timings.values.sum )
-    File.write( File.join( Contract.out_dir, "timings-#{platform}.txt" ), lines.join( "\n" ) + "\n" )
+    File.write( File.join( Contract.out_dir, Contract::Shard.timings_name( platform ) ), Contract::Shard.timings_text( timings ) )
   end
 
-  Contract::Loader.all.each do |row|
+  Contract::Shard.select( Contract::Loader.all, platform: platform ).each do |row|
     describe row.id, row.title do
 
       runs_here = row.platforms.include?( platform )

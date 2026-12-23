@@ -12,6 +12,8 @@ GEM
     minitest (5.26.1)
     ostruct (0.6.3)
     parallel (1.28.0)
+    parallel_tests (4.10.1)
+      parallel
     parser (3.3.12.0)
       ast (~> 2.4.1)
       racc
@@ -78,6 +80,7 @@ DEPENDENCIES
   minitest (~> 5.0)
   ostruct (>= 0.5)
   parallel (~> 1.26)
+  parallel_tests (~> 4.10)
   rake (>= 12, < 14)
   require_all
   rexml (>= 3.2)

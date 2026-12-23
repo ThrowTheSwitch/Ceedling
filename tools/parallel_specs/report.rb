@@ -1,0 +1,139 @@
+# =========================================================================
+#   Ceedling - Test-Centered Build System for C
+#   ThrowTheSwitch.org
+#   Copyright (c) 2010-26 Mike Karlesky, Mark VanderVoord, & Greg Williams
+#   SPDX-License-Identifier: MIT
+# =========================================================================
+
+module ParallelSpecs
+
+  # One suite's results, put together from what each worker reported.
+  #
+  # A worker that dies leaves nothing behind, and a passing remainder would hide that. So
+  # the report compares what ran with what should have: every unit, which is a spec file or
+  # a contract row, runs in exactly one worker. Anything else is a problem, and a report
+  # with problems never passes.
+  class Report
+
+    SLOWEST = 10
+
+    # `workers` maps each worker's name to its parsed RSpec JSON, or nil when it left none.
+    # `seconds` maps units to their run times, and `wall` is the whole run's.
+    def initialize(suite, workers:, seconds:, wall:)
+      @suite   = suite
+      @workers = workers
+      @seconds = seconds
+      @wall    = wall
+    end
+
+    def pass?
+      return problems.empty? && failures.zero?
+    end
+
+    # Why the results cannot stand for the whole suite, one sentence each
+    def problems
+      return @problems ||= silent + unrun + repeated + unknown
+    end
+
+    # RSpec's own JSON shape, as a serial run of the suite would have written it
+    def merged
+      return {
+        'version'      => results.values.map { |result| result['version'] }.first,
+        'messages'     => problems,
+        'examples'     => examples.values.flatten( 1 ),
+        'summary'      => totals,
+        'summary_line' => summary_line
+      }
+    end
+
+    def summary_line
+      return "#{total( 'example_count' )} examples, #{failures} failures, #{total( 'pending_count' )} pending"
+    end
+
+    # Where the time went. `balance` is the average worker's time over the longest's: 1.0
+    # means they all finished together.
+    def metrics
+      return {
+        'suite'   => @suite.name,
+        'wall'    => @wall.round( 1 ),
+        'work'    => workers.sum { |worker| worker['seconds'] }.round( 1 ),
+        'balance' => balance,
+        'workers' => workers,
+        'slowest' => slowest
+      }
+    end
+
+    private
+
+    def results
+      return @workers.compact
+    end
+
+    def examples
+      return @examples ||= results.transform_values { |result| result['examples'] }
+    end
+
+    def total(key)
+      return results.values.sum { |result| result['summary'][key].to_i }
+    end
+
+    # Each problem counts as an error outside the examples, which the CI summary reports
+    # as a failure
+    def totals
+      return {
+        'duration'                         => @wall,
+        'example_count'                    => total( 'example_count' ),
+        'failure_count'                    => total( 'failure_count' ),
+        'pending_count'                    => total( 'pending_count' ),
+        'errors_outside_of_examples_count' => total( 'errors_outside_of_examples_count' ) + problems.size
+      }
+    end
+
+    def workers
+      return results.map do |name, result|
+        { 'name' => name, 'seconds' => result['summary']['duration'].round( 1 ), 'examples' => result['summary']['example_count'] }
+      end
+    end
+
+    # Specs that ran alone say nothing about how well the rest were divided
+    def balance
+      times = workers.reject { |worker| worker['name'] == 'serial' }.map { |worker| worker['seconds'] }
+      return times.sum.zero? ? nil : (times.sum / times.size / times.max).round( 2 )
+    end
+
+    def slowest
+      return @seconds.sort_by { |unit, seconds| [-seconds, unit] }.first( SLOWEST ).map do |unit, seconds|
+        { 'unit' => unit, 'seconds' => seconds.round( 1 ) }
+      end
+    end
+
+    def failures
+      return total( 'failure_count' ) + total( 'errors_outside_of_examples_count' )
+    end
+
+    # The workers that ran each unit
+    def ran
+      return @ran ||= examples.each_with_object( {} ) do |(name, list), ran|
+        list.map { |example| @suite.unit( example ) }.uniq.each { |unit| (ran[unit] ||= []) << name }
+      end
+    end
+
+    def silent
+      return (@workers.keys - results.keys).map { |name| "#{name} left no results" }
+    end
+
+    def unrun
+      return (@suite.units - ran.keys).map { |unit| "#{unit} never ran" }
+    end
+
+    def repeated
+      return ran.select { |_, names| names.size > 1 }.map { |unit, names| "#{unit} ran in #{names.join( ' and ' )}" }
+    end
+
+    def unknown
+      return (ran.keys - @suite.units).map { |unit| "#{unit} ran but is not part of the suite" }
+    end
+
+  end
+
+end
