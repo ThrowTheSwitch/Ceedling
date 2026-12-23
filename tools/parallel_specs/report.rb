@@ -42,9 +42,8 @@ module ParallelSpecs
     # What failed, one line each: every failing example, then each worker with errors
     # outside its examples, such as a file that does not load
     def failed
-      return examples.values.flatten( 1 ).filter_map do |example|
-        example.values_at( 'id', 'full_description' ).join( ' ' ) if example['status'] == 'failed'
-      end + outside
+      bad = examples.values.flatten( 1 ).select { |example| example['status'] == 'failed' }
+      return bad.map { |example| "#{example['id']} #{example['full_description']}" } + outside
     end
 
     # RSpec's own JSON shape, as a serial run of the suite would have written it
