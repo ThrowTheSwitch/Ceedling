@@ -78,7 +78,7 @@ ceedling_system_tests do
     end
   end
   # A tool may list files or read the configuration while a build runs
-  it "writes no list of markers for a command that builds nothing", pending: 'every command writes it' do
+  it "writes no list of markers for a command that builds nothing" do
     Dir.mktmpdir do |far|
       in_project do
         short_roots_project( far )

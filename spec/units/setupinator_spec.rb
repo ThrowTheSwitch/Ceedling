@@ -55,7 +55,7 @@ describe Setupinator do
     end
 
     # A tool may list files or read the configuration while a build runs
-    it 'writes nothing to the build root for a command that builds nothing, and still logs each marker', pending: 'publishes for every command' do
+    it 'leaves the list of roots unwritten for a command that builds nothing, and still logs each marker' do
       expect(file_path_utils).to_not receive(:publish_build_roots)
       expect(loginator).to receive(:log).with( '_include_3F2A91C0 ➡️ ../sdk/include', Verbosity::DEBUG )
 
