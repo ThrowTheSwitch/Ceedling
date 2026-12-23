@@ -30,10 +30,27 @@ describe 'System test harness environment (integration)' do
     context.done!
   RUBY
 
+  # Installs the gem the specs share, with every command replaced by one that only succeeds.
+  # Prints the cache `bundle install` would use, with the install's own directory as `<dir>`.
+  installer = <<~'RUBY'
+    require 'rspec'
+    require 'spec_system_helper'
+
+    cache = nil
+    SystemContext.define_singleton_method( :` ) do |command|
+      cache = ENV['BUNDLE_USER_CACHE'].to_s.sub( Dir.pwd, '<dir>' ) if command.include?( 'bundle install' )
+      IO.popen( [RbConfig.ruby, '-e', ''], &:read )
+    end
+    SystemContext.setup_shared_gem!
+    SystemContext.cleanup_shared_gem!
+    puts "install: #{cache}"
+    puts "after: #{ENV['BUNDLE_USER_CACHE']}"
+  RUBY
+
   # A process of its own, since the harness restores the environment its process began with
-  run = lambda do |env|
-    unset = WorkerEnvironment::NAMES.to_h { |name| [name, nil] }
-    command = [RbConfig.ruby, '-I', 'spec/support', '-I', 'spec/support/system', '-e', harness]
+  run = lambda do |env, script = harness|
+    unset = [*WorkerEnvironment::NAMES, 'BUNDLE_USER_CACHE'].to_h { |name| [name, nil] }
+    command = [RbConfig.ruby, '-I', 'spec/support', '-I', 'spec/support/system', '-e', script]
     out, status = Open3.capture2e( unset.merge( env ), *command, chdir: root )
     raise out unless status.success?
 
@@ -46,6 +63,14 @@ describe 'System test harness environment (integration)' do
 
   it 'changes nothing when no worker runs the specs' do
     expect( run.call( {} ) ).to eq( ['child: ', 'after: '] )
+  end
+
+  it 'gives each parallel worker its own Bundler cache while it installs the shared gem' do
+    expect( run.call( workers, installer ) ).to eq( ['install: <dir>/.bundle/cache', 'after: '] )
+  end
+
+  it "installs the shared gem with the user's Bundler cache when no worker runs the specs" do
+    expect( run.call( {}, installer ) ).to eq( ['install: ', 'after: '] )
   end
 
   it 'unsets only the variables that are set' do

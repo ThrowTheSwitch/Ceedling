@@ -107,7 +107,9 @@ class SystemContext
         # (e.g. `bundle install --path vendor/bundle`). Without it, this nested
         # install inherits the outer Bundler's env and fails to find its own
         # dependencies under a completely different Gemfile.
+        cache = WorkerEnvironment.bundler_cache( Dir.pwd )
         deploy_output = Bundler.with_unbundled_env do
+          ENV.update( cache )
           output  = `bundle config set --local path '#{shared_gem.install_dir}' 2>&1`
           # --prefer-local: Without it, Bundler resolves gems (e.g. `benchmark`) fresh from
           # rubygems repository even when Ruby's default-gem copy satisfies the Gemfile constraint.

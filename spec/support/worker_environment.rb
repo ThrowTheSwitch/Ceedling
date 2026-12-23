@@ -20,6 +20,15 @@ module WorkerEnvironment
     return NAMES.select { |name| env.key?( name ) }.to_h { |name| [name, nil] }
   end
 
+  # The change that gives a worker's `bundle install` in `dir` a download cache of its own,
+  # none in a serial run. Workers install at the same moment, and on Windows one cannot write
+  # a file in the user's shared cache while another has it open.
+  def self.bundler_cache(dir, env = ENV)
+    return {} unless env.key?( 'TEST_ENV_NUMBER' )
+
+    return { 'BUNDLE_USER_CACHE' => File.join( dir, '.bundle', 'cache' ) }
+  end
+
   # Bundler keeps each variable it replaces under this prefix, and this value for one that
   # was not set
   KEPT  = 'BUNDLER_ORIG_'.freeze
