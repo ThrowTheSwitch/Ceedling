@@ -14,6 +14,7 @@ require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/verbosinator'
 require 'ceedling/yaml_wrapper'
 require_relative 'gem_dir_layout'
+require_relative '../worker_environment'
 
 class SystemContext
   class VerificationFailed < RuntimeError; end
@@ -243,6 +244,7 @@ class SystemContext
         ENV['LC_ALL'] = 'en_US.UTF-8'
 
         sanitizers.each { |name, value| ENV[name] = value }
+        ENV.update( WorkerEnvironment.removals )
 
         yield
       end

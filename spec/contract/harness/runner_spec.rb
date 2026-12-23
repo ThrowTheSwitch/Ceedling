@@ -88,6 +88,13 @@ describe Contract::Runner do
       expect( env['RUBYOPT'] ).to eq( "-rbundler/setup -r#{boot}" )
     end
 
+    # SimpleCov prints a notice when it sees them, which would show up in a row's report
+    it 'hides from Ceedling that a parallel worker runs it' do
+      env = runner.child_env( '/rec.yml', 'TEST_ENV_NUMBER' => '2', 'PARALLEL_TEST_GROUPS' => '4', 'PARALLEL_PID_FILE' => '/pids' )
+
+      expect( env ).to include( 'TEST_ENV_NUMBER' => nil, 'PARALLEL_TEST_GROUPS' => nil, 'PARALLEL_PID_FILE' => nil )
+    end
+
     # RUBYOPT splits on whitespace and has no quoting, so a boot path holding a space
     # would make every Ceedling run fail with an invalid-switch error
     it 'refuses a coverage boot whose path holds a space, naming the path' do

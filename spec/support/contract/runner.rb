@@ -14,6 +14,7 @@ require 'contract/loader'
 require 'contract/tree_writer'
 require 'contract/oracle'
 require 'contract/report'
+require 'worker_environment'
 
 module Contract
 
@@ -127,9 +128,10 @@ module Contract
     # The variables each `bin/ceedling` run adds to this process's environment. A run that
     # measures the system tier loads the system specs' coverage boot in each child, so the
     # rows count as system coverage, and keeps any options Ruby already has. RUBYOPT has
-    # no quoting, so a boot path holding whitespace is refused here, by name.
+    # no quoting, so a boot path holding whitespace is refused here, by name. In a parallel
+    # worker, the variables that mark it as one are unset.
     def child_env(record, env = ENV, boot = COVERAGE_BOOT)
-      vars = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }
+      vars = { 'CONTRACT_PROBE_OUT' => record, 'CEEDLING_DECORATORS' => '0' }.merge( WorkerEnvironment.removals( env ) )
       return vars unless env['CEEDLING_TEST_COVERAGE'] == 'system'
 
       if boot.match?( /\s/ )
