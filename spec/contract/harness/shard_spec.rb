@@ -84,6 +84,7 @@ describe Contract::Shard do
 
     it 'reads the count as decimal' do
       expect( described_class.select( rows, platform: 'linux', env: worker( 10, '010' ) ) ).to eq( [] )
+      expect { described_class.select( rows, platform: 'linux', env: worker( 11, '010' ) ) }.to raise_error( ArgumentError, 'worker 11 is not one of 10' )
     end
 
     it "reads this process's own environment by default" do

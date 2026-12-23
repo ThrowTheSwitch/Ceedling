@@ -125,6 +125,13 @@ describe ParallelSpecs::Launcher do
   end
 
   describe '#run' do
+    it 'starts real processes unless given a shell' do
+      suite.serial_files = []
+      suite.define_singleton_method( :command ) { |*| [RbConfig.ruby, '-e', 'File.write( "ran", ENV.fetch( "SPLIT" ) )'] }
+      described_class.new( suite, workers: 2, format: 'progress', root: @root, out: out ).run
+      expect( File.read( File.join( @root, 'ran' ) ) ).to eq( '1' )
+    end
+
     it 'runs the workers, then the files that run alone, from the root' do
       expect( launcher.run ).to be( true )
       expect( suite.prepared ).to be( true )
