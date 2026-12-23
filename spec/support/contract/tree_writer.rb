@@ -11,6 +11,9 @@ require 'contract/contract'
 
 module Contract
 
+  # The programs a row can run in place of a real tool
+  TOOLS = File.join( __dir__, 'tools' ).freeze
+
   # The directories one row is written into.
   #
   # The project is `app/` inside `root`, so a tree path `../shared/x.h` lands beside it.
@@ -31,14 +34,20 @@ module Contract
       end
     end
 
-    # Substitutes `%{far}` and `%{app}` in a row's text
+    # Substitutes `%{far}`, `%{app}` and `%{tools}` in a row's text
     def expand(text)
-      return text.gsub( '%{far}', far ).gsub( '%{app}', app )
+      return expand_places( text ).gsub( '%{tools}', TOOLS )
     end
 
-    # The absolute path of a tree path
+    # The absolute path of a tree path. `%{tools}` stays as it is, since it names this
+    # checkout, where no row writes or deletes.
     def locate(path)
-      return File.expand_path( expand( path ), app )
+      return File.expand_path( expand_places( path ), app )
+    end
+
+    # Substitutes the names of the workspace's own directories
+    def expand_places(text)
+      return text.gsub( '%{far}', far ).gsub( '%{app}', app )
     end
   end
 

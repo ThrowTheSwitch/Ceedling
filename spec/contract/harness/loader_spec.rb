@@ -338,6 +338,22 @@ describe Contract::TreeWriter do
     end
   end
 
+  it "expands %{tools} in a file's text as the harness's own tools directory" do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'mixin.yml' => "path: '%{tools}/x.rb'\n" } )
+
+      tools = File.join( Contract::CHECKOUT, 'spec', 'support', 'contract', 'tools' )
+      expect( File.read( File.join( workspace.app, 'mixin.yml' ) ) ).to eq( "path: '#{tools}/x.rb'\n" )
+    end
+  end
+
+  # A row that could name the checkout by a tree path could write into it
+  it 'keeps a tree path that names %{tools} inside the project' do
+    Contract::Workspace.create do |workspace|
+      expect( workspace.locate( '%{tools}/x.rb' ) ).to eq( File.join( workspace.app, '%{tools}', 'x.rb' ) )
+    end
+  end
+
   it 'applies a delete step to a directory and everything below it' do
     tree = { 'src/a/x.h' => '', 'src/a/y.h' => '', 'src/ab.h' => '' }
     step = Contract::Step.new( kind: 'delete', arg: ['src/a'] )

@@ -1,0 +1,28 @@
+id: DELTA-005
+title: A second build with nothing changed, where mocks generate outside the build root
+modes: [tests]
+tree:
+  src/b.h: |
+    #ifndef B_H
+    #define B_H
+    int b_get(void);
+    #endif
+  test/test_a.c: |
+    #include "unity.h"
+    #include "mock_b.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { b_get_ExpectAndReturn(3); TEST_ASSERT_EQUAL(3, b_get()); }
+project:
+  :paths:
+    :include: [src]
+  :cmock:
+    :mock_path: mocks
+steps:
+  - build: test:all
+  - build: test:all
+divergences:
+  - at: resolved test/test_a.c "mock_b.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~
