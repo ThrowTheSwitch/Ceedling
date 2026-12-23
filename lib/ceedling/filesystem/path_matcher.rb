@@ -58,7 +58,7 @@ class PathMatcher
     end
 
     query_segments = Matchinator.segments(query)
-    collection.select { |candidate| tail_matches?(query_segments, Matchinator.segments(candidate)) }
+    collection.select { |candidate| ends_with?(Matchinator.segments(candidate), query_segments) }
   end
 
   # Collapses a `..` segment in `query` against `anchor`, a directory path in the
@@ -132,7 +132,7 @@ class PathMatcher
     segments_a = Matchinator.segments(a)
     segments_b = Matchinator.segments(b)
     shorter, longer = segments_a.length <= segments_b.length ? [segments_a, segments_b] : [segments_b, segments_a]
-    tail_matches?(shorter, longer)
+    ends_with?(longer, shorter)
   end
 
   # What remains of `path` above `tail`'s segments: `.` when nothing does, and nil when
@@ -140,7 +140,7 @@ class PathMatcher
   def self.strip_tail(path, tail)
     path_segments = Matchinator.segments(path)
     tail_segments = Matchinator.segments(tail)
-    return nil if tail_segments.empty? or !tail_matches?(tail_segments, path_segments)
+    return nil if tail_segments.empty? or !ends_with?(path_segments, tail_segments)
 
     return rooted(path, path_segments[0...-tail_segments.length])
   end
@@ -163,16 +163,13 @@ class PathMatcher
 
   ### Private ###
 
-  # `query_segments` matches `candidate_segments` if the query's segments equal the
-  # candidate's own trailing segments exactly, in order -- a bare filename (one
-  # segment) matches any candidate ending in that filename; a deeper query only
-  # matches a candidate whose path actually ends the same way, not merely contains
-  # those segments somewhere.
-  def self.tail_matches?(query_segments, candidate_segments)
-    return false if query_segments.length > candidate_segments.length
-    candidate_segments.last(query_segments.length) == query_segments
+  # Whether a path's segments end with a query's, letter case included. A bare filename (one
+  # segment) matches any candidate ending in that filename. A deeper query matches only a
+  # candidate whose path ends the same way, not one that merely holds those segments somewhere.
+  def self.ends_with?(path_segments, query_segments)
+    return Matchinator.ends_with?(path_segments, query_segments, key: Matchinator::EXACT)
   end
-  private_class_method :tail_matches?
+  private_class_method :ends_with?
 
   def self.ambiguous_message(query, candidates)
     "Ambiguous file reference '#{query}' found. " \

@@ -174,7 +174,7 @@ describe MockLocator do
       expect(placement( 'uart/MockFoo.h', subdir: 'drivers/xuart' ).to_h).to eq( folder: 'uart', directory: 'mocks/t/uart', root: 'mocks/t', reach: 'mocks/t' )
     end
 
-    it "roots CMock above a folder that ends the mirrored directory when a `.` segment is written in it", pending: 'compared as text' do
+    it "roots CMock above a folder that ends the mirrored directory when a `.` segment is written in it" do
       expect(placement( 'a/./uart/MockFoo.h', subdir: 'x/a/uart' ).to_h).to include( directory: 'mocks/t/x/a/uart', reach: 'mocks/t/x' )
     end
 

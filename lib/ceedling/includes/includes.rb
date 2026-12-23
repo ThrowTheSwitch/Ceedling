@@ -435,7 +435,7 @@ class Includes
 
     (2..segments.length).each do |n|
       suffix = segments.last(n)
-      return suffix.join('/') unless others.any? { |seg| seg.last(n) == suffix }
+      return suffix.join('/') unless others.any? { |other| Matchinator.ends_with?(other, suffix, key: Matchinator::EXACT) }
     end
 
     segments.join('/')

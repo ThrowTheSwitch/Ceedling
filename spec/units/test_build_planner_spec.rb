@@ -871,6 +871,10 @@ describe TestBuildPlanner do
       expect( @planner.partials_source_object?( 'src/Foo.c', configs ) ).to be( true )
     end
 
+    it "is true for a source spelled in another letter case than its module" do
+      expect( @planner.partials_source_object?( 'src/foo.c', configs ) ).to be( true )
+    end
+
     it "is false for the module's generated Partial source" do
       expect( @planner.partials_source_object?( 'build/test/partials/a_test/ceedling_partial_Foo_impl.c', configs ) ).to be( false )
     end

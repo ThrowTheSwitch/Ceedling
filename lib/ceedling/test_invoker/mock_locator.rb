@@ -201,9 +201,9 @@ class MockLocator
   # The mock's directory for a #include written with `written`, and the directory that
   # folder leads down or climbs from to it
   def written_spot(mocks_root, subdir, written)
-    if subdir == written or subdir.end_with?( "/#{written}" )
-      return { directory: File.join( mocks_root, subdir ), reach: File.join( mocks_root, subdir.delete_suffix( written ) ).chomp( '/' ) }
-    end
+    # What lies above the folder when the mirrored directory ends with it, `.` for nothing
+    above = PathMatcher.strip_tail( subdir, written )
+    return { directory: File.join( mocks_root, subdir ), reach: above == '.' ? mocks_root : File.join( mocks_root, above ) } unless above.nil?
 
     segments = Matchinator.segments( PathMatcher.resolve_relative( written, anchor: '' ) )
     climbs   = segments.take_while { |segment| segment == '..' }.length

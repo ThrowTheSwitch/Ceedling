@@ -5,7 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'ceedling/filesystem/path_mirror'
+require 'ceedling/paths/matchinator'
 
 # Small helpers shared by more than one test pipeline stage class. Relies on
 # `@reportinator`/`@loginator` already being present via whichever including
@@ -99,17 +99,14 @@ module TestPipelineHelpers
   # links. The original's object is made only for a build that asks for originals, as a
   # coverage build does, since a coverage report reads it.
   #
-  # A module is matched by the end of the source's path. Matching on basename alone would
-  # also take a same-named module from another directory. Only a source's path is asked,
-  # never an object's, since a shortened source root keeps an object's path from mirroring
-  # its source's.
+  # A module is matched by the end of the source's path, in any letter case. Matching on
+  # basename alone would also take a same-named module from another directory. Only a
+  # source's path is asked, never an object's, since a shortened source root keeps an
+  # object's path from mirroring its source's.
   def partials_source_object?(path, configs)
-    segments = PathMirror.path_segments( path.ext( '' ) )
+    segments = Matchinator.segments( path.ext( '' ) )
 
-    return configs.keys.any? do |_module|
-      query = PathMirror.path_segments( _module )
-      segments.last( query.length ) == query
-    end
+    return configs.keys.any? { |_module| Matchinator.ends_with?( segments, Matchinator.segments( _module ), key: Matchinator::FOLD ) }
   end
 
 end
