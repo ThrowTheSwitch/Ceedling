@@ -202,7 +202,7 @@ describe PreprocessinatorLineMarkerIncludesExtractor do
 
     # The compiler joins `#include "./../common/helper.h"` to the including file's directory
     # as written. A `.` names no directory, so the `..` climbs from the one before it.
-    it 'climbs from the directory before a . segment in an absolute marker path', pending: 'counts a . segment as a directory' do
+    it 'climbs from the directory before a . segment in an absolute marker path' do
       { '/proj/test/unit' => '/proj/test/common/helper.h', 'C:/proj/test/unit' => 'C:/proj/test/common/helper.h' }.each do |dir, header|
         content = <<~OUTPUT
           # 1 "#{dir}/test_dotdot.c"
