@@ -5,6 +5,8 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'ceedling/system_wrapper'
+
 # Writes text to the console while other threads start programs.
 #
 # Text written straight to stdout can end up inside a program's captured output on Windows.
@@ -12,29 +14,51 @@
 # points them back. Whatever another thread writes to them in between goes to the pipes. The
 # console loses a line, and Ceedling can take that line for a test executable's results.
 #
-# A duplicate of the stream is safe to write to. Ruby redirects only file descriptors 1 and 2,
-# and a duplicate has a number of its own. It also always leads to the console, because Ruby
-# holds its global lock both while the streams are redirected and while it duplicates one.
-#
-# Everything that prints during a build uses this, through Loginator or directly.
+# On Windows, text therefore goes through a duplicate of the stream. Ruby redirects only file
+# descriptors 1 and 2, and a duplicate has a number of its own. It always leads to the
+# console, because Ruby holds its global lock both while the streams are redirected and while
+# it duplicates one. Other systems redirect in the new process alone, so they write to the
+# stream itself.
 module ConsoleWriter
+
+  # The descriptors of stdout and stderr, which Ruby redirects
+  REDIRECTED = [1, 2].freeze
+
+  # Each stream's one duplicate. Duplicating a stream that leads to a file resets the position
+  # the two share, so doing it for each write could overwrite another process's text.
+  @copies = {}.compare_by_identity
+  @lock   = Mutex.new
 
   # Writes `text` to `stream` and delivers it at once. A stream that leads to a pipe is fully
   # buffered on Windows, and text left in the buffer can be lost when Ceedling exits.
-  #
-  # Each write makes its own duplicate, so it follows a stream that has been reopened or
-  # replaced. An object standing in for a stream, such as a StringIO, has no descriptor to
-  # redirect and takes the text itself.
   def self.write(stream, text)
-    return deliver( stream, text ) unless stream.is_a?( IO )
+    return deliver( stream, text ) unless redirected?( stream )
 
-    copy = stream.dup
-    begin
-      deliver( copy, text )
-    ensure
-      copy.close
-    end
+    # Text already waiting in the stream goes first
+    stream.flush
+    deliver( copy_of( stream ), newlines( stream, text ) )
   end
+
+  # Whether Ruby points this stream at a program while starting it. An object that stands in
+  # for a stream, such as a StringIO, has no descriptor to redirect.
+  def self.redirected?(stream)
+    return SystemWrapper.windows? && stream.is_a?( IO ) && REDIRECTED.include?( stream.fileno )
+  end
+  private_class_method :redirected?
+
+  def self.copy_of(stream)
+    return @lock.synchronize { @copies[stream] ||= stream.dup }
+  end
+  private_class_method :copy_of
+
+  # The text with the line endings the stream itself would write. Windows ends a line with a
+  # carriage return and a newline, but on a pipe it does so only for descriptors 1 and 2.
+  def self.newlines(stream, text)
+    return text if stream.binmode? || !stream.stat.pipe?
+
+    return text.gsub( "\n", "\r\n" )
+  end
+  private_class_method :newlines
 
   def self.deliver(stream, text)
     stream.write( text )

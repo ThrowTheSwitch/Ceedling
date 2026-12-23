@@ -106,7 +106,7 @@ class Loginator
           # reported anomaly for a mute build. Interrupt and SignalException are
           # delivered to the main thread, not here, so nothing is being swallowed.
           rescue Exception => e # rubocop:disable Lint/RescueException
-            puts e.inspect
+            ConsoleWriter.write( $stdout, "#{e.inspect}\n" )
           end
         end
       end
