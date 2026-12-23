@@ -488,9 +488,10 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       #
-      # Ruby 3.0 to 3.3 on Windows can lose a line that one thread prints while others start
-      # processes. It is rare in one run of Ceedling at a time and common in several at once.
-      # The rows compare every line Ceedling prints, so on those versions one worker runs them.
+      # On Windows, Ruby points its own stdout at a new process while it starts that process, so
+      # a line another thread prints at that moment can go to the new process's output instead.
+      # The rows compare every line Ceedling prints. On Ruby 3.0 to 3.3 many fail this way with
+      # several workers and almost none with one, so one worker runs them there.
       - name: Contract rows
         timeout-minutes: 50  # About twice the longest run, 26 min with one worker
         env:
