@@ -66,14 +66,6 @@ describe ParallelSpecs::SystemSuite do
 
   before( :each ) { touch( 'spec/system/b_spec.rb', 'spec/system/a_spec.rb', 'spec/system/support/cases.rb' ) }
 
-  # A part named for the process running these specs would change what a suite holds
-  around( :each ) do |example|
-    named = ENV.delete( 'CEEDLING_SYSTEM_SPECS_PART' )
-    example.run
-  ensure
-    ENV['CEEDLING_SYSTEM_SPECS_PART'] = named
-  end
-
   it 'runs every system spec file in this checkout by default' do
     units = Dir.chdir( @root ) { described_class.new.units }
     expect( units ).to include( 'spec/system/delta_builds_spec.rb' )
@@ -140,79 +132,6 @@ describe ParallelSpecs::SystemSuite do
     real = described_class.new
     expect( real.serial_files ).to eq( described_class::SERIAL.keys )
     expect( real.serial_files - real.units ).to eq( [] )
-  end
-
-  describe 'one part of the files' do
-    def part(number, count, **over)
-      return described_class.new( root: @root, platform: 'linux', part: [number, count], **over )
-    end
-
-    before( :each ) do
-      touch( 'spec/system/c_spec.rb', 'spec/system/d_spec.rb' )
-      touch( 'tools/parallel_specs/runtimes/linux.log', text: "spec/system/c_spec.rb:9\nspec/system/a_spec.rb:5\nspec/system/b_spec.rb:4\n" )
-    end
-
-    # c takes 9; d has no time and counts as the average, 6; then a at 5 and b at 4
-    it 'holds close to equal shares of the recorded time' do
-      expect( part( 1, 2 ).units ).to eq( %w[spec/system/b_spec.rb spec/system/c_spec.rb] )
-      expect( part( 2, 2 ).units ).to eq( %w[spec/system/a_spec.rb spec/system/d_spec.rb] )
-    end
-
-    it 'deals files out in turn where no times are recorded' do
-      other = described_class.new( root: @root, platform: 'macos', part: [2, 2] )
-      expect( other.units ).to eq( %w[spec/system/b_spec.rb spec/system/d_spec.rb] )
-    end
-
-    it 'runs only its own files' do
-      expect( part( 1, 2 ).command( 1, 'progress', 'tmp/work' ).last( 3 ) ).to eq( %w[-- spec/system/b_spec.rb spec/system/c_spec.rb] )
-      expect( part( 1, 2 ).workers( 9 ) ).to eq( 2 )
-    end
-
-    it 'leaves a file that must run alone to the part that holds it' do
-      alone = ['spec/system/a_spec.rb']
-      expect( part( 1, 2, serial_files: alone ).serial_files ).to eq( [] )
-      expect( part( 2, 2, serial_files: alone ).serial_files ).to eq( alone )
-      expect( part( 2, 2, serial_files: alone ).command( 1, 'progress', 'tmp/work' ).last( 2 ) ).to eq( %w[-- spec/system/d_spec.rb] )
-    end
-
-    it 'refuses a part that would hold nothing' do
-      expect( part( 4, 4 ).units.size ).to eq( 1 )
-      expect { part( 5, 5 ).units }.to raise_error( ArgumentError, 'part 5/5 of the system specs holds no files' )
-    end
-
-    it 'together with the others covers every spec file in this checkout once' do
-      Contract::PLATFORMS.each do |platform|
-        parts = (1..2).flat_map { |number| described_class.new( platform: platform, part: [number, 2] ).units }
-        expect( parts.sort ).to eq( described_class.new( part: nil ).units.sort )
-      end
-    end
-  end
-
-  describe '.part' do
-    it 'reads one part of several' do
-      expect( described_class.part( 'CEEDLING_SYSTEM_SPECS_PART' => '1/2' ) ).to eq( [1, 2] )
-      expect( described_class.part( 'CEEDLING_SYSTEM_SPECS_PART' => '3/3' ) ).to eq( [3, 3] )
-      expect( described_class.part( 'CEEDLING_SYSTEM_SPECS_PART' => '08/010' ) ).to eq( [8, 10] )
-    end
-
-    it 'is nil, for every file, when none is named' do
-      expect( described_class.part( {} ) ).to be_nil
-      expect( described_class.part( 'CEEDLING_SYSTEM_SPECS_PART' => '' ) ).to be_nil
-    end
-
-    it 'refuses anything else' do
-      ['0/2', '3/2', '1', '1/0', 'a/b', '1/2/3', "1/2\n", ' 1/2'].each do |value|
-        expect { described_class.part( 'CEEDLING_SYSTEM_SPECS_PART' => value ) }.to raise_error(
-          ArgumentError, "CEEDLING_SYSTEM_SPECS_PART must name one part of several, such as 1/2, not '#{value}'"
-        )
-      end
-    end
-
-    it "reads this process's own environment by default, and so does a suite" do
-      stub_const( 'ENV', { 'CEEDLING_SYSTEM_SPECS_PART' => '2/2' } )
-      expect( described_class.part ).to eq( [2, 2] )
-      expect( described_class.new( root: @root, platform: 'linux' ).units ).to eq( ['spec/system/b_spec.rb'] )
-    end
   end
 
   it "reads each file's seconds from the workers' log" do

@@ -434,27 +434,14 @@ jobs:
     if: success() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: windows-latest
     timeout-minutes: 135  # Room for the contract rows' and system tests' own limits
-    # On Windows, Ruby points its own stdout at a new process while it starts that process, so
-    # a line another thread prints at that moment can go to the new process's output instead.
-    # Ceedling prints from one thread and starts tools from others. On Ruby 3.0 to 3.3 a busy
-    # machine makes this common enough to fail specs. Those versions run one worker, and
-    # spread their specs over three machines so that one worker doesn't hold up the whole run.
     strategy:
       fail-fast: false
       matrix:
-        # Part 1 runs all but the system specs, and parts 2 and 3 each run half of those.
         # Ruby 3.5 not available on Windows runners [July 2026]
-        ruby: ['3.0', '3.1', '3.2', '3.3']
-        part: [1, 2, 3]
-        include:
-          - ruby: '3.4'
-            part: all
+        ruby: ['3.0', '3.1', '3.2', '3.3', '3.4']
     # Each spec suite also writes RSpec JSON results here for the CI summary
     env:
       CI_RESULTS_DIR: tmp/ci
-      # Empty means one worker per processor
-      CEEDLING_SPEC_PROCESSES: ${{ matrix.part != 'all' && '1' || '' }}
-      CEEDLING_SYSTEM_SPECS_PART: ${{ matrix.part == 2 && '1/2' || matrix.part == 3 && '2/2' || '' }}
     steps:
       # Checks out repository under $GITHUB_WORKSPACE — must come first to enable local action access
       - name: Checkout Latest Repo
@@ -484,7 +471,6 @@ jobs:
       # installation steps — so unit failures surface as quickly as possible.
       # Unit tests have no dependency on gcovr, ReportGenerator, or cppcheck.
       - name: Run Unit Tests
-        if: matrix.part == 1 || matrix.part == 'all'
         timeout-minutes: 15  # It has needed 2 min at most
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
@@ -492,7 +478,6 @@ jobs:
 
       # See the Linux job for why integration tests run here (need only gcc).
       - name: Run Integration Tests
-        if: matrix.part == 1 || matrix.part == 'all'
         timeout-minutes: 15  # It has needed 2 min at most
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
@@ -503,7 +488,6 @@ jobs:
       # Observed reports land in CONTRACT_OUT, uploaded whether or not the rows pass, so a
       # platform's recorded sections can be taken from this run.
       - name: Contract rows
-        if: matrix.part == 1 || matrix.part == 'all'
         timeout-minutes: 50  # About twice the longest run, 26 min with one worker
         env:
           CI_RSPEC_PROGRESS_FORMAT: true
@@ -511,7 +495,7 @@ jobs:
         run: rake specs:contract:parallel
 
       - name: Upload Contract Row Reports
-        if: always() && (matrix.part == 1 || matrix.part == 'all')
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: contract-${{ runner.os }}-ruby-${{ matrix.ruby }}
@@ -545,26 +529,23 @@ jobs:
 
       # Run system tests via the run-system-tests action (CI batch debug mode: failures only preserved)
       - name: Run System Tests
-        if: matrix.part != 1
-        timeout-minutes: 75  # About twice the longest expected, 34 min for half with one worker
+        timeout-minutes: 75  # It has needed 14 min, and hosted Windows runners differ in speed by 2.5 times
         uses: ./.github/actions/run-system-tests
         with:
           ruby: ${{ matrix.ruby }}
-          part: ${{ matrix.part != 'all' && matrix.part || '' }}
 
       # Common plugin test steps
       - name: Run Plugin Tests
-        if: matrix.part == 1 || matrix.part == 'all'
         timeout-minutes: 15  # It has needed 2 min at most
         uses: ./.github/actions/run-plugin-tests
 
       # The CI summary reads each leg's RSpec counts from here, and the coverage leg's
-      # coverage too, whether or not the leg passed. It adds up the parts of a leg.
+      # coverage too, whether or not the leg passed
       - name: Upload CI Results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ci-results-${{ runner.os }}-ruby-${{ matrix.ruby }}${{ matrix.part != 1 && matrix.part != 'all' && format('-part-{0}', matrix.part) || '' }}
+          name: ci-results-${{ runner.os }}-ruby-${{ matrix.ruby }}
           path: tmp/ci/
           if-no-files-found: ignore
           retention-days: 7

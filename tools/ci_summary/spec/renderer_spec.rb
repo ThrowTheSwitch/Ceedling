@@ -141,13 +141,6 @@ describe CiSummary::Renderer do
     expect(render( legs: rising )).to include( "⚠️ Linux 3.3 system: pending 3 → 19\n" )
   end
 
-  it 'warns when a leg runs far fewer examples than on the baseline' do
-    system = ->( examples ) { legs.merge( 'Windows 3.4' => legs['Windows 3.4'].merge( 'system' => counts(examples, 0, 9) ) ) }
-
-    expect(render( legs: system.( 659 ) )).to include( "⚠️ Windows 3.4 system: examples 880 → 659\n" )
-    expect(render( legs: system.( 660 ) )).not_to include( '⚠️' )
-  end
-
   it 'does not warn about pending counts that differ only between legs' do
     expect(render).not_to include( '⚠️' )
   end

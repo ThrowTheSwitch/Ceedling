@@ -9,12 +9,11 @@
 #
 # Each test leg uploads its suites' RSpec JSON in an artifact named
 # `ci-results-<runner OS>-ruby-<version>`, and that name is the only record of which
-# leg produced it. A leg spread over several jobs uploads one from each, whose name ends
-# in `-part-<number>` for all but the first.
+# leg produced it.
 module CiSummary
   module Results
 
-    LEG_ARTIFACT = /\Aci-results-(?<os>.+)-ruby-(?<ruby>[\d.]+)(?:-part-\d+)?\z/
+    LEG_ARTIFACT = /\Aci-results-(?<os>.+)-ruby-(?<ruby>[\d.]+)\z/
 
     module_function
 
@@ -30,13 +29,7 @@ module CiSummary
       }
     end
 
-    # The counts of one suite whose examples ran in two places
-    def add(counts, more)
-      return counts.merge( more ) { |_, one, other| one + other }
-    end
-
-    # `Linux 3.3` from `ci-results-Linux-ruby-3.3`, or nil for an artifact that
-    # holds no leg's results.
+    # `Linux 3.3` from `ci-results-Linux-ruby-3.3`, or nil for any other artifact.
     def leg_name(artifact_name)
       match = LEG_ARTIFACT.match( artifact_name )
       return match.nil? ? nil : "#{match[:os]} #{match[:ruby]}"

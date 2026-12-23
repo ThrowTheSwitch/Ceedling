@@ -33,18 +33,15 @@ module CiSummary
       @todo_path     = todo_path
     end
 
-    # Per-leg suite counts, keyed by leg name, from each leg's own artifact directories
+    # Per-leg suite counts, keyed by leg name, from each leg's own artifact directory
     def legs
       @legs ||= artifacts.each_with_object( {} ) do |artifact, legs|
         leg = Results.leg_name( artifact )
         next if leg.nil?
 
-        suites = (legs[leg] ||= {})
-        Renderer::SUITES.each do |suite|
+        legs[leg] = Renderer::SUITES.each_with_object( {} ) do |suite, suites|
           rspec = read_json( File.join( @results_dir, artifact, "#{suite}.json" ) )
-          next if rspec.nil?
-
-          suites[suite] = Results.add( suites.fetch( suite, {} ), Results.counts( rspec ) )
+          suites[suite] = Results.counts( rspec ) unless rspec.nil?
         end
       end
     end

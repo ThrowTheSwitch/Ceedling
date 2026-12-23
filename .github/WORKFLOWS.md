@@ -64,7 +64,7 @@ Posting takes two workflows because of fork permissions. A pull request from a f
 
 All test jobs run with `fail-fast: false`, so one failing leg never hides another.
 
-The Linux and macOS suites, and Windows with Ruby 3.4, run their two slowest steps, the contract rows and the system specs, in several worker processes at once. Windows with an older Ruby spreads its specs over three machines instead. See [`tools/parallel_specs`](#toolsparallel_specs).
+The Linux, Windows, and macOS suites run their two slowest steps, the contract rows and the system specs, in several worker processes at once. See [`tools/parallel_specs`](#toolsparallel_specs).
 
 ### Classify Changes
 
@@ -92,16 +92,12 @@ Ruby 3.0 through 3.5 on `ubuntu-latest`. This is the most complete leg, and two 
 
 Ruby 3.0 through 3.4 on `windows-latest`. Ruby 3.5 is not yet available on Windows runners.
 
-Ruby 3.4 runs in one job. Each older Ruby runs in three, with one worker in each: part 1 runs everything but the system specs, and parts 2 and 3 each run half of those. The CI summary adds the three together.
-
-One worker is needed because of a fault in Ruby on Windows. Ruby points its own stdout at a new process while it starts that process, so a line that another thread prints at that moment can go to the new process’s output instead. Ceedling prints from one thread and starts tools from others. It can then lose a line of its log, or read that line as a test program’s output and fail the build. With several builds at once on Ruby 3.0 to 3.3, this is common enough to fail specs. Ruby 3.4 has not shown the fault, though no fix in it is known.
-
 1. Check out with submodules.
 2. Turn off Windows Defender real-time scanning, which otherwise adds 5 to 15 minutes per run.
 3. Set up Ruby and `bundle install`.
 4. Run unit and integration specs, then contract rows.
 5. Install gcovr, ReportGenerator, and cppcheck 2.16.0 through Chocolatey, with cppcheck’s install directory placed ahead of the Chocolatey shim on `PATH`.
-6. Run system and plugin tests, then upload the job’s CI results.
+6. Run system and plugin tests, then upload the leg’s CI results.
 
 ### macOS Test Suite
 
@@ -181,7 +177,7 @@ The required status check. It runs last, even after failures, and fails the run 
 ### Composite actions
 
 - [`actions/setup`](actions/setup/action.yml) restores the bundle cache keyed by OS, Ruby, and `Gemfile.lock`, then sets up the requested Ruby.
-- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:parallel`, which keeps only failing projects. It takes `coverage`, `sanitizers` and `part` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`, with `-part-<number>` at the end when `part` is given.
+- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:parallel`, which keeps only failing projects. It takes `coverage` and `sanitizers` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`.
 - [`actions/run-plugin-tests`](actions/run-plugin-tests/action.yml) builds and installs the gem, then runs the FFF, Module Generator, and Dependencies plugin suites. It takes a `coverage` input.
 
 ### Shell scripts
@@ -208,7 +204,7 @@ The required status check. It runs last, even after failures, and fails the run 
 | `docs:deploy:prerelease[<version>]`, `docs:deploy:release[<version>]`, `docs:deploy:release:latest[<version>]` | `_deploy-docs.yml` | Publish documentation to `gh-pages` |
 | `ci:summary` | CI Summary | Render the summary and, on a push, the baseline |
 
-With `CI_RESULTS_DIR` set, as every test leg sets it, the spec suites also write RSpec JSON results and `coverage:report` writes the summary’s coverage data. The test legs upload that directory as `ci-results-<os>-ruby-<version>`. A leg spread over several jobs uploads one from each, with `-part-<number>` at the end for all but the first.
+With `CI_RESULTS_DIR` set, as every test leg sets it, the spec suites also write RSpec JSON results and `coverage:report` writes the summary’s coverage data. The test legs upload that directory as `ci-results-<os>-ruby-<version>`.
 
 ### `tools/ci_summary`
 
@@ -226,9 +222,7 @@ The CI summary’s renderer. It is excluded from the gem, like the SBOM generato
 Runs a slow suite in several processes at once, called workers. Contract rows and system specs spend nearly all their time waiting for Ceedling and the compiler, so several can share one machine. It is excluded from the gem. `rake specs:contract` and `rake specs:system` run the same examples in one process and need none of it.
 
 - **Workers.** One starts per processor, through the [`parallel_tests`](https://github.com/grosser/parallel_tests) gem. `CEEDLING_SPEC_PROCESSES` sets another number, so `CEEDLING_SPEC_PROCESSES=2 rake specs:system:parallel` starts two.
-- **Windows with Ruby 3.0 to 3.3 uses one worker.** [Windows Test Suite](#windows-test-suite) says why.
-- **System specs can be spread over machines.** `CEEDLING_SYSTEM_SPECS_PART=1/2` runs the first of two parts of the files, of about equal time. The parts together hold every file once, and the report checks each part’s own.
-- **System specs are divided by file.** `runtimes/<platform>.log` holds each file’s seconds from an earlier CI run, and the launcher uses them to give every worker about the same work. A file with no recorded time counts as average, so a new spec needs no entry. To refresh a log, copy `system-runtimes.log` from the `ci-results-*` artifact of a leg that runs in one job.
+- **System specs are divided by file.** `runtimes/<platform>.log` holds each file’s seconds from an earlier CI run, and the launcher uses them to give every worker about the same work. A file with no recorded time counts as average, so a new spec needs no entry. To refresh a log, copy `system-runtimes.log` from a `ci-results-*` artifact.
 - **Contract rows are divided by row.** Each worker runs the same spec file and takes its own rows, weighed by how many builds each runs. The harness’s own specs run in one process afterward.
 - **Specs that cannot share the machine** go in `SystemSuite::SERIAL`, each with its reason. They run one at a time once the workers finish.
 - **Results are merged into the file a serial run writes**, so the CI summary reads them alike. The step fails if any example fails, if a worker dies, or if any spec file or contract row did not run exactly once.

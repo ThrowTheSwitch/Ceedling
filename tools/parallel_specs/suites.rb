@@ -38,51 +38,23 @@ module ParallelSpecs
       'spec/system/build_record_spec.rb' => "writes build_info.yml and GIT_COMMIT_SHA in the root that every worker's Ceedling reads"
     }.freeze
 
-    # Names one part of the files, such as `1/2`, for a CI leg that spreads them over
-    # several machines
-    PART_ENV = 'CEEDLING_SYSTEM_SPECS_PART'.freeze
-
     RUNTIME_LOGGER = 'ParallelTests::RSpec::RuntimeLogger'.freeze
 
-    # The part's number and the count of parts, or nil to run every file
-    def self.part(env = ENV)
-      value = env[PART_ENV].to_s
-      return nil if value.empty?
+    attr_reader :serial_files
 
-      number, count = value.match( %r{\A(\d+)/(\d+)\z} )&.captures&.map { |text| Integer( text, 10 ) }
-      return [number, count] if number&.between?( 1, count )
-
-      raise ArgumentError, "#{PART_ENV} must name one part of several, such as 1/2, not '#{value}'"
-    end
-
-    def initialize(root: ROOT, platform: Contract.platform, serial_files: SERIAL.keys, part: self.class.part)
-      @root     = root
-      @platform = platform
-      @alone    = serial_files
-      @part     = part
+    def initialize(root: ROOT, platform: Contract.platform, serial_files: SERIAL.keys)
+      @root         = root
+      @platform     = platform
+      @serial_files = serial_files
     end
 
     def name
       return 'system'
     end
 
-    # What must run exactly once: every spec file, or this part's
+    # What must run exactly once: every spec file
     def units
-      files = Dir.glob( 'spec/system/**/*_spec.rb', base: @root )
-      return files if @part.nil?
-
-      number, count = @part
-      times         = recorded
-      average       = times.empty? ? 1 : times.values.sum / times.size
-      mine          = Contract::Shard.deal( files, count ) { |file| times.fetch( file, average ) }[number - 1]
-      raise ArgumentError, "part #{number}/#{count} of the system specs holds no files" if mine.empty?
-
-      return mine
-    end
-
-    # Those of the files here that cannot share the machine
-    def serial_files
-      return @alone & units
+      return Dir.glob( 'spec/system/**/*_spec.rb', base: @root )
     end
 
     # The spec file an example came from. Its `file_path` would name a shared example's
@@ -113,30 +85,18 @@ module ParallelSpecs
 
     # Each file's seconds, from the log the workers share
     def seconds(work_dir)
-      return ParallelSpecs.read_seconds( File.join( work_dir, 'runtimes.log' ), RUNTIME )
+      return ParallelSpecs.read_seconds( File.join( work_dir, 'runtimes.log' ), /\A(.+):([\d.]+(?:e-\d+)?)\z/ )
     end
 
     private
 
-    # One file and its seconds, as the logger writes them
-    RUNTIME = /\A(.+):([\d.]+(?:e-\d+)?)\z/
-    private_constant :RUNTIME
-
-    def runtime_log
-      return "tools/parallel_specs/runtimes/#{@platform}.log"
-    end
-
-    # Each file's seconds from an earlier CI run on this platform
-    def recorded
-      return ParallelSpecs.read_seconds( File.join( @root, runtime_log ), RUNTIME )
-    end
-
     # Files are dealt out by the times an earlier CI run recorded on this platform, or by
     # size where none are. A file the log does not name counts as average.
     def grouping
-      return ['--group-by', 'filesize'] unless File.file?( File.join( @root, runtime_log ) )
+      log = "tools/parallel_specs/runtimes/#{@platform}.log"
+      return ['--group-by', 'filesize'] unless File.file?( File.join( @root, log ) )
 
-      return ['--group-by', 'runtime', '--runtime-log', runtime_log, '--allowed-missing', '100']
+      return ['--group-by', 'runtime', '--runtime-log', log, '--allowed-missing', '100']
     end
 
   end

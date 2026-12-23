@@ -7,9 +7,8 @@
 
 # Internal composite action — not intended to be triggered directly.
 # Called after the explicit Run Unit Tests step in each tests-* job in ci.yml.
-# Runs only system tests (rake specs:system:parallel), one worker process per processor
-# unless CEEDLING_SPEC_PROCESSES gives another number. CEEDLING_SYSTEM_SPECS_PART limits them
-# to one part of the spec files. Only failing project directories and logs are preserved; passing artifacts
+# Runs only system tests (rake specs:system:parallel), one worker process per processor:
+# only failing project directories and logs are preserved; passing artifacts
 # are deleted immediately so they don't accumulate on disk during the run.
 #
 # Note: Composite actions require an explicit `shell:` on every `run:` step — there is no
@@ -22,10 +21,6 @@ inputs:
   ruby:
     description: 'Ruby version (used in failure artifact name)'
     required: true
-  part:
-    description: 'Which part of the leg this is, where several machines share one leg (used in failure artifact name)'
-    required: false
-    default: ''
   coverage:
     description: "Set to 'system' to instrument each system-test child process with coverage (see spec/support/system/simplecov_boot.rb) -- the literal value matters, not just truthiness, so this same run's own outer rspec process doesn't also claim the unit suite's SimpleCov resultset entry"
     required: false
@@ -71,6 +66,6 @@ runs:
       if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: specout-failures-${{ runner.os }}-ruby-${{ inputs.ruby }}${{ inputs.part && format('-part-{0}', inputs.part) || '' }}
+        name: specout-failures-${{ runner.os }}-ruby-${{ inputs.ruby }}
         path: specout/
         if-no-files-found: ignore
