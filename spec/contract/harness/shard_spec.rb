@@ -106,9 +106,12 @@ describe Contract::Shard do
       expect( described_class.split( rows, 3, 'linux' ).map { |list| ids( list ) } ).to eq( [%w[RES-900 RES-904], %w[RES-901], %w[RES-902 RES-903]] )
     end
 
+    # Long enough, and mixed enough, that a sort without a tie-break would reorder equals
     it 'deals out many rows of equal weight in turn' do
-      rows = (100..160).map { |n| row( "RES-#{n}" ) }
-      expect( ids( described_class.split( rows, 2, 'linux' ).first ) ).to eq( (100..160).step( 2 ).map { |n| "RES-#{n}" } )
+      rows  = (100..160).map { |n| row( "RES-#{n}", builds: 1 + (n % 3) ) }
+      heavy = ids( rows ).select.with_index { |_, n| (100 + n) % 3 == 2 }
+      lists = described_class.split( rows, 2, 'linux' ).map { |list| ids( list ) & heavy }
+      expect( lists ).to eq( heavy.partition.with_index { |_, n| n.even? } )
     end
 
     it 'keeps the order of rows of equal weight, and of each list' do
