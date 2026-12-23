@@ -36,7 +36,7 @@ describe ReportTestsTeamcityStdout do
     end
   end
 
-  # Tests start on other threads while a message prints
+  # Other threads start programs while a message prints
   it 'writes each message whole through ConsoleWriter' do
     expect( ConsoleWriter ).to receive( :write ).with( @stream, "##teamcity[testSuiteStarted name='test/TestFoo' flowId='1']\n" )
     @plugin.pre_test( 'test/TestFoo.c' )

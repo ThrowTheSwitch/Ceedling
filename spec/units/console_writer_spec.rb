@@ -31,7 +31,7 @@ describe ConsoleWriter do
     expect( received ).to eq( "one\ntwo\n" )
   end
 
-  # On Windows, Ruby points the stream's own descriptor at a program while starting it
+  # On Windows, Ruby points that descriptor at a program's pipe while it starts the program
   it "never writes through the stream's own descriptor" do
     used = []
     allow( @stream ).to receive( :dup ).and_wrap_original do |original|
