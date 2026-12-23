@@ -141,6 +141,8 @@ describe ConsoleWriter do
         described_class.write( file, 'text' )
         expect( copies.size ).to eq( 1 )
         expect( File.read( file.path ) ).to eq( 'text' )
+      ensure
+        copies.each( &:close ) # Windows deletes no file that is open
       end
     end
 
