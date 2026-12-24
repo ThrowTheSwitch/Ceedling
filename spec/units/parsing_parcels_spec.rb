@@ -88,6 +88,30 @@ describe ParsingParcels do
       expect( got ).to eq( ['char *a = , *b = "end_";'] )
     end
 
+    it "keeps code after a single line block comment that contains a line comment marker" do
+      file_contents = "/* See https://example.com */\n#include \"mock_foo.h\"\n"
+      got = []
+
+      @parsing_parcels.code_lines( StringIO.new( file_contents ) ) do |line|
+        line.strip!
+        got << line if !line.empty?
+      end
+
+      expect( got ).to eq( ['#include "mock_foo.h"'] )
+    end
+
+    it "ends a multiline block comment whose closing line contains a line comment marker" do
+      file_contents = "/*\n  See https://example.com */\nint x;\n"
+      got = []
+
+      @parsing_parcels.code_lines( StringIO.new( file_contents ) ) do |line|
+        line.strip!
+        got << line if !line.empty?
+      end
+
+      expect( got ).to eq( ['int x;'] )
+    end
+
     it "cleans an incomplete (truncated) multi-byte UTF-8 sequence without raising, wherever it falls on a line" do
       # \xE4\xBD is the first two of three bytes of U+4F60 (你), missing its
       # final continuation byte -- a "half" Unicode character, as if clipped
