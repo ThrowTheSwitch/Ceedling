@@ -352,8 +352,8 @@ class ReportGeneratorReportinator < GcovReportinator
   # via form_test_object_filepath and Ruby's String#ext, which replaces rather than
   # appends the extension. [^\/\\]* exists to tolerate whatever characters follow the
   # prefix within the basename, not to skip an embedded source extension.
-  # test_prefix/mock_prefix are config-driven, so they're Regexp-escaped -- unescaped, a
-  # metacharacter in either (e.g. a literal '.') would silently over- or under-match.
+  # test_prefix/mock_prefix/mock_suffix are config-driven, so they're Regexp-escaped --
+  # unescaped, a metacharacter in any (e.g. a literal '.') would silently over- or under-match.
   def build_gcno_exclusions
     data = build_exclusion_data
     # Use [^\/\\]* (no path separators) rather than .* to match filenames only.
@@ -364,7 +364,7 @@ class ReportGeneratorReportinator < GcovReportinator
         "#{Regexp.escape(data[:test_prefix].to_s)}[^\\/\\\\]*"   # test_foo.gcno
       ],
       build_root_scoped: [
-        "#{Regexp.escape(data[:mock_prefix].to_s)}[^\\/\\\\]*",  # MockBar.gcno
+        "#{Regexp.escape(data[:mock_prefix].to_s)}[^\\/\\\\]*#{Regexp.escape(data[:mock_suffix].to_s)}", # MockBar.gcno
         "[^\\/\\\\]*_runner[^\\/\\\\]*",                          # test_foo_runner.gcno
         Regexp.escape(File.basename(UNITY_C_FILE, '.*')),        # unity.gcno
         Regexp.escape(File.basename(CMOCK_C_FILE, '.*'))         # cmock.gcno

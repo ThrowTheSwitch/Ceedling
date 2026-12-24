@@ -23,6 +23,47 @@ Tests fail if expected call order is not same as source order
 
 **Default**: TRUE
 
+## `:mock_prefix`
+
+The text a mock’s filename begins with. A mock is named by this prefix, the name
+of the header it mocks, and [`:mock_suffix`](#mock_suffix), in that order. An
+`#include` with both in a test file tells Ceedling to generate the mock.
+
+```yaml
+:cmock:
+  :mock_prefix: mock_
+  :mock_suffix: _sim
+```
+
+With these settings, `#include "mock_foo_sim.h"` mocks `foo.h`, and
+`#include "mock_foo.h"` is an ordinary header.
+
+The prefix or the suffix can be empty, but not both, since Ceedling could not
+tell a mock from any other header. With `:project` ↳ `:use_mocks` enabled, it
+stops with an error. Write an empty prefix as `""`. A blank value means the
+default, `Mock`.
+
+**Default**: `Mock`
+
+## `:mock_suffix`
+
+The text a mock’s filename ends with, ahead of its extension. See
+[`:mock_prefix`](#mock_prefix) for how the two name a mock.
+
+Put quotation marks around a suffix that looks like a number or a YAML word, as in
+`:mock_suffix: "01"`. Without them, YAML reads `01` as `1` and `on` as `true`.
+
+**Default**: `""` (empty)
+
+### Choosing a mock prefix and suffix
+
+- **Avoid values an ordinary header’s name fits.** Ceedling takes any `#include`
+  that fits both for a mock, `unity.h` and `cmock.h` included. With an empty
+  prefix and the suffix `mock`, for example, `cmock.h` counts as the mock of `c.h`.
+- **If you mock [Partials](../../testing-guide/partials/index.md), avoid a C
+  macro’s name as a whole word,** such as the suffix `-unix`. The compiler
+  replaces that word, and the build looks for a mock that doesn’t exist.
+
 ## `:mock_name_include_folder`
 
 Names each mock’s include guard and `Init()`, `Verify()`, and `Destroy()`

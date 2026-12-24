@@ -21,6 +21,7 @@ require 'ceedling/filesystem/build_roots'
 require 'ceedling/filesystem/destination_collision'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 # global utility methods (for plugins, project files, etc.)
 def ceedling_form_filepath(destination_path, original_filepath, new_extension=nil)
@@ -517,12 +518,12 @@ class FilePathUtils
   # expands to, so the two have to agree exactly or the compiler resolves the generated
   # #include to nothing.
   #
-  # A module named by directory keeps that directory and takes its prefixes on the
+  # A module named by directory keeps that directory and takes its prefix on the
   # basename, matching how the macro assembles the same name. Concatenating the whole
   # module name instead would put the prefix on the first path segment.
-  def form_partial_filename(_module, suffix, extension, prefix: '')
+  def form_partial_filename(_module, suffix, extension)
     dir      = File.dirname( _module )
-    basename = prefix + PARTIAL_FILENAME_PREFIX + File.basename( _module ) + suffix + extension
+    basename = PARTIAL_FILENAME_PREFIX + File.basename( _module ) + suffix + extension
 
     return basename if dir == '.'
 
@@ -533,14 +534,14 @@ class FilePathUtils
   # invention, so a message naming one tells a test author nothing. Recovering the module
   # lets a message name what the author actually wrote.
   #
-  # Prefixes stack on a mocked interface header, mock outermost. The suffix is stripped
-  # from the end only, so a module whose own name ends in a suffix word survives. Returns
-  # nil for any filename this builder could not have produced.
+  # A mocked interface header carries the mock's prefix and suffix around the Partial's own,
+  # so those come off first. The Partial's suffix is stripped from the end only, so a module
+  # whose own name ends in a suffix word survives. Returns nil for any filename this builder
+  # could not have produced.
   def module_from_partial_filename(filepath)
     dir      = File.dirname( filepath )
-    basename = File.basename( filepath ).ext('')
-
-    basename = basename.delete_prefix( @configurator.cmock_mock_prefix )
+    basename = File.basename( filepath )
+    basename = (MockNaminator.mocked_header_text( basename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) || basename).ext('')
 
     return nil unless basename.start_with?( PARTIAL_FILENAME_PREFIX )
 
@@ -575,7 +576,8 @@ class FilePathUtils
   end
 
   def form_mock_partial_interface_header_filename(_module)
-    return form_partial_filename( _module, PARTIAL_SUFFIX_INTERFACE, EXTENSION_CORE_HEADER, prefix: @configurator.cmock_mock_prefix )
+    header = form_partial_interface_header_filename( _module )
+    return MockNaminator.mock_name( header, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
   end
 
   def form_partial_implementation_header_filename(_module)

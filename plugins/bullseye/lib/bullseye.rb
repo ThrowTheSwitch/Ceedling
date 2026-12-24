@@ -9,6 +9,7 @@ require 'csv'
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/reportinator'
 require 'bullseye_constants'
 
@@ -454,10 +455,10 @@ class Bullseye < Plugin
     @ceedling[:tool_validator].validate( tool: TOOLS_BULLSEYE_COVSELECT, boom: false, respect_optional: true )
 
     # A source extension can be configured as more than one string, so each ignored
-    # name/prefix contributes one covselect exclusion pattern per configured extension.
+    # name contributes one covselect exclusion pattern per configured extension.
     patterns = BULLSEYE_IGNORE_SOURCES.flat_map { |name| EXTENSION_SOURCE.map { |ext| "!**/#{name}#{ext}" } }
     patterns += EXTENSION_SOURCE.map { |ext| "!**/#{@configurator.project_test_file_prefix}*#{ext}" }
-    patterns += EXTENSION_SOURCE.map { |ext| "!**/#{@configurator.cmock_mock_prefix}*#{ext}" }
+    patterns += EXTENSION_SOURCE.map { |ext| "!**/#{MockNaminator.mock_name( "*#{ext}", prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )}" }
 
     patterns.each do |pattern|
       command = @tool_executor.build_command_line(TOOLS_BULLSEYE_COVSELECT, [], pattern)
@@ -582,9 +583,9 @@ class Bullseye < Plugin
     coverage_sources = []
     @test_invoker.each_test_with_sources { |_, srcs| coverage_sources.concat( srcs ) }
     coverage_sources.uniq!
-    # Every configured source extension is a valid ending for a mock/ignored-source name
+    coverage_sources.delete_if {|item| MockNaminator.mock_name?( item, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )}
+    # Every configured source extension is a valid ending for an ignored source's name
     source_extensions = EXTENSION_SOURCE.pattern
-    coverage_sources.delete_if {|item| item =~ /#{@configurator.cmock_mock_prefix}.+#{source_extensions}$/}
     coverage_sources.delete_if {|item| item =~ /(?:#{BULLSEYE_IGNORE_SOURCES.join('|')})#{source_extensions}$/}
     # Bullseye holds no data under a generated Partial's name. Its #line directives map the
     # Partial's coverage to the original, which stays in the list.

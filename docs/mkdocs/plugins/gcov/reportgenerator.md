@@ -36,12 +36,13 @@ By default this skips:
 
 - **Test files** — matched by `:test_file_prefix`, wherever the file appears.
 - **Mocks, test runners, and vendored Unity/CMock sources** — matched by
-  `:mock_prefix`, a filename containing `_runner`, or `unity.gcno`/
-  `cmock.gcno` by name, but only within your `:build_root` — the only place
-  Ceedling ever generates these.
+  `:mock_prefix` and `:mock_suffix` together, a filename containing `_runner`,
+  or `unity.gcno`/`cmock.gcno` by name, but only within your `:build_root` —
+  the only place Ceedling ever generates these.
 
 Given `:test_file_prefix` ⇒ `test_`, CMock’s default `:mock_prefix` ⇒
-`Mock`, and `:build_root` ⇒ `build`, the equivalent patterns are:
+`Mock` with `:mock_suffix` ⇒ `_sim`, and `:build_root` ⇒ `build`, the equivalent
+patterns are:
 
 Matched anywhere:
 
@@ -52,7 +53,7 @@ test_[^\/\\]*
 Matched only under `build/`:
 
 ```
-Mock[^\/\\]*
+Mock[^\/\\]*_sim
 [^\/\\]*_runner[^\/\\]*
 unity
 cmock

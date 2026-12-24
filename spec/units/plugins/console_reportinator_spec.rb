@@ -34,7 +34,7 @@ describe ConsoleReportinator do
   let(:configurator) do
     double(
       'configurator',
-      paths_source: ['src'], paths_support: ['support'], cmock_mock_prefix: 'mock_',
+      paths_source: ['src'], paths_support: ['support'], cmock_mock_prefix: 'mock_', cmock_mock_suffix: '',
       project_build_root: 'build', extension_object: FilenameExtension.new('.o'),
       project_use_partials: true, project_use_mocks: true,
       project_test_partials_path: 'build/test/partials', cmock_mock_path: 'build/test/mocks',

@@ -64,6 +64,7 @@ describe TestContextExtractor do
     }
 
     allow(@configurator).to receive(:cmock_mock_prefix).and_return( mock_prefix )
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     allow(@configurator).to receive(:cmock_mock_path).and_return( 'build/mocks' )
     allow(@configurator).to receive(:extension_header).and_return( FilenameExtension.new('.h') )
     allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )

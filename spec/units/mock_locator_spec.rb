@@ -14,7 +14,7 @@ require 'ceedling/test_invoker/test_invoker_types'
 
 describe MockLocator do
   before(:each) do
-    @configurator       = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_name_include_folder: true )
+    @configurator       = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_suffix: '', cmock_mock_name_include_folder: true )
     @include_pathinator = double( "IncludePathinator" )
     @file_finder        = double( "FileFinder" )
     @file_path_utils    = double( "FilePathUtils" )
@@ -142,6 +142,22 @@ describe MockLocator do
       resolving( 'x/MockFoo.h' => ['inc/x/foo.h', 'x'] )
 
       expect(kept( [Include.new('../x/MockFoo.h'), Include.new('x/MockFoo.h')], from: 'test' )).to eq( ['../x/MockFoo.h'] )
+    end
+
+    # A header a test includes by two folders is no mock, so both #includes stay
+    it "keeps two #includes that name one header by different folders and mock nothing" do
+      resolving( 'task.h' => ['src/drivers/task.h', 'drivers'], 'drivers/task.h' => ['src/drivers/task.h', 'drivers'] )
+
+      expect(kept( [UserInclude.new('task.h'), UserInclude.new('drivers/task.h')] )).to eq( ['task.h', 'drivers/task.h'] )
+    end
+
+    it "takes only a name with both the mock prefix and suffix for a mock" do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+      resolving( 'MockTask_sfx.h' => ['src/task.h', ''], 'drivers/MockTask_sfx.h' => ['src/task.h', ''],
+                 'MockTask.h' => ['src/task.h', ''], 'drivers/MockTask.h' => ['src/task.h', ''] )
+
+      expect(kept( [MockInclude.new('MockTask_sfx.h'), MockInclude.new('drivers/MockTask_sfx.h')] )).to eq( ['drivers/MockTask_sfx.h'] )
+      expect(kept( [UserInclude.new('MockTask.h'), UserInclude.new('drivers/MockTask.h')] )).to eq( ['MockTask.h', 'drivers/MockTask.h'] )
     end
 
     it "leaves Partial mocks and other headers alone" do

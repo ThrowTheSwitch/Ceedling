@@ -639,8 +639,29 @@ describe Configurator do
 
       expect( @configurator.get_cmock_config ).to include(
         plugins: [:ignore, :expect_any_args],
-        defines: ['CMOCK_MOCK_PREFIX=mock_']
+        defines: ['CMOCK_MOCK_PREFIX=mock_', 'CMOCK_MOCK_SUFFIX=']
       )
+    end
+
+    it "defines the mock suffix for test compilation beside the prefix" do
+      config = cmock_config(true)
+      config[:cmock][:mock_suffix] = '_sfx'
+
+      @configurator.populate_cmock_config( config )
+
+      expect( @configurator.get_cmock_config[:defines] ).to eq( ['CMOCK_MOCK_PREFIX=mock_', 'CMOCK_MOCK_SUFFIX=_sfx'] )
+    end
+
+    # YAML reads an unquoted 2 as a number, and names are built from text
+    [true, false].each do |use_mocks|
+      it "holds a prefix and suffix YAML reads as numbers as text when mocks are #{use_mocks ? 'on' : 'off'}" do
+        config = cmock_config(use_mocks)
+        config[:cmock].merge!( mock_prefix: 1, mock_suffix: 2 )
+
+        @configurator.populate_cmock_config( config )
+
+        expect( config[:cmock] ).to include( mock_prefix: '1', mock_suffix: '2' )
+      end
     end
   end
 

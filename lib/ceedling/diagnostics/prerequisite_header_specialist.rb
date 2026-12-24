@@ -7,6 +7,7 @@
 
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/reportinator'
 
 # Explains an #error directive that guards a header against inclusion without a prerequisite.
@@ -132,11 +133,11 @@ class PrerequisiteHeaderSpecialist
     return message.scan( HEADER_NAME ).find { |name| File.basename( name ).downcase != guarded }
   end
 
-  # A source Ceedling generated for a mock: named with the mock prefix, below the test's mocks directory
+  # A source Ceedling generated for a mock: named as a mock is, below the test's mocks directory
   def generated_mock?(source, testable)
     mocks = testable&.paths&.dig( :mocks )
     return false if source.nil? || mocks.nil?
-    return false unless File.basename( source ).start_with?( @configurator.cmock_mock_prefix )
+    return false unless MockNaminator.mock_name?( source, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
 
     return Matchinator.contains?( mocks, source )
   end

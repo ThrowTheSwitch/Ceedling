@@ -40,6 +40,7 @@ describe ReportGeneratorReportinator do
       collection_paths_support: ['support'],
       project_test_file_prefix: 'test_',
       cmock_mock_prefix:        'Mock',
+      cmock_mock_suffix:        '',
       project_build_root:       'build',
       extension_source:         ['.c'],
       collection_build_roots:   build_roots
@@ -198,6 +199,7 @@ describe ReportGeneratorReportinator do
     it 'escapes regex metacharacters in test_prefix and mock_prefix' do
       allow(configurator).to receive(:project_test_file_prefix).and_return('test.')
       allow(configurator).to receive(:cmock_mock_prefix).and_return('Mock+')
+      allow(configurator).to receive(:cmock_mock_suffix).and_return('')
 
       exclusions = reportinator.send(:build_gcno_exclusions)
       combined = (exclusions[:basename] + exclusions[:build_root_scoped]).join('|')
@@ -224,6 +226,7 @@ describe ReportGeneratorReportinator do
     it 'returns nil when there are no user or auto-generated exclusions' do
       allow(configurator).to receive(:project_test_file_prefix).and_return('')
       allow(configurator).to receive(:cmock_mock_prefix).and_return('')
+      allow(configurator).to receive(:cmock_mock_suffix).and_return('')
       # build_gcno_exclusions always contributes its own fixed patterns (test prefix,
       # mock prefix, _runner, unity, cmock), so this documents that nil is only
       # reachable if none of those match either -- not exercised further here.
@@ -266,6 +269,14 @@ describe ReportGeneratorReportinator do
       it 'still matches a legitimate generated mock under build_root' do
         regex = reportinator.send(:build_gcno_exclude_regex, { gcov_exclude: [] })
         expect('build/gcov/out/test_foo/MockBar.gcno').to match(regex)
+      end
+
+      it 'matches only a name with both the mock prefix and suffix under build_root' do
+        allow(configurator).to receive(:cmock_mock_suffix).and_return('.sfx')
+        regex = reportinator.send(:build_gcno_exclude_regex, { gcov_exclude: [] })
+        expect('build/gcov/out/test_foo/MockBar.sfx.gcno').to match(regex)
+        expect('build/gcov/out/test_foo/MockBar.gcno').to_not match(regex)
+        expect('build/gcov/out/test_foo/MockBar_sfx.gcno').to_not match(regex)
       end
 
       it 'still matches a legitimate generated test runner under build_root' do

@@ -45,6 +45,7 @@ describe 'Module Generator plugin (integration)' do
       collection_paths_test:    test,
       project_test_file_prefix: 'test_',
       cmock_mock_prefix:        'mock_',
+      cmock_mock_suffix:        '',
       module_generator_boilerplates: { src: '', inc: '', tst: '' }
     }
     module_generator.each { |key, value| config[:"module_generator_#{key}"] = value }
@@ -179,6 +180,49 @@ describe 'Module Generator plugin (integration)' do
         expect(File.read( 'src/SecretLair_Conductor.c' )).to include( '#include "SecretLair_Model.h"', '#include "SecretLair_Hardware.h"' )
         expect(File.read( 'test/test_SecretLair_Conductor.c' )).to include( '#include "mock_SecretLair_Model.h"' )
       end
+    end
+
+    it 'names the mocks a test file includes with the mock suffix, and leaves other includes alone' do
+      config = flat_config( includes: { src: [], inc: [], tst: ['defs.h', 'mock_board.h'] } ).merge( cmock_mock_suffix: '_sfx' )
+
+      in_project( 'src', 'inc', 'test' ) do
+        run_task( config, 'create', 'lamp', 'dh' )
+
+        includes = File.readlines( 'test/test_lamp_Driver.c', chomp: true ).grep( /#include/ )
+        expect(includes).to eq( %w[unity.h defs.h mock_board.h mock_lamp_Hardware_sfx.h lamp_Driver.h].map { |name| "#include \"#{name}\"" } )
+        expect(File.read( 'src/lamp_Driver.c' )).to include( '#include "lamp_Hardware.h"' )
+      end
+    end
+
+    # CMock adds the suffix to a header's name whatever that name ends in
+    it 'names the mock of a header whose own name ends in the mock suffix' do
+      config = flat_config( naming: :snake ).merge( cmock_mock_suffix: '_hardware' )
+
+      in_project( 'src', 'inc', 'test' ) do
+        run_task( config, 'create', 'motor', 'dih' )
+
+        expect(File.read( 'test/test_motor_driver.c' )).to include( '#include "mock_motor_hardware_hardware.h"', '#include "mock_motor_interrupt_hardware.h"' )
+      end
+    end
+
+    # Unity names a mock without its suffix, which can be the text of an #include of the project's own
+    [['mock_', '_sfx', 'mock_board_hardware.h', 'mock_board_hardware_sfx.h'], ['', '_mock', 'board_hardware.h', 'board_hardware_mock.h']].each do |prefix, suffix, own, mock|
+      it "includes the mock #{mock} beside the project's own #{own}" do
+        config = flat_config( naming: :snake, includes: { src: [], inc: [], tst: [own] } ).merge( cmock_mock_prefix: prefix, cmock_mock_suffix: suffix )
+
+        in_project( 'src', 'inc', 'test' ) do
+          run_task( config, 'create', 'board', 'dh' )
+
+          expect(File.read( 'test/test_board_driver.c' )).to include( "#include \"#{own}\"", "#include \"#{mock}\"" )
+        end
+      end
+    end
+
+    # Ceedling adds the suffix itself, so a Unity that reads the option would add it twice
+    it 'hands Unity an empty mock suffix' do
+      generator = ModuleGeneratorUnity.new( { mock_suffix: '_sfx', path_src: 'src', path_inc: 'src', path_tst: 'test' } )
+
+      expect(generator.instance_variable_get( :@options )[:mock_suffix]).to eq( '' )
     end
 
     it 'creates only a test file for a name carrying the test prefix' do

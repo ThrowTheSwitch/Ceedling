@@ -14,7 +14,7 @@ require 'ceedling/test_invoker/mock_locator'
 
 describe StandinHeaderinator do
   before(:each) do
-    @configurator    = double( "Configurator", cmock_mock_prefix: 'Mock', get_cmock_config: {} )
+    @configurator    = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_suffix: '', get_cmock_config: {} )
     @loginator       = double( "Loginator" )
     @reportinator    = double( "Reportinator" )
     @file_wrapper    = double( "FileWrapper" )
@@ -203,6 +203,24 @@ describe StandinHeaderinator do
       expect(@file_wrapper).to_not receive(:write)
 
       expect(@standins.place( @testable, [Include.new( 'MockGone.h' )], complain: :ignore )).to eq( [] )
+    end
+
+    it "writes a stand-in only for a name with both the mock prefix and suffix" do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo_sfx.h', anything )
+      expect(@file_wrapper).to_not receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo.h', anything )
+
+      @standins.place( @testable, [Include.new( 'MockFoo_sfx.h' ), Include.new( 'MockFoo.h' )] )
+    end
+
+    # With no prefix, a mocked Partial's name begins as a Partial's own does
+    it "places a mocked Partial below the mock root alone when mocks have no prefix" do
+      allow(@configurator).to receive_messages( cmock_mock_prefix: '', cmock_mock_suffix: '_mock' )
+      expect(@file_path_utils).to_not receive(:form_partial_header_filepath)
+      expect(@file_wrapper).to receive(:write_blank_file).once.with( "build/test/mocks/a_test/#{PARTIAL_FILENAME_PREFIX}config_interface_mock.h" )
+
+      @standins.place( @testable, [Include.new( "#{PARTIAL_FILENAME_PREFIX}config_interface_mock.h" )] )
     end
 
     it "places nothing for an ordinary header" do

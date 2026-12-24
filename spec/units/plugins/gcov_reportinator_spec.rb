@@ -222,6 +222,7 @@ describe GcovReportinator do
         collection_paths_support: ['support'],
         project_test_file_prefix: 'test_',
         cmock_mock_prefix:        'Mock',
+        cmock_mock_suffix:        '',
         project_build_root:       'build',
         extension_source:         '.c'
       )
@@ -233,6 +234,7 @@ describe GcovReportinator do
         support_paths: ['support'],
         test_prefix:   'test_',
         mock_prefix:   'Mock',
+        mock_suffix:   '',
         build_root:    'build',
         src_extension: '.c'
       })
@@ -244,6 +246,7 @@ describe GcovReportinator do
         collection_paths_support: ['support', 'more_support'],
         project_test_file_prefix: 'test_',
         cmock_mock_prefix:        'Mock',
+        cmock_mock_suffix:        '',
         project_build_root:       'build',
         extension_source:         ['.c', '.cpp']
       )

@@ -22,6 +22,7 @@ describe ModuleGeneratorOptions do
       collection_paths_test:    ['test', 'test/lab'],
       project_test_file_prefix: 'test_',
       cmock_mock_prefix:        'mock_',
+      cmock_mock_suffix:        '',
       module_generator_boilerplates: { src: '/* src */', inc: '', tst: '' }
     }
   end
@@ -53,6 +54,11 @@ describe ModuleGeneratorOptions do
         pattern: 'mch', test_prefix: 'test_', mock_prefix: 'mock_', test_define: 'TEST', update_svn: false, naming: nil,
         includes: { src: [], inc: [], tst: [] }
       )
+    end
+
+    it 'carries the mock suffix, empty when the project has none' do
+      expect(options( cmock_mock_suffix: '_sfx' ).unity( request( 'Lair' ) )[:mock_suffix]).to eq( '_sfx' )
+      expect(options( cmock_mock_suffix: nil ).unity( request( 'Lair' ) )[:mock_suffix]).to eq( '' )
     end
 
     it 'guards tests with #ifdef unless :test_guard asks for #if' do

@@ -9,6 +9,7 @@ require 'set'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 
@@ -703,8 +704,7 @@ class TestBuildExecutor
   # The header of the mock CMock writes beside a copy of the header at `path`, with the header's
   # own extension. A header named as its own mock, with no prefix or suffix, has none.
   def mock_beside(path)
-    ext  = File.extname( path )
-    mock = File.join( File.dirname( path ), @configurator.cmock_mock_prefix + File.basename( path, ext ) + @configurator.cmock_mock_suffix + ext )
+    mock = MockNaminator.mock_name( path, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
     return mock == path ? nil : mock
   end
 

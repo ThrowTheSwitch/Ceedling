@@ -30,6 +30,7 @@ RSpec.describe Preprocessinator do
     allow(@loginator).to receive(:log_list)
     allow(@reportinator).to receive(:generate_module_progress).and_return('')
     allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
     # Whoever writes a preprocessed file creates its directory, since the path may mirror
     # a source's own namespace below the test's flat preprocess directories.
     allow(@file_wrapper).to receive(:mkdir)
@@ -575,6 +576,17 @@ RSpec.describe Preprocessinator do
         test_filepath: 'test/T.c'
       )
       expect(result.map(&:filename)).to eq(['Mocksensor.h'])
+    end
+
+    it "drops a header whose mock is named with a suffix" do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      result = subject.reconcile_includes(
+        bare:   [ Include.new('sensor.h'), Include.new('Mocksensor_sfx.h') ],
+        user:   [ UserInclude.new('sensor.h'), UserInclude.new('Mocksensor_sfx.h') ],
+        system: [],
+        test_filepath: 'test/T.c'
+      )
+      expect(result.map(&:filename)).to eq(['Mocksensor_sfx.h'])
     end
 
     it "keeps a header alongside its mock when drop_mocked is false" do

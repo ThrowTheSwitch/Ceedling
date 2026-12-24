@@ -44,7 +44,7 @@ module Contract
   end
 
   # The project settings the oracle reads
-  ORACLE_SETTINGS = [[:paths], [:defines, :test], [:extension, :header], [:cmock, :mock_prefix]].freeze
+  ORACLE_SETTINGS = [[:paths], [:defines, :test], [:extension, :header], [:cmock, :mock_prefix], [:cmock, :mock_suffix]].freeze
 
   # One mode of one leg
   Variant = Struct.new( :mode, :leg, keyword_init: true ) do

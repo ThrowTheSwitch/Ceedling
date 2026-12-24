@@ -339,8 +339,10 @@ The `#include` list directs Ceedling in two ways:
 1. Any C source files in the configured project directories
    corresponding to `#include`d header files will be compiled and 
    linked into the resulting test fixture executable.
-1. If you are using mocks, header files with the appropriate 
-   mocking prefix (e.g. `mock_foo.h`) direct Ceedling to find the
+1. If you are using mocks, header files with your project’s mock
+   [prefix](../configuration/reference/cmock.md#mock_prefix) and
+   [suffix](../configuration/reference/cmock.md#mock_suffix)
+   (e.g. `mock_foo.h`, with no suffix) direct Ceedling to find the
    source header file (e.g. `foo.h`), generate a mock from it, and
    compile & link that generated code into into the test executable 
    as well.

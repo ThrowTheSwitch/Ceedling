@@ -122,7 +122,7 @@ class ModuleGeneratorOptions
   def shared_options
     return {
       test_prefix:  @config[:project_test_file_prefix],
-      mock_prefix:  @config[:cmock_mock_prefix] || 'Mock',
+      mock_prefix:  @config[:cmock_mock_prefix] || 'Mock', mock_suffix: @config[:cmock_mock_suffix] || '',
       includes:     KINDS.to_h { |kind| [kind, Array( (@config[:module_generator_includes] || {})[kind] )] },
       boilerplates: @boilerplates,
       naming:       @naming,

@@ -13,7 +13,7 @@ require 'ceedling/diagnostics/duplicate_symbol_specialist'
 
 describe DuplicateSymbolSpecialist do
   before(:each) do
-    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_', extension_object: FilenameExtension.new( '.o' ) )
+    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '', extension_object: FilenameExtension.new( '.o' ) )
     allow( @configurator ).to receive( :project_use_mocks ).and_return( true )
 
     @loginator = double( 'loginator' )
@@ -101,6 +101,14 @@ describe DuplicateSymbolSpecialist do
       output = "ld.lld: error: duplicate symbol: gpio_init\n"
 
       expect( prescriptions( output, objects: objects ).first ).to include( "links both 'mock_gpio.o' and 'gpio.o'" )
+    end
+
+    it 'names the pair by the mock suffix as well as the prefix' do
+      allow( @configurator ).to receive( :cmock_mock_suffix ).and_return( '_sfx' )
+      suffixed = ['build/out/a_test.o', 'build/out/mock_gpio_sfx.o', 'build/out/gpio.o']
+
+      expect( prescriptions( "ld.lld: error: duplicate symbol: gpio_init\n", objects: suffixed ).first )
+        .to include( "links both 'mock_gpio_sfx.o' and 'gpio.o'" )
     end
 
     it 'leaves the pair out when the project does not use mocks' do

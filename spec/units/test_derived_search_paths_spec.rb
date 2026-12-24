@@ -16,7 +16,7 @@ require 'ceedling/test_invoker/test_derived_search_paths'
 
 describe TestDerivedSearchPaths do
   before(:each) do
-    @configurator = double( "Configurator", cmock_mock_prefix: 'mock_', cmock_mock_name_include_folder: true, project_build_root: 'build' )
+    @configurator = double( "Configurator", cmock_mock_prefix: 'mock_', cmock_mock_suffix: '', cmock_mock_name_include_folder: true, project_build_root: 'build' )
     allow(@configurator).to receive(:extension_header).and_return( FilenameExtension.new( '.h' ) )
     @extractor    = double( "TestContextExtractor" )
     @file_wrapper = double( "FileWrapper" )

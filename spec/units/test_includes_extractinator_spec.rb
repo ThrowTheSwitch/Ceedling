@@ -42,6 +42,7 @@ describe TestIncludesExtractinator do
 
     allow(@configurator).to receive(:project_build_vendor_ceedling_path).and_return( 'build/vendor/ceedling' )
     allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     allow(@configurator).to receive(:get_cmock_config).and_return( {} )
     allow(@configurator).to receive(:paths_test).and_return( [] )
     allow(@configurator).to receive(:tools_test_bare_includes_preprocessor).and_return( { name: 'fake bare includes preprocessor' } )

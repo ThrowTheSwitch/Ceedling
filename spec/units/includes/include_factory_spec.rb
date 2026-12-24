@@ -13,6 +13,7 @@ describe IncludeFactory do
   before(:each) do
     @configurator = double( "Configurator" )
     allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     allow(@configurator).to receive(:cmock_mock_path).and_return( 'build/test/mocks' )
     allow(@configurator).to receive(:project_use_mocks).and_return( true )
 
@@ -60,6 +61,15 @@ describe IncludeFactory do
     it 'falls back to stripping through the last segment when no test identity is given' do
       include_obj = @factory.user_include_from_filepath( 'build/test/mocks/TestFoo/_t_/MockBar.h' )
       expect( include_obj.filepath ).to eq( 'MockBar.h' )
+    end
+
+    it 'takes only a file named with both the mock prefix and suffix for a mock' do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      mock = @factory.user_include_from_filepath( 'build/test/mocks/TestFoo/_t_/MockBar_sfx.h', test: 'TestFoo' )
+      expect( mock ).to be_a( MockInclude )
+      expect( mock.filepath ).to eq( 'MockBar_sfx.h' )
+      expect( @factory.user_include_from_filepath( 'src/MockBar.h', test: 'TestFoo' ) ).not_to be_a( MockInclude )
     end
 
     it 'leaves an ordinary (non-mock) filepath untouched' do

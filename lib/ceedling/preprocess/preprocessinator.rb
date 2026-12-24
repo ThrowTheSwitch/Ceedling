@@ -7,6 +7,7 @@
 
 require 'ceedling/includes/includes'
 require 'ceedling/exceptions'
+require 'ceedling/paths/mock_naminator'
 
 class Preprocessinator
 
@@ -556,7 +557,7 @@ class Preprocessinator
 
     if drop_mocked
       Includes.sanitize!( includes ) do |include, all|
-        all.include?( "#{@configurator.cmock_mock_prefix}#{include.filename}" )
+        all.include?( MockNaminator.mock_name( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) )
       end
     end
 

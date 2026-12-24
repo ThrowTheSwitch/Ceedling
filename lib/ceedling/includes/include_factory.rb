@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/includes/includes'
+require 'ceedling/paths/mock_naminator'
 
 class IncludeFactory
 
@@ -19,7 +20,7 @@ class IncludeFactory
   end
 
   def user_include_from_filepath(filepath, test: nil)
-    if File.basename(filepath).start_with?( @configurator.cmock_mock_prefix )
+    if MockNaminator.mock_name?( filepath, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
       return MockInclude.new( strip_mock_test_subdir( filepath, test ) )
     end
     return UserInclude.new(filepath)

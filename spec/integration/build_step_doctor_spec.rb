@@ -56,7 +56,7 @@ describe 'BuildStepDoctor (integration)' do
       'configurator',
       project_build_vendor_ceedling_path: 'build/vendor/ceedling', project_use_mocks: true,
       project_use_partials: false, project_use_test_preprocessor_tests: true,
-      cmock_mock_prefix: 'mock_', extension_object: FilenameExtension.new( '.o' )
+      cmock_mock_prefix: 'mock_', cmock_mock_suffix: '', extension_object: FilenameExtension.new( '.o' )
     )
 
     file_wrapper  = FileWrapper.new( loginator: loginator, verbosinator: verbosinator )
