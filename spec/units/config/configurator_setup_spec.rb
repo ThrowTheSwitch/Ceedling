@@ -646,8 +646,6 @@ describe ConfiguratorSetup do
 
     # Without either, a mock's name is its header's, so nothing tells a mock's #include apart
     context "#validate_mock_names" do
-      before(:each) { pending 'nothing checks the two settings together' }
-
       def validate(use_mocks:, prefix:, suffix:)
         @setup.validate_mock_names( { project: { use_mocks: use_mocks }, cmock: { mock_prefix: prefix, mock_suffix: suffix } } )
       end
@@ -658,9 +656,9 @@ describe ConfiguratorSetup do
           :cmock ↳ :mock_prefix and :cmock ↳ :mock_suffix are both empty, so Ceedling can't tell a mock's #include from any other.
 
           OPTIONS:
-          1. Remove :cmock ↳ :mock_prefix from your project file to use its default, `Mock`.
-          2. Set :cmock ↳ :mock_prefix, such as `mock_`.
-          3. Set :cmock ↳ :mock_suffix, such as `_mock`.
+          1. Remove :cmock ↳ :mock_prefix from your project file and any mixins to use its default, `Mock`.
+          2. Set :cmock ↳ :mock_prefix, such as `mock_`, in your project file, or in the mixin that sets it.
+          3. Set :cmock ↳ :mock_suffix, such as `_mock`, in your project file, or in the mixin that sets it.
         MESSAGE
       end
 

@@ -18,7 +18,8 @@ require 'spec_system_helper'
 ## corresponding project feature turned off is a real, loud configuration
 ## mistake (the test author almost certainly meant to enable the feature),
 ## not something to silently ignore or fail at some much later, harder to
-## diagnose compile/link stage.
+## diagnose compile/link stage. The two settings that name a mock are checked
+## earlier still, as the project loads.
 ##
 
 PARTIAL_PATH_IN_MODULE_ARG_C = <<~C
@@ -73,6 +74,30 @@ ceedling_system_tests do
           expect(output).to match(/not configured for mocking/)
           expect(output).to match(/test_mock_without_config\.c/)
           expect(output).to match(/mock_foo\.h/)
+        end
+      end
+    end
+
+    # A mock is told from any other header by its name, so with neither setting no build could
+    # be trusted. The project stops at load, before any test is read.
+    describe "a project with mocks on and neither a mock prefix nor a mock suffix" do
+      before do
+        in_project do
+          @c.merge_project_yml_for_test({
+            :project => { :use_mocks => true }, :cmock => { :mock_prefix => '', :mock_suffix => '' }
+          })
+          File.write('test/test_mock_without_config.c', MOCK_WITHOUT_CONFIG_C)
+        end
+      end
+
+      it "stops at load, naming both settings and each way out" do
+        in_project do
+          output = @c.ceedling_build_exec("test:all")
+          expect(@c.last_exit_status).not_to eq(0)
+          # Captured output holds no `↳`, since it keeps only ASCII
+          expect(output).to match(/:cmock\s+:mock_prefix and :cmock\s+:mock_suffix are both empty/)
+          expect(output).to match(/1\. Remove :cmock\s+:mock_prefix.*2\. Set :cmock\s+:mock_prefix.*3\. Set :cmock\s+:mock_suffix/m)
+          expect(output).not_to match(/test_mock_without_config/)
         end
       end
     end

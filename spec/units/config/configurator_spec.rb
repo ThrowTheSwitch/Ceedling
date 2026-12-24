@@ -656,7 +656,6 @@ describe Configurator do
     # YAML reads an unquoted 2 as a number, and names are built from text
     [true, false].each do |use_mocks|
       it "holds a prefix and suffix YAML reads as numbers as text when mocks are #{use_mocks ? 'on' : 'off'}" do
-        pending 'both are kept as YAML reads them'
         config = cmock_config(use_mocks)
         config[:cmock].merge!( mock_prefix: 1, mock_suffix: 2 )
 
