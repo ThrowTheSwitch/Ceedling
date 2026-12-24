@@ -578,8 +578,8 @@ class Configurator
     # Plugins housekeeping
     cmock[:plugins].map! { |plugin| plugin.to_sym() }.uniq!
 
-    # Add mocking prefix symbol for all test compilation
-    cmock[:defines] << "CMOCK_MOCK_PREFIX=#{cmock[:mock_prefix]}"
+    # Add the symbols ceedling.h forms a mocked Partial's name from, for all test compilation
+    cmock[:defines] << "CMOCK_MOCK_PREFIX=#{cmock[:mock_prefix]}" << "CMOCK_MOCK_SUFFIX=#{cmock[:mock_suffix]}"
   end
 
   # A Unity helper path may be a single string. Each helper's header is included in every mock.

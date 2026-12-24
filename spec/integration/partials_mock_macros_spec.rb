@@ -34,8 +34,6 @@ describe 'Mock Partial macros (integration)' do
   # A suffix need not be part of a C identifier, so the macros can't paste it as one
   ['', '_sfx', '-x', '.mock', '2'].each do |suffix|
     context "with the mock suffix #{suffix.inspect}" do
-      before(:each) { pending 'the macros leave the suffix out' unless suffix.empty? }
-
       it 'names the mock CMock writes for a module named alone' do
         with_tree_root do |root|
           write( "#{root}/mock_ceedling_partial_b_interface#{suffix}.h", "int the_mock;\n" )

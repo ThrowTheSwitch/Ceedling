@@ -322,7 +322,6 @@ describe TestBuildPlanner do
 
     context "with a Partial mocked header named with a mock suffix" do
       it "generates the mock from the Partial's own interface header" do
-        pending 'the mock suffix is not read here'
         allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
           .with( 'test/TestFoo.c' ).and_return( [MockInclude.new( 'Mockceedling_partial_foo_interface_sfx.h' )] )
         allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
@@ -799,7 +798,6 @@ describe TestBuildPlanner do
     end
 
     it "is true only for a name with both the mock prefix and suffix" do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
 
       expect(@planner.mock_partial?( MockInclude.new( 'Mockceedling_partial_foo_interface_sfx.h' ) )).to be true

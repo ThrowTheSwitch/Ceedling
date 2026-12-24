@@ -639,12 +639,11 @@ describe Configurator do
 
       expect( @configurator.get_cmock_config ).to include(
         plugins: [:ignore, :expect_any_args],
-        defines: ['CMOCK_MOCK_PREFIX=mock_']
+        defines: ['CMOCK_MOCK_PREFIX=mock_', 'CMOCK_MOCK_SUFFIX=']
       )
     end
 
     it "defines the mock suffix for test compilation beside the prefix" do
-      pending 'only the prefix is defined'
       config = cmock_config(true)
       config[:cmock][:mock_suffix] = '_sfx'
 

@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 # Small helpers shared by more than one test pipeline stage class. Relies on
 # `@reportinator`/`@loginator` already being present via whichever including
@@ -89,7 +90,8 @@ module TestPipelineHelpers
   # A Partial mock is Ceedling's own generated content, identifiable by its own naming
   # convention rather than by any real header it corresponds to (it has none).
   def mock_partial?(include)
-    include.filename.start_with?( @configurator.cmock_mock_prefix + PARTIAL_FILENAME_PREFIX )
+    header = MockNaminator.mocked_header_text( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
+    return !header.nil? && header.start_with?( PARTIAL_FILENAME_PREFIX )
   end
 
   # Whether a source is a Partialized module's own original.

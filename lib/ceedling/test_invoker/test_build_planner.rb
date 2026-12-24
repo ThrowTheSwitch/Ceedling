@@ -377,7 +377,7 @@ class TestBuildPlanner
   # than from a mirrored source location.
   def generate_header_input_for_mock_partial(mock, test)
     subdir   = partial_mock_subdir( mock )
-    filename = mock.filename.delete_prefix( @configurator.cmock_mock_prefix )
+    filename = MockNaminator.mocked_header_text( mock.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
 
     return @file_path_utils.form_partial_header_filepath(
       test,

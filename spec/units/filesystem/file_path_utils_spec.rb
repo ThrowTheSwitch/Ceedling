@@ -1162,7 +1162,6 @@ describe FilePathUtils do
     end
 
     it 'puts the mock suffix after the whole name of a mock interface header, ahead of its extension' do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
       allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
 
@@ -1221,7 +1220,6 @@ describe FilePathUtils do
     end
 
     it 'strips a mock suffix with the mock prefix' do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
 
       expect( @fpu.module_from_partial_filename('drivers/uart/Mockceedling_partial_config_interface_sfx.h') )
