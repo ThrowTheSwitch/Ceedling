@@ -40,6 +40,10 @@ The path modules sit in `lib/ceedling/filesystem/`, whose [README](README.md) li
 | --- | --- | --- |
 | `project_paths.rb` | `ProjectPaths` | Spelling, absolute and relative forms |
 | `../paths/matchinator.rb` | `Matchinator` | A path's segments, trailing matches, and containment |
+| `../paths/listed_path.rb` | `ListedPath` | Which paths are one file: `ProjectPaths.absolute` without its trimming, since a space can begin a filename |
+| `../paths/path_list.rb` | `PathList` | An ordered list that holds each file once, by place |
+| `../paths/collection_index.rb` | `CollectionIndex` | The files of one collection, found by name or by place |
+| `../paths/collection_indexes.rb` | `CollectionIndexes` | The index of each collection a finder uses, rebuilt when the collection changes |
 | `working_dir.rb` | `WorkingDir` | The working directory, read once, and the one way to change it |
 | `build_subpath.rb` | `BuildSubpath` | Encoding a directory into a build subpath and back |
 | `build_roots.rb` | `BuildRoots` | Which long configured roots build paths shorten, and each one's marker |
@@ -196,7 +200,7 @@ The rule has three cases, tried in order.
 
 1. A file below one of the caller's `generated_roots` mirrors below that root. These roots are the test's own mock and Partials roots, from `TestBuildLayout#generated_roots`. A mock's object therefore keeps the mock's own subdirectory below the test's own output root.
 2. A file elsewhere below the build root lands flat. These are vendored framework sources and runners, which never share a basename within one test.
-3. Any other file lands at `BuildSubpath.of_directory( File.dirname( file ), roots: build_roots )`.
+3. Any other file lands at `BuildSubpath.of_directory( File.dirname( file ), roots: build_roots )`. That keeps a space that begins a directory's name, as `ListedPath` does, so an object leads back to its own source.
 
 In test `test/drivers/test_uart`, the source `src/drivers/uart.c` builds to `build/test/out/test/drivers/test_uart/_t_/src/drivers/uart.o`. A release builds it to `build/release/out/src/drivers/uart.o`. The source `../shared/crc.c` builds to `…/_up_/shared/crc.o`.
 
@@ -260,13 +264,15 @@ An `#include` folder that climbs with `..` needs one more step. `written_spot` p
 
 A lookup from a build file inverts placement exactly. It finds the input by path before it matches by name, so a same-named file elsewhere never interferes.
 
+Every lookup in one of the project's collections goes through that collection's `CollectionIndex`, so it reads only the files that share the name sought. `FileFinder` and `IncludePathinator` each hold a `CollectionIndexes`. It builds an index at the first lookup, and again when the collection no longer matches the paths its index was built from. An index gives its files in the collection's order, so the first match is the one a read of the whole collection would give. An absolute query, and the listing of one test's own generated files, are still read whole. A name that isn't found is then sought in another letter case, which reads the whole collection. With `:use_assembly` on, a C source's lookup tries an assembly name first, so it makes that read too.
+
 `mirrored_query(filepath, release:, test:, context:)` turns an object path into a source query.
 
 1. A path outside the build root is a source-tree query from an `#include` or `TEST_SOURCE_FILE()`. `header_root_relative_query` handles it.
 2. Inside the build root, `placement_root` names the release output root or the test's build path.
 3. The subdirectory below that root is decoded by `BuildSubpath.decode` with `FilePathUtils#build_roots`, in the release spelling for a release object, and joined with the basename. The query is marked exact. A marker no root holds falls back to the bare basename.
 
-`find_compiled_input` tries an exact query first through `exact_file`. `exact_file` builds an index per collection, keyed by `compare_by_identity` and then by absolute path. A tail match by trailing segments follows only when the exact query misses. It also serves a query that is not exact, such as an object below a third-party plugin's build root that placement does not know.
+`find_compiled_input` tries an exact query first through `exact_file`. `exact_file` asks the collection's `CollectionIndex` for the file at the query's absolute path. A tail match by trailing segments follows only when the exact query misses. It also serves a query that is not exact, such as an object below a third-party plugin's build root that placement does not know.
 
 `test_context_of(filepath, context)` recovers a test name from a build file's path through `TestBuildLayout#locate`. A source-tree query, from an `#include` or `TEST_SOURCE_FILE()`, recovers none. The mock and Partial searches look only below a known test's own roots, so such a query never finds another test's generated files.
 
@@ -326,7 +332,7 @@ A `-:` entry that matches nothing is never an error. `ConfiguratorPathsValidator
 
 Several settings reach paths outside `:paths` and `:files`. Each spells its paths through `ProjectPaths` at intake.
 
-- `TestContextExtractor` canonicalizes every `TEST_INCLUDE_PATH()` entry. `IncludePathinator#prioritize` then ranks headers by walking up each header's directories to the nearest search root, with `rank_key` folding case on Windows. `prioritized_header_files` ranks the whole collection for Partials, and `collection_candidates` ranks a query's matches when stage 2 derives a search path for a `:files` header.
+- `TestContextExtractor` canonicalizes every `TEST_INCLUDE_PATH()` entry. `IncludePathinator#prioritize` then ranks headers by walking up each header's directories to the nearest search root, with `rank_key` folding case on Windows. `prioritized_header_files` gives Partials the whole collection as `PrioritizedHeaders`, which ranks only the headers a lookup matches, and `collection_candidates` ranks a query's matches when stage 2 derives a search path for a `:files` header.
 - `LibraryResolver#search_directories` collects `:paths` ↳ `:libraries` through `collect_paths` and memoizes the result. `search_path_arguments` forms the `-L` arguments from it.
 - `ConfiguratorBuilder#set_release_target` standardizes `:release_build` ↳ `:output`. An absolute output names the artifact itself.
 - `CliHelper#process_logging_path` applies inline Ruby expansion and `standardize` to the build root before configuration loads. It refuses one that expands to nothing.
@@ -378,6 +384,6 @@ A change to path code keeps the invariants by following the patterns above. Thes
 
 Each tier pins a different layer of this design.
 
-- **Unit.** `spec/units/paths/matchinator_spec.rb`, and in `spec/units/filesystem/`, `project_paths_spec.rb`, `path_spellings_spec.rb`, `build_subpath_spec.rb`, `build_roots_spec.rb`, `path_mirror_spec.rb`, `path_matcher_spec.rb`, `destination_collision_spec.rb`, `test_build_layout_spec.rb`, `file_path_utils_spec.rb`, `file_path_collection_utils_spec.rb`, and `file_finder_spec.rb`, with `spec/units/mock_locator_spec.rb`, `spec/units/library_resolver_spec.rb`, and `spec/units/config/build_root_policy_spec.rb`. Examples that need Windows itself run only there. The rest run anywhere.
+- **Unit.** In `spec/units/paths/`, `matchinator_spec.rb`, `listed_path_spec.rb`, `path_list_spec.rb`, `collection_index_spec.rb`, and `collection_indexes_spec.rb`. In `spec/units/filesystem/`, `project_paths_spec.rb`, `path_spellings_spec.rb`, `build_subpath_spec.rb`, `build_roots_spec.rb`, `path_mirror_spec.rb`, `path_matcher_spec.rb`, `destination_collision_spec.rb`, `test_build_layout_spec.rb`, `file_path_utils_spec.rb`, `file_path_collection_utils_spec.rb`, and `file_finder_spec.rb`, with `spec/units/includes/prioritized_headers_spec.rb`, `spec/units/mock_locator_spec.rb`, `spec/units/library_resolver_spec.rb`, and `spec/units/config/build_root_policy_spec.rb`. Examples that need Windows itself run only there. The rest run anywhere.
 - **Integration.** `spec/integration/filesystem/project_paths_spec.rb`, `build_subpath_spec.rb`, and `file_path_collection_utils_spec.rb` hold what reads the disk: symlinked spellings and the installation itself. `spec/integration/library_resolver_spec.rb` and `spec/integration/build_root_policy_spec.rb` hold the globbed and symlinked spellings their unit specs leave to a real disk. `spec/integration/path_scenarios_spec.rb` and `path_intake_scenarios_spec.rb` configure real projects in temporary workspaces through `spec/support/integration/path_scenario_harness.rb`. `expect_collections_outside_build` and `expect_one_spelling_each` assert the invariants.
 - **System.** `spec/system/path_handling_probes_spec.rb`, `test_build_layout_spec.rb`, `short_build_paths_spec.rb`, `build_output_mirroring_spec.rb`, `bracket_path_handling_spec.rb`, and `special_path_characters_spec.rb` run full builds.
