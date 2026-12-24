@@ -578,6 +578,18 @@ RSpec.describe Preprocessinator do
       expect(result.map(&:filename)).to eq(['Mocksensor.h'])
     end
 
+    it "drops a header whose mock is named with a suffix" do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      result = subject.reconcile_includes(
+        bare:   [ Include.new('sensor.h'), Include.new('Mocksensor_sfx.h') ],
+        user:   [ UserInclude.new('sensor.h'), UserInclude.new('Mocksensor_sfx.h') ],
+        system: [],
+        test_filepath: 'test/T.c'
+      )
+      expect(result.map(&:filename)).to eq(['Mocksensor_sfx.h'])
+    end
+
     it "keeps a header alongside its mock when drop_mocked is false" do
       result = subject.reconcile_includes(
         bare:   [ Include.new('sensor.h'), Include.new('Mocksensor.h') ],

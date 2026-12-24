@@ -96,6 +96,19 @@ describe FffCMockWrapper do
     end
   end
 
+  # As CMock does, the suffix goes ahead of the header's last extension
+  it 'names a fake with the mock suffix after the header\'s whole name' do
+    dotted    = File.join( @root, 'src', 'a.b.h' )
+    mock_path = File.join( @root, 'mocks' )
+    File.write( dotted, "void ab_turn_on(void);\n" )
+
+    { '_sfx' => @header, '2' => dotted }.each do |suffix, header|
+      FffCMockWrapper.new( :mock_prefix => 'mock_', :mock_suffix => suffix, :mock_path => mock_path, :includes => [], :verbosity => 0 ).setup_mocks( header )
+    end
+
+    expect( Dir.children( mock_path ).sort ).to eq( ['mock_a.b2.c', 'mock_a.b2.h', 'mock_bar_sfx.c', 'mock_bar_sfx.h'] )
+  end
+
   # CMock names a mock by the header's own extension, as `mock_foox.hpp` and `mock_foox.c`
   def use_hpp_header
     @header    = File.join( @root, 'src', 'drivers', 'foox.hpp' )

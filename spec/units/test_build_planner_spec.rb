@@ -321,6 +321,22 @@ describe TestBuildPlanner do
       end
     end
 
+    context "with a Partial mocked header named with a mock suffix" do
+      it "generates the mock from the Partial's own interface header" do
+        pending 'the mock suffix is not read here'
+        allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
+          .with( 'test/TestFoo.c' ).and_return( [MockInclude.new( 'Mockceedling_partial_foo_interface_sfx.h' )] )
+        allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+        allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+        allow(@file_path_utils).to receive(:form_partial_header_filepath) { |test, name| File.join( 'build/test/partials', test, name ) }
+
+        @planner.stage_determine_files( @state )
+
+        expect(@testable.mocks[:Mockceedling_partial_foo_interface_sfx].input)
+          .to eq( 'build/test/partials/a_test/ceedling_partial_foo_interface.h' )
+      end
+    end
+
     context "with a Partial mocked header named by directory" do
       before(:each) do
         mock = MockInclude.new( 'drivers/uart/Mockceedling_partial_config_interface.h' )
@@ -782,6 +798,14 @@ describe TestBuildPlanner do
       mock = MockInclude.new( 'MockFoo.h' )
       expect(@planner.mock_partial?( mock )).to be false
     end
+
+    it "is true only for a name with both the mock prefix and suffix" do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      expect(@planner.mock_partial?( MockInclude.new( 'Mockceedling_partial_foo_interface_sfx.h' ) )).to be true
+      expect(@planner.mock_partial?( MockInclude.new( 'Mockceedling_partial_foo_interface.h' ) )).to be false
+    end
   end
 
   describe "#validate_header_includes" do
@@ -859,6 +883,16 @@ describe TestBuildPlanner do
       @planner.remove_mock_original_headers( filelist, ['Mockfoox.hpp'] )
 
       expect(filelist).to eq( ['src/foox.c', 'src/Bar.c'] )
+    end
+
+    it "removes a source file whose header's mock is named with a suffix" do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+      filelist = ['src/Foo.c', 'src/Bar.c']
+
+      @planner.remove_mock_original_headers( filelist, ['MockFoo_sfx.h'] )
+
+      expect(filelist).to eq( ['src/Bar.c'] )
     end
 
     it "leaves the list untouched when none of its files correspond to a mocked header" do
@@ -1007,6 +1041,18 @@ describe TestBuildPlanner do
       result = @planner.extract_sources( :test, 'test/TestFoo.c', @testable.partials, @testable.name )
 
       expect(result).to eq( ['src/drivers/bar.c'] )
+    end
+
+    it "resolves the source of a header named with the mock prefix but not the suffix, which is no mock" do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+      allow(@test_context_extractor).to receive(:lookup_all_header_includes_list)
+        .with( 'test/TestFoo.c' ).and_return( [MockInclude.new('MockFoo_sfx.h'), UserInclude.new('MockBar.h')] )
+      allow(@file_finder).to receive(:find_build_input_file)
+        .with( filepath: 'MockBar.h', complain: :ignore, context: :test, test: 'a_test' ).and_return( 'src/MockBar.c' )
+
+      expect(@planner.extract_sources( :test, 'test/TestFoo.c', @testable.partials, @testable.name )).to eq( ['src/MockBar.c'] )
     end
 
     it "includes the original sources of testable Partials, but not those of mock Partials" do

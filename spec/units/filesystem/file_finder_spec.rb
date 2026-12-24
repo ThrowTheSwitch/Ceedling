@@ -147,6 +147,22 @@ describe FileFinder do
       expect(@file_finder.find_header_input_for_mock('Mockbaz.h', collection: ['other/baz.h'])).to eq('other/baz.h')
     end
 
+    it 'finds the header of a mock named with a suffix, its path kept' do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      expect(@file_finder.find_header_input_for_mock('Mockbaz_sfx.h')).to eq('baz.h')
+      expect(@file_finder.find_header_input_for_mock('integration/Mockbar_sfx.h')).to eq('integration/bar.h')
+    end
+
+    it 'looks for a name without the mock suffix as it is written' do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+      allow(@configurator).to receive(:collection_all_headers).and_return( ['baz.h', 'Mockbaz.h'] )
+
+      expect(@file_finder.find_header_input_for_mock('Mockbaz.h')).to eq('Mockbaz.h')
+    end
+
     it "asks a HeaderSearch for the header a mock's #include names, its path kept" do
       search = HeaderSearch.new( ['src'], ->(dir) { dir == 'src/drivers' ? ['src/drivers/foo.h'] : [] } )
 
@@ -524,6 +540,27 @@ describe FileFinder do
 
       found = @file_finder.find_build_input_file( filepath: 'test_x/mock_qux.h', complain: :error, context: TEST_SYM, test: 'test/test_c' )
       expect(found).to eq('build/test/mocks/test/test_c/_t_/test_x/mock_qux.c')
+    end
+
+    it 'takes only a source named with both the mock prefix and suffix for a mock' do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/Mockwidget.c'] )
+      list_below( ['build/test/mocks/test/test_c/_t_/Mockwidget.c', 'build/test/mocks/test/test_c/_t_/Mockwidget_sfx.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'Mockwidget_sfx.h', complain: :ignore, context: TEST_SYM, test: 'test/test_c' ) )
+        .to eq('build/test/mocks/test/test_c/_t_/Mockwidget_sfx.c')
+      expect( @file_finder.find_build_input_file( filepath: 'Mockwidget.h', complain: :ignore, context: TEST_SYM, test: 'test/test_c' ) )
+        .to eq('src/Mockwidget.c')
+    end
+
+    # The stem keeps its dots, so the suffix is looked for before the last extension only
+    it 'finds a mock whose name holds dots by its suffix' do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('.44')
+      list_below( ['build/test/mocks/test/test_c/_t_/MockSensor.44.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'MockSensor.44.h', complain: :ignore, context: TEST_SYM, test: 'test/test_c' ) )
+        .to eq('build/test/mocks/test/test_c/_t_/MockSensor.44.c')
     end
 
     it 'finds a test\'s Partial in a folder named like a nested test' do

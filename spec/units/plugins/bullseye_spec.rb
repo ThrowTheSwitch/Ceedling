@@ -712,6 +712,35 @@ describe Bullseye do
       bullseye.send(:report_per_function_coverage_results)
     end
 
+    it 'never asks covfn about a mock' do
+      bullseye = build_covfn_bullseye(['src/a.c', 'build/mocks/mock_a.c'], "banner\nline\nDETAIL\n")
+
+      expect(tool_executor).to_not receive(:build_command_line).with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'build/mocks/mock_a.c')
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
+    ['src/mock_board/gpio.c', 'src/hal_mock_bus.c'].each do |source|
+      it "asks covfn about #{source}, whose filename doesn't start with the mock prefix" do
+        pending 'the mock prefix is looked for anywhere in the path'
+        bullseye = build_covfn_bullseye([source], "banner\nline\nDETAIL\n")
+
+        expect(tool_executor).to receive(:build_command_line).once.with(TOOLS_BULLSEYE_REPORT_COVFN, [], source).and_return({})
+
+        bullseye.send(:report_per_function_coverage_results)
+      end
+    end
+
+    it 'takes only a source named with both the mock prefix and suffix for a mock' do
+      pending 'the mock suffix is not read here'
+      allow(configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      bullseye = build_covfn_bullseye(['src/mock_util.c', 'build/mocks/mock_a_sfx.c'], "banner\nline\nDETAIL\n")
+
+      expect(tool_executor).to receive(:build_command_line).once.with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'src/mock_util.c').and_return({})
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
     # Bullseye holds no data under a generated Partial's name, since the Partial's #line
     # directives map its coverage to the original's lines
     it 'skips a generated Partial source and keeps its original' do
@@ -837,6 +866,24 @@ describe Bullseye do
       expect(patterns).to include('!**/unity.c', '!**/cmock.c', '!**/cexception.c')
       expect(patterns).to include('!**/test_*.c')
       expect(patterns).to include('!**/mock_*.c')
+    end
+
+    it 'excludes mocks by their suffix as well as their prefix' do
+      pending 'the mock suffix is not read here'
+      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '_sfx')
+      bullseye = build_bullseye({}, configurator: configurator)
+
+      patterns = []
+      allow(tool_executor).to receive(:build_command_line) do |_tool, _params, pattern|
+        patterns << pattern
+        { options: {} }
+      end
+      allow(tool_executor).to receive(:exec)
+
+      bullseye.send(:apply_report_exclusions)
+
+      expect(patterns).to include('!**/mock_*_sfx.c')
+      expect(patterns).to_not include('!**/mock_*.c')
     end
 
     it 'never lets a covselect failure end the build' do

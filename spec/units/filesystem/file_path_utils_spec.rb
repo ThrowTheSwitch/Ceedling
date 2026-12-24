@@ -1161,6 +1161,15 @@ describe FilePathUtils do
         .to eq('drivers/uart/Mockceedling_partial_config_interface.h')
     end
 
+    it 'puts the mock suffix after the whole name of a mock interface header, ahead of its extension' do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+
+      expect( @fpu.form_mock_partial_interface_header_filename('drivers/uart/config') )
+        .to eq('drivers/uart/Mockceedling_partial_config_interface_sfx.h')
+    end
+
     it 'keeps a single directory segment' do
       expect( @fpu.form_partial_implementation_header_filename('uart/config') )
         .to eq('uart/ceedling_partial_config_impl.h')
@@ -1211,12 +1220,26 @@ describe FilePathUtils do
         .to eq('drivers/uart/config')
     end
 
+    it 'strips a mock suffix with the mock prefix' do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+
+      expect( @fpu.module_from_partial_filename('drivers/uart/Mockceedling_partial_config_interface_sfx.h') )
+        .to eq('drivers/uart/config')
+      expect( @fpu.module_from_partial_filename('ceedling_partial_config_impl.c') ).to eq('config')
+    end
+
     it 'leaves a module whose own name ends in a suffix word intact' do
       expect( @fpu.module_from_partial_filename('ceedling_partial_impl_impl.c') ).to eq('impl')
     end
 
     it 'returns nil for a filename that is not a generated Partial' do
       expect( @fpu.module_from_partial_filename('config.h') ).to be_nil
+    end
+
+    # The Partial prefix ends in the underscore each suffix begins with
+    it 'returns nil for a generated name that holds no module' do
+      expect( @fpu.module_from_partial_filename('ceedling_partial_impl.h') ).to be_nil
     end
 
     # Round trip, so the inverse stays tied to the builder it mirrors.

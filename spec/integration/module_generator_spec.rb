@@ -182,6 +182,32 @@ describe 'Module Generator plugin (integration)' do
       end
     end
 
+    it 'names the mocks a test file includes with the mock suffix, and leaves other includes alone' do
+      pending 'the mock suffix is not read here'
+      config = flat_config( includes: { src: [], inc: [], tst: ['defs.h', 'mock_board.h'] } ).merge( cmock_mock_suffix: '_sfx' )
+
+      in_project( 'src', 'inc', 'test' ) do
+        run_task( config, 'create', 'lamp', 'dh' )
+
+        includes = File.readlines( 'test/test_lamp_Driver.c', chomp: true ).grep( /#include/ )
+        expect(includes).to include( '#include "defs.h"', '#include "mock_board.h"', '#include "mock_lamp_Hardware_sfx.h"' )
+        expect(includes).not_to include( '#include "mock_lamp_Hardware.h"' )
+        expect(File.read( 'src/lamp_Driver.c' )).to include( '#include "lamp_Hardware.h"' )
+      end
+    end
+
+    # CMock adds the suffix to a header's name whatever that name ends in
+    it 'names the mock of a header whose own name ends in the mock suffix' do
+      pending 'the mock suffix is not read here'
+      config = flat_config( naming: :snake ).merge( cmock_mock_suffix: '_hardware' )
+
+      in_project( 'src', 'inc', 'test' ) do
+        run_task( config, 'create', 'motor', 'dih' )
+
+        expect(File.read( 'test/test_motor_driver.c' )).to include( '#include "mock_motor_hardware_hardware.h"', '#include "mock_motor_interrupt_hardware.h"' )
+      end
+    end
+
     it 'creates only a test file for a name carrying the test prefix' do
       in_project( 'src', 'inc', 'test' ) do
         run_task( flat_config, 'create', 'test_widget' )

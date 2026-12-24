@@ -88,9 +88,9 @@ describe PrerequisiteHeaderSpecialist do
     )
   end
 
-  def compile_guidance(header: "'FreeRTOS.h'")
+  def compile_guidance(header: "'FreeRTOS.h'", mock: 'mock_task.c')
     return <<~GUIDANCE
-      The compiler output appears to report an #error directive in 'rtos/include/task.h' while compiling the generated mock 'mock_task.c'. The directive may guard the header against being included before #{header}.
+      The compiler output appears to report an #error directive in 'rtos/include/task.h' while compiling the generated mock '#{mock}'. The directive may guard the header against being included before #{header}.
 
       HOW THIS HAPPENS:
       • Some headers refuse to be included on their own. An #error directive fires unless a prerequisite header was included first.
@@ -210,6 +210,14 @@ describe PrerequisiteHeaderSpecialist do
 
     it 'ignores a source beside the mocks that does not start with the mock prefix' do
       expect( compile( gcc_output, source: "#{MOCKS_DIR}/task_helper.c" ) ).to be_empty
+    end
+
+    it 'takes only a source named with both the mock prefix and suffix for a mock' do
+      pending 'the mock suffix is not read here'
+      allow( @configurator ).to receive( :cmock_mock_suffix ).and_return( '_sfx' )
+
+      expect( compile( gcc_output, source: "#{MOCKS_DIR}/mock_task_sfx.c" ) ).to eq( [compile_guidance( mock: 'mock_task_sfx.c' )] )
+      expect( compile( gcc_output, source: "#{MOCKS_DIR}/mock_task.c" ) ).to be_empty
     end
 
     it 'ignores a source with the mock prefix outside the mocks directory' do

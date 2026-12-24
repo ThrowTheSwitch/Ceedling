@@ -205,6 +205,16 @@ describe StandinHeaderinator do
       expect(@standins.place( @testable, [Include.new( 'MockGone.h' )], complain: :ignore )).to eq( [] )
     end
 
+    it "writes a stand-in only for a name with both the mock prefix and suffix" do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo_sfx.h', anything )
+      expect(@file_wrapper).to_not receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo.h', anything )
+
+      @standins.place( @testable, [Include.new( 'MockFoo_sfx.h' ), Include.new( 'MockFoo.h' )] )
+    end
+
     it "places nothing for an ordinary header" do
       expect(@file_wrapper).to_not receive(:write_blank_file)
 

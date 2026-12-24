@@ -63,6 +63,16 @@ describe IncludeFactory do
       expect( include_obj.filepath ).to eq( 'MockBar.h' )
     end
 
+    it 'takes only a file named with both the mock prefix and suffix for a mock' do
+      pending 'the mock suffix is not read here'
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      mock = @factory.user_include_from_filepath( 'build/test/mocks/TestFoo/_t_/MockBar_sfx.h', test: 'TestFoo' )
+      expect( mock ).to be_a( MockInclude )
+      expect( mock.filepath ).to eq( 'MockBar_sfx.h' )
+      expect( @factory.user_include_from_filepath( 'src/MockBar.h', test: 'TestFoo' ) ).not_to be_a( MockInclude )
+    end
+
     it 'leaves an ordinary (non-mock) filepath untouched' do
       include_obj = @factory.user_include_from_filepath( 'src/foo/bar.h', test: 'TestFoo' )
       expect( include_obj.filepath ).to eq( 'src/foo/bar.h' )

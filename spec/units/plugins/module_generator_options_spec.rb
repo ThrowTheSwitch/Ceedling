@@ -56,6 +56,12 @@ describe ModuleGeneratorOptions do
       )
     end
 
+    it 'carries the mock suffix, empty when the project has none' do
+      pending 'the mock suffix is not read here'
+      expect(options( cmock_mock_suffix: '_sfx' ).unity( request( 'Lair' ) )[:mock_suffix]).to eq( '_sfx' )
+      expect(options( cmock_mock_suffix: nil ).unity( request( 'Lair' ) )[:mock_suffix]).to eq( '' )
+    end
+
     it 'guards tests with #ifdef unless :test_guard asks for #if' do
       expect(options.unity( request( 'x' ) )[:test_guard]).to eq( 'ifdef' )
       expect(options( module_generator_test_guard: :if ).unity( request( 'x' ) )[:test_guard]).to eq( 'if' )

@@ -103,6 +103,15 @@ describe DuplicateSymbolSpecialist do
       expect( prescriptions( output, objects: objects ).first ).to include( "links both 'mock_gpio.o' and 'gpio.o'" )
     end
 
+    it 'names the pair by the mock suffix as well as the prefix' do
+      pending 'the mock suffix is not read here'
+      allow( @configurator ).to receive( :cmock_mock_suffix ).and_return( '_sfx' )
+      suffixed = ['build/out/a_test.o', 'build/out/mock_gpio_sfx.o', 'build/out/gpio.o']
+
+      expect( prescriptions( "ld.lld: error: duplicate symbol: gpio_init\n", objects: suffixed ).first )
+        .to include( "links both 'mock_gpio_sfx.o' and 'gpio.o'" )
+    end
+
     it 'leaves the pair out when the project does not use mocks' do
       allow( @configurator ).to receive( :project_use_mocks ).and_return( false )
 
