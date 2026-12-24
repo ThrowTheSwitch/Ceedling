@@ -207,12 +207,13 @@ All of the fake functions and any fff global state are all reset automatically b
 
 ## CMock configuration
 
-Fakes still use some CMock settings, such as the mock prefix and the extra
-header files to include.
+Fakes still use some CMock settings, such as the mock prefix and suffix and the
+extra header files to include.
 
 ```yaml
 :cmock:
   :mock_prefix: mock_
+  :mock_suffix: ""
   :includes:
     - ...
   :includes_h_pre_orig_header:
