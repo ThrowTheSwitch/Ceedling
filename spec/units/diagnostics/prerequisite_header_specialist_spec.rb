@@ -235,6 +235,31 @@ describe PrerequisiteHeaderSpecialist do
     end
   end
 
+  # A compiler may print a drive letter in lower case where Ceedling spells it in upper case.
+  # Off Windows a drive reads as a directory's name, so these examples run on every host.
+  context 'when a compiler prints paths in another letter case on Windows' do
+    before(:each) { stub_const( 'ProjectPaths::WINDOWS', true ) }
+
+    it 'ignores an #error in the mock itself' do
+      testable = TestInvokerTypes::Testable.new( name: 'test_task', paths: { mocks: "C:/project/#{MOCKS_DIR}" } )
+
+      expect( compile( gcc_output( file: "c:/project/#{MOCK_SOURCE}" ), source: "C:/project/#{MOCK_SOURCE}", testable: testable ) ).to be_empty
+    end
+
+    it 'prescribes for an #error in the header being preprocessed' do
+      notices = preprocess( gcc_output( file: "c:/project/#{GUARDED_HEADER}" ), source: "C:/project/#{GUARDED_HEADER}" )
+
+      expect( notices ).to eq( [preprocess_guidance.sub( GUARDED_HEADER, "c:/project/#{GUARDED_HEADER}" )] )
+    end
+
+    it 'prescribes for an #error in a header the one being preprocessed includes' do
+      chain   = "In file included from c:/project/rtos/include/queue.h:3:\n"
+      notices = preprocess( gcc_output( file: "c:/project/#{GUARDED_HEADER}", chain: chain ), source: 'C:/project/rtos/include/queue.h' )
+
+      expect( notices ).to eq( [preprocess_guidance.sub( GUARDED_HEADER, "c:/project/#{GUARDED_HEADER}" )] )
+    end
+  end
+
   it 'prescribes nothing at linking' do
     expect( @doctor.diagnose( step: :link, output: gcc_output, inputs: { source: MOCK_SOURCE, testable: @testable } ) ).to be_empty
   end

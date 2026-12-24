@@ -9,6 +9,7 @@ require 'ceedling/exceptions'
 require 'ceedling/constants'
 require 'ceedling/filename_extension'
 require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/paths/matchinator'
 require 'gcov_types'
 require 'gcov_reportinator'
 require 'gcovr_thresholds'
@@ -542,7 +543,7 @@ class GcovrReportinator < GcovReportinator
     end
 
     root    = configured.to_s
-    outside = source_paths.reject { |path| ProjectPaths.contains?( root, path ) }
+    outside = source_paths.reject { |path| Matchinator.contains?( root, path ) }
     return root if outside.empty?
 
     raise CeedlingException.new( report_root_excludes_message( root, outside, ancestor ) )

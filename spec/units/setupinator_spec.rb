@@ -18,7 +18,7 @@ describe Setupinator do
       file_wrapper = double( 'file_wrapper' )
       objects      = Setupinator::COLLABORATORS.to_h { |name| [name, double( name.to_s )] }
       objects      = objects.merge( configurator: configurator, file_wrapper: file_wrapper,
-                                    file_path_utils: double( 'file_path_utils', publish_build_roots: [] ) )
+                                    file_path_utils: double( 'file_path_utils', publish_build_roots: [], build_roots: [] ) )
 
       setupinator = described_class.new
       setupinator.ceedling = objects
@@ -30,22 +30,36 @@ describe Setupinator do
     end
   end
 
-  # GH #1387: a build path below a long configured root carries the root's marker instead
+  # A build path below a long configured root carries the root's marker instead
   describe 'shortened roots' do
-    it 'publishes the roots table once the configuration is built, and logs each marker at DEBUG' do
-      configurator    = double( 'configurator', project_win_path_limit: :classic, build: nil )
-      file_path_utils = double( 'file_path_utils' )
-      loginator       = double( 'loginator' )
-      objects         = Setupinator::COLLABORATORS.to_h { |name| [name, double( name.to_s ).as_null_object] }
+    let(:configurator)    { double( 'configurator', project_win_path_limit: :classic, build: nil ) }
+    let(:roots)           { [['../sdk/include', '_include_3F2A91C0']] }
+    let(:file_path_utils) { double( 'file_path_utils', build_roots: double( 'table', entries: roots ), publish_build_roots: roots ) }
+    let(:loginator)       { double( 'loginator', log: nil ) }
 
+    # Setup's step that builds the configuration, for a command that does or doesn't build
+    def build_configuration(build_tasks:)
+      objects     = Setupinator::COLLABORATORS.to_h { |name| [name, double( name.to_s ).as_null_object] }
       setupinator = described_class.new
       setupinator.ceedling = objects.merge( configurator: configurator, file_path_utils: file_path_utils, loginator: loginator )
 
+      setupinator.send( :build_configuration, { ceedling_lib_path: 'lib', logging_path: 'logs', build_tasks?: build_tasks } )
+    end
+
+    it 'publishes the roots table once the configuration is built, and logs each marker at DEBUG' do
       expect(configurator).to receive(:build).ordered
-      expect(file_path_utils).to receive(:publish_build_roots).ordered.and_return( [['../sdk/include', '_include_3F2A91C0']] )
+      expect(file_path_utils).to receive(:publish_build_roots).ordered.and_return( roots )
       expect(loginator).to receive(:log).with( '_include_3F2A91C0 ➡️ ../sdk/include', Verbosity::DEBUG )
 
-      setupinator.send( :build_configuration, { ceedling_lib_path: 'lib', logging_path: 'logs' } )
+      build_configuration( build_tasks: true )
+    end
+
+    # A tool may list files or read the configuration while a build runs
+    it 'leaves the list of roots unwritten for a command that builds nothing, and still logs each marker' do
+      expect(file_path_utils).to_not receive(:publish_build_roots)
+      expect(loginator).to receive(:log).with( '_include_3F2A91C0 ➡️ ../sdk/include', Verbosity::DEBUG )
+
+      build_configuration( build_tasks: false )
     end
   end
 end

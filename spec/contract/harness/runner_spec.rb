@@ -57,6 +57,18 @@ describe Contract::Runner do
     end
   end
 
+  it "expands %{tools} in a tool's arguments" do
+    arguments = ['"%{tools}/respelling_compiler.rb"', 'gcc']
+    faked     = row( 'project' => { tools: { test_compiler: { executable: 'ruby', arguments: arguments } } } )
+    Contract::Workspace.create do |workspace|
+      project = described_class.new( faked ).project_for( faked.variants.first, workspace, '/probe' )
+
+      script = project[:tools][:test_compiler][:arguments].first.delete( '"' )
+      expect( script ).to eq( File.join( Contract::CHECKOUT, 'spec', 'support', 'contract', 'tools', 'respelling_compiler.rb' ) )
+      expect( File.file?( script ) ).to be( true )
+    end
+  end
+
   # GCC 13 warns about an implicit declaration and GCC 14 rejects it, so without the flag a
   # row's outcome would depend on the compiler's version
   it "adds the implicit-declaration error after a row's own compile flags" do

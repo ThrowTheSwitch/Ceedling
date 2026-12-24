@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/exceptions'
+require 'ceedling/paths/matchinator'
 
 # Resolves a query -- a bare filename, a partial relative path, or a full/absolute
 # path -- against a collection of full filepaths, treating however much path the
@@ -56,8 +57,8 @@ class PathMatcher
       return collection.select { |candidate| File.expand_path(candidate) == target }
     end
 
-    query_segments = segments(query)
-    collection.select { |candidate| tail_matches?(query_segments, segments(candidate)) }
+    query_segments = Matchinator.segments(query)
+    collection.select { |candidate| ends_with?(Matchinator.segments(candidate), query_segments) }
   end
 
   # Collapses a `..` segment in `query` against `anchor`, a directory path in the
@@ -85,17 +86,17 @@ class PathMatcher
   def self.resolve_relative(query, anchor: nil)
     return query if absolute?(query)
 
-    query_segments = segments(query)
+    query_segments = Matchinator.segments(query)
     return query unless query_segments.include?('..')
 
     require_anchor!(query, anchor)
 
-    # segments() strips the empty string a leading "/" splits off, so a Unix
+    # Matchinator.segments drops the empty string a leading "/" splits off, so a Unix
     # absolute anchor's own "/"-ness has to be remembered separately here and
     # reapplied below -- otherwise the result quietly turns into a relative-looking
     # path carrying the same text minus its leading "/".
     absolute = anchor.start_with?('/')
-    resolved = segments(anchor)
+    resolved = Matchinator.segments(anchor)
     query_segments.each { |segment| step(resolved, segment, query, absolute) }
 
     joined = resolved.join('/')
@@ -128,18 +129,18 @@ class PathMatcher
   # which side is shorter, since a query and a candidate can each be the more
   # specific one depending on how each was discovered.
   def self.correspond?(a, b)
-    segments_a = segments(a)
-    segments_b = segments(b)
+    segments_a = Matchinator.segments(a)
+    segments_b = Matchinator.segments(b)
     shorter, longer = segments_a.length <= segments_b.length ? [segments_a, segments_b] : [segments_b, segments_a]
-    tail_matches?(shorter, longer)
+    ends_with?(longer, shorter)
   end
 
   # What remains of `path` above `tail`'s segments: `.` when nothing does, and nil when
   # `path` doesn't end in `tail`. A leading `/`, `//` share, or drive letter stays.
   def self.strip_tail(path, tail)
-    path_segments = segments(path)
-    tail_segments = segments(tail)
-    return nil if tail_segments.empty? or !tail_matches?(tail_segments, path_segments)
+    path_segments = Matchinator.segments(path)
+    tail_segments = Matchinator.segments(tail)
+    return nil if tail_segments.empty? or !ends_with?(path_segments, tail_segments)
 
     return rooted(path, path_segments[0...-tail_segments.length])
   end
@@ -162,22 +163,13 @@ class PathMatcher
 
   ### Private ###
 
-  # A `.` segment names nothing, so it is dropped with the empty ones
-  def self.segments(path)
-    path.split(/[\\\/]/).reject { |segment| segment.empty? || segment == '.' }
+  # Whether a path's segments end with a query's, letter case included. A bare filename (one
+  # segment) matches any candidate ending in that filename. A deeper query matches only a
+  # candidate whose path ends the same way, not one that merely holds those segments somewhere.
+  def self.ends_with?(path_segments, query_segments)
+    return Matchinator.ends_with?(path_segments, query_segments, key: Matchinator::EXACT)
   end
-  private_class_method :segments
-
-  # `query_segments` matches `candidate_segments` if the query's segments equal the
-  # candidate's own trailing segments exactly, in order -- a bare filename (one
-  # segment) matches any candidate ending in that filename; a deeper query only
-  # matches a candidate whose path actually ends the same way, not merely contains
-  # those segments somewhere.
-  def self.tail_matches?(query_segments, candidate_segments)
-    return false if query_segments.length > candidate_segments.length
-    candidate_segments.last(query_segments.length) == query_segments
-  end
-  private_class_method :tail_matches?
+  private_class_method :ends_with?
 
   def self.ambiguous_message(query, candidates)
     "Ambiguous file reference '#{query}' found. " \

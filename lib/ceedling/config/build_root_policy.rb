@@ -7,6 +7,7 @@
 
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 # What a build root may be, and what in it a build may collect. Clobber empties the
 # directories Ceedling creates in the build root, so the build root names a directory,
@@ -25,7 +26,7 @@ module BuildRootPolicy
   # so no symlinked spelling of the project gets by.
   def self.problem(root)
     return 'names no directory' if root.strip.empty?
-    return 'is the project directory or holds it' if ProjectPaths.contains?( ProjectPaths.canonical( root ), ProjectPaths.working_dir )
+    return 'is the project directory or holds it' if Matchinator.contains?( ProjectPaths.canonical( root ), ProjectPaths.working_dir )
 
     return nil
   end
@@ -39,7 +40,7 @@ module BuildRootPolicy
   # [section, key, entry]
   def self.entries_within(root, config)
     real = ProjectPaths.canonical( root )
-    return additive_entries( config ).select { |_, _, entry| ProjectPaths.contains?( real, ProjectPaths.canonical( FilePathUtils.no_decorators( entry ) ) ) }
+    return additive_entries( config ).select { |_, _, entry| Matchinator.contains?( real, ProjectPaths.canonical( FilePathUtils.no_decorators( entry ) ) ) }
   end
 
   # A warning of each :paths and :files entry that adds to a build from within `root`, its

@@ -10,6 +10,7 @@ require 'ceedling/includes/includes'
 require 'ceedling/includes/header_search'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/derived_search_path_notices'
 
@@ -82,7 +83,7 @@ class TestDerivedSearchPaths
   def placed?(include)
     return true if include.directory_relative? or PathMatcher.absolute?( include.filepath )
 
-    return ProjectPaths.segments( include.filepath ).include?( '..' )
+    return Matchinator.segments( include.filepath ).include?( '..' )
   end
 
   # The directory `include` implies for its header, or nil when it needs none or is refused
@@ -150,7 +151,7 @@ class TestDerivedSearchPaths
 
   # A bare name's header outside the working directory may sit among forwarding headers
   def bare_outside_project?(text, header)
-    return (File.dirname( text ) == '.' and !ProjectPaths.contains?( ProjectPaths.working_dir, header ))
+    return (File.dirname( text ) == '.' and !Matchinator.contains?( ProjectPaths.working_dir, header ))
   end
 
   # The header a mock's #include asks for, and the text the compiled #include names. A
@@ -178,12 +179,12 @@ class TestDerivedSearchPaths
   # one the compiler rejects, and no directory is added for it
   def listed?(header, search)
     dir = File.dirname( header )
-    return search.paths.any? { |path| ProjectPaths.subdir_below( path, dir ) == '' }
+    return search.paths.any? { |path| Matchinator.subpath_below( path, dir ) == '' }
   end
 
   # Ceedling's own vendor and generated headers
   def below_build_root?(header)
-    return ProjectPaths.contains?( @configurator.project_build_root, header )
+    return Matchinator.contains?( @configurator.project_build_root, header )
   end
 
 end

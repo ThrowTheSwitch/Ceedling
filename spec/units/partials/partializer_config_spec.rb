@@ -297,6 +297,12 @@ describe PartializerConfig do
         }.to raise_error( CeedlingException, /\.\./ )
       end
 
+      it "rejects a climbing segment between backslashes" do
+        expect {
+          @config.extract_configs('TEST_PARTIAL_ALL_MODULE_AT(drv\..\x, config)')
+        }.to raise_error( CeedlingException, /must not contain '\.\.'/ )
+      end
+
       it "accepts a directory whose own name merely begins with dots" do
         result = @config.extract_configs('TEST_PARTIAL_ALL_MODULE_AT(..shared, config)')
 

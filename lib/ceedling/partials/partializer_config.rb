@@ -9,7 +9,7 @@ require 'stringio'
 require 'strscan'
 require 'ceedling/partials/partials'
 require 'ceedling/exceptions'
-require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 require 'ceedling/c_extractor/c_extractor_preprocessing'
 require 'ceedling/encodinator'
 
@@ -266,7 +266,7 @@ class PartializerConfig
     _validate_module!( params[1], macro_name, dir: dir )
 
     # A `.` segment names nothing, so `./drv` and `drv` name one module
-    File.join( *ProjectPaths.segments( dir ), params[1] )
+    File.join( *Matchinator.segments( dir ), params[1] )
   end
 
   # The module argument names one file's stem and nothing more. The preprocessor emits it
@@ -331,7 +331,7 @@ class PartializerConfig
     # A Partial is written below its test's own generated directory, while the emitted
     # #include resolves against the including file. A climbing segment makes those two
     # different places.
-    if dir.split( %r{[\\/]} ).include?( '..' )
+    if Matchinator.segments( dir ).include?( '..' )
       raise CeedlingException.new(
         "#{macro_name}() directory '#{dir}' must not contain '..'. " \
         "A Partial is generated relative to the project root, so its directory cannot " \

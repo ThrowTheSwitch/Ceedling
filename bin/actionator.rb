@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/paths/matchinator'
 
 # Actionator performs the file operations behind `ceedling new`, `ceedling example`,
 # `ceedling upgrade`, and the vendoring of Ceedling into a project. It replaces the
@@ -215,14 +216,7 @@ class Actionator
   # Shortens a path that sits under the destination root, so `ceedling new` reports
   # myproject/src rather than an absolute path the user never typed.
   def relative_destination(path)
-    root = @destination_root
-    return path unless path.start_with?( root )
-
-    remainder = path[root.size..]
-    return '' if remainder.nil? || remainder.empty?
-    return path unless remainder.start_with?( File::SEPARATOR )
-
-    return remainder[1..]
+    return Matchinator.subpath_below( @destination_root, path ) || path
   end
 
 end

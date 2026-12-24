@@ -77,4 +77,21 @@ ceedling_system_tests do
       end
     end
   end
+  # A tool may list files or read the configuration while a build runs
+  it "writes no list of markers for a command that builds nothing" do
+    Dir.mktmpdir do |far|
+      in_project do
+        short_roots_project( far )
+
+        listing = @c.ceedling_build_exec( "files:test" )
+        expect(@c.last_exit_status).to eq(0), listing
+        expect(listing).to match(/test_hal\.c/)
+
+        dump = @c.ceedling_appcmd_exec( "dumpconfig --stdout" )
+        expect(@c.last_exit_status).to eq(0), dump
+
+        expect(File.exist?( 'build/build_roots.yml' )).to be( false )
+      end
+    end
+  end
 end

@@ -391,6 +391,15 @@ describe CliHelper do
     end
   end
 
+  describe '#lookup_example_projects' do
+    it "names each directory in the examples listing by its last path segment" do
+      allow(@file_wrapper).to receive(:directory_listing).with( 'gem/examples/*' ).and_return( ['gem/examples/temp_sensor', 'gem/examples/README.md', 'gem/examples/forest'] )
+      allow(@file_wrapper).to receive(:directory?) { |path| !path.end_with?( '.md' ) }
+
+      expect(@cli_helper.lookup_example_projects( 'gem/examples' )).to eq( %w[temp_sensor forest] )
+    end
+  end
+
   describe '#run_rake_tasks' do
     before(:each) do
       @rake_application = double('rake_application')

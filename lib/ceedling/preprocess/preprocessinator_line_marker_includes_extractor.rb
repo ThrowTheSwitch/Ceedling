@@ -7,6 +7,7 @@
 
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/paths/matchinator'
 require 'set'
 require 'stringio'
 
@@ -256,7 +257,7 @@ class PreprocessinatorLineMarkerIncludesExtractor
   # for the ordinary, already-clean case.
   def canonicalize_marker_path(path)
     resolved = PathMatcher.resolve_relative( path, anchor: '' )
-    segments = resolved.split(%r{[\\/]}).reject(&:empty?)
+    segments = Matchinator.segments( resolved )
 
     # A relative result keeps only the leading .. segments naming a path above the
     # project root, which are already as collapsed as they can be

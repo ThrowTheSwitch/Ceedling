@@ -156,6 +156,10 @@ describe TestDerivedSearchPaths do
       expect(derive( paths: ['.'], includes: [UserInclude.new( 'gen.h' )], headers: ['build/gen/gen.h'] )).to eq( [] )
     end
 
+    it "adds the directory of a header beside the build root, whose name only begins the same" do
+      expect(derive( paths: ['.'], includes: [UserInclude.new( 'gen.h' )], headers: ['build2/gen/gen.h'] )).to eq( ['build2/gen'] )
+    end
+
     it "skips system, Unity, Ceedling and Partial #includes, Partial mocks, and paths that climb or are absolute" do
       includes = [
         SystemInclude.new( 'sensor.h' ), UserInclude.new( 'unity.h' ), UserInclude.new( 'ceedling.h' ),

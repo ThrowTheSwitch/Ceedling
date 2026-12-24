@@ -14,6 +14,7 @@ require 'ceedling/filesystem/path_mirror'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/matchinator'
 
 class FileFinder
 
@@ -148,8 +149,8 @@ class FileFinder
       # deeper down, such as one an earlier build left, ends with the same folder and name.
       # A flat object path names no subdirectory, so the name alone still finds a mock
       # anywhere below the root.
-      exact      = ProjectPaths.segments( File.join( mocks_root, _source_file ) )
-      found_file = collection.find { |file| ProjectPaths.segments( file ) == exact }
+      exact      = Matchinator.segments( File.join( mocks_root, _source_file ) )
+      found_file = collection.find { |file| Matchinator.segments( file ) == exact }
       found_file ||= @file_finder_helper.find_file_in_collection( _source_file, collection, :ignore )
       generated  = [_source_file, collection]
 
@@ -285,7 +286,7 @@ class FileFinder
     # is Ceedling's own, so only the module's mirrored subdirectory below it means anything
     # to the author.
     modules = candidates.map do |candidate|
-      @file_path_utils.module_from_partial_filename( candidate.delete_prefix( root + '/' ) )
+      @file_path_utils.module_from_partial_filename( Matchinator.subpath_below( root, candidate ) || candidate )
     end.compact.uniq.sort
 
     # The hint only helps when a candidate actually has a directory to name.
@@ -350,10 +351,10 @@ class FileFinder
   # object output, e.g. build/valgrind/out/...), or test build input queried without a test
   # identity, falls back to the bare basename.
   def mirrored_query(filepath, release:, test:, context:)
-    return [source_tree_query( filepath ), false] unless ProjectPaths.contains?( @configurator.project_build_root, filepath )
+    return [source_tree_query( filepath ), false] unless Matchinator.contains?( @configurator.project_build_root, filepath )
 
     root     = placement_root( release, test, context )
-    subdir   = root.nil? ? nil : ProjectPaths.subdir_below( root, File.dirname( filepath ) )
+    subdir   = root.nil? ? nil : Matchinator.subpath_below( root, File.dirname( filepath ) )
     basename = File.basename( filepath ).ext('')
     return [basename, false] if subdir.nil? || subdir.empty?
 
@@ -424,7 +425,7 @@ class FileFinder
 
     # Compared as directories. A directory merely beginning with the build root's own name
     # is an ordinary relative directory and still names its module.
-    return '' if ProjectPaths.contains?( root, dir )
+    return '' if Matchinator.contains?( root, dir )
 
     return dir
   end

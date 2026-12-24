@@ -20,6 +20,7 @@ require 'ceedling/filesystem/build_subpath'
 require 'ceedling/filesystem/build_roots'
 require 'ceedling/filesystem/destination_collision'
 require 'ceedling/filesystem/test_build_layout'
+require 'ceedling/paths/matchinator'
 
 # global utility methods (for plugins, project files, etc.)
 def ceedling_form_filepath(destination_path, original_filepath, new_extension=nil)
@@ -154,7 +155,7 @@ class FilePathUtils
   #   ['a/b', 'a/c', 'a']             =>  ['a']
   #   ['src', 'lib/core', 'lib/utils'] =>  ['src', 'lib/core', 'lib/utils']  (unchanged)
   #
-  # Paths compare as the directories they name (ProjectPaths.contains?), so `..` holds
+  # Paths compare as the directories they name (Matchinator.contains?), so `..` holds
   # `../sib` but not `../../far/x`. Returned paths preserve the form the caller supplied.
   def self.collapse_to_common_parents(paths)
     return paths if paths.nil? || paths.length <= 1
@@ -173,14 +174,14 @@ class FilePathUtils
   #   ['.', '../shared/src']   =>  '/w'
   #   ['../a/x', '../a/y']     =>  '/w/a'
   #
-  # Paths compare as the directories they name (ProjectPaths.contains?), so `../shared-src`
+  # Paths compare as the directories they name (Matchinator.contains?), so `../shared-src`
   # does not lie in `../shared`.
   def self.common_ancestor(paths)
     absolutes = Array( paths ).map { |path| ProjectPaths.absolute( path ) }
     return nil if absolutes.empty?
 
     return absolutes.drop( 1 ).reduce( absolutes.first ) do |ancestor, path|
-      until ProjectPaths.contains?( ancestor, path )
+      until Matchinator.contains?( ancestor, path )
         parent = File.dirname( ancestor )
         # The filesystem root, or a drive's or share's top, holds nothing further up
         return nil if parent == ancestor
@@ -193,7 +194,7 @@ class FilePathUtils
   # The [original, absolute] pairs no earlier pair's directory holds
   def self.outermost(pairs)
     return pairs.each_with_object( [] ) do |pair, kept|
-      kept << pair unless kept.any? { |_, held| ProjectPaths.contains?( held, pair.last ) }
+      kept << pair unless kept.any? { |_, held| Matchinator.contains?( held, pair.last ) }
     end
   end
   private_class_method :outermost
@@ -267,7 +268,8 @@ class FilePathUtils
   end
 
   # A build path as it would be spelled without shortened roots: each marker segment becomes
-  # its root's encoded spelling. For matching patterns written against build paths.
+  # its root's encoded spelling. For matching patterns written against build paths. Splits so
+  # that every separator survives, which Matchinator.segments would drop.
   def expanded_build_path(path)
     table = build_roots
     return path if table.empty?
@@ -319,7 +321,7 @@ class FilePathUtils
     root     = form_test_dependencies_path( name, context: context )
     basename = File.basename(filepath).ext(@configurator.extension_dependencies.primary)
 
-    subdir = ProjectPaths.subdir_below( form_test_build_path( name, context: context ), File.dirname( filepath ) ) || ''
+    subdir = Matchinator.subpath_below( form_test_build_path( name, context: context ), File.dirname( filepath ) ) || ''
     return subdir.empty? ? File.join(root, basename) : File.join(root, subdir, basename)
   end
 
@@ -658,7 +660,7 @@ class FilePathUtils
   def form_build_subpath(file, generated_roots: [], release: false)
     generated = PathMirror.relative_subdir_if_rooted_in_clean_roots( file, generated_roots )
     return generated unless generated.nil?
-    return '' if ProjectPaths.contains?( @configurator.project_build_root, file )
+    return '' if Matchinator.contains?( @configurator.project_build_root, file )
 
     return BuildSubpath.of_directory( File.dirname( file ), roots: build_roots, release: release )
   end

@@ -169,6 +169,15 @@ describe MockLocator do
       expect(placement( 'drivers/uart/MockFoo.h' ).to_h).to eq( folder: 'drivers/uart', directory: 'mocks/t/drivers/uart', root: 'mocks/t', reach: 'mocks/t' )
     end
 
+    # `uart` ends the text `drivers/xuart`, but names none of its directories
+    it "keeps a folder apart from a mirrored directory whose name only ends with the folder's text" do
+      expect(placement( 'uart/MockFoo.h', subdir: 'drivers/xuart' ).to_h).to eq( folder: 'uart', directory: 'mocks/t/uart', root: 'mocks/t', reach: 'mocks/t' )
+    end
+
+    it "roots CMock above a folder that ends the mirrored directory when a `.` segment is written in it" do
+      expect(placement( 'a/./uart/MockFoo.h', subdir: 'x/a/uart' ).to_h).to include( directory: 'mocks/t/x/a/uart', reach: 'mocks/t/x' )
+    end
+
     # The mock root carries the test's name, which a folder must never be mistaken for ending
     it "compares the folder with the header's mirrored subdirectory alone, not the mock root" do
       spot = @locator.placement( mocks_root: 'mocks/test/test_c', subdir: '', include_path: 'test_c/MockFoo.h' )

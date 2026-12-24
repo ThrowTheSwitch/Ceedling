@@ -99,7 +99,7 @@ module Contract
 
     # The project configuration a variant builds with, before it is written as YAML
     #
-    # The oracle takes it unexpanded, since it expands `%{app}` and `%{far}` for its own
+    # The oracle takes it unexpanded, since it expands `%{app}`, `%{far}` and `%{tools}` for its own
     # scratch workspace.
     def project_for(variant, workspace, probe_root, expanded: true)
       project = merge( BASE_PROJECT, @row.project )

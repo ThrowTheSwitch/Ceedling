@@ -1,0 +1,161 @@
+---
+id: GEN-053
+compiler:
+- test/test_clash.c "mock_foo.h": missing
+  test/test_guard.c "mock_task.h": missing
+- test/test_clash.c "mock_foo.h": missing
+  test/test_guard.c "mock_task.h": missing
+current:
+  windows:
+    mocks:
+    - task: test:test_clash
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'TEST/test_clash.c:3:6: error: conflicting types for ''foo_read''; have ''long int(int)'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_clash.c for user & system #includes...'
+          - Parsing test_clash.c for build directive macros...
+          - Parsing test_clash.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_clash.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_clash::foo.h...
+          Mocking:
+          - Generating mock for test/test_clash::foo.h...
+          Test Runners:
+          - Generating runner for test_clash.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_clash.c...
+        tests:
+      resolved:
+        test/test_clash.c "mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_clash:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_clash/_t_
+            - build/test/mocks/test/test_clash/_t_/drivers
+            - src
+            - src/drivers
+            - src/os
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_clash/_t_/drivers
+        compile:
+          test/test_clash test/test_clash.c:
+          - build/test/mocks/test/test_clash/_t_
+          - build/test/mocks/test/test_clash/_t_/drivers
+          - src
+          - src/drivers
+          - src/os
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_clash/_t_/drivers/mock_foo.c
+        - build/test/mocks/test/test_clash/_t_/drivers/mock_foo.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_clash_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_clash/_t_/directives_only/raw/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_clash/_t_/directives_only/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_clash/_t_/full_expansion/src/drivers/foo.h
+        - build/test/preprocess/files/test/test_clash/_t_/src/drivers/foo.h
+        objects:
+          test/test_clash test/test_clash.c: build/test/out/test/test_clash/_t_/test/test_clash.o
+        mock_headers:
+          mock_foo.h: src/drivers/foo.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_clash/_t_/src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_clash_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_clash test/test_clash.c:
+          - raw: test/test_clash.c
+            path: test/test_clash.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_clash/_t_/drivers/mock_foo.h
+            path: build/test/mocks/test/test_clash/_t_/drivers/mock_foo.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: The compiler output appears to report a redeclaration or conflicting types in ''foo.h''. If so, this test''s mock of ''foo.h'' may be colliding with its real content (''src/drivers/foo.h''), which can reach this compilation through a second #include chain that bypasses the mock.'
+    - task: test:test_guard
+      outcome:
+        status: fail
+        stage: Preprocessing for Mocks
+        error: 'SRC/OS/task.h:2:2: error: #error "include kernel.h before task.h"'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_guard.c for user & system #includes...'
+          - Parsing test_guard.c for build directive macros...
+          - Parsing test_guard.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_guard.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_guard::task.h...
+        tests:
+      resolved:
+        test/test_guard.c "mock_task.h": src/os/task.h
+      search_paths:
+        tests:
+          test/test_guard:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_guard/_t_
+            - build/test/mocks/test/test_guard/_t_/os
+            - src
+            - src/drivers
+            - src/os
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_guard/_t_/os
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers:
+          mock_task.h: src/os/task.h
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: The preprocessor output appears to report an #error directive in ''SRC/OS/task.h'', which may guard it against being included before ''kernel.h''.'
+      - 'WARNING: Failed to generate directive-only preprocessor output (fallback methods will be used) for src/os/task.h'

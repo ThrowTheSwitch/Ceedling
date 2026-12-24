@@ -7,6 +7,7 @@
 
 require 'spec_helper'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/matchinator'
 require 'ceedling/filesystem/build_roots'
 
 # GH #1370 and the path handling audit around it: a build file placed by text could land
@@ -51,7 +52,7 @@ describe BuildSubpath do
       ['src/_t_', '_t_/x', 'src/__t_/x', 'src/_T_/x'].each do |path|
         encoded = BuildSubpath.encode( path )
 
-        expect(ProjectPaths.segments( encoded ).map( &:downcase )).to_not include( BuildSubpath::OWN_SEGMENT ), "#{path} => #{encoded}"
+        expect(Matchinator.segments( encoded ).map( &:downcase )).to_not include( BuildSubpath::OWN_SEGMENT ), "#{path} => #{encoded}"
         expect(BuildSubpath.decode( encoded )).to eq( path ), "#{path} => #{encoded}"
       end
       expect(BuildSubpath.encode( 'src/_t_' )).to eq( 'src/__t_' )

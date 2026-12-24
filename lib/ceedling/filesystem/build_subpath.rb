@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 # Where a build places a file of a path: by its path from the project root, so two files
 # never share a build file and none lands outside the build directory. `..` becomes `_up_`,
@@ -68,7 +69,7 @@ module BuildSubpath
   # The path, in intake's spelling, that `encode` made `subpath` from, or nil for a root
   # marker that `roots` does not hold
   def self.decode(subpath, roots: nil, release: false)
-    segments = ProjectPaths.segments( subpath )
+    segments = Matchinator.segments( subpath )
     segments = segments.map { |segment| unescape_own( segment ) } unless release
     rest     = unescaped( segments.drop( 1 ) )
 
@@ -86,7 +87,7 @@ module BuildSubpath
 
   # The segments of a release build's spelling of an absolute path
   def self.placed_segments(full, roots)
-    return outside_segments( full, roots ) unless ProjectPaths.contains?( ProjectPaths.working_dir, full )
+    return outside_segments( full, roots ) unless Matchinator.contains?( ProjectPaths.working_dir, full )
 
     root = roots&.containing( full )
     return root_segments( roots, root, full ) unless root.nil?
@@ -110,7 +111,7 @@ module BuildSubpath
   def self.relative_segments(rel)
     return absolute_segments( rel ) if ProjectPaths.absolute?( rel )
 
-    return ProjectPaths.segments( rel ).map { |segment| segment == '..' ? PARENT_SEGMENT : escape( segment ) }
+    return Matchinator.segments( rel ).map { |segment| segment == '..' ? PARENT_SEGMENT : escape( segment ) }
   end
 
   # The path a leading `_ceedling_`, `_unc_`, or `_abs_` marker stands for, or nil
@@ -125,11 +126,11 @@ module BuildSubpath
   end
 
   def self.installed?(full)
-    return INSTALLED_DIRS.any? { |dir| ProjectPaths.contains?( dir, full ) }
+    return INSTALLED_DIRS.any? { |dir| Matchinator.contains?( dir, full ) }
   end
 
   def self.installed_segments(full)
-    return [INSTALLED_SEGMENT] + ProjectPaths.segments( full[INSTALLATION_ROOT.length..] ).map { |segment| escape( segment ) }
+    return [INSTALLED_SEGMENT] + Matchinator.segments( full[INSTALLATION_ROOT.length..] ).map { |segment| escape( segment ) }
   end
 
   def self.escape(segment)
@@ -156,8 +157,8 @@ module BuildSubpath
 
   # A path below a shortened root: the root's marker, then the path below the root
   def self.root_segments(roots, root, full)
-    below = ProjectPaths.subdir_below( ProjectPaths.absolute( root ), full )
-    return [roots.marker_for( root )] + ProjectPaths.segments( below ).map { |segment| escape( segment ) }
+    below = Matchinator.subpath_below( ProjectPaths.absolute( root ), full )
+    return [roots.marker_for( root )] + Matchinator.segments( below ).map { |segment| escape( segment ) }
   end
 
   def self.decoded_root(roots, marker, rest)
@@ -174,9 +175,9 @@ module BuildSubpath
   # An absolute path's segments below `_abs_`, a drive letter as a plain segment, or below
   # `_unc_` for a share
   def self.absolute_segments(path)
-    return [UNC_SEGMENT] + ProjectPaths.segments( path ).map { |segment| escape( segment ) } if ProjectPaths.unc?( path )
+    return [UNC_SEGMENT] + Matchinator.segments( path ).map { |segment| escape( segment ) } if ProjectPaths.unc?( path )
 
-    parts = ProjectPaths.segments( path )
+    parts = Matchinator.segments( path )
     return [ABSOLUTE_SEGMENT] + parts.each_with_index.map { |part, index| index.zero? ? part.delete_suffix( ':' ) : escape( part ) }
   end
 

@@ -21,7 +21,7 @@ Placement poses a second challenge. Same-named sources live in many directories.
 Five rules govern path handling. Each later section expands one of them.
 
 1. **One spelling.** Intake spells each path once. The spelling is relative to the working directory, with `~` expanded and the symlinks of its existing part resolved. A path with no relative form stays absolute. `ProjectPaths.canonical` produces it.
-2. **Containment by directory.** A path lies within a root only when the root is one of its whole ancestor directories. `ProjectPaths.contains?` and `ProjectPaths.subdir_below` answer this. No code asks whether one path's text starts with another's.
+2. **Containment by directory.** A path lies within a root only when the root is one of its whole ancestor directories. `Matchinator.contains?` and `Matchinator.subpath_below` answer this. One path's text starting with another's does not. `build2/x` starts with `build` and lies outside it.
 3. **Placement by project path.** A build file sits below its build output root at its source's own directory path from the project root. `BuildSubpath.encode` writes that path so it never climbs or goes absolute. `..` becomes `_up_`, another drive goes under `_abs_` or `_unc_`, and Ceedling's own installed files go under `_ceedling_`. A file below a long configured root takes the root's short `_<name>_<hash>` marker in place of the root's location, and keeps its path below the root.
 4. **Exact inversion.** `BuildSubpath.decode` turns a build subpath back into the source's path, reading a root marker through the same table of shortened roots. A lookup from a build file therefore finds its source by exact path before it ever falls back to matching by name.
 5. **Collection leaves out the build.** Collection never returns the directories Ceedling creates. A glob based above the build root returns nothing from it. Configuration refuses a build root that holds the project.
@@ -38,14 +38,15 @@ The path modules sit in `lib/ceedling/filesystem/`, whose [README](README.md) li
 
 | File | Module or class | Role |
 | --- | --- | --- |
-| `project_paths.rb` | `ProjectPaths` | Spelling, absolute and relative forms, containment |
+| `project_paths.rb` | `ProjectPaths` | Spelling, absolute and relative forms |
+| `../paths/matchinator.rb` | `Matchinator` | A path's segments, trailing matches, and containment |
 | `working_dir.rb` | `WorkingDir` | The working directory, read once, and the one way to change it |
 | `build_subpath.rb` | `BuildSubpath` | Encoding a directory into a build subpath and back |
 | `build_roots.rb` | `BuildRoots` | Which long configured roots build paths shorten, and each one's marker |
 | `path_spellings.rb` | `PathSpellings` | A place's listed and real spellings, and distances between places |
 | `path_exclusions.rb` | `PathExclusions` | The three kinds of exclusion collection applies |
 | `path_mirror.rb` | `PathMirror` | A file's subdirectory below the most specific containing root |
-| `path_matcher.rb` | `PathMatcher` | Resolving `..` in a query, and matching trailing segments |
+| `path_matcher.rb` | `PathMatcher` | Resolving `..` in a query, and finding a query's matches in a collection |
 | `destination_collision.rb` | `DestinationCollision` | Stopping a build when two inputs map to one output |
 | `file_path_collection_utils.rb` | `FilePathCollectionUtils` | Collecting `:paths` directories and `:files` revisions |
 | `file_path_utils.rb` | `FilePathUtils` | Test names and every build file's path |
@@ -64,12 +65,12 @@ Every change to path code must keep these invariants. Specs pin each one.
 - `BuildSubpath.decode( BuildSubpath.encode( dir, roots: t ), roots: t )` returns `dir` in intake's spelling, for any table `t`, including none.
 - A collection holds each place once, however many entries or spellings reach it.
 - No test's own build directory lies inside another's. No test name holds `_t_`, so the first `_t_` below a per-test base ends a name.
-- `ProjectPaths`, `BuildSubpath`, and `BuildRoots` never depend on DIY objects or configuration. A table of roots is passed in.
-- Comparison folds case on Windows only. Stored spellings never change case.
+- `ProjectPaths`, `Matchinator`, `BuildSubpath`, and `BuildRoots` never depend on DIY objects or configuration. A table of roots is passed in.
+- A comparison of where files are folds case on Windows only. Stored spellings never change case.
 
 ## Spelling paths: `ProjectPaths`
 
-`ProjectPaths` gives every path one spelling and answers containment between spellings. Its functions are pure over strings except where noted. The ones that read the disk say so.
+`ProjectPaths` gives every path one spelling. Its functions are pure over strings except where noted. The ones that read the disk say so.
 
 ### Functions
 
@@ -81,9 +82,6 @@ Every change to path code must keep these invariants. Specs pin each one.
 | `real_absolute(path)` | `absolute` with the symlinks of its longest existing prefix resolved | Yes |
 | `canonical(path)` | `relative( real_absolute( path ) )`, the intake spelling | Yes |
 | `relative(absolute)` | Relative to `working_dir`, `.` for the directory itself, absolute when no relative form exists | No |
-| `contains?(root, path)` | Whether `path` is `root` or lies below it | No |
-| `subdir_below(root, path)` | The directories from `root` down to `path`, `''` for `root` itself, nil for outside | No |
-| `segments(path)` | Segments split on either separator, `.` and empty segments dropped | No |
 | `same?(a, b)`, `starts_with?(path, prefix)` | Text comparison that folds case on Windows | No |
 
 ### Standardizing
@@ -98,9 +96,34 @@ Every change to path code must keep these invariants. Specs pin each one.
 
 `canonical` is the spelling intake records. It resolves symlinks only along the longest existing prefix, through the private `real`. A path that does not exist yet keeps its missing tail as written. Collection resolves each entry's base this way. It never resolves every directory a glob yields, since an `#include` reaches a directory by its listed spelling.
 
+## Comparing paths: `Matchinator`
+
+`Matchinator` tells how one path matches another, always by whole segments. Its functions are pure over strings, so a place reached through a symlink matches only by the spelling given.
+
+| Function | Result |
+| --- | --- |
+| `segments(path)` | Segments split on either separator, `.` and empty segments dropped |
+| `trailing?(path, text)` | Whether `path` ends with the segments of `text` |
+| `ends_with?(segments, tail)` | The same for paths already split |
+| `contains?(dir, path)` | Whether `dir` is `path` or a directory above it |
+| `subpath_below(dir, path)` | The path from `dir` down to `path`, `''` for `dir` itself, nil for outside |
+| `generated?(path, generated_roots)` | Whether `path` lies in any of the roots, a nil root being none |
+
+### Letter case
+
+Each comparison takes its rule for letter case as `key:`.
+
+- `KEY`, the default, is `PathSpellings.key`, which folds case on Windows only. It suits a question about where a file is.
+- `EXACT` keeps case. `PathMatcher` uses it, since a query names a file as the user wrote it.
+- `FOLD` drops case everywhere. A Partial's original is recognized by it.
+
 ### Containment
 
-`subdir_below` compares absolute forms at a `/` boundary. `src` therefore never contains `src2`. The subdirectory it returns never holds `..` and is never absolute. `PathMirror.containing_subdir` builds on it and picks the shortest subdirectory, which is the most specific containing root.
+`subpath_below` compares absolute forms at a `/` boundary. `src` therefore never contains `src2`. The path it returns never holds `..` and is never absolute. `PathMirror.containing_subdir` builds on it and picks the shortest path, which is the most specific containing root.
+
+### Generated files
+
+`generated?` asks about the roots its caller names, since what counts as generated depends on the question. A preprocessing pass that runs before the mocks and Partials are written leaves out of its dependencies whatever lies below the build root or the test's own mock root, which `:cmock` ↳ `:mock_path` can place outside the build root. A project header kept elsewhere below `:mock_path` stays a dependency.
 
 ## Placing build files: `BuildSubpath`
 
@@ -132,7 +155,7 @@ A long configured root adds its whole location to every build path below it. A v
 - **Outermost only.** A root inside another root is dropped, so a whole tree shares one marker and keeps its structure below it.
 - **Shorter only.** A root is shortened only when its marker is shorter than its encoded spelling. A marker is `_`, the root's own directory name with any leading `_` dropped (or `root`), `_`, and 8 upper-case hexadecimal digits of SHA-256 of the root's encoded release spelling, case-folded on Windows. That is 10 characters more than the name, so `src` never shortens, and a climbing or deeply nested root always does. The decision depends only on the root's spelling, so it holds from run to run and changes only when the root does.
 - **Collisions.** `BuildRoots.collisions` finds two roots that would share a marker, and `collect_build_roots` stops configuration naming both.
-- **Traceability.** `FilePathUtils#publish_build_roots` writes each marker and its root to `<build_root>/build_roots.yml`, or removes the file when no root is shortened, and `Setupinator` logs each at DEBUG.
+- **Traceability.** `FilePathUtils#publish_build_roots` writes each marker and its root to `<build_root>/build_roots.yml`, or removes the file when no root is shortened. `Setupinator` calls it only for a command that builds, so a command that lists files can run beside a build. Each marker is also logged at DEBUG, which `--debug` shows for any command that loads the project.
 
 `FilePathUtils#build_roots` builds the table once per configured list and passes it to every placement. ReportGenerator's gcov exclusions match each `.gcno` path through `FilePathUtils#expanded_build_path`, which writes each marker back as its root's encoded spelling, so a pattern written against a full build path still matches.
 
@@ -212,11 +235,11 @@ A test's name is its path from the project root without its extension. `form_tes
 - `locate(path, context:)` gives the name of the test whose root holds the path, or nil. Below a base, the first `_t_` ends the name exactly, so no table of test names is needed.
 - `subpath(path, kind:, name:)` gives the path below one test's root of a kind with no build context, or nil.
 
-`FilePathUtils` forms each test's directories, its object and dependencies files, its preprocessed files, and its stand-in headers through it. A test's executable and linker map sit in its own output root with its objects. `form_test_build_path( nil, context: )` and `form_test_dependencies_path( nil, context: )` give the context's base, where a plugin's own sources outside any test build. `FileFinder` scopes its mock and Partial searches to a test's roots, and `IncludeFactory` strips a mock `#include`'s leading root through `subpath`. Every other stage reads a test's directories from `Testable#paths`. Runners, results, logs, and artifacts are files named by a test's basename below the directories of its name, which can't collide, so they stay outside the layout.
+`FilePathUtils` forms each test's directories, its object and dependencies files, its preprocessed files, and its stand-in headers through it. A test's executable and linker map sit in its own output root with its objects. `form_test_build_path( nil, context: )` and `form_test_dependencies_path( nil, context: )` give the context's base, where a plugin's own sources outside any test build. `FileFinder` scopes its mock and Partial searches to a test's roots, and `IncludeFactory` strips a mock `#include`'s leading root through `subpath`. `TestBuildPlanner` asks `FilePathUtils#generated_roots` for the roots a test's mocks and Partials mirror their objects from. Every other stage reads a test's directories from `Testable#paths`. Runners, results, logs, and artifacts are files named by a test's basename below the directories of its name, which can't collide, so they stay outside the layout.
 
 ### The Dependencies plugin
 
-The Dependencies plugin places objects by a different root. `Dependencies#prepared_object` takes the source's subdirectory below the dependency's own `:source` path through `ProjectPaths.subdir_below`. A dependency builds from its own tree, so its project root is that tree.
+The Dependencies plugin places objects by a different root. `Dependencies#prepared_object` takes the source's subdirectory below the dependency's own `:source` path through `Matchinator.subpath_below`. A dependency builds from its own tree, so its project root is that tree.
 
 ## Mocks: `MockLocator`
 
@@ -317,7 +340,7 @@ Paths behave differently on Windows, macOS, and other POSIX systems. The code ha
 
 ### Windows
 
-- **Case.** Comparison folds case through `same?`, `starts_with?`, `PathSpellings.key`, and `IncludePathinator#rank_key`. Stored spellings keep their case.
+- **Case.** A comparison of where files are folds case. `PathSpellings.key` does so, and is `Matchinator`'s default key. `ProjectPaths.same?`, `ProjectPaths.starts_with?`, and `IncludePathinator#rank_key` each fold it themselves. Stored spellings keep their case.
 - **Drive letters.** `absolute` upper-cases the drive letter. `ROOTED` requires one for a clean absolute path.
 - **`_abs_`.** Only Windows produces `_abs_`. A path on another drive has no relative form, and `Pathname#relative_path_from` raises `ArgumentError`. `relative` then returns the absolute path, and `encode` places it under `_abs_/<drive>/…`.
 - **UNC shares.** `unc?` is true only on Windows. `unc_absolute` resolves `..` but never climbs above `//server/share`. A share encodes under `_unc_`.
@@ -331,7 +354,7 @@ Paths behave differently on Windows, macOS, and other POSIX systems. The code ha
 ### macOS
 
 - **Symlinked temporary directories.** `/tmp` and `/var` are symlinks into `/private`. `working_dir` and `canonical` resolve them, so `/tmp/proj` and `/private/tmp/proj` compare as one place.
-- **Case-insensitive volumes.** APFS and HFS+ usually ignore case, but Ceedling compares case exactly outside Windows. Two spellings that differ only by case count as two places. `MARKER_NAMED` ignores case so that `_UP_` is still escaped.
+- **Case-insensitive volumes.** APFS and HFS+ usually ignore case, but Ceedling compares places by exact case outside Windows. Two spellings that differ only by case count as two places. `MARKER_NAMED` ignores case so that `_UP_` is still escaped.
 
 ### Linux and other POSIX systems
 
@@ -342,19 +365,19 @@ Paths behave differently on Windows, macOS, and other POSIX systems. The code ha
 
 A change to path code keeps the invariants by following the patterns above. These checks catch the usual mistakes.
 
-- Compare places with `ProjectPaths.contains?` or `subdir_below`. Never compare path text with `start_with?` or `include?`.
+- Compare places and trailing segments with `Matchinator`. Never compare path text with `start_with?` or `include?`.
 - Spell configured paths with `standardize` at intake and `canonical` where a symlinked spelling matters.
 - Place build files through `form_build_subpath` or `build_filepath`. Never join a source's directory under a build root directly.
-- Compose a per-test directory only through `TestBuildLayout`, and read a test's directories from `Testable#paths`.
+- Compose a per-test directory only through `TestBuildLayout`, and read a test's directories from `Testable#paths`, or its generated roots from `FilePathUtils#generated_roots`.
 - Run a new list of outputs through `DestinationCollision`.
 - Add a marker by updating `MARKER_NAMED` (or `ROOT_MARKER_NAMED`), `encode`, and `decode` together, with a round-trip spec.
-- Keep `ProjectPaths`, `BuildSubpath`, `BuildRoots`, `PathSpellings`, and `PathExclusions` free of DIY objects and configuration.
+- Keep `ProjectPaths`, `Matchinator`, `BuildSubpath`, `BuildRoots`, `PathSpellings`, and `PathExclusions` free of DIY objects and configuration.
 - Match a pattern written against build paths through `FilePathUtils#expanded_build_path`, so a shortened root never hides text the pattern names.
 
 ## Specs
 
 Each tier pins a different layer of this design.
 
-- **Unit.** `spec/units/filesystem/project_paths_spec.rb`, `build_subpath_spec.rb`, `build_roots_spec.rb`, `path_mirror_spec.rb`, `path_matcher_spec.rb`, `destination_collision_spec.rb`, `test_build_layout_spec.rb`, `file_path_utils_spec.rb`, `file_path_collection_utils_spec.rb`, and `file_finder_spec.rb`, with `spec/units/mock_locator_spec.rb`, `spec/units/library_resolver_spec.rb`, and `spec/units/config/build_root_policy_spec.rb`. Windows drive and UNC examples run only on Windows.
+- **Unit.** `spec/units/paths/matchinator_spec.rb`, and in `spec/units/filesystem/`, `project_paths_spec.rb`, `path_spellings_spec.rb`, `build_subpath_spec.rb`, `build_roots_spec.rb`, `path_mirror_spec.rb`, `path_matcher_spec.rb`, `destination_collision_spec.rb`, `test_build_layout_spec.rb`, `file_path_utils_spec.rb`, `file_path_collection_utils_spec.rb`, and `file_finder_spec.rb`, with `spec/units/mock_locator_spec.rb`, `spec/units/library_resolver_spec.rb`, and `spec/units/config/build_root_policy_spec.rb`. Examples that need Windows itself run only there. The rest run anywhere.
 - **Integration.** `spec/integration/filesystem/project_paths_spec.rb`, `build_subpath_spec.rb`, and `file_path_collection_utils_spec.rb` hold what reads the disk: symlinked spellings and the installation itself. `spec/integration/library_resolver_spec.rb` and `spec/integration/build_root_policy_spec.rb` hold the globbed and symlinked spellings their unit specs leave to a real disk. `spec/integration/path_scenarios_spec.rb` and `path_intake_scenarios_spec.rb` configure real projects in temporary workspaces through `spec/support/integration/path_scenario_harness.rb`. `expect_collections_outside_build` and `expect_one_spelling_each` assert the invariants.
 - **System.** `spec/system/path_handling_probes_spec.rb`, `test_build_layout_spec.rb`, `short_build_paths_spec.rb`, `build_output_mirroring_spec.rb`, `bracket_path_handling_spec.rb`, and `special_path_characters_spec.rb` run full builds.

@@ -129,7 +129,8 @@ module Handoff
     return "#{lead}\n\nOPTIONS:\n#{numbered.join( "\n" )}\n"
   end
 
-  # Relative to the working directory when beneath it, as a user would type it
+  # Relative to the working directory when beneath it, as a user would type it. Compared here
+  # as text, since an older launcher may load this file without the rest of lib/.
   def self.display_path(filepath)
     cwd = File.join( Dir.pwd, '' )
     return filepath.start_with?( cwd ) ? filepath.delete_prefix( cwd ) : filepath
