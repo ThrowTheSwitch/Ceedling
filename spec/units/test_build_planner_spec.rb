@@ -179,6 +179,7 @@ describe TestBuildPlanner do
         allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
           .with( 'test/TestFoo.c' ).and_return( [mock] )
         allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+        allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
         allow(@file_finder).to receive(:resolve_mock)
           .with( 'MockFoo.h', collection: @header_search, complain: :error ).and_return( ['src/drivers/foo.h', 'drivers'] )
         allow(@file_path_utils).to receive(:form_preprocessed_file_filepath)
@@ -218,6 +219,7 @@ describe TestBuildPlanner do
       allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
         .with( 'test/TestFoo.c' ).and_return( [MockInclude.new( 'a/MockFoo.h' ), MockInclude.new( 'b/MockFoo.h' )] )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:project_use_test_preprocessor_mocks).and_return( false )
       allow(@file_finder).to receive(:resolve_mock).with( 'a/MockFoo.h', collection: @header_search, complain: :error ).and_return( ['inc/a/foo.h', ''] )
       allow(@file_finder).to receive(:resolve_mock).with( 'b/MockFoo.h', collection: @header_search, complain: :error ).and_return( ['inc/b/foo.h', ''] )
@@ -237,6 +239,7 @@ describe TestBuildPlanner do
       allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
         .with( 'test/TestFoo.c' ).and_return( [MockInclude.new( 'drivers/MockFoo.h' )] )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:project_use_test_preprocessor_mocks).and_return( false )
       allow(@configurator).to receive(:get_cmock_config).and_return( {} )
       allow(@file_finder).to receive(:resolve_mock).with( 'drivers/MockFoo.h', collection: search, complain: :error ).and_return( ['src/drivers/foo.h', ''] )
@@ -254,6 +257,7 @@ describe TestBuildPlanner do
       mocks = %w[MockFoo.h MockBar.h MockBaz.h].map { |name| MockInclude.new( name ) }
       allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list).with( 'test/TestFoo.c' ).and_return( mocks )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:project_use_test_preprocessor_mocks).and_return( false )
       allow(@file_finder).to receive(:resolve_mock) { |mock, **| ["src/#{mock.delete_prefix( 'Mock' )}", ''] }
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return( 'unused' )
@@ -276,6 +280,7 @@ describe TestBuildPlanner do
       allow(@configurator).to receive(:project_use_test_preprocessor_tests).and_return( true )
       allow(@configurator).to receive(:project_use_test_preprocessor_mocks).and_return( false )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list).with( 'test/TestFoo.c' ).and_return( [MockInclude.new( 'hal/MockFoo.h' )] )
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return( 'unused' )
       allow(@file_path_utils).to receive(:form_mock_output_path) { |root, subdir| subdir.to_s.empty? ? root : File.join( root, subdir ) }
@@ -291,6 +296,7 @@ describe TestBuildPlanner do
         allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
           .with( 'test/TestFoo.c' ).and_return( [mock] )
         allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+        allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
         allow(@file_path_utils).to receive(:form_partial_header_filepath)
           .with( 'a_test', 'ceedling_partial_foo_interface.h' )
           .and_return( 'build/test/partials/a_test/ceedling_partial_foo_interface.h' )
@@ -321,6 +327,7 @@ describe TestBuildPlanner do
         allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
           .with( 'test/TestFoo.c' ).and_return( [mock] )
         allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+        allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
         allow(@file_path_utils).to receive(:form_partial_header_filepath)
           .with( 'a_test', 'drivers/uart/ceedling_partial_config_interface.h' )
           .and_return( 'build/test/partials/a_test/drivers/uart/ceedling_partial_config_interface.h' )
@@ -352,6 +359,7 @@ describe TestBuildPlanner do
         allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list)
           .with( 'test/TestFoo.c' ).and_return( mocks )
         allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+        allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
         allow(@file_path_utils).to receive(:form_partial_header_filepath) do |test, filename|
           File.join( 'build/test/partials', test, filename )
         end
@@ -468,6 +476,7 @@ describe TestBuildPlanner do
       allow(@configurator).to receive(:collection_all_support).and_return( [] )
       allow(@configurator).to receive(:cmock_unity_helper_path).and_return( [] )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
 
       @testable.runner = TestInvokerTypes::RunnerInfo.new(
         output_filepath: 'build/test/runners/a_test/TestFoo_runner.c', input_filepath: 'test/TestFoo.c'
@@ -761,6 +770,7 @@ describe TestBuildPlanner do
   describe "#mock_partial?" do
     before(:each) do
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     end
 
     it "is true for a mock whose filename carries the Partial prefix after the mock prefix" do
@@ -824,6 +834,7 @@ describe TestBuildPlanner do
   describe "#remove_mock_original_headers" do
     before(:each) do
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     end
 
     it "removes a source file whose corresponding header is mocked" do

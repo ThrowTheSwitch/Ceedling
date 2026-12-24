@@ -13,7 +13,7 @@ require 'ceedling/diagnostics/duplicate_symbol_specialist'
 
 describe DuplicateSymbolSpecialist do
   before(:each) do
-    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_', extension_object: FilenameExtension.new( '.o' ) )
+    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '', extension_object: FilenameExtension.new( '.o' ) )
     allow( @configurator ).to receive( :project_use_mocks ).and_return( true )
 
     @loginator = double( 'loginator' )

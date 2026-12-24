@@ -21,7 +21,7 @@ describe PrerequisiteHeaderSpecialist do
     @loginator = double( 'loginator' )
     allow( @loginator ).to receive( :log )
 
-    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_' )
+    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '' )
     nobody        = double( 'specialist', diagnoses: [] )
 
     @doctor = BuildStepDoctor.new(

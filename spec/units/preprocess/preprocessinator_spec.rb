@@ -30,6 +30,7 @@ RSpec.describe Preprocessinator do
     allow(@loginator).to receive(:log_list)
     allow(@reportinator).to receive(:generate_module_progress).and_return('')
     allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
     # Whoever writes a preprocessed file creates its directory, since the path may mirror
     # a source's own namespace below the test's flat preprocess directories.
     allow(@file_wrapper).to receive(:mkdir)

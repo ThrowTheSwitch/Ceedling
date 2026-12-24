@@ -13,6 +13,7 @@ describe IncludeFactory do
   before(:each) do
     @configurator = double( "Configurator" )
     allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     allow(@configurator).to receive(:cmock_mock_path).and_return( 'build/test/mocks' )
     allow(@configurator).to receive(:project_use_mocks).and_return( true )
 

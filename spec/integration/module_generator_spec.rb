@@ -45,6 +45,7 @@ describe 'Module Generator plugin (integration)' do
       collection_paths_test:    test,
       project_test_file_prefix: 'test_',
       cmock_mock_prefix:        'mock_',
+      cmock_mock_suffix:        '',
       module_generator_boilerplates: { src: '', inc: '', tst: '' }
     }
     module_generator.each { |key, value| config[:"module_generator_#{key}"] = value }

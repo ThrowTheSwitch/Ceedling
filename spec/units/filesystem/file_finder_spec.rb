@@ -107,6 +107,7 @@ describe FileFinder do
   describe '#find_header_input_for_mock' do
     before(:each) do
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:collection_all_headers).and_return(
         ['unit/bar.h', 'integration/bar.h', 'baz.h']
       )
@@ -156,6 +157,7 @@ describe FileFinder do
   describe '#resolve_mock' do
     before(:each) do
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:collection_all_headers).and_return(
         ['src/drivers/foo.h', 'src/baz.h']
       )
@@ -309,6 +311,7 @@ describe FileFinder do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
       allow(@configurator).to receive(:collection_vendor_framework_sources).and_return([])
       allow(@configurator).to receive(:release_build_use_assembly).and_return(false)
       allow(@configurator).to receive(:test_build_use_assembly).and_return(false)
@@ -514,6 +517,7 @@ describe FileFinder do
       allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_c.c', 'test/test_c/test_x.c'] )
       list_below( ['build/test/mocks/test/test_c/_t_/test_x/mock_qux.c'] )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('mock_')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
 
       found = @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_c/_t_/test_x/mock_qux.o', complain: :error, context: TEST_SYM, test: 'test/test_c' )
       expect(found).to eq('build/test/mocks/test/test_c/_t_/test_x/mock_qux.c')

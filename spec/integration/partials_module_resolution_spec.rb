@@ -161,6 +161,7 @@ describe 'Partial module resolution (integration)' do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
     end
 
     def correlate(header)
@@ -197,6 +198,7 @@ describe 'Partial module resolution (integration)' do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('mock_')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
       allow(@finder.instance_variable_get(:@file_wrapper))
         .to receive(:directory_listing).and_return( GENERATED_MOCK_SOURCES )
     end
@@ -248,6 +250,7 @@ describe 'Partial module resolution (integration)' do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
 
       # Objects for generated Partials mirror below the test's own out root, so the lookup
       # measures against it as well as the Partials root.

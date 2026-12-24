@@ -83,6 +83,10 @@ module IntegrationSpecHelpers
       'mock_'
     end
 
+    def cmock_mock_suffix
+      ''
+    end
+
     def cmock_mock_path
       'mocks'
     end

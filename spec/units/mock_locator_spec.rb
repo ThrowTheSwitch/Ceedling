@@ -14,7 +14,7 @@ require 'ceedling/test_invoker/test_invoker_types'
 
 describe MockLocator do
   before(:each) do
-    @configurator       = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_name_include_folder: true )
+    @configurator       = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_suffix: '', cmock_mock_name_include_folder: true )
     @include_pathinator = double( "IncludePathinator" )
     @file_finder        = double( "FileFinder" )
     @file_path_utils    = double( "FilePathUtils" )

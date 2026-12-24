@@ -26,7 +26,7 @@ describe ModuleGenerator do
 
   let(:config) do
     { collection_paths_source: ['src', 'src/lab'], collection_paths_include: ['inc'], collection_paths_test: ['test'],
-      project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_' }
+      project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '' }
   end
 
   let(:configurator)       { double( 'configurator', project_config_hash: config, get_cmock_config: { mock_prefix: 'mock_' } ) }

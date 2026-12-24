@@ -14,7 +14,7 @@ require 'ceedling/test_invoker/mock_locator'
 
 describe StandinHeaderinator do
   before(:each) do
-    @configurator    = double( "Configurator", cmock_mock_prefix: 'Mock', get_cmock_config: {} )
+    @configurator    = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_suffix: '', get_cmock_config: {} )
     @loginator       = double( "Loginator" )
     @reportinator    = double( "Reportinator" )
     @file_wrapper    = double( "FileWrapper" )

@@ -38,6 +38,7 @@ describe GcovrReportinator do
       collection_paths_support: ['support'],
       project_test_file_prefix: 'test_',
       cmock_mock_prefix:        'Mock',
+      cmock_mock_suffix:        '',
       project_build_root:       'build',
       extension_source:         ['.c']
     )

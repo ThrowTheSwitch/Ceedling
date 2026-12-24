@@ -22,6 +22,7 @@ describe ModuleGeneratorOptions do
       collection_paths_test:    ['test', 'test/lab'],
       project_test_file_prefix: 'test_',
       cmock_mock_prefix:        'mock_',
+      cmock_mock_suffix:        '',
       module_generator_boilerplates: { src: '/* src */', inc: '', tst: '' }
     }
   end

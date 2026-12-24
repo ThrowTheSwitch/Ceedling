@@ -681,7 +681,7 @@ describe Bullseye do
   ##
 
   describe '#report_per_function_coverage_results' do
-    let(:configurator) { double('configurator', cmock_mock_prefix: 'mock_') }
+    let(:configurator) { double('configurator', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '') }
 
     def build_covfn_bullseye(sources, output)
       test_invoker = double('test_invoker')
@@ -822,7 +822,7 @@ describe Bullseye do
 
   describe '#apply_report_exclusions' do
     it 'registers one covselect exclusion per framework source, test prefix, and mock prefix' do
-      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_')
+      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '')
       bullseye = build_bullseye({}, configurator: configurator)
 
       patterns = []
@@ -840,7 +840,7 @@ describe Bullseye do
     end
 
     it 'never lets a covselect failure end the build' do
-      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_')
+      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '')
       bullseye = build_bullseye({}, configurator: configurator)
 
       commands = []
