@@ -49,9 +49,26 @@ describe 'System test harness environment (integration)' do
     puts "after: #{ENV['BUNDLE_USER_CACHE']}"
   RUBY
 
+  # Installs the gem the specs share, with every command replaced by one that only succeeds.
+  # Prints each Bundler command the install ran.
+  commands = <<~'RUBY'
+    require 'bundler'
+    require 'rspec'
+    require 'spec_system_helper'
+
+    ran = []
+    SystemContext.define_singleton_method( :` ) do |command|
+      ran << command.sub( /'[^']*'/, "'<dir>'" ).delete_suffix( ' 2>&1' ) if command.start_with?( 'bundle' )
+      IO.popen( [RbConfig.ruby, '-e', ''], &:read )
+    end
+    SystemContext.setup_shared_gem!
+    SystemContext.cleanup_shared_gem!
+    puts ran.join( ' | ' )
+  RUBY
+
   # A process of its own, since the harness restores the environment its process began with
   run = lambda do |env, script = harness|
-    unset = [*WorkerEnvironment::NAMES, 'BUNDLE_USER_CACHE'].to_h { |name| [name, nil] }
+    unset = [*WorkerEnvironment::NAMES, 'BUNDLE_USER_CACHE', 'CEEDLING_SYSTEM_TEST_OFFLINE'].to_h { |name| [name, nil] }
     command = [RbConfig.ruby, '-I', 'spec/support', '-I', 'spec/support/system', '-e', script]
     out, status = Open3.capture2e( unset.merge( env ), *command, chdir: root )
     raise out unless status.success?
@@ -73,6 +90,22 @@ describe 'System test harness environment (integration)' do
 
   it "installs the shared gem with the user's Bundler cache when no worker runs the specs" do
     expect( run.call( {}, installer ) ).to eq( ['install: ', 'after: '] )
+  end
+
+  it 'installs the shared gem into a directory of its own, preferring gems already installed' do
+    expect( run.call( {}, commands ).last ).to eq(
+      "bundle config set --local path '<dir>' | bundle install --prefer-local | bundle exec ruby -S ceedling version"
+    )
+  end
+
+  it 'installs the shared gem from gems already installed alone when told to run offline' do
+    expect( run.call( { 'CEEDLING_SYSTEM_TEST_OFFLINE' => '1' }, commands ).last ).to eq(
+      'bundle install --local | bundle exec ruby -S ceedling version'
+    )
+  end
+
+  it 'treats an empty offline setting as unset' do
+    expect( run.call( { 'CEEDLING_SYSTEM_TEST_OFFLINE' => '' }, commands ).last ).to start_with( 'bundle config set' )
   end
 
   it 'unsets only the variables that are set' do

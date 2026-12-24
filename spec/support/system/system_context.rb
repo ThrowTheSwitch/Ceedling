@@ -23,6 +23,11 @@ class SystemContext
 
   SYSTEM_TEST_KEEP_ENV = 'CEEDLING_SYSTEM_TEST_KEEP'
 
+  # Set to any value to run the system tests with no network. The gem install they share then
+  # uses only gems already installed, so a machine with no route to rubygems.org can run them,
+  # as when external tooling validates an installed Ceedling offline.
+  SYSTEM_TEST_OFFLINE_ENV = 'CEEDLING_SYSTEM_TEST_OFFLINE'
+
   # Dynamic analysis of Ceedling's own generated C -- runners, mocks, Partials.
   #
   # Names a sanitizer flavor, which is a file in SANITIZERS_DIR, so adding a
@@ -107,16 +112,26 @@ class SystemContext
         # (e.g. `bundle install --path vendor/bundle`). Without it, this nested
         # install inherits the outer Bundler's env and fails to find its own
         # dependencies under a completely different Gemfile.
-        cache = WorkerEnvironment.bundler_cache( Dir.pwd )
+        cache   = WorkerEnvironment.bundler_cache( Dir.pwd )
+        offline = !ENV[SYSTEM_TEST_OFFLINE_ENV].to_s.empty?
         deploy_output = Bundler.with_unbundled_env do
           ENV.update( cache )
-          output  = `bundle config set --local path '#{shared_gem.install_dir}' 2>&1`
-          # --prefer-local: Without it, Bundler resolves gems (e.g. `benchmark`) fresh from
-          # rubygems repository even when Ruby's default-gem copy satisfies the Gemfile constraint.
-          output += `bundle install --prefer-local 2>&1`
-          output
+          if offline
+            # --local: Bundler contacts no gem server. No bundle path is set, because Bundler
+            # then counts only the gems inside that path as installed, and finds none of them.
+            `bundle install --local 2>&1`
+          else
+            output  = `bundle config set --local path '#{shared_gem.install_dir}' 2>&1`
+            # --prefer-local: Without it, Bundler resolves gems (e.g. `benchmark`) fresh from
+            # rubygems repository even when Ruby's default-gem copy satisfies the Gemfile constraint.
+            output += `bundle install --prefer-local 2>&1`
+            output
+          end
         end
-        raise VerificationFailed, "bundle install failed:\n#{deploy_output}" unless $?.success?
+        unless $?.success?
+          hint = offline ? "#{SYSTEM_TEST_OFFLINE_ENV} is set, so only gems already installed can be used.\n" : ''
+          raise VerificationFailed, "bundle install failed:\n#{hint}#{deploy_output}"
+        end
 
         verify = Bundler.with_unbundled_env { `bundle exec ruby -S ceedling version 2>&1` }
         unless $?.success?

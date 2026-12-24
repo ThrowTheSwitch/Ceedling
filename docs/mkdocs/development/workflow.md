@@ -381,6 +381,24 @@ can show what it shows.
 mechanisms for keeping a unit spec off the disk and the shell, and examples of
 one object specified across both tiers.
 
+### Running the system tests offline
+
+The system tests reach rubygems.org once per run unless told not to. Before the
+first spec, the harness writes a small `Gemfile` naming this Ceedling and runs
+`bundle install`, which asks rubygems.org for its index even when every gem is
+already installed.
+
+Set `CEEDLING_SYSTEM_TEST_OFFLINE` to any value to run them with no network. The
+harness then runs `bundle install --local`, which uses only installed gems.
+
+```shell
+ > CEEDLING_SYSTEM_TEST_OFFLINE=1 rake specs:system
+```
+
+Every gem the tests need must already be installed where Ruby finds it, for
+example by installing the Ceedling gem and its [self-test gems](#the-self-test-gems).
+If one is missing, the install fails with a message naming the setting.
+
 [RSpec]: https://rspec.info
 [spec-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/README.md
 
