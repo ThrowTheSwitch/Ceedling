@@ -545,6 +545,16 @@ describe ToolExecutor do
       expect(command[:line]).to_not include('X')
     end
 
+    it 'keeps an escaped \${1} argument literal when the same tool configuration builds a second command line' do
+      tool_config = { :name => 't', :executable => 'exe', :arguments => ['\${1}', ' -c '] }
+
+      @tool_executor.build_command_line( tool_config, [], 'X' )
+      command = @tool_executor.build_command_line( tool_config, [], 'X' )
+
+      expect(command[:line]).to eq('exe ${1} -c')
+      expect(tool_config[:arguments]).to eq(['\${1}', ' -c '])
+    end
+
     it 'still substitutes a normal, non-escaped ${1} elsewhere, confirming the escape fix does not disturb the ordinary case' do
       tool_config = { :name => 't', :executable => 'exe', :arguments => ['${1}'] }
 
