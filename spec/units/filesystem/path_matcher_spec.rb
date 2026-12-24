@@ -120,6 +120,17 @@ describe PathMatcher do
     end
   end
 
+  describe '.candidates' do
+    # Neither text names a segment, and any path ends with none
+    it 'gives every file, in collection order, for a query that names no segment' do
+      ['', './'].each { |query| expect(described_class.candidates(query, COLLECTION)).to eq(COLLECTION), query.inspect }
+    end
+
+    it 'tells filenames apart by letter case' do
+      expect(described_class.candidates('Foo.c', ['a/foo.c', 'b/Foo.c'])).to eq(['b/Foo.c'])
+    end
+  end
+
   describe '.resolve_relative' do
     it 'returns a query with no .. segment completely unchanged, anchor or not' do
       expect(described_class.resolve_relative('foo/bar.h')).to eq('foo/bar.h')

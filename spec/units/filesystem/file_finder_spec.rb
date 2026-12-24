@@ -267,6 +267,50 @@ describe FileFinder do
     end
   end
 
+  describe '#find_source_file over a collection that changes or repeats' do
+    before(:each) do
+      allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )
+    end
+
+    # A plugin may append files to a collection
+    it 'finds a source appended after an earlier lookup' do
+      sources = ['src/a.c']
+      allow(@configurator).to receive(:collection_all_source).and_return( sources )
+
+      expect(@file_finder.find_source_file('a.c')).to eq('src/a.c')
+      sources << 'src/b.c'
+      expect(@file_finder.find_source_file('b.c')).to eq('src/b.c')
+    end
+
+    # Two spellings of one place are one file, so it has no rival to report
+    it 'finds a source collected under two spellings without a notice' do
+      pending 'each spelling counts as a file of its own'
+
+      allow(@configurator).to receive(:collection_all_source).and_return( ['src/x.c', './src/x.c'] )
+      expect(@loginator).to_not receive(:log)
+
+      expect(@file_finder.find_source_file('x.c')).to eq('src/x.c')
+    end
+
+    # Counting the paths split into segments shows whether a lookup reads the whole
+    # collection, with no timing. Reading it all each time splits 40,200.
+    it 'finds many sources without splitting the whole collection for each' do
+      pending 'every lookup splits every path in the collection'
+
+      sources = (1..200).map { |n| "src/area#{n % 10}/module_#{n}.c" }
+      allow(@configurator).to receive(:collection_all_source).and_return( sources )
+
+      split = 0
+      allow(Matchinator).to receive(:segments).and_wrap_original do |segments, path|
+        split += 1
+        segments.call( path )
+      end
+
+      expect(sources.map { |source| @file_finder.find_source_file( source ) }).to eq(sources)
+      expect(split).to be < 1000
+    end
+  end
+
   describe '#find_assembly_file' do
     it 'tries every configured extension in turn, still resolving a unique match' do
       allow(@configurator).to receive(:extension_assembly).and_return( FilenameExtension.new(['.s', '.S']) )
@@ -772,6 +816,16 @@ describe FileFinder do
       expect(found).to eq('src/util.c')
     end
 
+    # Both spellings name the object's own source, and the first is the collection's own
+    it 'resolves an object to the first spelling of a source collected under two' do
+      pending 'the last spelling collected wins'
+
+      allow(@configurator).to receive(:collection_release_build_input).and_return( ['src/x.c', './src/x.c'] )
+
+      found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/x.o', complain: :error, context: RELEASE_SYM )
+      expect(found).to eq('src/x.c')
+    end
+
     it 'resolves an object of a source above the project root' do
       allow(@configurator).to receive(:collection_release_build_input).and_return( ['src/crc.c', '../shared/src/crc.c'] )
 
@@ -810,6 +864,14 @@ describe FileFinder do
         filepath: 'build/test/out/test/test_x/_t_/_ceedling_/plugins/fff/src/fff_unity_helper.o', complain: :error, context: TEST_SYM, test: 'test/test_x'
       )
       expect(found).to eq( helper )
+    end
+
+    it 'resolves an object of a vendored framework to its source among the test build input' do
+      allow(@configurator).to receive(:collection_vendor_framework_sources).and_return( ['unity.c'] )
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/a.c', 'build/vendor/unity/src/unity.c'] )
+
+      found = @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_x/_t_/unity.o', complain: :error, context: TEST_SYM )
+      expect(found).to eq('build/vendor/unity/src/unity.c')
     end
 
     it 'recovers a nested test\'s identity from its object\'s path, rather than its parent test\'s' do

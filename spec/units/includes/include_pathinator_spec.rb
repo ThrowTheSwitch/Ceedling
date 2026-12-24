@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'spec_helper'
+require 'ceedling/filesystem/file_finder_helper'
 require 'ceedling/includes/include_pathinator'
 require 'ceedling/filename_extension'
 require 'rake'
@@ -202,6 +203,54 @@ describe IncludePathinator do
 
       expect( @pathinator.prioritized_header_files(['include']) )
         .to eq(['include/a.h', 'include_extra/z.h'])
+    end
+  end
+
+  # A Partial finds its module's header by searching a test's prioritized headers
+  describe 'lookups in a large header collection' do
+    let(:helper)  { FileFinderHelper.new( { loginator: @loginator } ) }
+    let(:headers) { (1..200).map { |n| "src/area#{n % 10}/module_#{n}.h" } }
+
+    # Counting the paths split into segments shows whether a lookup reads the whole
+    # collection, with no timing. Reading it all each time splits 40,200.
+    def paths_split
+      count = 0
+      allow(Matchinator).to receive(:segments).and_wrap_original do |segments, path|
+        count += 1
+        segments.call( path )
+      end
+      yield
+      return count
+    end
+
+    it 'finds, of two headers sharing a name, the one below the earlier search path' do
+      allow(@configurator).to receive(:collection_all_headers).and_return( ['a/x.h', 'b/x.h'] )
+      allow(@loginator).to receive(:log)
+
+      expect(helper.resolve_file_in_collection( 'x.h', @pathinator.prioritized_header_files( ['b'] ), :error )).to eq( 'b/x.h' )
+    end
+
+    it 'finds many through #prioritized_header_files without splitting the whole collection for each' do
+      pending 'every lookup splits every path in the collection'
+
+      allow(@configurator).to receive(:collection_all_headers).and_return( headers )
+
+      count = paths_split do
+        found = headers.map { |header| helper.resolve_file_in_collection( header, @pathinator.prioritized_header_files( ['src'] ), :error ) }
+        expect(found).to eq( headers )
+      end
+      expect(count).to be < 1000
+    end
+
+    it 'finds many through #collection_candidates without splitting the whole collection for each' do
+      pending 'every lookup splits every path in the collection'
+
+      allow(@configurator).to receive(:collection_all_headers).and_return( headers )
+
+      count = paths_split do
+        expect(headers.flat_map { |header| @pathinator.collection_candidates( header, ['src'] ) }).to eq( headers )
+      end
+      expect(count).to be < 1000
     end
   end
 
