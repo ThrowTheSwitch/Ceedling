@@ -238,6 +238,17 @@ describe FileFinder do
     end
   end
 
+  # How many paths the block splits into segments
+  def count_splits
+    splits = 0
+    allow(Matchinator).to receive(:segments).and_wrap_original do |segments, path|
+      splits += 1
+      segments.call( path )
+    end
+    yield
+    return splits
+  end
+
   describe '#find_source_file' do
     before(:each) do
       allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )
@@ -284,8 +295,6 @@ describe FileFinder do
 
     # Two spellings of one place are one file, so it has no rival to report
     it 'finds a source collected under two spellings without a notice' do
-      pending 'each spelling counts as a file of its own'
-
       allow(@configurator).to receive(:collection_all_source).and_return( ['src/x.c', './src/x.c'] )
       expect(@loginator).to_not receive(:log)
 
@@ -295,19 +304,13 @@ describe FileFinder do
     # Counting the paths split into segments shows whether a lookup reads the whole
     # collection, with no timing. Reading it all each time splits 40,200.
     it 'finds many sources without splitting the whole collection for each' do
-      pending 'every lookup splits every path in the collection'
-
       sources = (1..200).map { |n| "src/area#{n % 10}/module_#{n}.c" }
       allow(@configurator).to receive(:collection_all_source).and_return( sources )
 
-      split = 0
-      allow(Matchinator).to receive(:segments).and_wrap_original do |segments, path|
-        split += 1
-        segments.call( path )
+      splits = count_splits do
+        expect(sources.map { |source| @file_finder.find_source_file( source ) }).to eq(sources)
       end
-
-      expect(sources.map { |source| @file_finder.find_source_file( source ) }).to eq(sources)
-      expect(split).to be < 1000
+      expect(splits).to be < 1000
     end
   end
 
@@ -333,6 +336,12 @@ describe FileFinder do
       allow(@configurator).to receive(:collection_all_tests).and_return(
         ['unit/test_foo.c', 'integration/test_foo.c']
       )
+    end
+
+    it 'finds a test collected under two spellings, without calling it ambiguous' do
+      allow(@configurator).to receive(:collection_all_tests).and_return( ['unit/test_foo.c', './unit/test_foo.c'] )
+
+      expect(@file_finder.find_test_file_from_name('test_foo')).to eq('unit/test_foo.c')
     end
 
     it 'raises a CeedlingException when a bare test name is ambiguous' do
@@ -818,12 +827,66 @@ describe FileFinder do
 
     # Both spellings name the object's own source, and the first is the collection's own
     it 'resolves an object to the first spelling of a source collected under two' do
-      pending 'the last spelling collected wins'
-
       allow(@configurator).to receive(:collection_release_build_input).and_return( ['src/x.c', './src/x.c'] )
 
       found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/x.o', complain: :error, context: RELEASE_SYM )
       expect(found).to eq('src/x.c')
+    end
+
+    it 'resolves an object to exactly its own source, appended after an earlier lookup' do
+      inputs = ['lib/src/b.c', 'src/a.c']
+      allow(@configurator).to receive(:collection_release_build_input).and_return( inputs )
+      @file_finder.find_build_input_file( filepath: 'build/release/out/src/a.o', complain: :error, context: RELEASE_SYM )
+      inputs << 'src/b.c'
+
+      found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/b.o', complain: :error, context: RELEASE_SYM )
+      expect(found).to eq('src/b.c')
+    end
+
+    # As for sources above. Reading every input for each lookup, or indexing them again, splits
+    # over 40,000. An object leads to its exact source, and an #include to a path's end.
+    {
+      'release objects' => ['build/release/out/', '.o', RELEASE_SYM, nil],
+      'test objects'    => ['build/test/out/test_x/_t_/', '.o', TEST_SYM, 'test_x'],
+      '#includes'       => ['', '.h', TEST_SYM, nil]
+    }.each do |label, (root, ext, context, test)|
+      it "finds the sources of many #{label} without splitting every input for each" do
+        sources = (1..200).map { |n| "src/area#{n % 10}/module_#{n}.c" }
+        allow(@configurator).to receive(:collection_release_build_input).and_return( sources )
+        allow(@configurator).to receive(:collection_existing_test_build_input).and_return( sources )
+
+        splits = count_splits do
+          found = sources.map { |source| @file_finder.find_build_input_file( filepath: root + source.ext( ext ), complain: :error, context: context, test: test ) }
+          expect(found).to eq(sources)
+        end
+        expect(splits).to be < 3000
+      end
+    end
+
+    # Placement and lookup must read a directory's name alike, or the object of ` src/x.c`
+    # finds another file or none
+    [RELEASE_SYM, TEST_SYM].each do |context|
+      it "resolves a #{context} object to its own source in a directory whose name begins with a space" do
+        sources = [' src/x.c', 'lib/src/x.c', 'src/x.c', ' src/drv/y.c']
+        allow(@configurator).to receive(:collection_release_build_input).and_return( sources )
+        allow(@configurator).to receive(:collection_existing_test_build_input).and_return( sources )
+        root, test = context == TEST_SYM ? ['build/test/out/test_x/_t_', 'test_x'] : ['build/release/out', nil]
+
+        found = sources.map do |source|
+          placed = BuildSubpath.of_directory( File.dirname( source ), release: context == RELEASE_SYM )
+          @file_finder.find_build_input_file( filepath: File.join( root, placed, File.basename( source ).ext( '.o' ) ), complain: :error, context: context, test: test )
+        end
+        expect(found).to eq( sources )
+      end
+    end
+
+    # The tail match that follows a missed exact lookup takes the first of these
+    it 'resolves an object to exactly its own source, whichever extension that has' do
+      allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new(['.c', '.cpp']) )
+      allow(@configurator).to receive(:collection_release_build_input).and_return( ['lib/src/util.cpp', 'src/util.cpp'] )
+
+      found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/util.o', complain: :error, context: RELEASE_SYM )
+      expect(found).to eq('src/util.cpp')
     end
 
     it 'resolves an object of a source above the project root' do
@@ -866,9 +929,11 @@ describe FileFinder do
       expect(found).to eq( helper )
     end
 
+    # Ceedling's own sources end in `.c`, whatever extension the project's have
     it 'resolves an object of a vendored framework to its source among the test build input' do
+      allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.cpp') )
       allow(@configurator).to receive(:collection_vendor_framework_sources).and_return( ['unity.c'] )
-      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/a.c', 'build/vendor/unity/src/unity.c'] )
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/a.cpp', 'build/vendor/unity/src/unity.c'] )
 
       found = @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_x/_t_/unity.o', complain: :error, context: TEST_SYM )
       expect(found).to eq('build/vendor/unity/src/unity.c')

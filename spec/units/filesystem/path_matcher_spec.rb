@@ -7,6 +7,8 @@
 
 require 'spec_helper'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/paths/collection_index'
+require 'ceedling/paths/path_list'
 require 'ceedling/exceptions'
 
 describe PathMatcher do
@@ -71,6 +73,12 @@ describe PathMatcher do
       expect(described_class.match(absolute, COLLECTION)).to eq('here/src/c.cpp')
     end
 
+    # TEST_SOURCE_FILE() may name a file so
+    it 'resolves a `..` in an absolute path query' do
+      absolute = File.expand_path('here') + '/other/../src/c.cpp'
+      expect(described_class.match(absolute, COLLECTION)).to eq('here/src/c.cpp')
+    end
+
     it 'returns nil for an absolute path query with no corresponding file' do
       absolute = File.expand_path('nowhere/c.cpp')
       expect(described_class.match(absolute, COLLECTION)).to be_nil
@@ -128,6 +136,17 @@ describe PathMatcher do
 
     it 'tells filenames apart by letter case' do
       expect(described_class.candidates('Foo.c', ['a/foo.c', 'b/Foo.c'])).to eq(['b/Foo.c'])
+    end
+
+    it 'gives the same Array of files from an index as from a plain list' do
+      index = CollectionIndex.new(PathList.new(COLLECTION))
+
+      ['c.cpp', 'src/c.cpp', 'SRC\\c.cpp', 'C.cpp', 'nope.c', '', './', File.expand_path('here/inc/c.hpp'), File.expand_path('c.hpp')].each do |query|
+        found = described_class.candidates(query, index)
+
+        expect(found).to be_an_instance_of(Array), query.inspect
+        expect(found).to eq(described_class.candidates(query, COLLECTION)), query.inspect
+      end
     end
   end
 

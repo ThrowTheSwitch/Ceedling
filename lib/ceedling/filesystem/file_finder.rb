@@ -14,6 +14,7 @@ require 'ceedling/filesystem/path_mirror'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/collection_indexes'
 require 'ceedling/paths/matchinator'
 require 'ceedling/paths/mock_naminator'
 
@@ -23,6 +24,8 @@ class FileFinder
 
   def setup
     @test_names_lock = Mutex.new
+    # The project's collections can hold thousands of files, so lookups go through an index
+    @indexes = CollectionIndexes.new
   end
 
 
@@ -36,7 +39,7 @@ class FileFinder
   def find_header_input_for_mock(mock, collection: nil, complain: :error)
     found_path = @file_finder_helper.resolve_file_in_collection(
       mock_header_query(mock),
-      collection || @configurator.collection_all_headers,
+      collection || @indexes.of( @configurator.collection_all_headers ),
       complain
     )
 
@@ -81,7 +84,7 @@ class FileFinder
   # leading `..` names a test outside the project.
   def find_test_file_from_name(name)
     name = PathMatcher.resolve_relative(name, anchor: '')
-    return find_first_candidate(name, @configurator.extension_source, @configurator.collection_all_tests, :error, strict: true)
+    return find_first_candidate(name, @configurator.extension_source, @indexes.of( @configurator.collection_all_tests ), :error, strict: true)
   end
 
 
@@ -183,7 +186,7 @@ class FileFinder
       found_file =
         @file_finder_helper.find_file_in_collection(
           _source_file,
-          @configurator.collection_existing_test_build_input,
+          @indexes.of( @configurator.collection_existing_test_build_input ),
           complain)
 
     # The test file's own object resolves to the test it names. A name is the test's path,
@@ -233,16 +236,16 @@ class FileFinder
   # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch or
   # a caller's own ordered header list -- see find_header_input_for_mock's comment.
   def find_header_file(filepath, complain = :error, collection: nil)
-    return find_first_candidate(filepath, @configurator.extension_header, collection || @configurator.collection_all_headers, complain)
+    return find_first_candidate(filepath, @configurator.extension_header, collection || @indexes.of( @configurator.collection_all_headers ), complain)
   end
 
   def find_source_file(filepath, complain = :error)
-    return find_first_candidate(filepath, @configurator.extension_source, @configurator.collection_all_source, complain)
+    return find_first_candidate(filepath, @configurator.extension_source, @indexes.of( @configurator.collection_all_source ), complain)
   end
 
 
   def find_assembly_file(filepath, complain = :error)
-    return find_first_candidate(filepath, @configurator.extension_assembly, @configurator.collection_all_assembly, complain)
+    return find_first_candidate(filepath, @configurator.extension_assembly, @indexes.of( @configurator.collection_all_assembly ), complain)
   end
 
   def find_file_from_list(filepath, file_list, complain)
@@ -256,10 +259,10 @@ class FileFinder
   # A C or assembly build input for `query`, assembly first where the build uses it. An
   # exact query is the file's own path, matched as such before any tail match.
   def find_compiled_input(query, release:, exact:)
-    collection = release ? @configurator.collection_release_build_input : @configurator.collection_existing_test_build_input
+    index = @indexes.of( release ? @configurator.collection_release_build_input : @configurator.collection_existing_test_build_input )
 
     compiled_extensions( release ).each do |extension|
-      found = (exact && exact_file( query, extension, collection )) || try_extensions( query, extension, collection )
+      found = (exact && exact_file( query, extension, index )) || try_extensions( query, extension, index )
       return found unless found.nil?
     end
 
@@ -378,16 +381,11 @@ class FileFinder
     return @test_build_layout.root( :out, test, context: context )
   end
 
-  # The file of `collection` at exactly `query` plus one of `extension`'s spellings, or nil.
-  # Compared by absolute path, through an index built once per collection, since build
-  # threads share this finder.
-  def exact_file(query, extension, collection)
-    index = @test_names_lock.synchronize do
-      (@exact_indexes ||= {}.compare_by_identity)[collection] ||= collection.to_h { |file| [ProjectPaths.absolute( file ), file.to_s] }
-    end
-
+  # The indexed file at exactly `query` plus one of `extension`'s spellings, or nil. Compared
+  # by place, so a file whose path merely ends the same way is no match.
+  def exact_file(query, extension, index)
     extension.to_a.each do |ext|
-      found = index[ProjectPaths.absolute( query + ext )]
+      found = index.exact( query + ext )
       return found unless found.nil?
     end
 
