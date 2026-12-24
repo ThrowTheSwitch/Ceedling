@@ -85,6 +85,15 @@ describe Contract::Loader do
     expect { parse( minimal.merge( 'divergence' => [] ) ) }.to raise_error( Contract::RowError, /unknown row key divergence/ )
   end
 
+  # Each is a setting the oracle resolves an #include with
+  it 'lets a leg that names mocks another way keep its own compiler column' do
+    [{ mock_prefix: 'fake_' }, { mock_suffix: '_sfx' }].each do |cmock|
+      leg = parse( minimal.merge( 'legs' => { 'named' => { 'project' => { cmock: cmock } } } ) ).legs.first
+
+      expect( leg.oracle_inputs? ).to be( true ), "#{cmock} isn't among the oracle's settings"
+    end
+  end
+
   it 'rejects an unknown key in a leg, a step and a divergence' do
     expect { parse( minimal.merge( 'legs' => { 'a' => { 'plugin' => ['gcov'] } } ) ) }.to raise_error( Contract::RowError, /unknown leg a key plugin/ )
     expect { parse( minimal.merge( 'steps' => [{ 'biuld' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /unknown step key biuld/ )

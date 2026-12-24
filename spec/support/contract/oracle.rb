@@ -193,15 +193,20 @@ module Contract
       return (@project.dig( :cmock, :mock_prefix ) || 'mock_').to_s
     end
 
+    def mock_suffix
+      return @project.dig( :cmock, :mock_suffix ).to_s
+    end
+
     # The module header a Partials macro names, after the compiler expands it
     def partial_answer(scratch, normalizer, includes, directive)
       generated = expand_partial( scratch, directive )
       return MISSING if generated.nil?
 
       dir    = File.dirname( generated )
-      name   = File.basename( generated )
-      name   = name.delete_prefix( mock_prefix ) if directive.macro.start_with?( 'MOCK_' )
-      module_name = name.delete_prefix( PARTIAL_HEAD ).sub( /_(impl|interface)\.h\z/, '' )
+      name   = File.basename( generated, '.h' )
+      # Each comes off only when it is there, so a macro that leaves one out still names its module
+      name   = name.delete_prefix( mock_prefix ).delete_suffix( mock_suffix ) if directive.macro.start_with?( 'MOCK_' )
+      module_name = name.delete_prefix( PARTIAL_HEAD ).sub( /_(impl|interface)\z/, '' )
       header = dir == '.' ? "#{module_name}.h" : "#{dir}/#{module_name}.h"
 
       return probe( scratch, normalizer, includes, directive.includer, header )
@@ -212,6 +217,7 @@ module Contract
       probe_path = File.join( scratch.app, PROBE )
       text = "#define CEEDLING_PARTIALS_PREFIX #{PARTIAL_HEAD}\n" \
              "#define CMOCK_MOCK_PREFIX #{mock_prefix}\n" \
+             "#define CMOCK_MOCK_SUFFIX #{mock_suffix}\n" \
              "#include \"#{CEEDLING_H}\"\n" \
              "__contract__ #{directive.macro}(#{directive.args.join( ', ' )})\n"
       File.write( probe_path, text )
