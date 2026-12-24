@@ -94,9 +94,10 @@ ceedling_system_tests do
         in_project do
           output = @c.ceedling_build_exec("test:all")
           expect(@c.last_exit_status).not_to eq(0)
-          # Captured output holds no `↳`, since it keeps only ASCII
-          expect(output).to match(/:cmock\s+:mock_prefix and :cmock\s+:mock_suffix are both empty/)
-          expect(output).to match(/1\. Remove :cmock\s+:mock_prefix.*2\. Set :cmock\s+:mock_prefix.*3\. Set :cmock\s+:mock_suffix/m)
+          # The mark between two settings is `>>` on Windows. Elsewhere it is `↳`, which
+          # captured output leaves out, since it keeps only ASCII.
+          expect(output).to match(/:cmock\W+:mock_prefix and :cmock\W+:mock_suffix are both empty/)
+          expect(output).to match(/1\. Remove :cmock\W+:mock_prefix.*2\. Set :cmock\W+:mock_prefix.*3\. Set :cmock\W+:mock_suffix/m)
           expect(output).not_to match(/test_mock_without_config/)
         end
       end
