@@ -182,8 +182,7 @@ class ToolExecutor
     end
 
     # Simple string argument: replace escaped '\$' and strip
-    element.sub!(/\\\$/, '$')
-    element.strip!
+    element = element.sub(/\\\$/, '$').strip
 
     build_string = ''
 
