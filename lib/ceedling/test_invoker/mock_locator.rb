@@ -10,6 +10,7 @@ require 'ceedling/filesystem/build_subpath'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 
 # Where a test's mocks come from and where they go. A mock's real header resolves
@@ -165,8 +166,8 @@ class MockLocator
 
   # A mock's real header, by its absolute path, or nil for anything but a found mock's
   def real_header(include, collection)
-    return nil if include.is_a?( SystemInclude ) or !include.filename.start_with?( @configurator.cmock_mock_prefix )
-    return nil if mock_partial?( include )
+    return nil if include.is_a?( SystemInclude ) or mock_partial?( include )
+    return nil unless MockNaminator.mock_name?( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
 
     source, _ = locate( include, collection: collection, complain: :silent )
     return source && ProjectPaths.absolute( source )

@@ -64,7 +64,6 @@ describe IncludeFactory do
     end
 
     it 'takes only a file named with both the mock prefix and suffix for a mock' do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
 
       mock = @factory.user_include_from_filepath( 'build/test/mocks/TestFoo/_t_/MockBar_sfx.h', test: 'TestFoo' )

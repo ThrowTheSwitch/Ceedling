@@ -19,7 +19,6 @@ require 'sequential_batchinator'
 PROJECT_BUILD_VENDOR_UNITY_PATH      = 'build/vendor/unity'      unless defined?(PROJECT_BUILD_VENDOR_UNITY_PATH)
 PROJECT_BUILD_VENDOR_CMOCK_PATH      = 'build/vendor/cmock'      unless defined?(PROJECT_BUILD_VENDOR_CMOCK_PATH)
 PROJECT_BUILD_VENDOR_CEXCEPTION_PATH = 'build/vendor/cexception' unless defined?(PROJECT_BUILD_VENDOR_CEXCEPTION_PATH)
-CMOCK_MOCK_PREFIX      = 'Mock'                       unless defined?(CMOCK_MOCK_PREFIX)
 COLLECTION_ALL_SUPPORT = []                           unless defined?(COLLECTION_ALL_SUPPORT)
 EXTENSION_SOURCE       = FilenameExtension.new('.c')  unless defined?(EXTENSION_SOURCE)
 EXTENSION_HEADER       = FilenameExtension.new('.h')  unless defined?(EXTENSION_HEADER)
@@ -886,7 +885,6 @@ describe TestBuildPlanner do
     end
 
     it "removes a source file whose header's mock is named with a suffix" do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
       filelist = ['src/Foo.c', 'src/Bar.c']
 
@@ -1017,6 +1015,8 @@ describe TestBuildPlanner do
   describe "#extract_sources" do
     before(:each) do
       allow(@configurator).to receive(:collection_all_support).and_return( [] )
+      allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     end
 
     it "includes the additive build-directive sources the resolver returns" do
@@ -1044,8 +1044,6 @@ describe TestBuildPlanner do
     end
 
     it "resolves the source of a header named with the mock prefix but not the suffix, which is no mock" do
-      pending 'the mock suffix is not read here'
-      allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
       allow(@test_context_extractor).to receive(:lookup_all_header_includes_list)
         .with( 'test/TestFoo.c' ).and_return( [MockInclude.new('MockFoo_sfx.h'), UserInclude.new('MockBar.h')] )

@@ -15,6 +15,7 @@ require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 class FileFinder
 
@@ -43,12 +44,12 @@ class FileFinder
   end
 
   # The header a mock's #include names, as in 'Mockfoo.h' or 'drivers/Mockfoo.h'. The mock
-  # prefix drops from the filename alone, so the path the #include carried stays in the
-  # query. A mock name may hold a dot (Sensor.44) by a versioning convention, so nothing
-  # here assumes the name ends in an extension.
+  # prefix and suffix drop from the filename alone, so the path the #include carried stays in
+  # the query, without a lone `./`. A name that isn't a mock's is looked for as written.
   def mock_header_query(mock)
     dir      = File.dirname(mock)
-    basename = File.basename(mock).delete_prefix(@configurator.cmock_mock_prefix)
+    basename = File.basename(mock)
+    basename = MockNaminator.mocked_header_text( basename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) || basename
     return dir == '.' ? basename : File.join(dir, basename)
   end
 
@@ -134,7 +135,7 @@ class FileFinder
     # Generated mocks -- scoped to this test's own mock root so another test's
     # identically named mock (expected, routine repetition) is never mistaken for ambiguity
     elsif !mocks_root.nil? and
-          (source_file.start_with?( @configurator.cmock_mock_prefix ))
+          MockNaminator.mock_name?( filepath, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
       # A mock mirrors the directory of whatever it mocks, so two same-named headers
       # mocked in one test -- two modules mocked as Partials by directory, say -- are
       # told apart only by that subdirectory. Measured the same way a generated

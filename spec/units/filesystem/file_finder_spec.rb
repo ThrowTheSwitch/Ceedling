@@ -148,7 +148,6 @@ describe FileFinder do
     end
 
     it 'finds the header of a mock named with a suffix, its path kept' do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
 
       expect(@file_finder.find_header_input_for_mock('Mockbaz_sfx.h')).to eq('baz.h')
@@ -156,7 +155,6 @@ describe FileFinder do
     end
 
     it 'looks for a name without the mock suffix as it is written' do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
       allow(@configurator).to receive(:collection_all_headers).and_return( ['baz.h', 'Mockbaz.h'] )
 
@@ -543,7 +541,6 @@ describe FileFinder do
     end
 
     it 'takes only a source named with both the mock prefix and suffix for a mock' do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
       allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/Mockwidget.c'] )
       list_below( ['build/test/mocks/test/test_c/_t_/Mockwidget.c', 'build/test/mocks/test/test_c/_t_/Mockwidget_sfx.c'] )

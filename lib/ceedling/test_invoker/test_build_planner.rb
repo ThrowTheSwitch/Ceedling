@@ -11,6 +11,7 @@ require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/test_build_validations'
 require 'ceedling/includes/includes'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 class TestBuildPlanner
 
@@ -280,7 +281,7 @@ class TestBuildPlanner
     includes.each do |include|
       _basename = include.filename
       next if _basename == UNITY_H_FILE
-      next if _basename.start_with?( CMOCK_MOCK_PREFIX )
+      next if MockNaminator.mock_name?( _basename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
       next if _support_headers.include?( _basename )
 
       stem = File.basename(_basename).ext('')
@@ -398,7 +399,8 @@ class TestBuildPlanner
   # same stem may be the one that source implements.
   def remove_mock_original_headers(filelist, mocklist)
     filelist.delete_if do |filepath|
-      mocklist.include?( @configurator.cmock_mock_prefix + File.basename( filepath ).ext( EXTENSION_CORE_HEADER ) )
+      header = File.basename( filepath ).ext( EXTENSION_CORE_HEADER )
+      mocklist.include?( MockNaminator.mock_name( header, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) )
     end
   end
 

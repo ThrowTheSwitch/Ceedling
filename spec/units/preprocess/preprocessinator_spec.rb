@@ -579,7 +579,6 @@ RSpec.describe Preprocessinator do
     end
 
     it "drops a header whose mock is named with a suffix" do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
       result = subject.reconcile_includes(
         bare:   [ Include.new('sensor.h'), Include.new('Mocksensor_sfx.h') ],

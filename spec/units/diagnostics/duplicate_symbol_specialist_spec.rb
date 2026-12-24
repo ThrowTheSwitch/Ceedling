@@ -104,7 +104,6 @@ describe DuplicateSymbolSpecialist do
     end
 
     it 'names the pair by the mock suffix as well as the prefix' do
-      pending 'the mock suffix is not read here'
       allow( @configurator ).to receive( :cmock_mock_suffix ).and_return( '_sfx' )
       suffixed = ['build/out/a_test.o', 'build/out/mock_gpio_sfx.o', 'build/out/gpio.o']
 

@@ -152,7 +152,6 @@ describe MockLocator do
     end
 
     it "takes only a name with both the mock prefix and suffix for a mock" do
-      pending 'the mock suffix is not read here'
       allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
       resolving( 'MockTask_sfx.h' => ['src/task.h', ''], 'drivers/MockTask_sfx.h' => ['src/task.h', ''],
                  'MockTask.h' => ['src/task.h', ''], 'drivers/MockTask.h' => ['src/task.h', ''] )

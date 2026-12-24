@@ -213,7 +213,6 @@ describe PrerequisiteHeaderSpecialist do
     end
 
     it 'takes only a source named with both the mock prefix and suffix for a mock' do
-      pending 'the mock suffix is not read here'
       allow( @configurator ).to receive( :cmock_mock_suffix ).and_return( '_sfx' )
 
       expect( compile( gcc_output, source: "#{MOCKS_DIR}/mock_task_sfx.c" ) ).to eq( [compile_guidance( mock: 'mock_task_sfx.c' )] )
