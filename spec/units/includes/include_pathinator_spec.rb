@@ -152,7 +152,7 @@ describe IncludePathinator do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['include/drivers/uart/config.h']))
 
-      expect( @pathinator.prioritized_header_files(['include']) )
+      expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/drivers/uart/config.h'])
     end
 
@@ -160,7 +160,7 @@ describe IncludePathinator do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['vendor/config.h', 'local/config.h']))
 
-      expect( @pathinator.prioritized_header_files(['local', 'vendor']) )
+      expect( @pathinator.prioritized_header_files(['local', 'vendor']).all )
         .to eq(['local/config.h', 'vendor/config.h'])
     end
 
@@ -170,7 +170,7 @@ describe IncludePathinator do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['include/b.h', 'include/a.h']))
 
-      expect( @pathinator.prioritized_header_files(['include']) )
+      expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/b.h', 'include/a.h'])
     end
 
@@ -178,7 +178,7 @@ describe IncludePathinator do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['elsewhere/z.h', 'include/a.h']))
 
-      expect( @pathinator.prioritized_header_files(['include']) )
+      expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/a.h', 'elsewhere/z.h'])
     end
 
@@ -186,7 +186,7 @@ describe IncludePathinator do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['elsewhere/z.h', 'include/drivers/a.h']))
 
-      expect( @pathinator.prioritized_header_files(['include/**']) )
+      expect( @pathinator.prioritized_header_files(['include/**']).all )
         .to eq(['include/drivers/a.h', 'elsewhere/z.h'])
     end
 
@@ -194,14 +194,14 @@ describe IncludePathinator do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['include/a.h', 'include/b.h']))
 
-      expect( @pathinator.prioritized_header_files([]) ).to eq(['include/a.h', 'include/b.h'])
+      expect( @pathinator.prioritized_header_files([]).all ).to eq(['include/a.h', 'include/b.h'])
     end
 
     it 'does not match a search path against a merely similarly named directory' do
       allow(@configurator).to receive(:collection_all_headers)
         .and_return(Rake::FileList.new(['include_extra/z.h', 'include/a.h']))
 
-      expect( @pathinator.prioritized_header_files(['include']) )
+      expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/a.h', 'include_extra/z.h'])
     end
   end
@@ -231,8 +231,6 @@ describe IncludePathinator do
     end
 
     it 'finds many through #prioritized_header_files without splitting the whole collection for each' do
-      pending 'every lookup splits every path in the collection'
-
       allow(@configurator).to receive(:collection_all_headers).and_return( headers )
 
       count = paths_split do
@@ -243,8 +241,6 @@ describe IncludePathinator do
     end
 
     it 'finds many through #collection_candidates without splitting the whole collection for each' do
-      pending 'every lookup splits every path in the collection'
-
       allow(@configurator).to receive(:collection_all_headers).and_return( headers )
 
       count = paths_split do
@@ -383,6 +379,17 @@ describe IncludePathinator do
 
       expect(@pathinator.collection_candidates( 'sensor.h', [] )).to eq( ['src/a/sensor.h'] )
     end
+
+    # A Partial may be of a module only TEST_INCLUDE_PATH() reaches
+    it 'gives prioritized_header_files the added headers' do
+      collection = ['src/a/sensor.h']
+      allow(@configurator).to receive(:collection_all_headers) { collection }
+      allow(@configurator).to receive(:redefine_element) { |_name, headers| collection = headers }
+
+      @pathinator.augment_environment_header_files( ['src/a/sensor.h', 'tip/valve.h'] )
+
+      expect(@pathinator.prioritized_header_files( ['tip'] ).header_candidates( 'valve.h' )).to eq( ['tip/valve.h'] )
+    end
   end
 
   describe '#lookup_test_directive_include_paths' do
@@ -434,11 +441,11 @@ describe IncludePathinator do
     end
 
     it 'ranks a `./`-spelled search path as the plain one' do
-      expect( @pathinator.prioritized_header_files(['./local', 'vendor']) ).to eq(['local/config.h', 'vendor/config.h'])
+      expect( @pathinator.prioritized_header_files(['./local', 'vendor']).all ).to eq(['local/config.h', 'vendor/config.h'])
     end
 
     it 'ranks an absolute search path as the relative one' do
-      expect( @pathinator.prioritized_header_files([File.join( Dir.pwd, 'local' ), 'vendor']) ).to eq(['local/config.h', 'vendor/config.h'])
+      expect( @pathinator.prioritized_header_files([File.join( Dir.pwd, 'local' ), 'vendor']).all ).to eq(['local/config.h', 'vendor/config.h'])
     end
   end
 end

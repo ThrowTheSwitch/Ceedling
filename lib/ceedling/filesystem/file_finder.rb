@@ -233,8 +233,9 @@ class FileFinder
   end
 
 
-  # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch or
-  # a caller's own ordered header list -- see find_header_input_for_mock's comment.
+  # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch, its
+  # PrioritizedHeaders, or a caller's own ordered header list -- see
+  # find_header_input_for_mock's comment.
   def find_header_file(filepath, complain = :error, collection: nil)
     return find_first_candidate(filepath, @configurator.extension_header, collection || @indexes.of( @configurator.collection_all_headers ), complain)
   end
