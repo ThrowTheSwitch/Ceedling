@@ -722,7 +722,6 @@ describe Bullseye do
 
     ['src/mock_board/gpio.c', 'src/hal_mock_bus.c'].each do |source|
       it "asks covfn about #{source}, whose filename doesn't start with the mock prefix" do
-        pending 'the mock prefix is looked for anywhere in the path'
         bullseye = build_covfn_bullseye([source], "banner\nline\nDETAIL\n")
 
         expect(tool_executor).to receive(:build_command_line).once.with(TOOLS_BULLSEYE_REPORT_COVFN, [], source).and_return({})
@@ -732,11 +731,11 @@ describe Bullseye do
     end
 
     it 'takes only a source named with both the mock prefix and suffix for a mock' do
-      pending 'the mock suffix is not read here'
       allow(configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
       bullseye = build_covfn_bullseye(['src/mock_util.c', 'build/mocks/mock_a_sfx.c'], "banner\nline\nDETAIL\n")
 
       expect(tool_executor).to receive(:build_command_line).once.with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'src/mock_util.c').and_return({})
+      expect(tool_executor).to_not receive(:build_command_line).with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'build/mocks/mock_a_sfx.c')
 
       bullseye.send(:report_per_function_coverage_results)
     end
@@ -869,7 +868,6 @@ describe Bullseye do
     end
 
     it 'excludes mocks by their suffix as well as their prefix' do
-      pending 'the mock suffix is not read here'
       configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '_sfx')
       bullseye = build_bullseye({}, configurator: configurator)
 

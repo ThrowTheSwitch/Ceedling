@@ -65,6 +65,7 @@ class GcovReportinator
       support_paths: @configurator.collection_paths_support,
       test_prefix:   @configurator.project_test_file_prefix,
       mock_prefix:   @configurator.cmock_mock_prefix,
+      mock_suffix:   @configurator.cmock_mock_suffix,
       build_root:    @configurator.project_build_root,
       src_extension: @configurator.extension_source
     }

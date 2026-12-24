@@ -234,6 +234,7 @@ describe GcovReportinator do
         support_paths: ['support'],
         test_prefix:   'test_',
         mock_prefix:   'Mock',
+        mock_suffix:   '',
         build_root:    'build',
         src_extension: '.c'
       })

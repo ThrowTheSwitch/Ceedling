@@ -57,7 +57,6 @@ describe ModuleGeneratorOptions do
     end
 
     it 'carries the mock suffix, empty when the project has none' do
-      pending 'the mock suffix is not read here'
       expect(options( cmock_mock_suffix: '_sfx' ).unity( request( 'Lair' ) )[:mock_suffix]).to eq( '_sfx' )
       expect(options( cmock_mock_suffix: nil ).unity( request( 'Lair' ) )[:mock_suffix]).to eq( '' )
     end

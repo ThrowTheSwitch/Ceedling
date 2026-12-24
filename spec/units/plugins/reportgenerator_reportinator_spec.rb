@@ -272,7 +272,6 @@ describe ReportGeneratorReportinator do
       end
 
       it 'matches only a name with both the mock prefix and suffix under build_root' do
-        pending 'the mock suffix is not read here'
         allow(configurator).to receive(:cmock_mock_suffix).and_return('.sfx')
         regex = reportinator.send(:build_gcno_exclude_regex, { gcov_exclude: [] })
         expect('build/gcov/out/test_foo/MockBar.sfx.gcno').to match(regex)
