@@ -207,10 +207,10 @@ class Partializer
   # A Partial module is resolved the way every other file reference in a test is, by
   # matching trailing path segments. Two things make that correct here.
   #
-  # `collection` is the ordered header list this one test would search, so a
-  # TEST_INCLUDE_PATH() in that test decides which module it gets. Resolving against
-  # one project-wide collection instead lets two modules sharing a basename collapse
-  # to whichever appears first, no matter which test asked.
+  # `collection` holds the headers in the order this one test would search them (see
+  # PrioritizedHeaders), so a TEST_INCLUDE_PATH() in that test decides which module it
+  # gets. Resolving against one project-wide collection instead lets two modules sharing a
+  # basename collapse to whichever appears first, no matter which test asked.
   #
   # The source is then found by way of the resolved header, so a bare module name
   # cannot pair one module's header with another module's source.

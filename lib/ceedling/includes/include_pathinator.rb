@@ -11,7 +11,9 @@ require 'ceedling/reportinator'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/includes/header_search'
+require 'ceedling/includes/prioritized_headers'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/paths/collection_indexes'
 require 'ceedling/paths/matchinator'
 
 class IncludePathinator
@@ -41,6 +43,9 @@ class IncludePathinator
     @test_include_paths = nil
     @configured_headers = nil
     @listings_lock      = Mutex.new
+
+    # The header collection can hold thousands of files, so lookups go through an index
+    @indexes = CollectionIndexes.new
   end
 
   def validate_test_build_directive_paths
@@ -94,8 +99,8 @@ class IncludePathinator
     end
   end
 
-  # The project's whole header collection, reordered so headers beneath this test's
-  # own earlier search paths come first.
+  # The project's whole header collection as one test searches it, headers beneath its own
+  # earlier search paths first (see PrioritizedHeaders). A lookup takes it as `collection:`.
   #
   # Distinct from header_search above, which finds a header as the compiler's -I search
   # does. A Partial module named by path needs the whole collection instead, since its
@@ -105,27 +110,27 @@ class IncludePathinator
   # Ordering within one priority rank is the collection's own, so a reference that
   # distinguishes nothing resolves by collection order.
   def prioritized_header_files(search_paths)
-    return prioritize( @configurator.collection_all_headers.to_a, search_paths )
+    return PrioritizedHeaders.new( @indexes.of( @configurator.collection_all_headers ) ) { |headers| prioritize( headers, search_paths ) }
   end
 
   # The configured collection's headers `query` could name, those beneath earlier search
-  # paths first. Matches filter the collection before ranking, so a lookup costs one pass.
+  # paths first. Only the matches are ranked, so a lookup never ranks the whole collection.
   # Stage 2 adds every test's TEST_INCLUDE_PATH() headers to the collection, which a later
   # build in the process would see, so lookups draw on the collection as configured.
   def collection_candidates(query, search_paths)
     headers = @listings_lock.synchronize { @configured_headers } || @configurator.collection_all_headers.to_a
-    return prioritize( PathMatcher.candidates( query, headers ), search_paths )
+    return prioritize( PathMatcher.candidates( query, @indexes.of( headers ) ), search_paths )
   end
 
   # `headers` reordered so those beneath earlier search paths come first, keeping their
-  # own order within one rank
+  # own order within one rank. Most lookups match a single header, which needs no ranking.
   def prioritize(headers, search_paths)
+    return headers if headers.length < 2
+
     roots = search_paths.map { |path| FilePathUtils.no_decorators( path ) }.reject(&:empty?)
     ranks = root_ranks( roots )
 
-    return headers.each_with_index.sort_by do |header, index|
-      [header_rank( header, ranks, roots.length ), index]
-    end.map(&:first)
+    return headers.sort_by.with_index { |header, index| [header_rank( header, ranks, roots.length ), index] }
   end
 
   # Remembers the configured collection the first time, since the collection then holds

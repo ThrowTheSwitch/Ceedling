@@ -23,6 +23,7 @@ require 'ceedling/filesystem/file_tree'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/win_long_paths'
 require 'ceedling/filesystem/win_path_limit'
+require 'ceedling/paths/path_list'
 
 
 class FileWrapper
@@ -145,12 +146,25 @@ class FileWrapper
     return File.dirname(path)
   end
 
+  # Everything on the disk that matches `glob`, sorted by whole path.
+  #
+  # Ruby sorts a glob's matches only within each directory, which puts `a/b.c` ahead of
+  # `a.c`. The sort here goes by whole path, so the order is that of the text alone, on every
+  # platform.
   def directory_listing(glob)
-    # Note: `sort()` to ensure platform-independent directory listings (Github Issue #860)
     # FNM_PATHNAME keeps a wildcard from matching across path separators. Globs here are
     # case sensitive wherever the filesystem is, which rules this out for matching a name
     # whose capitalization varies -- see `directory_entries()`.
     return Dir.glob(glob, File::FNM_PATHNAME).sort()
+  end
+
+  # The files and directories matching `patterns`, each held once, read before this returns.
+  #
+  # Patterns keep the order given, since a lookup takes the first file that answers it. The
+  # matches of each are sorted. A pattern names only what is on the disk, with a wildcard or
+  # without. A caller escapes a literal bracket with FilePathUtils.glob.
+  def path_list(*patterns)
+    return PathList.new( patterns.flatten.flat_map { |pattern| directory_listing( pattern ) } )
   end
 
   # Every regular file below dir as a full path, sorted. Unlike a glob, the walk classifies
@@ -167,7 +181,7 @@ class FileWrapper
   # pattern to these names, which a glob cannot do portably. `File::FNM_CASEFOLD` has
   # no effect in `Dir.glob`.
   def directory_entries(path)
-    # Note: `sort()` for the same platform-independence reason as above
+    # Ruby gives these in whatever order the filesystem holds them, so they are sorted here
     return Dir.children(path).sort()
   end
 

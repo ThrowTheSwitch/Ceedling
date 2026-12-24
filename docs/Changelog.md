@@ -36,6 +36,7 @@ Each release has its own section, listing only what changed in that release.
 - [#1446](https://github.com/ThrowTheSwitch/Ceedling/issues/1446) Fixed test builds failing with ``Found no file `foo_sfx.h` in search paths`` when `:cmock` ↳ `:mock_suffix` is set and a test includes a mock or an [FFF](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/fff/) fake. A mocked [Partial](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) failed with ``Found no file `mock_ceedling_partial_foo_interface.c` in search paths`` instead. A suffix YAML reads as a number, such as `2`, works too. Quote one that must stay exactly as written, such as `'007'` or `'1.10'`.
 - Fixed the [module generator’s](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/module-generator/) new tests including mocks without `:cmock` ↳ `:mock_suffix`.
 - Fixed the [Bullseye plugin’s](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/bullseye/) per-function report leaving out any source with the mock prefix in its path or in the middle of its filename, such as `src/mock_board/gpio.c` and `src/hal_mock_bus.c`.
+- Fixed Ceedling reporting a source file as matching several files when both `:paths` and the [Dependencies plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/dependencies/) collect it. The notice named the file as its own rival, as in `Multiple files matched 'sensor.c' but chose 'vendor/sensor/sensor.c' … Other candidates: vendor/sensor/./sensor.c`. The file now counts once.
 
 ## ⚠️ Changed
 
@@ -47,6 +48,8 @@ Each release has its own section, listing only what changed in that release.
 - The [module generator’s](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/module-generator/) `module:create` and `module:destroy` lines, such as `File src/widget.c created` and `Generate Complete`, now follow the project’s verbosity and show at the normal level and above. A lower `--verbosity` hides them, where before they always printed. CMock’s warnings during `module:test` follow it too.
 - [`ceedling version`](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/command-line/#ceedling-version) for a released Ceedling now ends with its license, `MIT License`, and a statement that the SBOM published with each release is the definitive license record.
 - With `:project` ↳ `:use_mocks` on, Ceedling now stops at load when `:cmock` ↳ `:mock_prefix` and `:mock_suffix` are both empty. This includes release builds and every other command that loads the project. Nearly every test build already failed that way, without naming the cause.
+- Builds of large projects spend less time finding files. Ceedling now looks each file up in an index of the project’s files, rather than reading through the whole list every time. A build of 60 tests in a project of 2,000 sources, with nothing to do, takes about 12% less time.
+- A file that both `:paths` and the [Dependencies plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/dependencies/) collect is now listed once, under the path `:paths` gives it. If a test names such a file by a directory above the project, as in `TEST_PARTIAL_ALL_MODULE_AT(app/src, x)` in a project directory named `app`, name it from the project directory instead: `TEST_PARTIAL_ALL_MODULE_AT(src, x)`.
 
 # [1.2.3] — 2026-11-20
 

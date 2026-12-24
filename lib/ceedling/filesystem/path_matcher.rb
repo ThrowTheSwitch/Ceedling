@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/exceptions'
+require 'ceedling/paths/collection_index'
 require 'ceedling/paths/matchinator'
 
 # Resolves a query -- a bare filename, a partial relative path, or a full/absolute
@@ -50,12 +51,15 @@ class PathMatcher
     return [winner, others]
   end
 
-  # Every entry in `collection` that `query` could refer to.
+  # Every file in `collection` that `query` could refer to, in the collection's order.
+  #
+  # The project's collections come as a CollectionIndex, which finds a relative query's files
+  # without reading every path. Any other list is read whole, which suits the short listing
+  # of one test's own directories.
   def self.candidates(query, collection)
-    if absolute?(query)
-      target = File.expand_path(query)
-      return collection.select { |candidate| File.expand_path(candidate) == target }
-    end
+    indexed = collection.is_a?(CollectionIndex)
+    return at_place(query, indexed ? collection.files.to_a : collection) if absolute?(query)
+    return collection.trailing(query) if indexed
 
     query_segments = Matchinator.segments(query)
     collection.select { |candidate| ends_with?(Matchinator.segments(candidate), query_segments) }
@@ -162,6 +166,14 @@ class PathMatcher
   end
 
   ### Private ###
+
+  # The files at the absolute path `query`. On Windows, File.expand_path can respell a name as
+  # the disk holds it, so both sides are expanded here rather than looked up by their text.
+  def self.at_place(query, files)
+    target = File.expand_path(query)
+    return files.select { |candidate| File.expand_path(candidate) == target }
+  end
+  private_class_method :at_place
 
   # Whether a path's segments end with a query's, letter case included. A bare filename (one
   # segment) matches any candidate ending in that filename. A deeper query matches only a

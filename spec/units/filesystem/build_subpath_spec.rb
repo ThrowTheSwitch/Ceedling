@@ -199,6 +199,16 @@ describe BuildSubpath do
       expect(BuildSubpath.of_directory( '.' )).to eq( '' )
     end
 
+    # ` src` and `src` are two directories, whose files must not build to one place
+    it 'keeps a space that begins a directory\'s name, and reads it back' do
+      [' src', ' src/drv', './ src', 'lib/ src', '../ shared/src'].each do |dir|
+        placed = BuildSubpath.of_directory( dir )
+
+        expect(placed).to eq( dir.delete_prefix( './' ).sub( '..', '_up_' ) ), dir
+        expect(BuildSubpath.decode( placed )).to eq( dir.delete_prefix( './' ) ), dir
+      end
+    end
+
     it 'remembers each table\'s encoding apart' do
       root  = '../vendor/acme/sdk/v3/include'
       table = BuildRoots.table( [root] )

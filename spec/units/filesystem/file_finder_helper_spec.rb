@@ -85,6 +85,13 @@ describe FileFinderHelper do
           .to raise_error( CeedlingException, /different capitalization was found: 'some\/dir\/a\.c'/ )
       end
 
+      it 'names the first such file in list order when there are several' do
+        expect { @ff_helper.find_file_in_collection('foo.c', ['a/Foo.c', 'b/FOO.c'], :ignore) }.to raise_error(CeedlingException) do |error|
+          expect(error.message).to include('a/Foo.c')
+          expect(error.message).to_not include('b/FOO.c')
+        end
+      end
+
       # A caller that can't know whether the reference is even live, such as a scan of
       # #includes that ignores #if, asks for silence
       it 'returns nil without a word when complain is silent' do

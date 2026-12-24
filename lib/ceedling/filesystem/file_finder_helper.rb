@@ -45,8 +45,9 @@ class FileFinderHelper
     return found
   end
 
-  # The winner and the other candidates for `filename`, from a file list or a
-  # HeaderSearch, which finds a header as the compiler does
+  # The winner and the other candidates for `filename`. `collection` is a list of files, a
+  # CollectionIndex, or an object that finds headers in an order of its own: a HeaderSearch,
+  # as the compiler does, or a PrioritizedHeaders.
   def resolve_in_collection(filename, collection)
     return PathMatcher.resolve(filename, collection) unless collection.respond_to?( :header_candidates )
 

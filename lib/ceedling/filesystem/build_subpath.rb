@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/listed_path'
 require 'ceedling/paths/matchinator'
 
 # Where a build places a file of a path: by its path from the project root, so two files
@@ -79,10 +80,12 @@ module BuildSubpath
   end
 
   # `encode` for a directory, memoized per table of roots and kind of build, since a build
-  # places many files from each directory. The working directory itself encodes as ''.
+  # places many files from each directory. The working directory itself encodes as ''. A
+  # space that begins the directory's name is kept, since an exact lookup of the file tells
+  # ` src` from `src`.
   def self.of_directory(dir, roots: nil, release: false)
     key = [ProjectPaths.working_dir, roots&.digest, release, dir.to_s]
-    return @lock.synchronize { @subpaths[key] ||= encode( dir, roots: roots, release: release ) }
+    return @lock.synchronize { @subpaths[key] ||= encode( ListedPath.absolute( dir ), roots: roots, release: release ) }
   end
 
   # The segments of a release build's spelling of an absolute path
