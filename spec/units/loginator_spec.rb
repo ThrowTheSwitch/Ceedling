@@ -8,6 +8,7 @@
 require 'spec_helper'
 require 'open3'
 require 'rbconfig'
+require 'stringio'
 require 'ceedling/loginator'
 
 describe Loginator do
@@ -37,6 +38,118 @@ describe Loginator do
     )
     expect( status ).to be_success, err
     return out, err
+  end
+
+  # The text of each write to the console, and the content of the log file
+  let(:console) { [] }
+  let(:file)    { StringIO.new }
+
+  # Answers by `level`, which an example changes as the command line does
+  let(:verbosinator) do
+    Struct.new( :level ) { def should_output?(verbosity) = verbosity <= level }.new( Verbosity::NORMAL )
+  end
+
+  # Builds a logger whose console and log file are held in memory
+  def build_logger(log_file: true)
+    allow( ConsoleWriter ).to receive( :write ) { |_, text| console << text }
+    allow( File ).to receive( :open ).and_call_original
+    allow( File ).to receive( :open ).with( 'build.log', 'a' ).and_yield( file )
+
+    system = double( 'system_wrapper', windows?: true, env_get: nil, time_now: 'now' )
+    logger = described_class.new( verbosinator: verbosinator, system_wrapper: system )
+    logger.set_logfile( 'build.log' ) if log_file
+    return logger
+  end
+
+  # The messages in the log file, without the stream and time that begin each line
+  def filed
+    return file.string.lines.map { |line| line.split( ' | ', 2 ).last }
+  end
+
+  # `log` and `lazy` choose where a message goes by the same rules
+  {
+    'log'  => ->(logger, text, verbosity) { logger.log( text, verbosity ) },
+    'lazy' => ->(logger, text, verbosity) { logger.lazy( verbosity ) { text } }
+  }.each do |name, send_message|
+    describe "where ##{name} sends a message" do
+      it 'prints a message the verbosity asks for, and adds it to the log file' do
+        logger = build_logger
+        send_message.call( logger, 'building', Verbosity::NORMAL )
+        logger.wrapup
+
+        expect( console ).to eq( ["building\n"] )
+        expect( filed ).to eq( ["building\n"] )
+      end
+
+      it 'sends a message the verbosity leaves out to the log file alone' do
+        logger = build_logger
+        send_message.call( logger, 'detail', Verbosity::OBNOXIOUS )
+        logger.wrapup
+
+        expect( console ).to be_empty
+        expect( filed ).to eq( ["detail\n"] )
+      end
+
+      it 'keeps an error off a silent console, and in the log file' do
+        verbosinator.level = Verbosity::SILENT
+        logger = build_logger
+        send_message.call( logger, 'broken', Verbosity::ERRORS )
+        logger.wrapup
+
+        expect( console ).to be_empty
+        expect( filed ).to eq( ["ERROR: broken\n"] )
+      end
+
+      it 'drops a message the verbosity leaves out when there is no log file' do
+        logger = build_logger( log_file: false )
+        send_message.call( logger, 'detail', Verbosity::OBNOXIOUS )
+        send_message.call( logger, 'building', Verbosity::NORMAL )
+        logger.wrapup
+
+        expect( console ).to eq( ["building\n"] )
+        expect( filed ).to be_empty
+      end
+
+      # The worker thread is held at its first message while the verbosity changes, so it
+      # reaches every later message after the change
+      it 'judges a message by the verbosity in force when it was logged' do
+        gate   = Queue.new
+        logger = build_logger
+        allow( ConsoleWriter ).to receive( :write ) { |_, text| gate.pop; console << text }
+
+        logger.log( 'held' )
+        verbosinator.level = Verbosity::ERRORS
+        send_message.call( logger, 'logged while quiet', Verbosity::NORMAL )
+        verbosinator.level = Verbosity::NORMAL
+        send_message.call( logger, 'logged after', Verbosity::NORMAL )
+        verbosinator.level = Verbosity::ERRORS
+        gate.close
+        logger.wrapup
+
+        expect( console ).to eq( ["held\n", "logged after\n"] )
+        expect( filed ).to eq( ["held\n", "logged while quiet\n", "logged after\n"] )
+      end
+    end
+  end
+
+  describe '#log' do
+    # The double fails at any call made to it
+    it 'does no work on a message that goes nowhere' do
+      logger = build_logger( log_file: false )
+
+      expect { logger.log( double( 'message' ), Verbosity::OBNOXIOUS ) }.not_to raise_error
+    end
+  end
+
+  describe '#lazy' do
+    it 'does not run its block for a message that goes nowhere' do
+      logger = build_logger( log_file: false )
+      ran    = false
+      logger.lazy( Verbosity::OBNOXIOUS ) { ran = true; 'detail' }
+      logger.wrapup
+
+      expect( ran ).to be( false )
+    end
   end
 
   describe 'writing to the console' do

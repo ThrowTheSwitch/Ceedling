@@ -75,6 +75,7 @@ class Loginator
               label     = item[:label]
               verbosity = item[:verbosity]
               stream    = item[:stream]
+              console   = item[:console]
               
               # Write to log as though Verbosity::DEBUG (no filtering at all) but without fun characters
               if @project_logging
@@ -89,8 +90,8 @@ class Loginator
                 logfile( sanitize( file_msg, false ), extract_stream_name( stream ) )
               end
         
-              # Output to console -- desired verbosity was checked at enqueueing
-              if !stream.nil?
+              # Output to console. A message queued for the log file alone stops here.
+              if console
                 # Add labels and fun characters
                 console_msg = format( message, verbosity, label, @decorators )
 
@@ -157,8 +158,12 @@ class Loginator
   #    simpler variants
 
   def log(message="\n", verbosity=Verbosity::NORMAL, label=LogLabels::AUTO, stream=nil)
+    # The console's answer travels with the message. The verbosity can change before the
+    # worker thread reaches it.
+    console = @verbosinator.should_output?( verbosity )
+
     # No sense posting if our verbosity is too low and we're not logging
-    return unless (@project_logging || @verbosinator.should_output?( verbosity ) )
+    return unless (@project_logging || console)
 
     # Choose appropriate console stream
     stream = get_stream( verbosity, stream )
@@ -174,7 +179,8 @@ class Loginator
       :message => message,
       :verbosity => verbosity,
       :label => label,
-      :stream => stream
+      :stream => stream,
+      :console => console
     }
     @queue << item
   end
@@ -200,8 +206,12 @@ class Loginator
   # The purpose of this version is to improve performance by only building strings that are needed
   # by the current log level
   def lazy(verbosity=Verbosity::NORMAL, label=LogLabels::AUTO, stream=nil, &block)
+    # The console's answer travels with the message. The verbosity can change before the
+    # worker thread reaches it.
+    console = @verbosinator.should_output?( verbosity )
+
     # No sense posting if our verbosity is too low and we're not logging
-    return unless (@project_logging || @verbosinator.should_output?( verbosity ) )
+    return unless (@project_logging || console)
 
     # we've decided we need to actually use this string, so figure it out!
     message = if block_given?
@@ -224,7 +234,8 @@ class Loginator
       :message => message,
       :verbosity => verbosity,
       :label => label,
-      :stream => stream
+      :stream => stream,
+      :console => console
     }
     @queue << item
   end

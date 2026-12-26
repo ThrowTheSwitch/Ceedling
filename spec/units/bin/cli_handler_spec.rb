@@ -307,6 +307,32 @@ describe CliHandler do
 
   # `--skip-tool-checks` is hidden and reaches lib setup only through the application
   # configuration, so its one branch in `check` is covered here
+  describe '#build' do
+    before(:each) do
+      allow(@path_validator).to receive(:standardize_paths).and_return([])
+      allow(@helper).to receive(:process_mixin_filepaths).and_return([])
+      allow(Versionator).to receive(:new).and_return( double('versionator').as_null_object )
+    end
+
+    def build(log_filepath)
+      allow(@helper).to receive(:process_log_filepath).and_return( log_filepath )
+      @cli_handler.build( env: {}, app_cfg: double('app_cfg').as_null_object, options: { log: true, mixin: [] }, tasks: [] )
+    end
+
+    it 'names the log file in a message --verbosity can hide' do
+      expect(@loginator).to receive(:log).with( ' > Logfile: build/logs/ceedling.log', Verbosity::NORMAL )
+      expect(@loginator).to_not receive(:console)
+
+      build( 'build/logs/ceedling.log' )
+    end
+
+    it 'names none for a build that keeps no log' do
+      expect(@loginator).to_not receive(:log).with( /Logfile/, any_args )
+
+      build( '' )
+    end
+  end
+
   describe '#check' do
     before(:each) do
       @app_cfg = CeedlingAppConfig.new
