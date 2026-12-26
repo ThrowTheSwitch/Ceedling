@@ -125,7 +125,7 @@ The job also runs [`lint_workflows.sh`](#shell-scripts) over the workflows and t
 
 ### Validate Ceedling Gem Build
 
-This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both against their published schemas and the SPDX document with SPDX’s own validator, confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
+This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both with [`validate_sboms.sh`](#shell-scripts), confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
 
 ### CI Summary
 
@@ -161,7 +161,7 @@ The required status check. It runs last, even after failures, and fails the run 
 1. Set up Ruby 3.3 and stamp the gem version from the tag with `stamp_gem_version.sh`.
 2. Record the short commit SHA in `GIT_COMMIT_SHA`, and generate `build_info.yml` with `rake build_info:write`.
 3. Extract the version’s Changelog section with `extract_changelog.sh` for the release notes.
-4. Build the gem with the documentation bundle, then generate both SBOMs and validate them against their schemas, and the SPDX document with SPDX’s own validator.
+4. Build the gem with the documentation bundle, then generate both SBOMs and validate them with `validate_sboms.sh`.
 5. Attest both SBOMs against the gem.
 6. Publish the GitHub release with the gem and SBOMs attached. The notes are the Changelog section when one exists, and GitHub’s auto-generated notes otherwise.
 7. Upload the gem for the next job.
@@ -185,6 +185,7 @@ The required status check. It runs last, even after failures, and fails the run 
 - [`workflows/stamp_gem_version.sh`](workflows/stamp_gem_version.sh) converts a tag to a RubyGems version (`v1.1.0-pre.1` becomes `1.1.0.pre.1`) and stamps it into `lib/version.rb`. It empties the `.dev` marker so the build reports a bare version.
 - [`workflows/extract_changelog.sh`](workflows/extract_changelog.sh) writes the body of one version’s section from `docs/Changelog.md`, and exits 1 when the section is absent.
 - [`workflows/lint_workflows.sh`](workflows/lint_workflows.sh) checks the workflows with `actionlint`, and the scripts here with `shellcheck`. Run it before pushing a change to either. It uses an `actionlint` already on the `PATH`, or on Linux downloads a pinned version and verifies its checksum.
+- [`workflows/validate_sboms.sh`](workflows/validate_sboms.sh) validates both SBOMs against their published schemas, and the SPDX document with SPDX’s own validator. It uses CycloneDX’s copies of its schemas on GitHub when `cyclonedx.org` is unavailable.
 - [`workflows/docs_deployment.sh`](workflows/docs_deployment.sh) decides where a release or pre-release tag publishes documentation, and prints the Rake task and version for `_deploy-docs.yml`.
 
 ### Rake tasks the workflows run
