@@ -433,3 +433,217 @@ current:
         mocks_read:
           test/test_board:
             build/test/mocks/test/test_board/_t_/mock_gpio.h: stand-in
+  windows:
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_board::gpio.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test_board.c...
+          - Compiling test/test_board::mock_gpio.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          - Compiling test/test_board::cmock.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+          Executing:
+          - Running test_board.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "board.h": library/board.h
+        test/test_board.c "board.h" source: []
+        test/test_board.c "mock_gpio.h": library/gpio.h
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - library
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_board/_t_
+            final:
+            - build/test/out/test/test_board/_t_/<tmp>
+            - build/test/mocks/test/test_board/_t_
+            - library
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/out/test/test_board/_t_/<tmp>
+          - build/test/mocks/test/test_board/_t_
+          - library
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/mocks/test/test_board/_t_/mock_gpio.c:
+          - build/test/out/test/test_board/_t_/<tmp>
+          - build/test/mocks/test/test_board/_t_
+          - library
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/out/test/test_board/_t_/<tmp>
+          - build/test/mocks/test/test_board/_t_
+          - library
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_board build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_board/_t_/mock_gpio.c
+        - build/test/mocks/test/test_board/_t_/mock_gpio.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_board/_t_/gpio.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/mocks/test/test_board/_t_/mock_gpio.c: build/test/out/test/test_board/_t_/mock_gpio.o
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/cmock/src/cmock.c: build/test/out/test/test_board/_t_/cmock.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers:
+          mock_gpio.h: library/gpio.h
+        isolation:
+          test/test_board:
+            dir: build/test/out/test/test_board/_t_/<tmp>
+            copies:
+              library/board.h: build/test/out/test/test_board/_t_/<tmp>/board.h
+        generated:
+          mocks:
+          - library/gpio.h
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - build/test/mocks/test/test_board/_t_/mock_gpio.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/out/test/test_board/_t_/<tmp>/board.h
+            path: build/test/out/test/test_board/_t_/<tmp>/board.h
+          - raw: build/test/mocks/test/test_board/_t_/gpio.h
+            path: build/test/mocks/test/test_board/_t_/gpio.h
+          - raw: build/test/mocks/test/test_board/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_board/_t_/mock_gpio.h
+          test/test_board build/test/mocks/test/test_board/_t_/mock_gpio.c:
+          - raw: build/test/mocks/test/test_board/_t_/mock_gpio.c
+            path: build/test/mocks/test/test_board/_t_/mock_gpio.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_board/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_board/_t_/mock_gpio.h
+          - raw: build/test/mocks/test/test_board/_t_/gpio.h
+            path: build/test/mocks/test/test_board/_t_/gpio.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: library/board.h
+            path: library/board.h
+          - raw: build/test/mocks/test/test_board/_t_/gpio.h
+            path: build/test/mocks/test/test_board/_t_/gpio.h
+          - raw: build/test/mocks/test/test_board/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_board/_t_/mock_gpio.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_board build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: library/board.h
+            path: library/board.h
+          - raw: library/gpio.h
+            path: library/gpio.h
+          - raw: build/test/mocks/test/test_board/_t_/mock_gpio.h
+            path: build/test/mocks/test/test_board/_t_/mock_gpio.h
+        mocks_read:
+          test/test_board:
+            build/test/mocks/test/test_board/_t_/mock_gpio.h: stand-in

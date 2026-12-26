@@ -1698,7 +1698,7 @@ current:
             path: test/common.h
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''a/dup.c'' but chose ''src/a/dup.c'' by search-path priority. Other candidates: lib/a/dup.c. Add more path to ''a/dup.c'' at its point of reference to select a different file.'
+      - 'NOTICE: ''test/test_m1.c'' may test the wrong code. TEST_SOURCE_FILE("a/dup.c") names both ''src/a/dup.c'' and ''lib/a/dup.c'', and Ceedling compiles ''src/a/dup.c''.'
     none:
     - task: test:all
       outcome:
@@ -2002,4 +2002,4 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''a/dup.c'' but chose ''src/a/dup.c'' by search-path priority. Other candidates: lib/a/dup.c. Add more path to ''a/dup.c'' at its point of reference to select a different file.'
+      - 'NOTICE: ''test/test_m1.c'' may test the wrong code. TEST_SOURCE_FILE("a/dup.c") names both ''src/a/dup.c'' and ''lib/a/dup.c'', and Ceedling compiles ''src/a/dup.c''.'

@@ -235,3 +235,119 @@ current:
       - 'NOTICE: Multiple files matched ''uart.c'' but chose ''lib/uart.c'' by search-path priority. Other candidates: src/uart.c. Add more path to ''uart.c'' at its point of reference to select a different file.'
       - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' will stop the build in a future release, because its path starts at the project root and not at a :paths >> :source directory. To keep every such path, add ''.'' to the end of :paths >> :source, so that other directories still come first. Ceedling logs this once per command at the `warnings` and `normal` verbosity levels.'
       - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") removed ''lib/uart.c'' from test/test_uart.c''s compile/link list.'
+  windows:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes...'
+          - Parsing test_uart.c for build directive macros...
+          - Parsing test_uart.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_uart.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart.c...
+          - Compiling test/test_uart::test_uart_runner.c...
+          - Compiling test/test_uart::unity.c...
+          Building Test Executables:
+          - Linking test_uart.exe...
+          Executing:
+          - Running test_uart.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_uart.c "uart.h" source: []
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_uart test/test_uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - build/test/mocks/test/test_uart/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_uart build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed: []
+        objects:
+          test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
+          test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
+          test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_uart_runner.c
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.exe:
+        - test/test_uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_uart test/test_uart.c:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/uart.h
+            path: src/uart.h
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - raw: build/test/runners/test/test_uart_runner.c
+            path: build/test/runners/test/test_uart_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/uart.h
+            path: src/uart.h
+          test/test_uart build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''uart.c'' but chose ''lib/uart.c'' by search-path priority. Other candidates: src/uart.c. Add more path to ''uart.c'' at its point of reference to select a different file.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' will stop the build in a future release, because its path starts at the project root and not at a :paths >> :source directory. To keep every such path, add ''.'' to the end of :paths >> :source, so that other directories still come first. Ceedling logs this once per command at the `warnings` and `normal` verbosity levels.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") removed ''lib/uart.c'' from test/test_uart.c''s compile/link list.'

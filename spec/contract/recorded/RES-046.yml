@@ -507,3 +507,254 @@ current:
           - raw: test/config.h
             path: test/config.h
         mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'test/config.h:2:2: error: #error "define BOARD first"'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_net.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_net.c for include path build directive macros...
+          - Parsing test_net.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_net.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_net.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_net.c...
+          - Parsing test_net.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_net.c...
+          Test Runners:
+          - Generating runner for test_net.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_net.c...
+          - Compiling test/test_net::test_net_runner.c...
+        tests:
+      resolved:
+        test/test_net.c "config.h": test/config.h
+        test/test_net.c "config.h" source: []
+        test/test_net.c "net/net.h": src/net/net.h
+        test/test_net.c "net/net.h" source: []
+      search_paths:
+        tests:
+          test/test_net:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_net/_t_
+            - test
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_net test/test_net.c:
+          - build/test/mocks/test/test_net/_t_
+          - test
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_net build/test/runners/test/test_net_runner.c:
+          - build/test/mocks/test/test_net/_t_
+          - test
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_net_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_net/_t_/directives_only/raw/test/test_net.c
+        - build/test/preprocess/files/test/test_net/_t_/directives_only/test/test_net.c
+        - build/test/preprocess/files/test/test_net/_t_/full_expansion/test/test_net.c
+        - build/test/preprocess/files/test/test_net/_t_/test/test_net.c
+        objects:
+          test/test_net build/test/runners/test/test_net_runner.c: build/test/out/test/test_net/_t_/test_net_runner.o
+          test/test_net test/test_net.c: build/test/out/test/test_net/_t_/test/test_net.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_net_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_net test/test_net.c:
+          - raw: test/test_net.c
+            path: test/test_net.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/net/net.h
+            path: src/net/net.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: test/config.h
+            path: test/config.h
+          test/test_net build/test/runners/test/test_net_runner.c:
+          - raw: build/test/runners/test/test_net_runner.c
+            path: build/test/runners/test/test_net_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/net/net.h
+            path: src/net/net.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: test/config.h
+            path: test/config.h
+        markers:
+          test/test_net:
+          - raw: test/test_net.c
+            path: test/test_net.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/net/net.h
+            path: src/net/net.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: test/config.h
+            path: test/config.h
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'test/config.h:2:2: error: #error "define BOARD first"'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_net.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_net.c for include path build directive macros...
+          - Parsing test_net.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_net.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_net.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_net.c...
+          - Parsing test_net.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_net.c...
+          Test Runners:
+          - Generating runner for test_net.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_net.c...
+          - Compiling test/test_net::test_net_runner.c...
+        tests:
+      resolved:
+        test/test_net.c "config.h": test/config.h
+        test/test_net.c "config.h" source: []
+        test/test_net.c "net/net.h": src/net/net.h
+        test/test_net.c "net/net.h" source: []
+      search_paths:
+        tests:
+          test/test_net:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_net/_t_
+            - test
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_net test/test_net.c:
+          - build/test/mocks/test/test_net/_t_
+          - test
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_net build/test/runners/test/test_net_runner.c:
+          - build/test/mocks/test/test_net/_t_
+          - test
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_net_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_net/_t_/directives_only/raw/test/test_net.c
+        - build/test/preprocess/files/test/test_net/_t_/directives_only/test/test_net.c
+        - build/test/preprocess/files/test/test_net/_t_/full_expansion/test/test_net.c
+        - build/test/preprocess/files/test/test_net/_t_/test/test_net.c
+        objects:
+          test/test_net build/test/runners/test/test_net_runner.c: build/test/out/test/test_net/_t_/test_net_runner.o
+          test/test_net test/test_net.c: build/test/out/test/test_net/_t_/test/test_net.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_net_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_net test/test_net.c:
+          - raw: test/test_net.c
+            path: test/test_net.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/net/net.h
+            path: src/net/net.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: test/config.h
+            path: test/config.h
+          test/test_net build/test/runners/test/test_net_runner.c:
+          - raw: build/test/runners/test/test_net_runner.c
+            path: build/test/runners/test/test_net_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/net/net.h
+            path: src/net/net.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: test/config.h
+            path: test/config.h
+        markers:
+          test/test_net:
+          - raw: test/test_net.c
+            path: test/test_net.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/net/net.h
+            path: src/net/net.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: test/config.h
+            path: test/config.h
+        mocks_read: {}

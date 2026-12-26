@@ -260,9 +260,9 @@ current:
     none:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'EXCEPTION: Found no file `test_x_runner.c` in search paths.'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -275,8 +275,20 @@ current:
           Test Runners:
           - Generating runner for test_x_runner.c...
           Determining Artifacts to Be Built...: []
-          Building Objects: []
+          Building Objects:
+          - Compiling test_x_runner.c...
+          - Compiling test/test_x_runner::x_runner.c...
+          - Compiling test/test_x_runner::test_x_runner_runner.c...
+          - Compiling test/test_x_runner::unity.c...
+          Building Test Executables:
+          - Linking test_x_runner.exe...
+          Executing:
+          - Running test_x_runner.exe...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_x_runner.c "x_runner.h" source:
         - src/x_runner.c
@@ -291,8 +303,26 @@ current:
             - build/vendor/unity/src
             - build/vendor/cmock/src
             mocks: []
-        compile: {}
-        link: {}
+        compile:
+          test/test_x_runner test/test_x_runner.c:
+          - build/test/mocks/test/test_x_runner/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x_runner src/x_runner.c:
+          - build/test/mocks/test/test_x_runner/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x_runner build/test/runners/test/test_x_runner_runner.c:
+          - build/test/mocks/test/test_x_runner/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x_runner build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x_runner/_t_/test_x_runner.exe: []
       placements:
         mocks: []
         standins: []
@@ -301,15 +331,54 @@ current:
         runners:
         - build/test/runners/test/test_x_runner_runner.c
         preprocessed: []
-        objects: {}
+        objects:
+          test/test_x_runner build/test/runners/test/test_x_runner_runner.c: build/test/out/test/test_x_runner/_t_/test_x_runner_runner.o
+          test/test_x_runner build/vendor/unity/src/unity.c: build/test/out/test/test_x_runner/_t_/unity.o
+          test/test_x_runner src/x_runner.c: build/test/out/test/test_x_runner/_t_/src/x_runner.o
+          test/test_x_runner test/test_x_runner.c: build/test/out/test/test_x_runner/_t_/test/test_x_runner.o
         mock_headers: {}
         isolation: {}
         generated:
           mocks: []
           runners:
           - build/test/runners/test/test_x_runner_runner.c
-      link_set: {}
+      link_set:
+        build/test/out/test/test_x_runner/_t_/test_x_runner.exe:
+        - test/test_x_runner.c
+        - src/x_runner.c
+        - build/test/runners/test/test_x_runner_runner.c
+        - build/vendor/unity/src/unity.c
       entered:
-        dependencies: {}
+        dependencies:
+          test/test_x_runner test/test_x_runner.c:
+          - raw: test/test_x_runner.c
+            path: test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x_runner.h
+            path: src/x_runner.h
+          test/test_x_runner src/x_runner.c:
+          - raw: src/x_runner.c
+            path: src/x_runner.c
+          - raw: src/x_runner.h
+            path: src/x_runner.h
+          test/test_x_runner build/test/runners/test/test_x_runner_runner.c:
+          - raw: build/test/runners/test/test_x_runner_runner.c
+            path: build/test/runners/test/test_x_runner_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x_runner.h
+            path: src/x_runner.h
+          test/test_x_runner build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
         markers: {}
         mocks_read: {}

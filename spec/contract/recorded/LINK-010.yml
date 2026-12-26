@@ -978,7 +978,7 @@ current:
             path: test/common.h
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''calc.c'' but chose ''src/alpha/calc.c'' by search-path priority. Other candidates: src/beta/calc.c. Add more path to ''calc.c'' at its point of reference to select a different file.'
+      - 'NOTICE: ''test/test_calc_ambiguous.c'' may test the wrong code. TEST_SOURCE_FILE("calc.c") names both ''src/alpha/calc.c'' and ''src/beta/calc.c'', and Ceedling compiles ''src/alpha/calc.c''.'
     none:
     - task: test:all
       outcome:
@@ -1102,7 +1102,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''calc.c'' but chose ''src/alpha/calc.c'' by search-path priority. Other candidates: src/beta/calc.c. Add more path to ''calc.c'' at its point of reference to select a different file.'
+      - 'NOTICE: ''test/test_calc_ambiguous.c'' may test the wrong code. TEST_SOURCE_FILE("calc.c") names both ''src/alpha/calc.c'' and ''src/beta/calc.c'', and Ceedling compiles ''src/alpha/calc.c''.'
     tests:
     - task: test:all
       outcome:
@@ -1247,4 +1247,4 @@ current:
             path: test/common.h
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''calc.c'' but chose ''src/alpha/calc.c'' by search-path priority. Other candidates: src/beta/calc.c. Add more path to ''calc.c'' at its point of reference to select a different file.'
+      - 'NOTICE: ''test/test_calc_ambiguous.c'' may test the wrong code. TEST_SOURCE_FILE("calc.c") names both ''src/alpha/calc.c'' and ''src/beta/calc.c'', and Ceedling compiles ''src/alpha/calc.c''.'
