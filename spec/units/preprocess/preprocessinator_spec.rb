@@ -86,6 +86,7 @@ RSpec.describe Preprocessinator do
       # so extraction runs for real on every call here.
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.c.yml')
       allow(@includes_handler).to receive(:write_includes_list)
+      allow(@includes_handler).to receive(:read_line_markers).and_return([])
 
       allow(@includes_handler).to receive(:extract_system_includes_preprocess).and_return([])
       # Computed-include supplement: off by default here; the dedicated cases below
@@ -178,6 +179,30 @@ RSpec.describe Preprocessinator do
       expect(result.map(&:filepath)).to contain_exactly('hw/config.h', 'app/config.h')
     end
 
+    # Reading a preprocessed file costs more than any question asked of it
+    it "reads the line markers of the preprocessed file once, for every extraction to share" do
+      allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
+      allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
+
+      expect(@includes_handler).to receive(:read_line_markers).with( preprocessed_filepath: '/build/directives_only/module.c' ).once.and_return( [:the_markers] )
+      expect(@includes_handler).to receive(:extract_computed_includes).with( hash_including( markers: [:the_markers] ) ).and_return([])
+      expect(@includes_handler).to receive(:extract_user_includes_preprocess).with( hash_including( markers: [:the_markers] ) ).and_return([])
+      expect(@includes_handler).to receive(:extract_system_includes_preprocess).with( hash_including( markers: [:the_markers] ) ).and_return([])
+
+      call_it()
+    end
+
+  end
+
+  # ===========================================================================
+  describe '#line_markers' do
+  # ===========================================================================
+
+    it "gives the line markers of a preprocessor's output" do
+      allow(@includes_handler).to receive(:read_line_markers).with( preprocessed_filepath: 'build/do/test_a.c' ).and_return( [:the_markers] )
+
+      expect(subject.line_markers( preprocessed_filepath: 'build/do/test_a.c' )).to eq( [:the_markers] )
+    end
   end
 
   # ===========================================================================
@@ -207,11 +232,11 @@ RSpec.describe Preprocessinator do
 
     it "adds the #includes a macro names, as the directives-only output resolved them" do
       allow(@includes_handler).to receive(:extract_computed_includes)
-        .with( filepath: 'test/test_a.c', directives_only_filepath: 'build/do/test_a.c' )
+        .with( filepath: 'test/test_a.c', directives_only_filepath: 'build/do/test_a.c', markers: [:the_markers] )
         .and_return( [ Include.new('mock_widget.h'), Include.new('a.h') ] )
 
       result = subject.supplement_with_computed_includes(
-        filepath: 'test/test_a.c', bare: [ Include.new('a.h') ], directives_only_filepath: 'build/do/test_a.c'
+        filepath: 'test/test_a.c', bare: [ Include.new('a.h') ], directives_only_filepath: 'build/do/test_a.c', markers: [:the_markers]
       )
 
       expect(result.map(&:filepath)).to eq( ['a.h', 'mock_widget.h'] )
@@ -517,8 +542,8 @@ RSpec.describe Preprocessinator do
 
     it "uses the line-marker (preprocess) extraction when fallback: false" do
       expect(@includes_handler).to receive(:extract_user_includes_preprocess)
-        .with(name: 't', filepath: 'f.h', preprocessed_filepath: 'd.pp').and_return([])
-      subject.preprocess_user_includes(name: 't', filepath: 'f.h', directives_only_filepath: 'd.pp', fallback: false)
+        .with(name: 't', filepath: 'f.h', preprocessed_filepath: 'd.pp', markers: [:the_markers]).and_return([])
+      subject.preprocess_user_includes(name: 't', filepath: 'f.h', directives_only_filepath: 'd.pp', fallback: false, markers: [:the_markers])
     end
 
     it "uses the text-scan (fallback) extraction when fallback: true" do
@@ -625,6 +650,7 @@ RSpec.describe Preprocessinator do
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return('/build/preprocessed/module.h')
       allow(@file_path_utils).to receive(:preprocessed_file_subpath).and_return('drivers/uart/module.h')
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.h.yml')
+      allow(@includes_handler).to receive(:read_line_markers).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:extract_computed_includes).and_return([])
@@ -745,6 +771,7 @@ RSpec.describe Preprocessinator do
       allow(@file_path_utils).to receive(:preprocessed_file_subpath) { |path| "sub/#{File.basename(path)}" }
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return('/build/preprocessed/module.h')
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.h.yml')
+      allow(@includes_handler).to receive(:read_line_markers).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:extract_computed_includes).and_return([])
@@ -762,6 +789,8 @@ RSpec.describe Preprocessinator do
 
     # Fallback drops every `#` line from the content, so macros and pragmas come back as extras
     it 'reads the original file\'s text and recovers its macros in fallback' do
+      expect(@includes_handler).to_not receive(:read_line_markers)
+
       call_it( kind: :header, fallback: true )
 
       expect(@file_assembler).to have_received(:collect_file_contents_fallback).with(source_filepath: '/src/module.h', defines: ['FOO'])

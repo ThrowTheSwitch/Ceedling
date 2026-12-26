@@ -82,20 +82,26 @@ class Preprocessinator
     return output
   end
 
+  # The line markers of one preprocessor run's output, for a caller asking several things of
+  # it. Each method below that takes `markers:` reads the output itself without them.
+  def line_markers(preprocessed_filepath:)
+    return @includes_handler.read_line_markers( preprocessed_filepath: preprocessed_filepath )
+  end
+
   # Extract user includes from a file using directives-only output (or text-only fallback).
   # Called externally and internally by `preprocess_file_includes_common`.
-  def preprocess_user_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [])
+  def preprocess_user_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [], markers: nil)
     _preprocess_includes( :user, name: name, filepath: filepath,
                           directives_only_filepath: directives_only_filepath,
-                          fallback: fallback, defines: defines )
+                          fallback: fallback, defines: defines, markers: markers )
   end
 
   # Extract system includes from a file using directives-only output (or text-only fallback).
   # Called externally and internally by `preprocess_file_includes_common`.
-  def preprocess_system_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [])
+  def preprocess_system_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [], markers: nil)
     _preprocess_includes( :system, name: name, filepath: filepath,
                           directives_only_filepath: directives_only_filepath,
-                          fallback: fallback, defines: defines )
+                          fallback: fallback, defines: defines, markers: markers )
   end
 
   # Persists `includes` under a cache file keyed by `test` and `filepath`, so
@@ -426,7 +432,7 @@ class Preprocessinator
   # User and system include extraction differ only in which handler pair they call and
   # one word in the debug log. `kind` is :user or :system; the accurate line-marker
   # extraction runs unless `fallback`, in which case the original file's text is scanned.
-  def _preprocess_includes(kind, name:, filepath:, directives_only_filepath:, fallback:, defines:)
+  def _preprocess_includes(kind, name:, filepath:, directives_only_filepath:, fallback:, defines:, markers:)
     includes =
       if fallback
         @includes_handler.public_send(
@@ -436,7 +442,7 @@ class Preprocessinator
       else
         @includes_handler.public_send(
           "extract_#{kind}_includes_preprocess",
-          name: name, filepath: filepath, preprocessed_filepath: directives_only_filepath
+          name: name, filepath: filepath, preprocessed_filepath: directives_only_filepath, markers: markers
         )
       end
 
@@ -478,9 +484,11 @@ class Preprocessinator
 
     # Fallback has no directives-only output to resolve computed #includes from
     bare_includes = supplement_with_text_includes( filepath: filepath, bare: bare_includes )
+    markers       = nil
     unless fallback
+      markers       = line_markers( preprocessed_filepath: directives_only_filepath )
       bare_includes = supplement_with_computed_includes(
-        filepath: filepath, bare: bare_includes, directives_only_filepath: directives_only_filepath
+        filepath: filepath, bare: bare_includes, directives_only_filepath: directives_only_filepath, markers: markers
       )
     end
 
@@ -490,7 +498,8 @@ class Preprocessinator
       filepath:                 filepath,
       directives_only_filepath: directives_only_filepath,
       fallback:                 fallback,
-      defines:                  defines
+      defines:                  defines,
+      markers:                  markers
     )
 
     # Extract system includes
@@ -499,7 +508,8 @@ class Preprocessinator
       filepath:                 filepath,
       directives_only_filepath: directives_only_filepath,
       fallback:                 fallback,
-      defines:                  defines
+      defines:                  defines,
+      markers:                  markers
     )
 
     includes = reconcile_includes(
@@ -527,8 +537,8 @@ class Preprocessinator
   # resolved them. Neither bare pass sees one whose macro comes from another header: the
   # gcc pass can't open that header, and the text scan has no filename to find. The same
   # reconciliation safety applies. Without line-marker output there is nothing to add.
-  def supplement_with_computed_includes(filepath:, bare:, directives_only_filepath:)
-    computed = @includes_handler.extract_computed_includes( filepath: filepath, directives_only_filepath: directives_only_filepath )
+  def supplement_with_computed_includes(filepath:, bare:, directives_only_filepath:, markers: nil)
+    computed = @includes_handler.extract_computed_includes( filepath: filepath, directives_only_filepath: directives_only_filepath, markers: markers )
     return union_includes( bare, computed )
   end
 

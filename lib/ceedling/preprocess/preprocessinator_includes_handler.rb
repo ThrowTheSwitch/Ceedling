@@ -83,12 +83,18 @@ class PreprocessinatorIncludesHandler
     return clean_self_reference( filepath, includes )
   end
 
+  # The line markers of a preprocessor's output, read once for the extractions below, which
+  # each take the list as `markers`. Without it, each reads the output for itself.
+  def read_line_markers(preprocessed_filepath:)
+    return @line_marker_includes_extractor.read_markers( preprocessed_filepath )
+  end
+
   # User and system extraction are the same shape twice over -- once against the
   # accurate directives-only line-marker stream, once against the original file's own
   # text as a fallback. The public methods below stay as the four call sites callers
   # and specs know; the two private helpers hold the body each pair shares.
 
-  def extract_user_includes_preprocess(name:, filepath:, preprocessed_filepath:)
+  def extract_user_includes_preprocess(name:, filepath:, preprocessed_filepath:, markers: nil)
     _log_extraction_progress( 'Extracting user #includes from preprocessed output', name, filepath )
 
     # No depth limit: a user include matters however deeply it nests. `test:` lets the
@@ -96,13 +102,14 @@ class PreprocessinatorIncludesHandler
     includes = @line_marker_includes_extractor.extract_includes_from_file(
       preprocessed_filepath,
       PreprocessinatorLineMarkerIncludesExtractor::USER,
-      test: name
+      test: name,
+      markers: markers
     )
 
     clean_self_reference( filepath, includes )
   end
 
-  def extract_system_includes_preprocess(name:, filepath:, preprocessed_filepath:)
+  def extract_system_includes_preprocess(name:, filepath:, preprocessed_filepath:, markers: nil)
     _log_extraction_progress( 'Extracting system #includes from preprocessed output', name, filepath )
 
     # A practical ceiling: system headers nest deeply through their own wrappers and
@@ -110,7 +117,8 @@ class PreprocessinatorIncludesHandler
     includes = @line_marker_includes_extractor.extract_includes_from_file(
       preprocessed_filepath,
       PreprocessinatorLineMarkerIncludesExtractor::SYSTEM,
-      SYSTEM_INCLUDE_MAX_DEPTH
+      SYSTEM_INCLUDE_MAX_DEPTH,
+      markers: markers
     )
 
     clean_self_reference( filepath, includes )
@@ -137,14 +145,14 @@ class PreprocessinatorIncludesHandler
   # limitation.
   #
   # @return [Array<Include>] base Include objects, one per resolved computed #include
-  def extract_computed_includes(filepath:, directives_only_filepath:)
+  def extract_computed_includes(filepath:, directives_only_filepath:, markers: nil)
     return [] if directives_only_filepath.nil?
 
     computed_lines = computed_include_source_lines( filepath )
     return [] if computed_lines.empty?
 
     resolved = @line_marker_includes_extractor.resolve_computed_includes(
-      preprocessed_filepath: directives_only_filepath,
+      preprocessed_filepath: directives_only_filepath, markers: markers,
       source_basename:       File.basename( filepath ),
       source_lines:          computed_lines
     )

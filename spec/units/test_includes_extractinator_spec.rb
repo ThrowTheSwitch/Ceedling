@@ -74,6 +74,7 @@ describe TestIncludesExtractinator do
     # Reconciliation (third pass) defaults, so tests focused on the first or
     # second pass don't need to know about the third pass's own calls -- it
     # always runs, ungated (see its comment in test_includes_extractinator.rb).
+    allow(@preprocessinator).to receive(:line_markers).and_return( [:the_markers] )
     allow(@preprocessinator).to receive(:preprocess_user_includes).and_return( [] )
     allow(@preprocessinator).to receive(:preprocess_system_includes).and_return( [] )
     allow(@preprocessinator).to receive(:reconcile_includes).and_return( [] )
@@ -601,6 +602,26 @@ describe TestIncludesExtractinator do
       @extractinator.stage_collect_preprocessor_context( @state )
     end
 
+    it "reads the second pass's line markers once, for the user, system and computed #includes to share" do
+      expect(@preprocessinator).to receive(:line_markers).with( preprocessed_filepath: 'build/preprocess/raw/Foo.txt' ).once.and_return( [:one_read] )
+      expect(@preprocessinator).to receive(:preprocess_user_includes).with( hash_including( markers: [:one_read] ) ).and_return( [] )
+      expect(@preprocessinator).to receive(:preprocess_system_includes).with( hash_including( markers: [:one_read] ) ).and_return( [] )
+      expect(@preprocessinator).to receive(:supplement_with_computed_includes).with( hash_including( markers: [:one_read] ) ) { |bare:, **| bare }
+
+      @extractinator.stage_collect_preprocessor_context( @state )
+    end
+
+    # A later build in the same process may have run the preprocessor again into the same file
+    it "reads the line markers again for a second build" do
+      allow(@preprocessinator).to receive(:line_markers).and_return( [:first_build], [:second_build] )
+      seen = []
+      allow(@preprocessinator).to receive(:preprocess_user_includes) { |markers:, **| seen << markers; [] }
+
+      2.times { @extractinator.stage_collect_preprocessor_context( @state ) }
+
+      expect( seen ).to eq( [[:first_build], [:second_build]] )
+    end
+
     # Reconciling to nothing while the text names #includes means preprocessing found none
     # it should have, so stage 2's list stands and the user is told
     it "keeps the text-scan #includes, and warns, when reconciliation empties them" do
@@ -679,7 +700,7 @@ describe TestIncludesExtractinator do
     it "reconciles against the candidates and the computed #includes when the directives-only pass succeeded" do
       allow(@file_finder).to receive(:resolve_mock).and_return( ['src/x.h', ''] )
       allow(@preprocessinator).to receive(:supplement_with_computed_includes)
-        .with( filepath: 'test/TestFoo.c', bare: [ Include.new('MockConfig.h'), Include.new('MockPart1.h') ], directives_only_filepath: 'build/preprocess/raw/Foo.txt' )
+        .with( filepath: 'test/TestFoo.c', bare: [ Include.new('MockConfig.h'), Include.new('MockPart1.h') ], directives_only_filepath: 'build/preprocess/raw/Foo.txt', markers: [:the_markers] )
         .and_return( [ Include.new('MockConfig.h'), Include.new('MockPart1.h'), Include.new('board.h') ] )
 
       expect(@preprocessinator).to receive(:reconcile_includes)
@@ -696,6 +717,7 @@ describe TestIncludesExtractinator do
       allow(@dependinator).to receive(:stale?).with('build/preprocess/raw/Foo.txt').and_return( true )
       allow(@preprocessinator).to receive(:generate_directives_only_output).and_return( nil )
 
+      expect(@preprocessinator).to_not receive(:line_markers)
       expect(@preprocessinator).to receive(:reconcile_includes)
         .with( hash_including( bare: [ Include.new('MockConfig.h') ] ) )
         .and_return( [] )
@@ -739,11 +761,11 @@ describe TestIncludesExtractinator do
 
       it "reconciles against the candidates and computed #includes from the fallback expansion" do
         allow(@preprocessinator).to receive(:supplement_with_computed_includes)
-          .with( filepath: 'test/TestFoo.c', bare: [ Include.new('MockConfig.h'), Include.new('MockPart1.h') ], directives_only_filepath: 'build/preprocess/fallback/Foo.txt' )
+          .with( filepath: 'test/TestFoo.c', bare: [ Include.new('MockConfig.h'), Include.new('MockPart1.h') ], directives_only_filepath: 'build/preprocess/fallback/Foo.txt', markers: [:the_markers] )
           .and_return( [ Include.new('MockConfig.h'), Include.new('MockPart1.h'), Include.new('board.h') ] )
 
         expect(@preprocessinator).to receive(:preprocess_user_includes)
-          .with( name: 'a_test', filepath: 'test/TestFoo.c', directives_only_filepath: 'build/preprocess/fallback/Foo.txt' ).and_return( [] )
+          .with( name: 'a_test', filepath: 'test/TestFoo.c', directives_only_filepath: 'build/preprocess/fallback/Foo.txt', markers: [:the_markers] ).and_return( [] )
         expect(@preprocessinator).to receive(:reconcile_includes)
           .with( hash_including( bare: [ Include.new('MockConfig.h'), Include.new('MockPart1.h'), Include.new('board.h') ] ) )
           .and_return( [] )

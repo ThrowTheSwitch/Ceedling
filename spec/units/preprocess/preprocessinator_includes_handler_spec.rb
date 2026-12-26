@@ -449,6 +449,16 @@ RSpec.describe PreprocessinatorIncludesHandler do
 
 
   # ===========================================================================
+  describe '#read_line_markers' do
+    it "gives the line markers of a preprocessor's output, for the extractions to share" do
+      allow(@preprocessinator_line_marker_includes_extractor).to receive(:read_markers).with( 'build/do/test_a.c' ).and_return( [:the_markers] )
+
+      expect(subject.read_line_markers( preprocessed_filepath: 'build/do/test_a.c' )).to eq( [:the_markers] )
+    end
+  end
+
+
+  # ===========================================================================
   describe '#extract_computed_includes' do
   # ===========================================================================
   # Resolves an #include whose target is a macro invocation, not a literal filename.
@@ -457,6 +467,7 @@ RSpec.describe PreprocessinatorIncludesHandler do
 
     let(:filepath)  { '/src/module.c' }
     let(:donly)     { '/build/directives_only/module.c' }
+    let(:markers)   { [:the_markers] }
 
     it 'returns an empty list without touching the line-marker extractor when there is no directives-only output' do
       expect(@preprocessinator_line_marker_includes_extractor).to_not receive(:resolve_computed_includes)
@@ -500,10 +511,11 @@ RSpec.describe PreprocessinatorIncludesHandler do
       expect(@preprocessinator_line_marker_includes_extractor).to receive(:resolve_computed_includes).with(
         preprocessed_filepath: donly,
         source_basename:       'module.c',
-        source_lines:          [2]
+        source_lines:          [2],
+        markers:               markers
       ).and_return( { 2 => 'src/device_a.h' } )
 
-      result = subject.extract_computed_includes( filepath: filepath, directives_only_filepath: donly )
+      result = subject.extract_computed_includes( filepath: filepath, directives_only_filepath: donly, markers: markers )
 
       expect(result.map(&:filepath)).to eq(['src/device_a.h'])
       expect(result).to all( be_an_instance_of(Include) )
@@ -657,11 +669,12 @@ RSpec.describe PreprocessinatorIncludesHandler do
       expect(@preprocessinator_line_marker_includes_extractor).to receive(:extract_includes_from_file).with(
         '/build/directives_only/module.c',
         PreprocessinatorLineMarkerIncludesExtractor::USER,
-        test: 'test'
+        test: 'test',
+        markers: [:the_markers]
       ).and_return( [ UserInclude.new('widget.h') ] )
 
       result = subject.extract_user_includes_preprocess(
-        name: 'test', filepath: filepath, preprocessed_filepath: '/build/directives_only/module.c'
+        name: 'test', filepath: filepath, preprocessed_filepath: '/build/directives_only/module.c', markers: [:the_markers]
       )
 
       expect(result.map(&:filename)).to eq(['widget.h'])
@@ -692,11 +705,12 @@ RSpec.describe PreprocessinatorIncludesHandler do
       expect(@preprocessinator_line_marker_includes_extractor).to receive(:extract_includes_from_file).with(
         '/build/directives_only/module.c',
         PreprocessinatorLineMarkerIncludesExtractor::SYSTEM,
-        5
+        5,
+        markers: [:the_markers]
       ).and_return( [ SystemInclude.new('stdint.h') ] )
 
       result = subject.extract_system_includes_preprocess(
-        name: 'test', filepath: filepath, preprocessed_filepath: '/build/directives_only/module.c'
+        name: 'test', filepath: filepath, preprocessed_filepath: '/build/directives_only/module.c', markers: [:the_markers]
       )
 
       expect(result.map(&:filename)).to eq(['stdint.h'])
