@@ -109,6 +109,25 @@ module Partials
     return var.type.to_s.sub( /\A(?:(?:_Thread_local|thread_local|__thread|_Atomic)\s+)+/, '' )
   end
 
+  # Whether an item from a header gives something storage. Each file reading that header then has
+  # its own, so a test would check a different object from the one the module changes. A
+  # function-scope static counts, wherever promotion left it and whether or not a macro spells it.
+  # A macro invocation may define anything, so it counts too.
+  def self.storage?(item)
+    case item
+    when CExtractorTypes::CVariableDeclaration then return !item.extern?
+    when CExtractorTypes::CFunctionDefinition  then return ( static_inside?( item.body ) or static_inside?( item.expanded_body ) )
+    when CExtractorTypes::CStatement           then return item.kind == :invocation
+    end
+
+    return false
+  end
+
+  # Whether a function's body holds the keyword, and not only a string or comment with that word
+  def self.static_inside?(body)
+    return body.to_s.gsub( LITERAL_OR_COMMENT, ' ' ).match?( /\bstatic\b/ )
+  end
+
   # A `static` function is private to its file
   def self.static?(decorators)
     return decorators.include?( 'static' )

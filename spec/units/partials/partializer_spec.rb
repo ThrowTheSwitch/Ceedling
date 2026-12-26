@@ -2636,6 +2636,25 @@ describe Partializer do
 
       expect( second_forms( ['log.h', 'module.h'], partials ) ).to eq( [[['log.h'], []]] )
     end
+
+    # The last includes of an implementation header, which only its second form has
+    def closing(source, partials, second_form: true)
+      return @partializer.remap_implementation_header_includes(
+        name: 'module', source_includes: source.map { |name| UserInclude.new( name ) }, partials: partials, second_form: second_form
+      ).closing.map( &:filepath )
+    end
+
+    # A header reached some other way may still hold a mocked module's real functions, which the
+    # interface header reports
+    it "closes an implementation header with each mocked module's interface header it hasn't named" do
+      partials = {
+        'module' => config( tests: :public, mocks: :private ), 'other' => config( tests: :public ),
+        'bus' => config( mocks: :public ), 'pin' => config( mocks: :public )
+      }
+
+      expect( closing( ['module.h', 'bus.h'], partials ) ).to eq( ['pin_interface.h'] )
+      expect( closing( ['module.h', 'bus.h'], partials, second_form: false ) ).to eq( [] )
+    end
   end
 
   ###

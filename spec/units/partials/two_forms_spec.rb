@@ -118,7 +118,7 @@ describe Partials::TwoForms do
         when 2 then type.new( kind: :aggregate, text: "struct s#{number} { int a; };" )
         when 3 then type.new( kind: :aggregate, text: "struct { int a; };", type_name: "formed#{number}_t" )
         when 4 then variable.new( name: "v#{number}", type: 'int', text: "int v#{number};" )
-        else function.new( name: "f#{number}", signature: "int f#{number}(void)", body: '{}', code_block: "int f#{number}(void) {}" )
+        else function.new( name: "f#{number}", signature: "int f#{number}(void)", body: ['{}', '{ static int n; }'].sample( random: random ), code_block: "int f#{number}(void) {}" )
         end
       item.origin = random.rand( 2 ).zero? ? :header : :source
       return item
@@ -197,6 +197,27 @@ describe Partials::TwoForms do
         expect( header - absent ).to be_empty
         expect( before & header ).to be_empty
         expect( before.grep( /\A(typedef|struct)/ ).size ).to eq( types.size - header.size )
+      end
+    end
+
+    # Neither header may let a file read what the real header would define in its place
+    it "stops the compile exactly where a real header that came first defines what clashes, for any module" do
+      random = fuzz.random
+
+      fuzz.each_run do
+        name, c_module = random_name( random ), random_module( random )
+        from_header = c_module.element_sequence.select { |item| item.origin == :header and item.respond_to?( :name ) }
+        bodies      = from_header.select { |item| item.respond_to?( :body ) }
+        objects     = from_header - bodies + bodies.select { |item| item.body.include?( 'static' ) }
+
+        { implementation: objects, interface: bodies }.each do |kind, clashes|
+          merged = write( kind, name, c_module, 'REAL_H', random_groups( random ), random_groups( random ) )
+          before = read( merged, defined: [described_class::MACRO, 'REAL_H'] ).first.grep( /\A#error/ )
+
+          expect( before.join.scan( /\b[fv]\d+/ ) ).to match_array( clashes.map( &:name ) )
+          expect( read( merged, defined: [described_class::MACRO] ).first.grep( /\A#error/ ) ).to be_empty
+          expect( read( merged ).first.grep( /\A#error/ ) ).to be_empty
+        end
       end
     end
 

@@ -523,6 +523,90 @@ describe GeneratorPartials do
       HEADER
     end
 
+    it "has a header's struct definition stand aside too" do
+      form = generate_types( types_module( statement( :aggregate, 'struct node { int v; };', :header ) ) )
+
+      expect( form ).to include( "#ifdef #{wanted}\nstruct node { int v; };\n#endif" )
+    end
+
+    it "has a typedef that names its type stand aside" do
+      form = generate_types( types_module( statement( :typedef, 'typedef int a_t;', :header, type_name: 'a_t' ) ) )
+
+      expect( form ).to include( "#ifdef #{wanted}\ntypedef int a_t;\n#endif" )
+    end
+
+    it "leaves a macro invocation out of the types header" do
+      form = generate_types( types_module( statement( :typedef, 'typedef int a_t;', :header ), statement( :invocation, 'DEFINE_POOL(4);', :header ) ) )
+
+      expect( form ).not_to include( 'DEFINE_POOL' )
+    end
+
+    # Not every byte of a header is text in the project's encoding
+    it "writes two forms of a type whose bytes are no valid UTF-8 beside a name that is not ASCII" do
+      second.leading = [UserInclude.new( 'gerät.h' )]
+
+      @generator.generate_types( name: 'sensor', output_path: '/out', includes: first, include_guard: 'SENSOR_H', second: second,
+                                 c_module: types_module( statement( :typedef, "typedef int a_t; /* \xE9 */".b, :header ) ) )
+
+      expect( files['/out/sensor_types.h'].string.b ).to include( "/* \xE9 */".b )
+    end
+
+    # Where the real header came first, it may have given a macro it defines by default another value
+    it "has the header's macros stand aside with the types that need them, and leaves the source's" do
+      form = generate_types( types_module(
+        statement( :macro, '#define LEN 4', :header ), statement( :typedef, 'typedef char a_t[LEN];', :header ), statement( :macro, '#define MORE 1', :header ),
+        statement( :macro, '#define OWN 8', :source ), statement( :typedef, 'typedef char b_t[OWN];', :source )
+      ) )
+
+      expect( form ).to end_with( <<~HEADER )
+        #ifdef #{wanted}
+        #define LEN 4
+        typedef char a_t[LEN];
+        #define MORE 1
+        #endif
+
+        #include "later.h"
+
+        #define OWN 8
+        typedef char b_t[OWN];
+
+      HEADER
+    end
+
+    it "has the header's macros stand aside in the interface and implementation headers" do
+      c_module = types_module( statement( :macro, '#define LEN 4', :header ), statement( :macro, '#define OWN 8', :source ) )
+      common   = { name: 'sensor', c_module: c_module, output_path: '/out', include_guard: 'SENSOR_H', second: second }
+
+      @generator.generate_interface( **common, function_declarations: [], includes: first )
+      @generator.generate_implementation( **common, function_definitions: [], source_includes: [], header_includes: first )
+
+      %w[interface implementation].each do |kind|
+        expect( second_form( "/out/sensor_#{kind}.h" ) ).to end_with(
+          "#ifdef #{wanted}\n#define LEN 4\n#endif\n\n#include \"later.h\"\n\n#define OWN 8\n\n"
+        )
+      end
+    end
+
+    # A macro held until the next type keeps its own origin, whichever file that type is from
+    it "has the header's macro stand aside where the source's type follows it" do
+      second.following = []
+      form = generate_types( types_module( statement( :macro, '#define LEN 4', :header ), statement( :typedef, 'typedef char b_t[LEN];', :source ) ) )
+
+      expect( form ).to end_with( "#ifdef #{wanted}\n#define LEN 4\n#endif\ntypedef char b_t[LEN];\n\n" )
+    end
+
+    it "always declares a function that follows the header's macros" do
+      second.following = []
+      function = CExtractorTypes::CFunctionDefinition.new( name: 'half', signature: 'int half(int v)', body: '{ return v / 2; }', origin: :source )
+      c_module = types_module( statement( :macro, '#define LEN 4', :header ) )
+      c_module.element_sequence << function
+
+      @generator.generate_implementation( name: 'sensor', c_module: c_module, output_path: '/out', include_guard: 'SENSOR_H', second: second,
+                                          function_definitions: [function], source_includes: [], header_includes: first )
+
+      expect( second_form( '/out/sensor_implementation.h' ) ).to end_with( "#ifdef #{wanted}\n#define LEN 4\n#endif\n\nint half(int v);\n\n" )
+    end
+
     # Ceedling forms this typedef for the variable's sake, so no real header supplies it
     it "always gives the typedef formed for a variable's type" do
       form = generate_types( types_module( statement( :aggregate, 'struct { int a; };', :header, type_name: 'sensor_ctx_t' ) ) )
@@ -553,6 +637,20 @@ describe GeneratorPartials do
       end
     end
 
+    it "names each header's note after its own module" do
+      allow(@file_path_utils).to receive(:form_partial_types_header_filename) { |name| "#{name}_types.h" }
+      c_module = types_module( statement( :typedef, 'typedef int a_t;', :header ) )
+      common   = { name: 'sensor', c_module: c_module, output_path: '/out', include_guard: 'SENSOR_H', second: second }
+
+      @generator.generate_types( **common, includes: first )
+      @generator.generate_interface( **common, function_declarations: [], includes: first )
+      @generator.generate_implementation( **common, function_definitions: [], source_includes: [], header_includes: first )
+
+      %w[types interface implementation].each do |kind|
+        expect( second_form( "/out/sensor_#{kind}.h" ) ).to include( "#define #{wanted}\n" )
+      end
+    end
+
     it "keeps an interface's extras, ahead of the later includes" do
       helper = CExtractorTypes::CVariableDeclaration.new( name: 'port', type: 'int', text: 'int port;', decorators: ['extern'], origin: :header )
       @generator.generate_interface(
@@ -561,6 +659,130 @@ describe GeneratorPartials do
       )
 
       expect( second_form( '/out/sensor_interface.h' ) ).to eq( "#include \"other.h\"\n\n#include \"sensor_extras.h\"\n#include \"later.h\"\n\n" )
+    end
+
+    # The extras hold their items under the interface's own note, whichever form that has
+    it "sets both notes in an interface with extras" do
+      helper = CExtractorTypes::CVariableDeclaration.new( name: 'port', type: 'int', text: 'int port;', decorators: ['extern'], origin: :header )
+      type   = statement( :typedef, 'typedef int a_t;', :header )
+      extras = FileWrapper.generate_partial_macro( 'WANTED', 'sensor_extras.h' )
+      @generator.generate_interface(
+        name: 'sensor', c_module: types_module( type ), output_path: '/out', function_declarations: [], includes: first, include_guard: 'SENSOR_H',
+        extras: Partials::InterfaceExtras.new( items: [helper] ), second: second
+      )
+
+      expect( second_form( '/out/sensor_interface.h' ) ).to match( /\A#ifndef SENSOR_H\n(?=.*#define #{extras}\n)(?=.*#define #{wanted}\n).*^#endif\n/m )
+    end
+
+    it "puts an interface's extras under the note it sets" do
+      helper = CExtractorTypes::CVariableDeclaration.new( name: 'port', type: 'int', text: 'int port;', decorators: ['extern'], origin: :header )
+      @generator.generate_interface( name: 'sensor', c_module: types_module, output_path: '/out', function_declarations: [], includes: [],
+                                     include_guard: 'SENSOR_H', extras: Partials::InterfaceExtras.new( items: [helper] ) )
+
+      flag = FileWrapper.generate_partial_macro( 'WANTED', 'sensor_extras.h' )
+      expect( files['/out/sensor_extras.h'].string ).to include( "#ifdef #{flag}\n" )
+    end
+
+    it "leaves the lists of later includes as they were given" do
+      c_module = types_module( statement( :typedef, 'typedef int a_t;', :source ) )
+      types, impl = [UserInclude.new( 'a.h' )], [UserInclude.new( 'b.h' )]
+
+      @generator.generate_types( name: 'sensor', c_module: c_module, output_path: '/out', following_includes: types )
+      @generator.generate_implementation( name: 'sensor', c_module: c_module, output_path: '/out', function_definitions: [],
+                                          source_includes: [], header_includes: [], header_following_includes: impl )
+
+      expect( [types.size, impl.size] ).to eq( [1, 1] )
+    end
+
+    # What a header of the module gives storage or a body, each as its own item
+    def header_items
+      return {
+        variable:  CExtractorTypes::CVariableDeclaration.new( name: 'count', type: 'int', text: 'int count;', decorators: ['static'], origin: :header ),
+        unnamed:   CExtractorTypes::CVariableDeclaration.new( text: 'DECLARE( x );', origin: :header ),
+        stateful:  CExtractorTypes::CFunctionDefinition.new( name: 'tick', signature: 'int tick(void)', body: '{ static int n; return n++; }', origin: :header ),
+        invoked:   statement( :invocation, 'DEFINE_POOL("a", 4)', :header ),
+        stateless: CExtractorTypes::CFunctionDefinition.new( name: 'twice', signature: 'int twice(int a)', body: '{ return a + a; }', origin: :header ),
+        extern:    CExtractorTypes::CVariableDeclaration.new( name: 'mode', type: 'int', text: 'int mode;', decorators: ['extern'], origin: :header ),
+        sourced:   CExtractorTypes::CVariableDeclaration.new( name: 'state', type: 'int', text: 'int state;', origin: :source )
+      }
+    end
+
+    # The errors in the second form of the header generated for a module holding `items`
+    def errors(kind, *items, include_guard: 'SENSOR_H', mocked: [])
+      c_module = CExtractorTypes::CModule.new( element_sequence: items )
+      common   = { name: 'sensor', c_module: c_module, output_path: '/out', include_guard: include_guard, second: second }
+
+      if kind == :interface
+        @generator.generate_interface( **common, function_declarations: mocked, includes: first )
+      else
+        @generator.generate_implementation( **common, function_definitions: [], source_includes: [], header_includes: first )
+      end
+      return second_form( "/out/sensor_#{kind}.h" )[/^(?:#ifndef \S+WANTED\S+\n)?#error .*\n(?:#endif\n)?/]
+    end
+
+    # The test's file would hold its own copy of what the Partial's functions change
+    it "stops the compile where a real header that came first gives anything storage" do
+      expect( errors( :implementation, *header_items.values ) ).to eq( <<~HEADER )
+        #ifndef #{wanted}
+        #error "The real header defines count, DECLARE, tick, DEFINE_POOL, and may come before this one"
+        #endif
+      HEADER
+    end
+
+    it "stops the compile for a function-scope static that a macro spells" do
+      kept = CExtractorTypes::CFunctionDefinition.new( name: 'next', body: '{ KEEP int n; return n++; }', expanded_body: '{ static int n; return n++; }', origin: :header )
+      expect( errors( :implementation, kept ) ).to include( 'defines next, and' )
+    end
+
+    it "takes the word static in a string, a comment or a longer name for no storage" do
+      named = CExtractorTypes::CFunctionDefinition.new( name: 'name', body: '{ /* static */ static_cfg = 1; return "static"; }', origin: :header )
+      expect( errors( :implementation, named ) ).to be_nil
+    end
+
+    it "lets a real header come first that gives nothing storage" do
+      expect( errors( :implementation, *header_items.values_at( :stateless, :extern, :sourced ) ) ).to be_nil
+    end
+
+    it "stops the compile where a real header that came first holds the body of a mocked function" do
+      items  = header_items.values
+      mocked = [Partials::FunctionDeclaration.new( name: 'twice', signature: 'int twice(int a)' ), Partials::FunctionDeclaration.new( name: 'other', signature: 'int other(void)' )]
+
+      expect( errors( :interface, *items, mocked: mocked ) ).to include( "#ifndef #{wanted}\n#error \"The real header defines twice, and" )
+      expect( errors( :interface, *items, mocked: mocked.drop( 1 ) ) ).to be_nil
+    end
+
+    it "stops only a real header that came first where storage is all it defines" do
+      expect( errors( :implementation, header_items[:variable] ) ).to start_with( "#ifndef #{wanted}\n#error" )
+    end
+
+    it "doesn't stop for a mocked function whose body is in the source" do
+      body = CExtractorTypes::CFunctionDefinition.new( name: 'twice', signature: 'int twice(int a)', body: '{ return a; }', origin: :source )
+
+      expect( errors( :interface, body, mocked: [Partials::FunctionDeclaration.new( name: 'twice', signature: 'int twice(int a)' )] ) ).to be_nil
+    end
+
+    it "names a variable the header declares twice only once" do
+      expect( errors( :implementation, header_items[:variable], header_items[:variable].dup ) ).to include( "defines count, and" )
+    end
+
+    it "always stops for a header without an include guard, which can't say whether it came first" do
+      expect( errors( :implementation, header_items[:variable], include_guard: nil ) ).to start_with( '#error "The real header defines count' )
+      expect( second_form( '/out/sensor_implementation.h' ) ).to start_with( '#error' )
+    end
+
+    # The interface header, read second, would otherwise take the implementation's spoof for the real header
+    it "notes the real header's arrival in every header of a module with a clash in any" do
+      items = [header_items[:stateless]]
+      errors( :implementation, *items )
+
+      expect( second_form( '/out/sensor_implementation.h' ) ).to include( "#define #{wanted}\n" )
+    end
+
+    it "ends an implementation header with its closing includes" do
+      second.closing = [UserInclude.new( 'bus_interface.h' )]
+      errors( :implementation )
+
+      expect( second_form( '/out/sensor_implementation.h' ) ).to end_with( "#include \"later.h\"\n#include \"bus_interface.h\"\n\n" )
     end
 
     it "is not written where it is the same as the first" do

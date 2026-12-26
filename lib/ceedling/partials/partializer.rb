@@ -284,11 +284,14 @@ class Partializer
   # every other partialized module's include is dropped.
   #
   # The header's second form (see Partials::TwoForms) keeps the others instead. A mocked module
-  # gives its generated interface header, and any other its real header.
+  # gives its generated interface header, and any other its real header. It closes with every
+  # other mocked module's interface header. A real header it keeps may lead to a mocked module's
+  # own, and an interface header that comes after its real one stops the compile where the mock
+  # could not answer.
   #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
   def remap_implementation_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil, second_form: false)
-    _remap_include_groups(
+    groups = _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
@@ -298,6 +301,11 @@ class Partializer
       noun:        'Header includes to inject for testable Partial',
       test:        test
     )
+    return groups unless second_form
+
+    named = groups.to_a
+    groups.closing = _interface_headers( _mocked_others( name, partials ) ).reject { |interface| named.include?( interface ) }
+    return groups
   end
 
   # Includes for the generated mockable interface header. Same treatment as the implementation
@@ -1032,13 +1040,22 @@ class Partializer
   # interface needs what that module declares. Mutates `includes`. The caller removes the
   # duplicates this leaves.
   def _lead_with_interfaces(includes, name, partials)
-    others = partials.reject { |_module, _| _module == name }
-    kept   = others.select { |_, config| config.mocks.type.nil? }.keys
+    mocked = _mocked_others( name, partials )
+    kept   = partials.keys - mocked - [name]
     index  = includes.index { |include| kept.any? { |_module| _names_module?( include, _module, partials ) } }
     return if index.nil?
 
-    leading = (others.keys - kept).reject { |_module| _includes_partial?( _module, partials ) }
-    includes.insert( index, *leading.map { |_module| UserInclude.new( @file_path_utils.form_partial_interface_header_filename( _module ) ) } )
+    leading = mocked.reject { |_module| _includes_partial?( _module, partials ) }
+    includes.insert( index, *_interface_headers( leading ) )
+  end
+
+  # The partialized modules the test mocks, other than the one being generated
+  def _mocked_others(name, partials)
+    return partials.reject { |_module, config| _module == name or config.mocks.type.nil? }.keys
+  end
+
+  def _interface_headers(modules)
+    return modules.map { |_module| UserInclude.new( @file_path_utils.form_partial_interface_header_filename( _module ) ) }
   end
 
   # Whether a partialized module's own files include another partialized module's header
