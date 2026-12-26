@@ -1,0 +1,574 @@
+---
+id: PART-031
+compiler:
+- src/copy.c "copy.h": src/copy.h
+  test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy): src/copy.h
+  test/test_copy.c "copy.h": src/copy.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_copy.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_copy.c for include path build directive macros...
+          - Parsing test_copy.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_copy.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_copy.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_copy::copy.h...
+          - Preprocessing header file for follow-on Partials handling test/test_copy::copy.h...
+          - Full-preprocessing for Partial reconciliation test/test_copy::copy.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_copy::copy.c...
+          - Preprocessing source file for follow-on Partials handling test/test_copy::copy.c...
+          - Full-preprocessing for Partial reconciliation test/test_copy::copy.c...
+          Partials:
+          - Generating Partial implementation for test/test_copy::copy...
+          Preprocessing Test Files:
+          - Preprocessing test file test_copy.c...
+          - Parsing test_copy.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_copy.c...
+          Test Runners:
+          - Generating runner for test_copy.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_copy.c...
+          - Compiling test/test_copy::ceedling_partial_copy_impl.c...
+          - Compiling test/test_copy::test_copy_runner.c...
+          - Compiling test/test_copy::unity.c...
+          Building Test Executables:
+          - Linking test_copy.out...
+          Executing:
+          - Running test_copy.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_copy.c "copy.h": src/copy.h
+        test/test_copy.c "copy.h" source:
+        - src/copy.s
+        test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy): src/copy.h
+        test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy) source: src/copy.c
+      search_paths:
+        tests:
+          test/test_copy:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_copy/_t_
+            - build/test/partials/test/test_copy/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_copy test/test_copy.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/test/runners/test/test_copy_runner.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_copy/_t_/test_copy.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+        runners:
+        - build/test/runners/test/test_copy_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/expanded_code/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/expanded_code/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/test/test_copy.c
+        objects:
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c: build/test/out/test/test_copy/_t_/ceedling_partial_copy_impl.o
+          test/test_copy build/test/runners/test/test_copy_runner.c: build/test/out/test/test_copy/_t_/test_copy_runner.o
+          test/test_copy build/vendor/unity/src/unity.c: build/test/out/test/test_copy/_t_/unity.o
+          test/test_copy test/test_copy.c: build/test/out/test/test_copy/_t_/test/test_copy.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_copy_runner.c
+      link_set:
+        build/test/out/test/test_copy/_t_/test_copy.out:
+        - test/test_copy.c
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+        - build/test/runners/test/test_copy_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_copy test/test_copy.c:
+          - raw: test/test_copy.c
+            path: test/test_copy.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c:
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          test/test_copy build/test/runners/test/test_copy_runner.c:
+          - raw: build/test/runners/test/test_copy_runner.c
+            path: build/test/runners/test/test_copy_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+          test/test_copy build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_copy:
+          - raw: test/test_copy.c
+            path: test/test_copy.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_copy.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_copy.c for include path build directive macros...
+          - Parsing test_copy.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_copy.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_copy.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_copy::copy.h...
+          - Preprocessing header file for follow-on Partials handling test/test_copy::copy.h...
+          - Full-preprocessing for Partial reconciliation test/test_copy::copy.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_copy::copy.c...
+          - Preprocessing source file for follow-on Partials handling test/test_copy::copy.c...
+          - Full-preprocessing for Partial reconciliation test/test_copy::copy.c...
+          Partials:
+          - Generating Partial implementation for test/test_copy::copy...
+          Preprocessing Test Files:
+          - Preprocessing test file test_copy.c...
+          - Parsing test_copy.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_copy.c...
+          Test Runners:
+          - Generating runner for test_copy.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_copy.c...
+          - Compiling test/test_copy::ceedling_partial_copy_impl.c...
+          - Compiling test/test_copy::test_copy_runner.c...
+          - Compiling test/test_copy::unity.c...
+          Building Test Executables:
+          - Linking test_copy.out...
+          Executing:
+          - Running test_copy.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_copy.c "copy.h": src/copy.h
+        test/test_copy.c "copy.h" source:
+        - src/copy.s
+        test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy): src/copy.h
+        test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy) source: src/copy.c
+      search_paths:
+        tests:
+          test/test_copy:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_copy/_t_
+            - build/test/partials/test/test_copy/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_copy test/test_copy.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/test/runners/test/test_copy_runner.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_copy/_t_/test_copy.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+        runners:
+        - build/test/runners/test/test_copy_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/expanded_code/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/expanded_code/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/test/test_copy.c
+        objects:
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c: build/test/out/test/test_copy/_t_/ceedling_partial_copy_impl.o
+          test/test_copy build/test/runners/test/test_copy_runner.c: build/test/out/test/test_copy/_t_/test_copy_runner.o
+          test/test_copy build/vendor/unity/src/unity.c: build/test/out/test/test_copy/_t_/unity.o
+          test/test_copy test/test_copy.c: build/test/out/test/test_copy/_t_/test/test_copy.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_copy_runner.c
+      link_set:
+        build/test/out/test/test_copy/_t_/test_copy.out:
+        - test/test_copy.c
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+        - build/test/runners/test/test_copy_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_copy test/test_copy.c:
+          - raw: test/test_copy.c
+            path: test/test_copy.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c:
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          test/test_copy build/test/runners/test/test_copy_runner.c:
+          - raw: build/test/runners/test/test_copy_runner.c
+            path: build/test/runners/test/test_copy_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+          test/test_copy build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_copy:
+          - raw: test/test_copy.c
+            path: test/test_copy.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+        mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_copy.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_copy.c for include path build directive macros...
+          - Parsing test_copy.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_copy.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_copy.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_copy::copy.h...
+          - Preprocessing header file for follow-on Partials handling test/test_copy::copy.h...
+          - Full-preprocessing for Partial reconciliation test/test_copy::copy.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_copy::copy.c...
+          - Preprocessing source file for follow-on Partials handling test/test_copy::copy.c...
+          - Full-preprocessing for Partial reconciliation test/test_copy::copy.c...
+          Partials:
+          - Generating Partial implementation for test/test_copy::copy...
+          Preprocessing Test Files:
+          - Preprocessing test file test_copy.c...
+          - Parsing test_copy.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_copy.c...
+          Test Runners:
+          - Generating runner for test_copy.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_copy.c...
+          - Compiling test/test_copy::ceedling_partial_copy_impl.c...
+          - Compiling test/test_copy::test_copy_runner.c...
+          - Compiling test/test_copy::unity.c...
+          Building Test Executables:
+          - Linking test_copy.exe...
+          Executing:
+          - Running test_copy.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_copy.c "copy.h": src/copy.h
+        test/test_copy.c "copy.h" source:
+        - src/copy.s
+        test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy): src/copy.h
+        test/test_copy.c TEST_PARTIAL_PUBLIC_MODULE(copy) source: src/copy.c
+      search_paths:
+        tests:
+          test/test_copy:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_copy/_t_
+            - build/test/partials/test/test_copy/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_copy test/test_copy.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/test/runners/test/test_copy_runner.c:
+          - build/test/mocks/test/test_copy/_t_
+          - build/test/partials/test/test_copy/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_copy build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_copy/_t_/test_copy.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+        runners:
+        - build/test/runners/test/test_copy_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/raw/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/directives_only/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/expanded_code/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/expanded_code/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/full_expansion/test/test_copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/src/copy.c
+        - build/test/preprocess/files/test/test_copy/_t_/src/copy.h
+        - build/test/preprocess/files/test/test_copy/_t_/test/test_copy.c
+        objects:
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c: build/test/out/test/test_copy/_t_/ceedling_partial_copy_impl.o
+          test/test_copy build/test/runners/test/test_copy_runner.c: build/test/out/test/test_copy/_t_/test_copy_runner.o
+          test/test_copy build/vendor/unity/src/unity.c: build/test/out/test/test_copy/_t_/unity.o
+          test/test_copy test/test_copy.c: build/test/out/test/test_copy/_t_/test/test_copy.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_copy_runner.c
+      link_set:
+        build/test/out/test/test_copy/_t_/test_copy.exe:
+        - test/test_copy.c
+        - build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+        - build/test/runners/test/test_copy_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_copy test/test_copy.c:
+          - raw: test/test_copy.c
+            path: test/test_copy.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+          test/test_copy build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c:
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.c
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          test/test_copy build/test/runners/test/test_copy_runner.c:
+          - raw: build/test/runners/test/test_copy_runner.c
+            path: build/test/runners/test/test_copy_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+          test/test_copy build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_copy:
+          - raw: test/test_copy.c
+            path: test/test_copy.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+            path: build/test/partials/test/test_copy/_t_/ceedling_partial_copy_impl.h
+          - raw: src/copy.h
+            path: src/copy.h
+        mocks_read: {}

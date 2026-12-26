@@ -88,7 +88,8 @@ class PartialsManager
         types_includes:       record_includes[:types].to_record,
         impl_header_includes: record_includes[:impl_header].to_record,
         impl_source_includes: record_includes[:impl_source].map( &:to_s ),
-        interface_includes:   record_includes[:interface].to_record
+        interface_includes:   record_includes[:interface].to_record,
+        second_form_includes: record_includes[:second_form].transform_values( &:to_record )
       }
 
       record = { files: antecedent_files, meta: antecedent_meta, name: name, partial: config.module }
@@ -128,6 +129,7 @@ class PartialsManager
             output_path:        testable.paths[:partials],
             includes:           includes[:types].leading,
             following_includes: includes[:types].following,
+            second:             includes[:second_form][:types],
             include_guard:      module_include_guard
           )
         end
@@ -175,6 +177,7 @@ class PartialsManager
             c_module:                  module_contents,
             header_includes:           includes[:impl_header].leading,
             header_following_includes: includes[:impl_header].following,
+            second:                    includes[:second_form][:impl_header],
             source_includes:           includes[:impl_source],
             output_path:               testable.paths[:partials],
             include_guard:             module_include_guard,
@@ -204,6 +207,7 @@ class PartialsManager
             function_declarations: interface,
             includes:              includes[:interface].leading,
             following_includes:    includes[:interface].following,
+            second:                includes[:second_form][:interface],
             c_module:              module_contents,
             output_path:           testable.paths[:partials],
             include_guard:         module_include_guard,
@@ -352,26 +356,45 @@ class PartialsManager
   # The includes of each file this module's Partial can generate, keyed by file. The impl and
   # interface headers carry the shared types header when the module has one. Each generated
   # header gets its includes in groups (Partials::IncludeGroups), split where the source
-  # includes the module's header.
+  # includes the module's header. `second_form` holds the groups of each header's second form.
   def remap_partial_includes(config, partials, types_header, test, spelled)
     common = { name: config.module, partials: partials, test: test }
     split  = { **common, source_includes: spelled[:source], header_includes: spelled[:header] }
 
+    first = remap_header_includes( split, types_header )
+    first[:impl_source] = @partializer.remap_implementation_source_includes( **common, includes: spelled[:source] + spelled[:header] )
+    first[:second_form] = second_form_includes( first, split, types_header, spelled[:own_header] )
+    return first
+  end
+
+  # The includes of each generated header in one form
+  def remap_header_includes(split, types_header, **form)
     return {
-      types:       @partializer.remap_types_header_includes( **split ),
-      impl_header: @partializer.remap_implementation_header_includes( **split, types_header: types_header ),
-      impl_source: @partializer.remap_implementation_source_includes( **common, includes: spelled[:source] + spelled[:header] ),
-      interface:   @partializer.remap_interface_header_includes( **split, types_header: types_header )
+      types:       @partializer.remap_types_header_includes( **split, **form ),
+      impl_header: @partializer.remap_implementation_header_includes( **split, **form, types_header: types_header ),
+      interface:   @partializer.remap_interface_header_includes( **split, **form, types_header: types_header )
     }
+  end
+
+  # The second form differs only in the test's other Partial modules and in `own_header`, so
+  # one Partial without that header has the first form's lists. Those are the ones logged.
+  def second_form_includes(first, split, types_header, own_header)
+    return first.slice( :types, :impl_header, :interface ) if own_header.nil? and split[:partials].size == 1
+
+    return remap_header_includes( { **split, test: nil }, types_header, second_form: true, own_header: own_header )
   end
 
   # A Partial's #includes, each by a spelling the test's search paths reach its header by or,
   # where no spelling reaches it, by its absolute path (see HeaderSearch on spellings), so a
-  # generated file reaches it from the Partials directory, and modules are matched by that header
+  # generated file reaches it from the Partials directory, and modules are matched by that header.
+  # `own_header` is the module's real header where only the compiler's search finds it.
   def spell_partial_includes(config, search)
+    own_header = @partializer.searched_header( config ) if config.header.searched_filepath
+
     return {
-      source: spelled_includes( config.source, search ),
-      header: spelled_includes( config.header, search )
+      source:     spelled_includes( config.source, search ),
+      header:     spelled_includes( config.header, search ),
+      own_header: own_header&.spelled_by( search, resolved: true )
     }
   end
 

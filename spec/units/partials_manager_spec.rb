@@ -497,6 +497,86 @@ describe PartialsManager do
       @manager.stage_generate_partials( @state )
     end
 
+    context "with a second form of each generated header" do
+      let(:remaps) { { types: :remap_types_header_includes, impl_header: :remap_implementation_header_includes, interface: :remap_interface_header_includes } }
+
+      # Each remap answers with its own kind and form, so a mixed-up list shows
+      def groups(kind, form)
+        return Partials::IncludeGroups.new( leading: [UserInclude.new( "#{form}_#{kind}.h" )] )
+      end
+
+      before(:each) do
+        remaps.each do |kind, remap|
+          allow(@partializer).to receive(remap) { |second_form: false, **| groups( kind, second_form ? 'second' : 'first' ) }
+        end
+        allow(@module_contents).to receive(:type_definitions).and_return( [double( 'typedef' )] )
+        allow(@partializer).to receive(:extract_implementation_functions).and_return( [double( 'FunctionDefinition' )] )
+        allow(@partializer).to receive(:extract_interface_functions).and_return( [double( 'FunctionDeclaration' )] )
+      end
+
+      def expect_second(form)
+        expect(@generator).to receive(:generate_partial_types).with( hash_including( second: groups( :types, form ) ) )
+        expect(@generator).to receive(:generate_partial_implementation).with( hash_including( second: groups( :impl_header, form ) ) )
+        expect(@generator).to receive(:generate_partial_interface).with( hash_including( second: groups( :interface, form ) ) )
+      end
+
+      it "hands generation each header's second form in a test with other Partial modules" do
+        other = PartializerConfig::Config.new( module: 'Bar', header: Partials::ConfigFileInfo.new, source: Partials::ConfigFileInfo.new )
+        @testable.partials.configs = { 'Foo' => @config, 'Bar' => other }
+        allow(@batchinator).to receive(:exec) { |things:, **, &block| block.call( things.first ) }
+
+        expect_second( 'second' )
+
+        @manager.stage_generate_partials( @state )
+      end
+
+      # The remaps log the includes of a test they're given
+      it "names the test for the first form's includes alone, so each list is logged once" do
+        @testable.partials.configs = { 'Foo' => @config, 'Bar' => @config }
+
+        @manager.stage_generate_partials( @state )
+
+        remaps.each_value do |remap|
+          expect(@partializer).to have_received(remap).with( hash_including( second_form: true, test: nil ) ).at_least(:once)
+          expect(@partializer).not_to have_received(remap).with( hash_including( second_form: true, test: @testable.name ) )
+        end
+      end
+
+      # Only what a header does about the test's other Partial modules differs between forms
+      it "reuses the first form's includes in a test with one Partial module" do
+        expect_second( 'first' )
+
+        @manager.stage_generate_partials( @state )
+
+        remaps.each_value { |remap| expect(@partializer).not_to have_received(remap).with( hash_including( second_form: true ) ) }
+      end
+
+      # The module was read without this header, so the first form can't hold it
+      it "gives a lone Partial's second form the real header only the search finds, spelled as a search path reaches it" do
+        @config.header = Partials::ConfigFileInfo.new( searched_filepath: 'src/Foo.h' )
+        found          = UserInclude.new( 'src/Foo.h' )
+        spelled        = UserInclude.new( 'src/Foo.h', include_path: 'src/Foo.h' )
+        allow(@partializer).to receive(:searched_header).with( @config ).and_return( found )
+        allow(found).to receive(:spelled_by).with( @header_search, resolved: true ).and_return( spelled )
+        expect_second( 'second' )
+
+        @manager.stage_generate_partials( @state )
+
+        remaps.each_value { |remap| expect(@partializer).to have_received(remap).with( hash_including( second_form: true, own_header: spelled ) ).twice }
+      end
+
+      it "records the second form's includes, so a change to them alone regenerates" do
+        @testable.partials.configs = { 'Foo' => @config, 'Bar' => @config }
+        recorded = remaps.keys.to_h { |kind| [kind, groups( kind, 'second' ).to_record] }
+
+        @manager.stage_generate_partials( @state )
+
+        expect(@dependinator).to have_received(:register).with(
+          'build/test/partials/a_test/ceedling_partial_Foo_impl.c', hash_including( meta: hash_including( second_form_includes: recorded ) )
+        ).at_least(:once)
+      end
+    end
+
     # A generated header's includes split where the source includes the module's header, so the
     # header remaps need the two lists apart. The implementation source keeps one list.
     it "hands the header remaps the source's and the header's includes apart" do

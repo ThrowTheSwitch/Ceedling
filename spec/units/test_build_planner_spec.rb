@@ -40,6 +40,9 @@ describe TestBuildPlanner do
     @plugin_manager                     = double( "PluginManager" )
     @test_source_file_directive_resolver   = double( "TestSourceFileDirectiveResolver" )
 
+    # Each source has an object of its own
+    allow(@file_finder).to receive(:find_compiled_test_inputs) { |source| [source] }
+
     allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
 
     # Harmless default -- individual examples needing a specific header search stub this
@@ -154,17 +157,20 @@ describe TestBuildPlanner do
       end
 
       # Resolution has to see this one test's own ordered header list, which is what
-      # lets a TEST_INCLUDE_PATH() in the test decide which module it gets.
+      # lets a TEST_INCLUDE_PATH() in the test decide which module it gets. The test's one
+      # header search goes along, for the header its compiler would read.
       it "resolves each Partial module against this test's own ordered header list" do
         configs = { 'config' => double( "Config" ) }
         ordered = ['include/drivers/uart/config.h']
+        @testable.compile_defines    = %w[TEST CHIP]
+        @testable.preprocess_defines = %w[TEST PREPROCESS]
 
         allow(@test_context_extractor).to receive(:lookup_partials_config).and_return( configs )
         allow(@include_pathinator).to receive(:prioritized_header_files)
           .with( @testable.search_paths ).and_return( ordered )
 
         expect(@partializer).to receive(:populate_filepaths)
-          .with( configs, collection: ordered, test_filepath: 'test/TestFoo.c' )
+          .with( configs, collection: ordered, search: @header_search, test_filepath: 'test/TestFoo.c', defines: %w[TEST CHIP PREPROCESS] )
           .and_return( configs )
 
         @planner.stage_determine_files( @state )
@@ -585,7 +591,7 @@ describe TestBuildPlanner do
     # stays a source either way, since coverage reports and untested-source scans read it.
     context "with a Partial whose original source is among the sources" do
       before(:each) do
-        @testable.partials.configs = { 'Foo' => double( "Config" ) }
+        @testable.partials.configs = { 'Foo' => double( "Config", source: Partials::ConfigFileInfo.new( filepath: 'src/Foo.c' ) ) }
         @testable.partials.tests   = ['Foo']
         allow(@file_finder).to receive(:find_build_input_file)
           .with( filepath: 'Foo', complain: :ignore, context: :test, test: 'a_test' ).and_return( 'src/Foo.c' )
@@ -1061,6 +1067,59 @@ describe TestBuildPlanner do
       result = @planner.extract_sources( :test, 'test/TestFoo.c', @testable.partials, @testable.name )
 
       expect(result).to include( 'src/Baz.c' )
+    end
+
+    context "with a testable Partial" do
+      before(:each) do
+        allow(@test_context_extractor).to receive(:lookup_all_header_includes_list).and_return( [] )
+      end
+
+      # The sources planned where the module resolved to `source`
+      def planned(source)
+        module_name = 'src/drivers/uart'
+        @testable.partials.tests   = [module_name]
+        @testable.partials.configs = {
+          module_name => PartializerConfig::Config.new( module: module_name, source: Partials::ConfigFileInfo.new( filepath: source ) )
+        }
+
+        return @planner.extract_sources( :test, 'test/TestFoo.c', @testable.partials, @testable.name )
+      end
+
+      # A lookup by name reports its choice among same-named files, which this build doesn't use
+      it "takes the source its module resolved to, without a lookup by name" do
+        expect(@file_finder).not_to receive(:find_build_input_file)
+        expect(planned( 'src/drivers/uart.c' )).to eq( ['src/drivers/uart.c'] )
+      end
+
+      # Both build to one object, so only one can be listed
+      it "keeps a file the test already lists at the same path with another extension" do
+        allow(@test_source_file_directive_resolver).to receive(:resolve).and_return( [['./src/drivers/uart.s'], {}] )
+
+        expect(planned( 'src/drivers/uart.c' )).to eq( ['./src/drivers/uart.s'] )
+      end
+
+      # An object's name carries no extension, so the object of `uart.c` can hold `uart.s` instead.
+      # An entry that leaves `uart.s` out has to find it here.
+      it "takes the file that compiles into the object of its module's source" do
+        allow(@file_finder).to receive(:find_compiled_test_inputs)
+          .with( 'src/drivers/uart.c' ).and_return( ['src/drivers/uart.s', 'src/drivers/uart.c'] )
+
+        expect(planned( 'src/drivers/uart.c' )).to eq( ['src/drivers/uart.s'] )
+      end
+
+      it "takes no file of another directory for the object of its module's source" do
+        allow(@file_finder).to receive(:find_compiled_test_inputs)
+          .with( 'src/drivers/uart.c' ).and_return( ['lib/src/drivers/uart.s', 'src/drivers/uart.c'] )
+
+        expect(planned( 'src/drivers/uart.c' )).to eq( ['src/drivers/uart.c'] )
+      end
+
+      it "looks up a module with a header alone by its name" do
+        allow(@file_finder).to receive(:find_build_input_file)
+          .with( filepath: 'src/drivers/uart', complain: :ignore, context: :test, test: 'a_test' ).and_return( 'lib/drivers/uart.c' )
+
+        expect(planned( nil )).to eq( ['lib/drivers/uart.c'] )
+      end
     end
 
     # A Partial's own module name (e.g. 'Baz') carries no directory of its own for

@@ -100,7 +100,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: The compiler output appears to report a redeclaration or conflicting types in ''foo.h''. If so, this test''s mock of ''foo.h'' may be colliding with its real content (''src/drivers/foo.h''), which can reach this compilation through a second #include chain that bypasses the mock.'
+      - 'NOTICE: ''test/test_clash.c'' did not compile. The compiler output appears to report a redeclaration or conflicting types in ''foo.h''. If so, this test''s mock of ''foo.h'' may be colliding with its real content (''src/drivers/foo.h''), which can reach this compilation through a second #include chain that bypasses the mock.'
     - task: test:test_guard
       outcome:
         status: fail

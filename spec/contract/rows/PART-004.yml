@@ -55,10 +55,3 @@ project:
     :use_partials: true
   :paths:
     :include: [., src/**]
-target:
-  all/test_first:
-    - outcome:
-        status: pass
-  all/mock_first:
-    - outcome:
-        status: pass

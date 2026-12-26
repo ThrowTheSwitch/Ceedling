@@ -535,6 +535,23 @@ describe FileWrapper do
     end
   end
 
+  describe '.generate_partial_macro' do
+    it 'names a macro for a generated Partial header by its role' do
+      expect( FileWrapper.generate_partial_macro( 'WANTED', 'drivers/ceedling_partial_sensor_types.h' ) )
+        .to eq( "CEEDLING_PARTIAL_WANTED_#{FileWrapper.include_guard_hash( 'drivers/ceedling_partial_sensor_types.h' )}_SENSOR_TYPES" )
+    end
+
+    it 'tells apart headers that differ only by directory' do
+      macros = %w[spi uart].map { |dir| FileWrapper.generate_partial_macro( 'WANTED', "#{dir}/ceedling_partial_config_types.h" ) }
+
+      expect( macros.uniq.size ).to eq( 2 )
+    end
+
+    it 'folds what C allows in no identifier, leaving no double underscore' do
+      expect( FileWrapper.generate_partial_macro( 'WANTED', 'ceedling_partial__my--uart.v2_types.h' ) ).to end_with( '_MY_UART_V2_TYPES' )
+    end
+  end
+
   # Properties every generated guard holds with its real hash. C reserves identifiers
   # beginning with an underscore and an uppercase letter or with a double underscore
   # (C99 7.1.3), and C++ reserves any identifier containing a double underscore. C90

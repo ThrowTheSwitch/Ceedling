@@ -52,6 +52,7 @@ describe TestBuildExecutor do
     @tools_test_backtrace_gdb                = { name: 'fake gdb backtrace' }
     @tools_test_fixture_simple_backtrace     = { name: 'fake simple backtrace' }
 
+    allow(@file_wrapper).to receive(:rm_f)
     allow(@configurator).to receive(:extension_assembly).and_return( FilenameExtension.new('.asm') )
     allow(@configurator).to receive(:extension_testfail).and_return( FilenameExtension.new('.fail') )
     allow(@configurator).to receive(:tools_test_compiler).and_return( @tools_test_compiler )
@@ -338,6 +339,7 @@ describe TestBuildExecutor do
         allow(@file_wrapper).to receive(:extname).and_return( '.c' )
         allow(@configurator).to receive(:test_build_use_assembly).and_return( false )
         allow(@generator).to receive(:generate_object_file_c)
+        allow(@file_wrapper).to receive(:rm_f)
         @state.testables[:a_test].partials.configs = { 'drivers/foo' => double( "Config" ) }
       end
 
@@ -957,6 +959,300 @@ describe TestBuildExecutor do
         )
 
         expect(@build_step_doctor).not_to have_received(:diagnose)
+      end
+    end
+
+    # Only the compiler can say whether a file reads its generated Partial headers' first form
+    context "trying each form of a test's Partial headers" do
+      before(:each) do
+        allow(@configurator).to receive(:test_build_use_assembly).and_return( false )
+        allow(@configurator).to receive(:project_use_mocks).and_return( true )
+        allow(@configurator).to receive(:cmock_treat_inlines).and_return( :include )
+        allow(@file_wrapper).to receive(:extname).and_return( '.c' )
+        keep_files_in_memory()
+
+        @testable                  = @state.testables[:a_test]
+        @testable.filepath         = 'test/a_test.c'
+        @testable.compile_defines  = ['TEST']
+        @testable.paths            = { build: 'build' }
+        @testable.partials.configs = { 'foo' => double( "Config" ) }
+        @saved_exit_code           = $exit_code
+        $exit_code                 = nil
+      end
+
+      after(:each) { $exit_code = @saved_exit_code }
+
+      # What the last build left, and room for what each compile writes
+      def keep_files_in_memory
+        @files = { 'build/foo.o' => 'last build', 'build/deps' => 'src/last_build.h' }
+        allow(@file_wrapper).to receive(:exist?) { |path| @files.key?( path ) }
+        allow(@file_wrapper).to receive(:exist_with_retry?) { |path| @files.key?( path ) }
+        allow(@file_wrapper).to receive(:rm_f) { |path| @files.delete( path ) }
+        allow(@file_wrapper).to receive(:read) { |path| @files.fetch( path ) }
+        allow(@file_wrapper).to receive(:read_binary) { |path| @files.fetch( path ) }
+        allow(@file_wrapper).to receive(:write) { |path, text, _| @files[path] = text }
+        allow(@gcc_dependency_parser).to receive(:parse) { |text| { 'build/foo.o' => text.split } }
+      end
+
+      def failure(output)
+        return ShellException.new( shell_result: { output: output, exit_code: 1 }, name: 'compiler' )
+      end
+
+      # Compiles `source` against a scripted compiler. An outcome is nil for a pass, or a failure,
+      # with the headers that compile reads after it, if any. Returns each compile's form with its
+      # .d file, and the failure raised.
+      def compile(source, *outcomes)
+        compiles = []
+        allow(@generator).to receive(:generate_object_file_c) do |**args|
+          expect( args[:defines] - ['TEST', Partials::TwoForms::MACRO] ).to be_empty
+          expect( @files ).not_to include( 'build/foo.o' => 'last build' )
+          compiles << [args[:defines] == ['TEST'] ? :first : :second, args[:dependencies].delete_prefix( 'build/' )]
+          outcome, *headers = outcomes.fetch( compiles.length - 1 )
+          @files[args[:dependencies]] = "#{headers.join( ' ' )}\n" unless headers.empty?
+          raise outcome if outcome
+          @files['build/foo.o'] = 'new'
+        end
+
+        @executor.send( :compile_test_component, context: :test, test: :a_test, source: source, object: 'build/foo.o', state: @state )
+        return compiles, nil
+      rescue ShellException => e
+        return compiles, e
+      end
+
+      let(:both_forms) { [[:first, 'deps'], [:second, 'deps.second_form']] }
+
+      %w[test/a_test.c build/partials/ceedling_partial_foo_impl.c].each do |source|
+        context "for #{source}" do
+          it "compiles once where the first form works" do
+            expect( compile( source, nil ) ).to eq( [[[:first, 'deps']], nil] )
+          end
+
+          it "compiles with the second form where the first fails, and passes" do
+            expect( compile( source, failure( 'first' ), nil ) ).to eq( [both_forms, nil] )
+            expect( $exit_code ).to be_nil
+            expect( @build_step_doctor ).not_to have_received( :diagnose )
+          end
+
+          # A change to a header only the first form read may let that form compile
+          it "names what both forms read in the object's one .d file, before it registers it" do
+            registered = nil
+            allow(@dependinator).to receive(:register_gcc_deps_file) { |path| registered = @files[path] }
+
+            compile( source, [failure( 'first' ), 'a.h', 'first.h'], [nil, 'a.h', 'second.h'] )
+
+            expect( registered ).to eq( "a.h second.h\na.h first.h\n" )
+            expect( @files.keys ).to eq( %w[build/deps build/foo.o] )
+            expect( @dependinator ).to have_received( :mark_fresh ).with( 'build/foo.o' )
+          end
+
+          it "takes the second form's .d file alone where the first form wrote none" do
+            compile( source, failure( 'first' ), [nil, 'second.h'] )
+            expect( @files['build/deps'] ).to eq( "second.h\n" )
+          end
+
+          it "keeps the first form's .d file where the second form wrote none" do
+            compile( source, [failure( 'first' ), 'first.h'], nil )
+            expect( @files['build/deps'] ).to eq( "first.h\n" )
+          end
+
+          # An ordinary mistake fails both, and the first form's message is the one that explains it
+          it "reports the first form's failure where both fail, and leaves only its .d file" do
+            first = failure( 'first' )
+
+            expect( compile( source, [first, 'first.h'], [failure( 'second' ), 'second.h'] ).last ).to equal( first )
+            expect( $exit_code ).to eq( 1 )
+            expect( @files ).to eq( 'build/deps' => "first.h\n" )
+            expect( @build_step_doctor ).to have_received( :diagnose ).with(
+              hash_including( output: 'first', inputs: hash_including( defines: ['TEST'], dependencies: 'build/deps' ) )
+            ).once
+          end
+
+          # Its .d file may lack a header only the second form reads. Left in place, the object
+          # would look fresh to the next build once every header it does name is as it was.
+          it "leaves no object of an earlier build where both forms fail" do
+            compile( source, failure( 'first' ), failure( 'second' ) )
+            expect( @files ).to be_empty
+          end
+
+          it "leaves an object that is up to date alone" do
+            allow(@dependinator).to receive(:stale?).and_return( false )
+            compile( source )
+            expect( @files ).to eq( 'build/foo.o' => 'last build', 'build/deps' => 'src/last_build.h' )
+          end
+        end
+      end
+
+      %w[test/a_test.c src/other.c].each do |source|
+        context "for #{source} in a test without Partials" do
+          before(:each) { @testable.partials.configs = {} }
+
+          # A failed compile's .d file may lack a header the source reads. An old object beside it
+          # would look fresh to the next build, whatever changed in that header.
+          it "compiles once, and leaves no object of an earlier build where that fails" do
+            @files['build/deps.isolated_retry'] = 'src/last_build.h'
+            first = failure( 'first' )
+
+            expect( compile( source, [first, 'first.h'] ) ).to eq( [[[:first, 'deps']], first] )
+            expect( @files ).to eq( 'build/deps' => "first.h\n" )
+          end
+
+          it "leaves an object that is up to date alone" do
+            allow(@dependinator).to receive(:stale?).and_return( false )
+            compile( source )
+            expect( @files ).to eq( 'build/foo.o' => 'last build', 'build/deps' => 'src/last_build.h' )
+          end
+        end
+      end
+
+      # A source beside a header mocked with inline shadowing compiles from a copy
+      it "compiles an isolated copy in both forms, and names the original in the .d file" do
+        allow(@executor).to receive(:inline_mocked_sibling_header).and_return( 'src/gpio.h' )
+        isolation = QuoteIncludeIsolator::Isolation.new( 'copies', { 'src/other.c' => 'copies/other.c' } )
+        allow(@quote_include_isolator).to receive(:within) { |**, &block| block.call( isolation ) }
+        restore_paths_for_real()
+
+        expect( compile( 'src/other.c', [failure( 'first' ), 'copies/other.c'], [nil, 'copies/other.c', 'b.h'] ) ).to eq( [both_forms, nil] )
+        expect( @files['build/deps'] ).to eq( "src/other.c b.h\nsrc/other.c\n" )
+      end
+
+      def restore_paths_for_real
+        allow(@quote_include_isolator).to receive(:restore_dependencies) do |isolation, path|
+          @files[path] = isolation.restore_paths( @files[path] ) if @files.key?( path )
+        end
+      end
+
+      # `near.h` sits beside a mocked header and includes it, and so does `far.h` beside another
+      context "with real headers to isolate" do
+        before(:each) do
+          @files['hw1/near.h'] = "#include \"gpio.h\"\n"
+          @files['hw2/far.h']  = "#include \"spi.h\"\n"
+          @testable.mocks = %w[hw1/gpio.h hw2/spi.h].to_h do |path|
+            name = File.basename( path, '.h' )
+            [name.to_sym, TestInvokerTypes::MockDetails.new( name: name, filepath: path, path: File.dirname( path ), source: path, input: path, partial: false )]
+          end
+          @testable.search_paths = ['src']
+
+          # Each isolation takes a new directory
+          @staged = []
+          allow(@quote_include_isolator).to receive(:isolate) do |files:, **|
+            @staged << files
+            dir = "copies#{@staged.length}"
+            QuoteIncludeIsolator::Isolation.new( dir, files.to_h { |file| [file, "#{dir}/#{File.basename( file )}"] } )
+          end
+          restore_paths_for_real()
+        end
+
+        let(:isolated) { [[:first, 'deps.isolated_retry'], [:second, 'deps.isolated_retry.second_form']] }
+        let(:near)     { %w[hw1/near.h hw1/gpio.h] }
+        let(:far)      { %w[hw2/far.h hw2/spi.h] }
+
+        it "tries only the isolated headers in both forms after a first compile that failed" do
+          expect( compile( 'test/a_test.c', [failure( 'first' ), *near], failure( 'isolated' ), nil ) ).to eq( [[[:first, 'deps'], *isolated], nil] )
+          expect( @staged ).to eq( [['hw1/near.h']] )
+        end
+
+        it "tries the isolated headers in both forms after a first compile that passed" do
+          expect( compile( 'test/a_test.c', [nil, *near], failure( 'isolated' ), nil ) ).to eq( [[[:first, 'deps'], *isolated], nil] )
+          expect( $exit_code ).to be_nil
+        end
+
+        # It holds the mocked header's real inline functions, and could look fresh to the next build
+        it "leaves no object of a first compile that passed where the isolated headers fail" do
+          compile( 'test/a_test.c', [nil, *near], failure( 'isolated' ), failure( 'second' ) )
+          expect( @files.keys ).not_to include( 'build/foo.o' )
+        end
+
+        { "failed" => 'first', "passed" => nil }.each do |ending, first|
+          it "reports the first form's failure with the isolated headers where both fail, after a first compile that #{ending}" do
+            shown = failure( 'isolated' )
+
+            expect( compile( 'test/a_test.c', [first && failure( first ), *near], shown, failure( 'second' ) ).last ).to equal( shown )
+            expect( @files.keys.grep( /second_form/ ) ).to be_empty
+          end
+        end
+
+        # The first form's .d file names the real headers, and is what finds the isolation again
+        it "adds what the second form read to the .d file, by the real headers' names" do
+          registered = nil
+          allow(@dependinator).to receive(:register_gcc_deps_file) { |path| registered = @files[path] }
+
+          compile( 'test/a_test.c', [nil, *near], failure( 'isolated' ), [nil, 'copies1/near.h', 'other.h'] )
+
+          expect( registered ).to eq( "hw1/near.h other.h\nhw1/near.h hw1/gpio.h\n" )
+          expect( @files['build/deps'] ).to eq( registered )
+        end
+
+        # As with any first form, a change to what only that compile read may let it work
+        it "adds what the isolated first form read, where only the second compiles" do
+          compile( 'test/a_test.c', [failure( 'first' ), *near], [failure( 'isolated' ), 'copies1/near.h', 'net.h'], [nil, 'other.h'] )
+
+          expect( @files['build/deps'] ).to eq( "other.h\nhw1/near.h net.h\nhw1/near.h hw1/gpio.h\n" )
+        end
+
+        it "adds no list an earlier build's isolated compile left" do
+          @files['build/deps.isolated_retry'] = "gone.h\n"
+          compile( 'test/a_test.c', [failure( 'first' ), *near], failure( 'isolated' ), [nil, 'other.h'] )
+
+          expect( @files['build/deps'] ).to eq( "other.h\nhw1/near.h hw1/gpio.h\n" )
+        end
+
+        it "adds each list once where the second form is compiled again" do
+          compile( 'test/a_test.c', [failure( 'first' ), *near], [failure( 'isolated' ), 'net.h'], [nil, *far], [nil, 'other.h'] )
+
+          expect( @files['build/deps'] ).to eq( "other.h\nhw2/far.h hw2/spi.h\nnet.h\nhw1/near.h hw1/gpio.h\n" )
+        end
+
+        it "adds nothing where the isolated headers compile in their first form" do
+          compile( 'test/a_test.c', [nil, *near], [nil, 'other.h'] )
+          expect( @files['build/deps'] ).to eq( "hw1/near.h hw1/gpio.h\n" )
+        end
+
+        it "isolates what only the second form reached, and compiles that in the second form alone" do
+          expect( compile( 'test/a_test.c', failure( 'first' ), [nil, *far], nil ) ).to eq( [[*both_forms, isolated.last], nil] )
+          expect( @staged ).to eq( [['hw2/far.h']] )
+        end
+
+        # Otherwise a real inline function there would answer in place of its mock
+        it "isolates again what only the isolated second form reached, with all it had isolated" do
+          compiles, raised = compile( 'test/a_test.c', [failure( 'first' ), *near], failure( 'isolated' ), [nil, 'copies1/near.h', *far], [nil, 'copies2/far.h'] )
+
+          expect( raised ).to be_nil
+          expect( compiles ).to eq( [[:first, 'deps'], *isolated, isolated.last] )
+          expect( @staged ).to eq( [%w[hw1/near.h], %w[hw1/near.h hw2/far.h]] )
+          expect( @testable.search_paths ).to eq( %w[copies2 src] )
+          expect( @testable.header_isolation.dir ).to eq( 'copies2' )
+          expect( @quote_include_isolator ).to have_received( :release ).with( 'copies1' ).once
+        end
+
+        it "says once that it isolated a header" do
+          notices = []
+          allow(@loginator).to receive(:log) { |text, *| notices << text[/\AIsolated '(\S+)'/, 1] }
+
+          compile( 'test/a_test.c', [failure( 'first' ), *near], failure( 'isolated' ), [nil, *far], nil )
+
+          expect( notices.compact ).to eq( %w[hw1/near.h hw2/far.h] )
+        end
+
+        # The next build works out the same isolation from the .d file, so nothing compiles again
+        it "isolates the same headers when nothing is out of date" do
+          compile( 'test/a_test.c', [failure( 'first' ), *near], failure( 'isolated' ), [nil, *far], nil )
+          @testable.search_paths, @testable.header_isolation = ['src'], nil
+          allow(@dependinator).to receive(:stale?).and_return( false )
+
+          expect( compile( 'test/a_test.c' ) ).to eq( [[], nil] )
+          expect( @staged.last ).to eq( %w[hw1/near.h hw2/far.h] )
+        end
+
+        # The second form got past the first form's error, so that error is the one to explain
+        it "reports the first form's failure where the second form compiles, but not with isolated headers" do
+          first = failure( 'first' )
+          expect( compile( 'test/a_test.c', first, [nil, *far], failure( 'second' ) ).last ).to equal( first )
+        end
+
+        it "reports the first form's failure with isolated headers where isolating more fails the second" do
+          shown = failure( 'isolated' )
+          expect( compile( 'test/a_test.c', [failure( 'first' ), *near], shown, [nil, *far], failure( 'second' ) ).last ).to equal( shown )
+        end
       end
     end
 

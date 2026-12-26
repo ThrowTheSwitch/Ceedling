@@ -46,9 +46,17 @@ describe HeaderCollisionSpecialist do
     ).tap( &:setup )
   end
 
-  def prescriptions(output, step: :compile)
-    @doctor.diagnose( step: step, output: output, inputs: { testable: @testable, dependencies: 'build/deps' } )
+  def prescriptions(output, step: :compile, source: 'test/a_test.c')
+    @doctor.diagnose( step: step, output: output, inputs: { testable: @testable, source: source, dependencies: 'build/deps' } )
   end
+
+  # The text of the substituted header, which the examination reads for its include guard
+  def gpio_header(text)
+    allow( @file_wrapper ).to receive( :exist? ).with( '/project/library/gpio.h' ).and_return( true )
+    allow( @file_wrapper ).to receive( :read ).with( '/project/library/gpio.h' ).and_return( text )
+  end
+
+  GUARD_OPTION = "If the real header defines no variables or function bodies, give it its own include guard: #ifndef, #define on the next line, and #endif at the end of the file. #pragma once alone isn't enough."
 
   # The first compilation attempt's .d file, listing what the test file reached
   def reached(*files)
@@ -70,14 +78,15 @@ describe HeaderCollisionSpecialist do
 
       expect( notices.size ).to eq( 1 )
       expect( notices.first ).to start_with(
-        "The compiler output appears to report a redeclaration or conflicting types in 'gpio.h'. If so, this test's " \
+        "'test/a_test.c' did not compile. The compiler output appears to report a redeclaration or conflicting types in 'gpio.h'. If so, this test's " \
         "mock of 'gpio.h' may be colliding with its real content ('/project/library/gpio.h'), which can reach " \
         "this compilation through a second #include chain that bypasses the mock.\n\nHOW THIS HAPPENS:\n• A mock replaces"
       )
       expect( notices.first ).to include(
         "• Ceedling isolates the real header's direct neighbors, one level deep.",
         "\n\nOPTIONS:\n1. Trace the #include chain that brings in the real header.\n",
-        "3. Change the source's #include so it reaches the header the way the test does.\n"
+        "2. Change the source's #include so it reaches the header the way the test does.\n",
+        "3. #{GUARD_OPTION}\n"
       )
       expect( notices.first.lines.grep( /\A\s/ ) ).to eq( ["\n", "\n"] )
     end
@@ -88,18 +97,6 @@ describe HeaderCollisionSpecialist do
       notice = prescriptions( "/project/library/gpio.h:12:8: error: redeclaration of 'struct gpio'\n" ).first
 
       expect( notice ).to include( "this test's Partial of 'gpio.h'", 'bypasses the Partial.', '• A Partial replaces a header' )
-    end
-
-    it 'names the setting a substitution remedy needs when that feature is off' do
-      allow( @configurator ).to receive( :project_use_partials ).and_return( false )
-
-      notice = prescriptions( "/project/library/gpio.h:12:8: error: redeclaration of 'struct gpio'\n" ).first
-
-      expect( notice ).to include(
-        "2. Mock or Partialize the intermediate header that #includes it, without necessarily using it, to break the chain. " \
-        "Partializing requires :project ↳ :use_partials.\n"
-      )
-      expect( notice ).not_to include( 'Mocking requires' )
     end
 
     it 'finds the substituted header in an include chain line' do
@@ -131,6 +128,72 @@ describe HeaderCollisionSpecialist do
       end
     end
 
+    describe 'the include guard option' do
+      let(:collision) { "/project/library/gpio.h:12:8: error: redeclaration of 'struct gpio'\n" }
+
+      {
+        'no guard'                                  => "int gpio_read(void);\n",
+        '#pragma once alone'                        => "#pragma once\nint gpio_read(void);\n",
+        'a guard written with #if !defined'         => "#if !defined(GPIO_H)\n#define GPIO_H\n#endif\n",
+        'an #include ahead of the guard\'s #define'  => "#ifndef GPIO_H\n#include <stdint.h>\n#define GPIO_H\n#endif\n",
+        'a guard that is only in a comment'         => "/*\n#ifndef GPIO_H\n#define GPIO_H\n*/\nint x;\n#endif\n",
+        'a #pragma inside its guard, ahead of the #define' => "#ifndef GPIO_H\n#pragma once\n#define GPIO_H\n#endif\n",
+        'a #define of a longer name'                => "#ifndef GPIO_H\n#define GPIO_H_VERSION 2\n#endif\n",
+        'a #define of another name'                 => "#ifndef GPIO_H\n#define PINS_H\n#endif\n",
+        'a default for a setting below other code'  => "#pragma once\nint x;\n#ifndef GPIO_MAX\n#define GPIO_MAX 4\n#endif\n",
+        'code after the guard\'s #endif'             => "#ifndef GPIO_H\n#define GPIO_H\n#endif\nint x;\n",
+        'a default ahead of another conditional'    => "#ifndef GPIO_MAX\n#define GPIO_MAX 4\n#endif\n#ifdef WIDE\nlong x;\n#endif\n",
+        'other code ahead of its #ifndef'           => "int x;\n#ifndef GPIO_H\n#define GPIO_H\n#endif\n",
+        'no #endif'                                 => "#ifndef GPIO_H\n#define GPIO_H\n"
+      }.each do |shape, text|
+        it "is given for a header with #{shape}" do
+          gpio_header( text )
+
+          expect( prescriptions( collision ).first ).to include( "3. #{GUARD_OPTION}\n" )
+        end
+      end
+
+      {
+        'a plain guard'                          => "#ifndef GPIO_H\n#define GPIO_H\nint x;\n#endif\n",
+        'conditionals inside its guard'          => "#ifndef GPIO_H\n#define GPIO_H\n#ifdef A\n#if B\n#endif\n#endif\n#ifndef C\n#endif\n#endif\n",
+        'comments around its guard'              => "/* (c)\n */\n\n// gpio\n#ifndef GPIO_H // guard\n#define GPIO_H\nint x;\n#endif /* GPIO_H */\n// end\n",
+        'a guard under #pragma once'             => "#pragma once\n#ifndef GPIO_H\n#define GPIO_H\n#endif\n",
+        'a guard macro that has a value'         => "#ifndef GPIO_H\n#define GPIO_H 1\n#endif\n",
+        'spaced directives and Windows newlines' => "  #  ifndef GPIO_H\r\n  #  define GPIO_H\r\nint x;\r\n  #  endif\r\n",
+        'a byte order mark'                      => "\xEF\xBB\xBF#ifndef GPIO_H\n#define GPIO_H\n#endif\n",
+        'a byte that is no UTF-8'                => "// \xB0C\n#ifndef GPIO_H\n#define GPIO_H\n#endif\n"
+      }.each do |shape, text|
+        it "is left out for a header with #{shape}" do
+          gpio_header( text )
+
+          notices = prescriptions( collision )
+
+          expect( notices.size ).to eq( 1 )
+          expect( notices.first ).to end_with( "2. Change the source's #include so it reaches the header the way the test does.\n" )
+        end
+      end
+
+      it 'is given for a header that can\'t be read' do
+        expect( prescriptions( collision ).first ).to include( GUARD_OPTION )
+      end
+
+      it 'is given for a Partial as for a mock' do
+        allow( @test_substitutions ).to receive( :partialized? ).with( @testable, '/project/library/gpio.h' ).and_return( true )
+        gpio_header( "#pragma once\n" )
+
+        expect( prescriptions( collision ).first ).to include( "this test's Partial of 'gpio.h'", GUARD_OPTION )
+      end
+    end
+
+    it 'names the file the compile was given, which may be a generated one' do
+      notices = prescriptions(
+        "/project/library/gpio.h:12:8: error: redeclaration of 'struct gpio'\n",
+        source: 'build/test/partials/a_test/ceedling_partial_app_impl.c'
+      )
+
+      expect( notices.first ).to start_with( "'build/test/partials/a_test/ceedling_partial_app_impl.c' did not compile. The compiler output" )
+    end
+
     it 'does not match a header of the same basename at a different real path' do
       expect( prescriptions( "/some/other/place/gpio.h:12:8: error: redeclaration of 'struct gpio'\n" ) ).to eq( [] )
     end
@@ -154,11 +217,19 @@ describe HeaderCollisionSpecialist do
 
       expect( notices.size ).to eq( 1 )
       expect( notices.first ).to start_with(
-        "The compiler output appears to report a redeclaration or conflicting types involving 'ifx_core.h' and 'tle9974.h'. " \
+        "'test/a_test.c' did not compile. The compiler output appears to report a redeclaration or conflicting types involving 'ifx_core.h' and 'tle9974.h'. " \
         "If so, the cause may lie in how headers reach this compilation. Each of these headers shares the directory " \
         "'/project/include' with other headers this test's compilation reaches.\n\n"
       )
       expect( notices.first ).not_to include( 'ifx_mem.h' )
+    end
+
+    it 'names the file the compile was given, which may be a generated one' do
+      reached( '/project/include/ifx_core.h', '/project/include/tle9974.h' )
+
+      notices = prescriptions( collision, source: 'build/test/mocks/a_test/mock_ifx.c' )
+
+      expect( notices.first ).to start_with( "'build/test/mocks/a_test/mock_ifx.c' did not compile. The compiler output" )
     end
 
     it 'gives every block of guidance, left-justified' do

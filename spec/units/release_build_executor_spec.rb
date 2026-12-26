@@ -54,6 +54,7 @@ describe ReleaseBuildExecutor do
     allow(@file_wrapper).to receive(:exist?).and_return( false )
     allow(@file_wrapper).to receive(:exist_with_retry?).and_return( false )
     allow(@file_wrapper).to receive(:mkdir)
+    allow(@file_wrapper).to receive(:rm_f)
     allow(@dependinator).to receive(:register)
     allow(@dependinator).to receive(:register_gcc_deps_file)
     allow(@dependinator).to receive(:stale?).and_return( true )
@@ -183,6 +184,34 @@ describe ReleaseBuildExecutor do
 
       @state.objects = ['build/release/out/foo.o']
       @executor.compile_objects( @state )
+    end
+
+    context "over what an object's last compile left" do
+      before(:each) do
+        allow(@file_finder).to receive(:find_build_input_file).and_return( 'src/foo.c' )
+        @state.objects = ['build/release/out/foo.o']
+        @files = { 'build/release/out/foo.o' => 'last build', 'build/release/dependencies/deps' => 'k.h' }
+        allow(@file_wrapper).to receive(:rm_f) { |path| @files.delete( path ) }
+      end
+
+      # A failed compile's .d file may lack a header the source reads. An old object beside it
+      # would look fresh to the next build, whatever changed in that header.
+      it "removes the object and its .d file before a compile, which may fail" do
+        allow(@generator).to receive(:generate_object_file_c) do
+          expect( @files ).to be_empty
+          raise ShellException.new( shell_result: { output: '', exit_code: 1 }, name: 'compiler' )
+        end
+
+        expect { @executor.compile_objects( @state ) }.to raise_error( ShellException )
+        expect( @files ).to be_empty
+        expect( @generator ).to have_received( :generate_object_file_c ).once
+      end
+
+      it "leaves an object that is up to date alone" do
+        allow(@dependinator).to receive(:stale?).and_return( false )
+        @executor.compile_objects( @state )
+        expect( @files.keys ).to eq( ['build/release/out/foo.o', 'build/release/dependencies/deps'] )
+      end
     end
 
     # A clean build has no .d file before a compile, and nothing has just written one,

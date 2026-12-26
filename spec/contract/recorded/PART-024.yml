@@ -1,0 +1,1568 @@
+---
+id: PART-024
+compiler:
+- src/spi/config.c "spi/config.h": src/spi/config.h
+  src/uart/config.c "uart/config.h": src/uart/config.h
+  test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+  test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config): src/spi/config.h
+compiler_legs:
+  real_first:
+  - src/spi/config.c "spi/config.h": src/spi/config.h
+    src/uart/config.c "uart/config.h": src/uart/config.h
+    test/test_cfg.c "spi/config.h": src/spi/config.h
+    test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+current:
+  linux:
+    all/real_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cfg.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_cfg.c for include path build directive macros...
+          - Parsing test_cfg.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cfg.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_cfg.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_cfg::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_cfg::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.c...
+          Partials:
+          - Generating shared Partial types for test/test_cfg::uart/config...
+          - Generating Partial implementation for test/test_cfg::uart/config...
+          Preprocessing Test Files:
+          - Preprocessing test file test_cfg.c...
+          - Parsing test_cfg.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_cfg.c...
+          Test Runners:
+          - Generating runner for test_cfg.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cfg.c...
+          - Compiling test/test_cfg::config.c...
+          - Compiling test/test_cfg::ceedling_partial_config_impl.c...
+          - Compiling test/test_cfg::test_cfg_runner.c...
+          - Compiling test/test_cfg::unity.c...
+          Building Test Executables:
+          - Linking test_cfg.out...
+          Executing:
+          - Running test_cfg.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cfg.c "spi/config.h": src/spi/config.h
+        test/test_cfg.c "spi/config.h" source:
+        - src/spi/config.c
+        - src/uart/config.c
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config) source: src/uart/config.c
+      search_paths:
+        tests:
+          test/test_cfg:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_/uart
+            - src
+            - src/spi
+            - src/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_cfg test/test_cfg.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg src/spi/config.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_cfg/_t_/test_cfg.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+        runners:
+        - build/test/runners/test/test_cfg_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/test/test_cfg.c
+        objects:
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c: build/test/out/test/test_cfg/_t_/uart/ceedling_partial_config_impl.o
+          test/test_cfg build/test/runners/test/test_cfg_runner.c: build/test/out/test/test_cfg/_t_/test_cfg_runner.o
+          test/test_cfg build/vendor/unity/src/unity.c: build/test/out/test/test_cfg/_t_/unity.o
+          test/test_cfg src/spi/config.c: build/test/out/test/test_cfg/_t_/src/spi/config.o
+          test/test_cfg test/test_cfg.c: build/test/out/test/test_cfg/_t_/test/test_cfg.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_cfg_runner.c
+      link_set:
+        build/test/out/test/test_cfg/_t_/test_cfg.out:
+        - test/test_cfg.c
+        - src/spi/config.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/runners/test/test_cfg_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_cfg test/test_cfg.c:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg src/spi/config.c:
+          - raw: src/spi/config.c
+            path: src/spi/config.c
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - raw: build/test/runners/test/test_cfg_runner.c
+            path: build/test/runners/test/test_cfg_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_cfg:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        mocks_read: {}
+    all/test_and_mock:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cfg.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_cfg.c for include path build directive macros...
+          - Parsing test_cfg.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cfg.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_cfg.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_cfg::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_cfg::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.c...
+          Partials:
+          - Generating shared Partial types for test/test_cfg::uart/config...
+          - Generating Partial implementation for test/test_cfg::uart/config...
+          - Generating shared Partial types for test/test_cfg::spi/config...
+          - Generating Partial mockable interface for test/test_cfg::spi/config...
+          Mocking:
+          - Generating mock for test/test_cfg::ceedling_partial_config_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_cfg.c...
+          - Parsing test_cfg.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_cfg.c...
+          Test Runners:
+          - Generating runner for test_cfg.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cfg.c...
+          - Compiling test/test_cfg::ceedling_partial_config_impl.c...
+          - Compiling test/test_cfg::mock_ceedling_partial_config_interface.c...
+          - Compiling test/test_cfg::test_cfg_runner.c...
+          - Compiling test/test_cfg::unity.c...
+          - Compiling test/test_cfg::cmock.c...
+          Building Test Executables:
+          - Linking test_cfg.out...
+          Executing:
+          - Running test_cfg.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config): src/spi/config.h
+        test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config) source: none
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config) source: src/uart/config.c
+      search_paths:
+        tests:
+          test/test_cfg:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_/uart
+            - build/test/partials/test/test_cfg/_t_/spi
+            - src
+            - src/spi
+            - src/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_cfg test/test_cfg.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_cfg build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_cfg/_t_/test_cfg.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+        - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+        runners:
+        - build/test/runners/test/test_cfg_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/test/test_cfg.c
+        objects:
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c: build/test/out/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.o
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c: build/test/out/test/test_cfg/_t_/uart/ceedling_partial_config_impl.o
+          test/test_cfg build/test/runners/test/test_cfg_runner.c: build/test/out/test/test_cfg/_t_/test_cfg_runner.o
+          test/test_cfg build/vendor/cmock/src/cmock.c: build/test/out/test/test_cfg/_t_/cmock.o
+          test/test_cfg build/vendor/unity/src/unity.c: build/test/out/test/test_cfg/_t_/unity.o
+          test/test_cfg test/test_cfg.c: build/test/out/test/test_cfg/_t_/test/test_cfg.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          runners:
+          - build/test/runners/test/test_cfg_runner.c
+      link_set:
+        build/test/out/test/test_cfg/_t_/test_cfg.out:
+        - test/test_cfg.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+        - build/test/runners/test/test_cfg_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_cfg test/test_cfg.c:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c:
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - raw: build/test/runners/test/test_cfg_runner.c
+            path: build/test/runners/test/test_cfg_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_cfg build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_cfg:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+        mocks_read:
+          test/test_cfg:
+            build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h: stand-in
+  macos:
+    all/real_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cfg.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_cfg.c for include path build directive macros...
+          - Parsing test_cfg.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cfg.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_cfg.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_cfg::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_cfg::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.c...
+          Partials:
+          - Generating shared Partial types for test/test_cfg::uart/config...
+          - Generating Partial implementation for test/test_cfg::uart/config...
+          Preprocessing Test Files:
+          - Preprocessing test file test_cfg.c...
+          - Parsing test_cfg.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_cfg.c...
+          Test Runners:
+          - Generating runner for test_cfg.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cfg.c...
+          - Compiling test/test_cfg::config.c...
+          - Compiling test/test_cfg::ceedling_partial_config_impl.c...
+          - Compiling test/test_cfg::test_cfg_runner.c...
+          - Compiling test/test_cfg::unity.c...
+          Building Test Executables:
+          - Linking test_cfg.out...
+          Executing:
+          - Running test_cfg.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cfg.c "spi/config.h": src/spi/config.h
+        test/test_cfg.c "spi/config.h" source:
+        - src/spi/config.c
+        - src/uart/config.c
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config) source: src/uart/config.c
+      search_paths:
+        tests:
+          test/test_cfg:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_/uart
+            - src
+            - src/spi
+            - src/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_cfg test/test_cfg.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg src/spi/config.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_cfg/_t_/test_cfg.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+        runners:
+        - build/test/runners/test/test_cfg_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/test/test_cfg.c
+        objects:
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c: build/test/out/test/test_cfg/_t_/uart/ceedling_partial_config_impl.o
+          test/test_cfg build/test/runners/test/test_cfg_runner.c: build/test/out/test/test_cfg/_t_/test_cfg_runner.o
+          test/test_cfg build/vendor/unity/src/unity.c: build/test/out/test/test_cfg/_t_/unity.o
+          test/test_cfg src/spi/config.c: build/test/out/test/test_cfg/_t_/src/spi/config.o
+          test/test_cfg test/test_cfg.c: build/test/out/test/test_cfg/_t_/test/test_cfg.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_cfg_runner.c
+      link_set:
+        build/test/out/test/test_cfg/_t_/test_cfg.out:
+        - test/test_cfg.c
+        - src/spi/config.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/runners/test/test_cfg_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_cfg test/test_cfg.c:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg src/spi/config.c:
+          - raw: src/spi/config.c
+            path: src/spi/config.c
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - raw: build/test/runners/test/test_cfg_runner.c
+            path: build/test/runners/test/test_cfg_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_cfg:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        mocks_read: {}
+    all/test_and_mock:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cfg.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_cfg.c for include path build directive macros...
+          - Parsing test_cfg.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cfg.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_cfg.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_cfg::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_cfg::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.c...
+          Partials:
+          - Generating shared Partial types for test/test_cfg::uart/config...
+          - Generating Partial implementation for test/test_cfg::uart/config...
+          - Generating shared Partial types for test/test_cfg::spi/config...
+          - Generating Partial mockable interface for test/test_cfg::spi/config...
+          Mocking:
+          - Generating mock for test/test_cfg::ceedling_partial_config_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_cfg.c...
+          - Parsing test_cfg.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_cfg.c...
+          Test Runners:
+          - Generating runner for test_cfg.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cfg.c...
+          - Compiling test/test_cfg::ceedling_partial_config_impl.c...
+          - Compiling test/test_cfg::mock_ceedling_partial_config_interface.c...
+          - Compiling test/test_cfg::test_cfg_runner.c...
+          - Compiling test/test_cfg::unity.c...
+          - Compiling test/test_cfg::cmock.c...
+          Building Test Executables:
+          - Linking test_cfg.out...
+          Executing:
+          - Running test_cfg.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config): src/spi/config.h
+        test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config) source: none
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config) source: src/uart/config.c
+      search_paths:
+        tests:
+          test/test_cfg:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_/uart
+            - build/test/partials/test/test_cfg/_t_/spi
+            - src
+            - src/spi
+            - src/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_cfg test/test_cfg.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_cfg build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_cfg/_t_/test_cfg.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+        - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+        runners:
+        - build/test/runners/test/test_cfg_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/test/test_cfg.c
+        objects:
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c: build/test/out/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.o
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c: build/test/out/test/test_cfg/_t_/uart/ceedling_partial_config_impl.o
+          test/test_cfg build/test/runners/test/test_cfg_runner.c: build/test/out/test/test_cfg/_t_/test_cfg_runner.o
+          test/test_cfg build/vendor/cmock/src/cmock.c: build/test/out/test/test_cfg/_t_/cmock.o
+          test/test_cfg build/vendor/unity/src/unity.c: build/test/out/test/test_cfg/_t_/unity.o
+          test/test_cfg test/test_cfg.c: build/test/out/test/test_cfg/_t_/test/test_cfg.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          runners:
+          - build/test/runners/test/test_cfg_runner.c
+      link_set:
+        build/test/out/test/test_cfg/_t_/test_cfg.out:
+        - test/test_cfg.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+        - build/test/runners/test/test_cfg_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_cfg test/test_cfg.c:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c:
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - raw: build/test/runners/test/test_cfg_runner.c
+            path: build/test/runners/test/test_cfg_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_cfg build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_cfg:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+        mocks_read:
+          test/test_cfg:
+            build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h: stand-in
+  windows:
+    all/real_first:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cfg.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_cfg.c for include path build directive macros...
+          - Parsing test_cfg.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cfg.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_cfg.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_cfg::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_cfg::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.c...
+          Partials:
+          - Generating shared Partial types for test/test_cfg::uart/config...
+          - Generating Partial implementation for test/test_cfg::uart/config...
+          Preprocessing Test Files:
+          - Preprocessing test file test_cfg.c...
+          - Parsing test_cfg.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_cfg.c...
+          Test Runners:
+          - Generating runner for test_cfg.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cfg.c...
+          - Compiling test/test_cfg::config.c...
+          - Compiling test/test_cfg::ceedling_partial_config_impl.c...
+          - Compiling test/test_cfg::test_cfg_runner.c...
+          - Compiling test/test_cfg::unity.c...
+          Building Test Executables:
+          - Linking test_cfg.exe...
+          Executing:
+          - Running test_cfg.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cfg.c "spi/config.h": src/spi/config.h
+        test/test_cfg.c "spi/config.h" source:
+        - src/spi/config.c
+        - src/uart/config.c
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config) source: src/uart/config.c
+      search_paths:
+        tests:
+          test/test_cfg:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_/uart
+            - src
+            - src/spi
+            - src/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_cfg test/test_cfg.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg src/spi/config.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_cfg/_t_/test_cfg.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+        runners:
+        - build/test/runners/test/test_cfg_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/test/test_cfg.c
+        objects:
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c: build/test/out/test/test_cfg/_t_/uart/ceedling_partial_config_impl.o
+          test/test_cfg build/test/runners/test/test_cfg_runner.c: build/test/out/test/test_cfg/_t_/test_cfg_runner.o
+          test/test_cfg build/vendor/unity/src/unity.c: build/test/out/test/test_cfg/_t_/unity.o
+          test/test_cfg src/spi/config.c: build/test/out/test/test_cfg/_t_/src/spi/config.o
+          test/test_cfg test/test_cfg.c: build/test/out/test/test_cfg/_t_/test/test_cfg.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_cfg_runner.c
+      link_set:
+        build/test/out/test/test_cfg/_t_/test_cfg.exe:
+        - test/test_cfg.c
+        - src/spi/config.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/runners/test/test_cfg_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_cfg test/test_cfg.c:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg src/spi/config.c:
+          - raw: src/spi/config.c
+            path: src/spi/config.c
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - raw: build/test/runners/test/test_cfg_runner.c
+            path: build/test/runners/test/test_cfg_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_cfg:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: src/spi/config.h
+            path: src/spi/config.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        mocks_read: {}
+    all/test_and_mock:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cfg.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_cfg.c for include path build directive macros...
+          - Parsing test_cfg.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cfg.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_cfg.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          - Preprocessing partial header for test/test_cfg::config.h...
+          - Preprocessing header file for follow-on Partials handling test/test_cfg::config.h...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_cfg::config.c...
+          - Preprocessing source file for follow-on Partials handling test/test_cfg::config.c...
+          - Full-preprocessing for Partial reconciliation test/test_cfg::config.c...
+          Partials:
+          - Generating shared Partial types for test/test_cfg::uart/config...
+          - Generating Partial implementation for test/test_cfg::uart/config...
+          - Generating shared Partial types for test/test_cfg::spi/config...
+          - Generating Partial mockable interface for test/test_cfg::spi/config...
+          Mocking:
+          - Generating mock for test/test_cfg::ceedling_partial_config_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_cfg.c...
+          - Parsing test_cfg.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_cfg.c...
+          Test Runners:
+          - Generating runner for test_cfg.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cfg.c...
+          - Compiling test/test_cfg::ceedling_partial_config_impl.c...
+          - Compiling test/test_cfg::mock_ceedling_partial_config_interface.c...
+          - Compiling test/test_cfg::test_cfg_runner.c...
+          - Compiling test/test_cfg::unity.c...
+          - Compiling test/test_cfg::cmock.c...
+          Building Test Executables:
+          - Linking test_cfg.exe...
+          Executing:
+          - Running test_cfg.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config): src/spi/config.h
+        test/test_cfg.c MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config) source: none
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config): src/uart/config.h
+        test/test_cfg.c TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config) source: src/uart/config.c
+      search_paths:
+        tests:
+          test/test_cfg:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_
+            - build/test/partials/test/test_cfg/_t_/uart
+            - build/test/partials/test/test_cfg/_t_/spi
+            - src
+            - src/spi
+            - src/uart
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_cfg test/test_cfg.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - build/test/mocks/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_
+          - build/test/partials/test/test_cfg/_t_/uart
+          - build/test/partials/test/test_cfg/_t_/spi
+          - src
+          - src/spi
+          - src/uart
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_cfg build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_cfg/_t_/test_cfg.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+        - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+        runners:
+        - build/test/runners/test/test_cfg_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/raw/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/directives_only/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/expanded_code/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/full_expansion/test/test_cfg.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/spi/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.c
+        - build/test/preprocess/files/test/test_cfg/_t_/src/uart/config.h
+        - build/test/preprocess/files/test/test_cfg/_t_/test/test_cfg.c
+        objects:
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c: build/test/out/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.o
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c: build/test/out/test/test_cfg/_t_/uart/ceedling_partial_config_impl.o
+          test/test_cfg build/test/runners/test/test_cfg_runner.c: build/test/out/test/test_cfg/_t_/test_cfg_runner.o
+          test/test_cfg build/vendor/cmock/src/cmock.c: build/test/out/test/test_cfg/_t_/cmock.o
+          test/test_cfg build/vendor/unity/src/unity.c: build/test/out/test/test_cfg/_t_/unity.o
+          test/test_cfg test/test_cfg.c: build/test/out/test/test_cfg/_t_/test/test_cfg.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          runners:
+          - build/test/runners/test/test_cfg_runner.c
+      link_set:
+        build/test/out/test/test_cfg/_t_/test_cfg.exe:
+        - test/test_cfg.c
+        - build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+        - build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+        - build/test/runners/test/test_cfg_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_cfg test/test_cfg.c:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c:
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.c
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          test/test_cfg build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c:
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/test/runners/test/test_cfg_runner.c:
+          - raw: build/test/runners/test/test_cfg_runner.c
+            path: build/test/runners/test/test_cfg_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_types.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_interface.h
+          - raw: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+            path: build/test/partials/test/test_cfg/_t_/spi/ceedling_partial_config_types.h
+          test/test_cfg build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_cfg build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_cfg:
+          - raw: test/test_cfg.c
+            path: test/test_cfg.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+            path: build/test/partials/test/test_cfg/_t_/uart/ceedling_partial_config_impl.h
+          - raw: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+            path: build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h
+        mocks_read:
+          test/test_cfg:
+            build/test/mocks/test/test_cfg/_t_/spi/mock_ceedling_partial_config_interface.h: stand-in

@@ -124,6 +124,20 @@ duplicated subdirectories in path names.
 #include TEST_PARTIAL_PRIVATE_MODULE_AT(soil, Calibration)
 ```
 
+A header can also be found as your compiler finds it. The match above covers only
+headers directly in your search paths or named in `:files`. When none matches,
+Ceedling joins the directory and module to each search path. With `.` in
+[`:paths` ↳ `:include`](../../configuration/reference/paths.md#paths-include), this
+line finds `src/sensors/soil/Calibration.h`, though no search path lists its directory:
+
+```c
+#include TEST_PARTIAL_PRIVATE_MODULE_AT(src/sensors/soil, Calibration)
+```
+
+The two ways can find different headers. Ceedling then uses the one whose path
+ends with yours, and a notice names the one your compiler would read. A future
+release will use the header your compiler reads.
+
 A Partials path that matches no file triggers a breaking test build early in
 the build rather than a missing-include failure later in the build.
 

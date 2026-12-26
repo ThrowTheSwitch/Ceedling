@@ -1,0 +1,54 @@
+id: PART-027
+title: A real header included only after its Partial, reached only by joining -I .
+modes: [all]
+legs:
+  itself:
+    note: The test includes the real header after the Partial
+    steps:
+      - write:
+          test/test_sensor.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include TEST_PARTIAL_PRIVATE_MODULE_AT(src/drivers, sensor)
+            #include "src/drivers/sensor.h"
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_scale(void) { sensor_t s = { 3 }; TEST_ASSERT_EQUAL(6, sensor_scale(s.raw)); }
+      - build: test:all
+  through:
+    note: The test includes it through another header after the Partial
+    steps:
+      - write:
+          test/test_sensor.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include TEST_PARTIAL_PRIVATE_MODULE_AT(src/drivers, sensor)
+            #include "src/drivers/app.h"
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_scale(void) { sensor_t s = { 3 }; TEST_ASSERT_EQUAL(6, sensor_scale(s.raw)); }
+      - build: test:all
+tree:
+  src/drivers/app.h: |
+    #pragma once
+    #include "sensor.h"
+  src/drivers/sensor.h: |
+    #pragma once
+    typedef struct { int raw; } sensor_t;
+    int sensor_read(int raw);
+  src/drivers/sensor.c: |
+    #include "sensor.h"
+    static int sensor_scale(int raw) { return raw * 2; }
+    int sensor_read(int raw) { sensor_t s = { raw }; return sensor_scale(s.raw); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [.]
+divergences:
+  - at: resolved test/test_sensor.c TEST_PARTIAL_PRIVATE_MODULE_AT(src/drivers, sensor)
+    kind: defect
+    note: >-
+      The module header is looked up by trailing match in a collection that lists each
+      search path shallowly, so -I . never holds src/drivers/sensor.h, which the compiler
+      reaches by joining. The Partial is built from the source alone

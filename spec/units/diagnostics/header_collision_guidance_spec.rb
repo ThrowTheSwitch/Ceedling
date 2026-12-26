@@ -18,8 +18,8 @@ describe HeaderCollisionGuidance do
 
     OPTIONS:
     1. Trace the #include chain that brings in the real header.
-    2. Mock or Partialize the intermediate header that #includes it, without necessarily using it, to break the chain.
-    3. Change the source's #include so it reaches the header the way the test does.
+    2. Change the source's #include so it reaches the header the way the test does.
+    3. If the real header defines no variables or function bodies, give it its own include guard: #ifndef, #define on the next line, and #endif at the end of the file. #pragma once alone isn't enough.
   TEXT
 
   SHARED_DIRECTORY_TEXT = <<~TEXT.freeze
@@ -39,17 +39,20 @@ describe HeaderCollisionGuidance do
 
   NEEDS_SETTINGS = ' Mocking requires :project ↳ :use_mocks. Partializing requires :project ↳ :use_partials.'.freeze
 
-  it 'gives the exact text of a substituted-header collision when both features are on' do
-    expect( described_class.substituted_header( substitute: 'mock', mocks: true, partials: true ) ).to eq( SUBSTITUTED_HEADER_TEXT )
+  it 'gives the exact text of a substituted-header collision' do
+    expect( described_class.substituted_header( substitute: 'mock', guarded: false ) ).to eq( SUBSTITUTED_HEADER_TEXT )
   end
 
-  it 'names a Partial as the substitute and the settings a disabled feature needs' do
-    text = described_class.substituted_header( substitute: 'Partial', mocks: false, partials: false )
+  it 'names a Partial as the substitute' do
+    text = described_class.substituted_header( substitute: 'Partial', guarded: false )
 
-    expect( text ).to eq(
-      SUBSTITUTED_HEADER_TEXT.sub( 'A mock replaces', 'A Partial replaces' )
-                             .sub( "break the chain.\n", "break the chain.#{NEEDS_SETTINGS}\n" )
-    )
+    expect( text ).to eq( SUBSTITUTED_HEADER_TEXT.sub( 'A mock replaces', 'A Partial replaces' ) )
+  end
+
+  it 'leaves out the include guard option for a header that has a guard' do
+    text = described_class.substituted_header( substitute: 'mock', guarded: true )
+
+    expect( text ).to eq( SUBSTITUTED_HEADER_TEXT.sub( /^3\. .*\n/, '' ) )
   end
 
   it 'gives the exact text of a shared-directory collision when both features are on' do

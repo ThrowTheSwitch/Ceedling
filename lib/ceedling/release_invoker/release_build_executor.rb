@@ -130,6 +130,10 @@ class ReleaseBuildExecutor
       @file_wrapper.mkdir( File.dirname( object ) )
       @file_wrapper.mkdir( File.dirname( dependencies ) )
 
+      # A compile that fails lists only the headers it got to. An old object kept beside that list
+      # could look fresh to the next build, whatever had changed in a header the list lacks.
+      [object, dependencies].each { |file| @file_wrapper.rm_f( file ) }
+
       @generator.generate_object_file_c(
         tool:         @configurator.tools_release_compiler,
         module_name:  File.basename( source ).ext(),

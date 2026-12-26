@@ -414,9 +414,10 @@ ceedling_system_tests do
         in_project do
           FileUtils.mkdir_p('library')
           FileUtils.mkdir_p('syscfg')
+          # #pragma once holds for one file alone, so the generated types still collide with
+          # these
           File.write('library/gpio.h', <<~C)
-            #ifndef GPIO_H
-            #define GPIO_H
+            #pragma once
 
             #include <stdint.h>
 
@@ -434,8 +435,6 @@ ceedling_system_tests do
                 *gpio = (int)pin; // crash on purpose if the real (unmocked) implementation ever runs
                 return 0;
             }
-
-            #endif // GPIO_H
           C
           File.write('library/driverlib.h', DRIVERLIB_HEADER_C)
           File.write('syscfg/board.h', BOARD_HEADER_VIA_DRIVERLIB_C)

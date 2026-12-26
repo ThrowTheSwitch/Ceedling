@@ -86,12 +86,16 @@ When creating a Partial, Ceedling:
 | Testable header | <ul><li>Declares functions</li><li>`extern`s variables</li></ul> | `ceedling_partial_<module>_impl.h` |
 | Testable source | <ul><li>Defines functions</li><li>Defines `static`-less variables</li><li>Carries what the functions rely on</li></ul> | `ceedling_partial_<module>_impl.c` |
 | Mockable header | <ul><li>Declares function signatures</li></ul> | `ceedling_partial_<module>_interface.h` |
+| Shared types | <ul><li>Defines your module’s types for the testable and mockable headers</li></ul> | `ceedling_partial_<module>_types.h` |
 | Mockable header extras | <ul><li>Keeps the rest of your header for the code that includes it</li></ul> | `ceedling_partial_<module>_extras.h` |
 
 Ceedling uses CMock to generate mocks from Partials interface header files
 just as it does for any other mockable header files. An interface header holds
 only declarations Ceedling has already resolved, with no inline bodies, so CMock
 reads it as generated, without the preprocessing other mocked headers get.
+
+A module that defines types also gets a types header. The
+testable and mockable headers include it.
 
 A module your test mocks but doesn't test can also get an extras header. It
 keeps your header’s helpers, `static` variables, and other declarations the
