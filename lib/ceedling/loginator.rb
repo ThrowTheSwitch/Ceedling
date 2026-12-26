@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'set'
 require 'ceedling/constants'
 require 'ceedling/console_writer'
 
@@ -51,6 +52,10 @@ class Loginator
       # Double right arrow
       /⏩️/ => '>>',
     }
+
+    # The causes `log_once()` has logged, and the lock that keeps their messages in order
+    @causes      = Set.new
+    @causes_lock = Mutex.new
 
     @project_logging = false
     @log_filepath = nil
@@ -183,6 +188,24 @@ class Loginator
       :console => console
     }
     @queue << item
+  end
+
+  # log_once()
+  # ----------
+  #
+  # Log a message that several tests can repeat, but show it on the console once
+  #  - The first message of a cause logs at the given verbosity
+  #  - A repeat logs at OBNOXIOUS with the same label
+  #
+  # A cause is any value that is equal for each repeat, such as `[:source_tie, entry, files]`.
+  # It must not change once given. The record of causes lasts for the whole command.
+  def log_once(message, verbosity, label, cause:)
+    # The lock covers the call to `log()`. Another thread could otherwise queue a repeat
+    # ahead of the first message.
+    @causes_lock.synchronize do
+      verbosity = Verbosity::OBNOXIOUS unless @causes.add?( cause )
+      log( message, verbosity, label )
+    end
   end
 
   # Write a bulleted list to the log with an optional header.
