@@ -8,7 +8,6 @@
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
-require 'ceedling/filesystem/path_matcher'
 
 # Owns everything about the TEST_SOURCE_FILE() build directive's own path
 # content: collecting a test's raw directive strings, telling additive
@@ -19,39 +18,33 @@ require 'ceedling/filesystem/path_matcher'
 # becomes a real filepath.
 class TestSourceFileDirectiveResolver
 
-  constructor :test_context_extractor, :file_finder, :configurator, :loginator
+  constructor :test_context_extractor, :test_source_file_locator, :configurator, :loginator
 
   # Splits a test's TEST_SOURCE_FILE() entries into files to add and files to
   # remove, using the same +:/-: convention :paths list entries use, then
-  # resolves each side to a real project file exactly as a bare entry always
-  # has. The removal side is returned as resolved path => original directive
-  # text, so a caller can both act on the resolved path and name the entry
-  # that caused it.
+  # resolves each side to real project files. The removal side is returned as
+  # original directive text => the files it could remove. The first is the
+  # file the entry names, unless another entry adds it. A second is the one
+  # FileFinder's lookup by name finds, which is what links by convention in
+  # some projects.
   def resolve(test_filepath, context)
     raw = @test_context_extractor.lookup_build_directive_sources_list( test_filepath )
     additive, subtractive = raw.partition { |source| FilePathUtils.add_path?( source ) }
-    anchor = File.dirname( test_filepath )
 
-    additive_sources = additive.filter_map { |source| locate( source, anchor: anchor, context: context ) }
+    additive_sources    = additive.filter_map { |source| locate( source, test_filepath, context ) }
+    subtractive_sources = subtractive.to_h { |source| [source, removable( source, test_filepath, context, additive_sources )] }
 
-    subtractive_sources = subtractive.each_with_object({}) do |source, hash|
-      resolved = locate( source, anchor: anchor, context: context )
-      hash[resolved] = source unless resolved.nil?
-    end
-
-    return [additive_sources, subtractive_sources]
+    return [additive_sources, subtractive_sources.reject { |_source, files| files.empty? }]
   end
 
   # A TEST_SOURCE_FILE() entry must name a real, recognized file whether it adds or removes.
   # A typo fails loudly on either side of the +:/-: convention, naming the test that holds
   # it. Entries are found exactly as `resolve` finds them, so any entry a build uses passes.
   def validate!(test:, test_filepath:, context:)
-    anchor = File.dirname( test_filepath )
-
     @test_context_extractor.lookup_build_directive_sources_list( test_filepath ).each do |entry|
       source = FilePathUtils.no_aggregation_decorators( entry )
       validate_extension!( test, source )
-      next unless locate( entry, anchor: anchor, context: context ).nil?
+      next unless locate( entry, test_filepath, context ).nil?
 
       raise CeedlingException.new( "File '#{source}' specified with TEST_SOURCE_FILE() in #{test} cannot be found in the source file collection" )
     end
@@ -60,29 +53,38 @@ class TestSourceFileDirectiveResolver
   # Applies this test's TEST_SOURCE_FILE("-:...") entries against the fully
   # assembled source list, regardless of how each removed file originally got
   # there -- the implicit header/source convention, a positive directive, or
-  # a Partial. Each removal that actually changes the list is logged by name
-  # so the resulting build is never quietly different from what the source
-  # list would otherwise suggest.
+  # a Partial. An entry removes the first of its files that the list holds.
+  # Each removal is logged by name so the resulting build is never quietly
+  # different from what the source list would otherwise suggest.
   def remove_subtracted(sources, subtractive:, test_filepath:)
-    subtractive.each do |removed_path, raw|
-      next unless sources.include?( removed_path )
+    # Every entry weighs the whole list, so none reaches for its second file because another
+    # entry already removed its first
+    removed = subtractive.to_h { |raw, files| [files.find { |file| sources.include?( file ) }, raw] }
+    removed.delete( nil )
+
+    removed.each do |removed_path, raw|
       msg = "TEST_SOURCE_FILE(\"#{raw}\") removed '#{removed_path}' from " \
             "#{test_filepath}'s compile/link list."
       @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
     end
 
-    return sources - subtractive.keys
+    return sources - removed.keys
   end
 
   private
 
-  # An entry's text is written in its test file, so its `..`, if any, is anchored to that
-  # test file's directory, as a directory-relative #include is
-  def locate(entry, anchor:, context:)
-    stripped = FilePathUtils.no_aggregation_decorators( entry )
-    return @file_finder.find_build_input_file(
-      filepath: PathMatcher.resolve_relative( stripped, anchor: anchor ), complain: :ignore, context: context
-    )
+  # The file an entry names, then the one the lookup by name finds where that differs. An entry
+  # can name a file by the end of its path. Where another entry adds that file, the two were
+  # written for different files, so only the lookup by name counts.
+  def removable(entry, test_filepath, context, added)
+    named = locate( entry, test_filepath, context )
+    found = @test_source_file_locator.earlier( entry, test_filepath: test_filepath, context: context )
+
+    return [(named unless added.include?( named )), found].compact.uniq
+  end
+
+  def locate(entry, test_filepath, context)
+    return @test_source_file_locator.locate( entry, test_filepath: test_filepath, context: context )
   end
 
   def validate_extension!(test, source)

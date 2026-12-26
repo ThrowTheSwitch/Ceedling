@@ -16,7 +16,11 @@ require 'ceedling/includes/include_factory'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/test_context_extractor'
+require 'ceedling/test_invoker/test_source_file_advice'
+require 'ceedling/test_invoker/test_source_file_answers'
 require 'ceedling/test_invoker/test_source_file_directive_resolver'
+require 'ceedling/test_invoker/test_source_file_locator'
+require 'ceedling/test_invoker/test_source_file_notices'
 require 'file_finder_factory'
 
 describe 'TEST_SOURCE_FILE() checks (integration)' do
@@ -69,11 +73,17 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
       partializer_config: double( 'partializer_config' ).as_null_object, file_path_utils: file_path_utils, file_wrapper: file_wrapper,
       yaml_wrapper: graph[:yaml_wrapper], loginator: loginator
     )
+    answers = TestSourceFileAnswers.new( file_finder: file_finder, configurator: configurator )
+    advice  = TestSourceFileAdvice.new( file_finder: file_finder, configurator: configurator, test_source_file_answers: answers )
+    notices = TestSourceFileNotices.new( configurator: configurator, test_source_file_answers: answers, test_source_file_advice: advice )
+    locator = TestSourceFileLocator.new(
+      file_finder: file_finder, test_source_file_answers: answers, test_source_file_notices: notices, loginator: loginator
+    )
     resolver = TestSourceFileDirectiveResolver.new(
-      test_context_extractor: extractor, file_finder: file_finder, configurator: configurator, loginator: loginator
+      test_context_extractor: extractor, test_source_file_locator: locator, configurator: configurator, loginator: loginator
     )
 
-    return { configurator: configurator, file_path_utils: file_path_utils, file_finder: file_finder, extractor: extractor, resolver: resolver }
+    return { configurator: configurator, loginator: loginator, file_path_utils: file_path_utils, file_finder: file_finder, extractor: extractor, resolver: resolver }
   end
 
   def scan(extractor, tests)
@@ -89,6 +99,27 @@ describe 'TEST_SOURCE_FILE() checks (integration)' do
       tests.each do |test|
         expect { o[:resolver].validate!( test: test.ext( '' ), test_filepath: test, context: :test ) }.to_not raise_error
       end
+    end
+  end
+
+  # The unit spec for TestSourceFileLocator holds each text. This shows which entries log one
+  # through the collections a real configuration gathers.
+  it 'says which entries may come to another file, once for each cause' do
+    files = project_files.merge(
+      'test/test_m1.c' => test_file( ['src/calc.c', 'a/dup.c'] ),
+      'test/test_m2.c' => test_file( ['lib/extra.c', 'a/dup.c', 'calc.c'] )
+    )
+
+    in_temp_project( files ) do
+      o      = objects
+      tests  = %w[test/test_m1.c test/test_m2.c test/unit/test_m3.c]
+      logged = []
+      allow( o[:loginator] ).to receive( :log_once ) { |message, *, cause:| logged << [cause, message[/TEST_SOURCE_FILE\("[^"]+"\)/]] }
+      scan( o[:extractor], tests )
+      tests.each { |test| o[:resolver].validate!( test: test.ext( '' ), test_filepath: test, context: :test ) }
+
+      expect( logged.uniq( &:first ).map( &:last ) ).to eq( ['TEST_SOURCE_FILE("src/calc.c")', 'TEST_SOURCE_FILE("a/dup.c")'] )
+      expect( logged.length ).to eq( 4 )
     end
   end
 end

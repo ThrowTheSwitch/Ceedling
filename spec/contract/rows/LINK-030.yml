@@ -1,0 +1,26 @@
+id: LINK-030
+title: A TEST_SOURCE_FILE() path that climbs to a source with a support file of its name
+modes: [none]
+tree:
+  src/foo.h: |
+    int foo(void);
+  src/foo.c: |
+    int foo(void) { return 1; }
+  # Every test links it, so the source the path names defines foo() a second time
+  test/support/foo.c: |
+    int foo(void) { return 2; }
+  test/test_foo.c: |
+    #include "unity.h"
+    #include "foo.h"
+    TEST_SOURCE_FILE("../src/foo.c")
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo(void) { TEST_ASSERT_EQUAL(2, foo()); }
+project:
+  :paths:
+    :test: [test/**, "-:test/support"]
+    :support: [test/support]
+    :include: [src]
+steps:
+  - build: test:all
+    messages: true

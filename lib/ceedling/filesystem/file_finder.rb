@@ -233,6 +233,51 @@ class FileFinder
   end
 
 
+  # The methods from here to `support_file?` answer TestSourceFileAnswers and
+  # TestSourceFileAdvice, which weigh what each finds. They log nothing and never complain of a
+  # miss. Each file comes back as collection_existing_test_build_input spells it.
+
+  # The file a test build compiles at exactly `path`: a source, a support file or any other
+  def find_test_input_at(path)
+    return test_input.exact( path )
+  end
+
+  # Every file a test build compiles whose path ends with `text`, in collection order
+  def find_test_inputs_ending(text)
+    return test_input.trailing( text )
+  end
+
+  # Every source of the filename `name`, assembly files among them where test builds assemble
+  def find_test_sources_named(name)
+    sources = @indexes.of( @configurator.collection_all_source )
+    return find_test_inputs_ending( name ).select { |file| sources.exact( file ) || assembly_source?( file ) }
+  end
+
+  # Every file `find_build_input_file` could take for the source-tree path `path`, its own
+  # choice first
+  def find_test_inputs_by_name(path, context:)
+    query, _exact = mirrored_query( path, release: false, test: nil, context: context )
+    names         = compiled_extensions( false ).flat_map { |extension| extension.map { |ext| query + ext } }
+
+    return names.flat_map { |name| PathMatcher.candidates( name, test_input ) }
+  end
+
+  # Every file that could compile into the object of `source`, the one that does first. An
+  # object's name carries no source extension, so a file beside `source` can take its place.
+  def find_compiled_test_inputs(source)
+    query = source.ext('')
+
+    return compiled_extensions( false ).flat_map do |extension|
+      names = extension.map { |ext| query + ext }
+      names.filter_map { |name| find_test_input_at( name ) } + names.flat_map { |name| find_test_inputs_ending( name ) }
+    end.uniq
+  end
+
+  def support_file?(path)
+    return !@indexes.of( @configurator.collection_all_support ).exact( path ).nil?
+  end
+
+
   # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch, its
   # PrioritizedHeaders, or a caller's own ordered header list -- see
   # find_header_input_for_mock's comment.
@@ -268,6 +313,17 @@ class FileFinder
     end
 
     return nil
+  end
+
+  def test_input
+    return @indexes.of( @configurator.collection_existing_test_build_input )
+  end
+
+  # Collected assembly files take in those of support directories, which are no sources
+  def assembly_source?(path)
+    return false unless @configurator.test_build_use_assembly && !support_file?( path )
+
+    return !@indexes.of( @configurator.collection_all_assembly ).exact( path ).nil?
   end
 
   def compiled_extensions(release)

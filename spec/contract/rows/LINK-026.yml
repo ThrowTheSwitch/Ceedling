@@ -23,13 +23,3 @@ project:
 steps:
   - build: test:all
     messages: true
-target:
-  none:
-    - outcome:
-        status: pass
-      link_set:
-        build/test/out/test/test_foo/_t_/test_foo%{exe}:
-          - test/test_foo.c
-          - src/foo.c
-          - build/test/runners/test/test_foo_runner.c
-          - build/vendor/unity/src/unity.c

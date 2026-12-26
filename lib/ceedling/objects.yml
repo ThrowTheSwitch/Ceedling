@@ -525,10 +525,34 @@ test_search_paths:
     - include_pathinator
     - test_context_extractor
 
+test_source_file_answers:
+  compose:
+    - file_finder
+    - configurator
+
+test_source_file_advice:
+  compose:
+    - file_finder
+    - configurator
+    - test_source_file_answers
+
+test_source_file_notices:
+  compose:
+    - configurator
+    - test_source_file_answers
+    - test_source_file_advice
+
+test_source_file_locator:
+  compose:
+    - file_finder
+    - test_source_file_answers
+    - test_source_file_notices
+    - loginator
+
 test_source_file_directive_resolver:
   compose:
     - test_context_extractor
-    - file_finder
+    - test_source_file_locator
     - configurator
     - loginator
 
