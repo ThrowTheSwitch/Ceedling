@@ -122,8 +122,7 @@ class FileFinder
 
     # Generated test runners -- searched for in the runners directory of this test's name,
     # so two same-named tests' runners are never mistaken for each other
-    if (!release) and
-       (source_file =~ /^#{Regexp.escape(@configurator.project_test_file_prefix)}.+#{Regexp.escape(@configurator.test_runner_file_suffix)}$/)
+    if (!release) and runner_name?( source_file, test_context )
       _source_file = source_file + EXTENSION_CORE_SOURCE
       # #104 -- runner_scope_dir mirrors the test's own subdirectory, which may itself
       # contain a literal `[`/`]` (e.g. a test living directly under a bracket-named
@@ -376,6 +375,16 @@ class FileFinder
   # #include or TEST_SOURCE_FILE(), has no test to recover and gives ''.
   def test_context_of(filepath, context)
     return @test_build_layout.locate( filepath, context: context ) || ''
+  end
+
+  # Whether `source_file`, a filename without its extension, names a generated runner. A known
+  # test has one runner, `<test>_runner`, so a test or a source of that form is itself. Where
+  # no test is known, any name of the form counts.
+  def runner_name?(source_file, test_context)
+    suffix = @configurator.test_runner_file_suffix
+    return source_file == File.basename( test_context ) + suffix unless test_context.empty?
+
+    return source_file.match?( /^#{Regexp.escape( @configurator.project_test_file_prefix )}.+#{Regexp.escape( suffix )}$/ )
   end
 
   # A test's runner lives where FilePathUtils#form_test_runners_path puts it. Takes the test

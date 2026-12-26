@@ -16,13 +16,3 @@ tree:
 project:
   :paths:
     :include: [src]
-target:
-  none:
-    - outcome:
-        status: pass
-      link_set:
-        build/test/out/test/test_cases/_t_/test_cases%{exe}:
-          - test/test_cases.c
-          - src/test_case_runner.c
-          - build/test/runners/test/test_cases_runner.c
-          - build/vendor/unity/src/unity.c

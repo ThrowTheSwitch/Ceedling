@@ -524,6 +524,36 @@ describe FileFinder do
       expect(found).to eq('build/test/runners/integration/test_foo_runner.c')
     end
 
+    it 'takes no source of a runner\'s form for a runner without the test prefix, where no test is known' do
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/motor_runner.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'motor_runner.c', context: TEST_SYM ) ).to eq( 'src/motor_runner.c' )
+    end
+
+    it 'finds a test named as a runner is for its own object, and its generated runner for the runner\'s' do
+      allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_x.c', 'test/test_x_runner.c'] )
+      allow(@file_wrapper).to receive(:directory_listing).and_return( ['build/test/runners/test/test_x_runner.c', 'build/test/runners/test/test_x_runner_runner.c'] )
+
+      out = 'build/test/out/test/test_x_runner/_t_'
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/test/test_x_runner.o", context: TEST_SYM ) ).to eq( 'test/test_x_runner.c' )
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/test_x_runner_runner.o", context: TEST_SYM ) ).to eq( 'build/test/runners/test/test_x_runner_runner.c' )
+    end
+
+    it 'finds a source named as a runner is, for a test whose runner has another name' do
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/test_case_runner.c'] )
+      allow(@file_wrapper).to receive(:directory_listing).and_return( ['build/test/runners/test/test_x_runner.c'] )
+
+      out = 'build/test/out/test/test_x/_t_'
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/src/test_case_runner.o", context: TEST_SYM, test: 'test/test_x' ) ).to eq( 'src/test_case_runner.c' )
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/test_x_runner.o", context: TEST_SYM, test: 'test/test_x' ) ).to eq( 'build/test/runners/test/test_x_runner.c' )
+    end
+
+    it 'takes any name of a runner\'s form for a runner where no test is known' do
+      allow(@file_wrapper).to receive(:directory_listing).with( 'build/test/runners/*' ).and_return( ['build/test/runners/test_x_runner.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'test_x_runner.c', context: TEST_SYM ) ).to eq( 'build/test/runners/test_x_runner.c' )
+    end
+
     it 'resolves a mock generated once per test, by the current test\'s own build directory, without treating that expected repetition as ambiguous' do
       allow(@configurator).to receive(:collection_all_tests).and_return( ['TestAdcModel.c', 'TestModel.c'] )
 
