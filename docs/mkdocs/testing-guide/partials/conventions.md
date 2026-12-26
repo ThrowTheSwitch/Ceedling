@@ -41,7 +41,9 @@ directory as a separate first argument:
 The directory is matched against the trailing end of a real file's path, so you
 supply only as much of it as it takes to distinguish the module you mean.
 `sensors/soil` and `soil` both reach `src/sensors/soil/Calibration.c` as long as
-no other module's path also ends that way.
+no other module's path also ends that way. When no
+header matches, Ceedling
+[looks for one as your compiler does](directives.md#how-much-path-to-supply).
 
 The directory is written as bare text, like the module name — no quotation marks
 — and it is relative, never absolute. A Partial is generated relative to the
@@ -166,9 +168,8 @@ Some content stays behind, because carrying it could break a build that works.
   Add it with `+name`, or select the whole module with
   `TEST_PARTIAL_ALL_MODULE`.
 * A `static` prototype stays behind unless its helper comes along.
-* Nothing is added to a Partial's headers, so your test file sees only what
-  the selection gives it. A test that calls a helper directly selects it with
-  `+name`.
+* Nothing carried is added to a Partial's headers. A test that calls a helper
+  directly selects it with `+name`.
 
 ### Inline functions with an external definition
 
