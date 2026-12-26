@@ -530,6 +530,18 @@ describe PartialsManager do
         @manager.stage_generate_partials( @state )
       end
 
+      # The remaps log the includes of a test they're given
+      it "names the test for the first form's includes alone, so each list is logged once" do
+        @testable.partials.configs = { 'Foo' => @config, 'Bar' => @config }
+
+        @manager.stage_generate_partials( @state )
+
+        remaps.each_value do |remap|
+          expect(@partializer).to have_received(remap).with( hash_including( second_form: true, test: nil ) ).at_least(:once)
+          expect(@partializer).not_to have_received(remap).with( hash_including( second_form: true, test: @testable.name ) )
+        end
+      end
+
       # Only what a header does about the test's other Partial modules differs between forms
       it "reuses the first form's includes in a test with one Partial module" do
         expect_second( 'first' )
@@ -537,6 +549,20 @@ describe PartialsManager do
         @manager.stage_generate_partials( @state )
 
         remaps.each_value { |remap| expect(@partializer).not_to have_received(remap).with( hash_including( second_form: true ) ) }
+      end
+
+      # The module was read without this header, so the first form can't hold it
+      it "gives a lone Partial's second form the real header only the search finds, spelled as a search path reaches it" do
+        @config.header = Partials::ConfigFileInfo.new( searched_filepath: 'src/Foo.h' )
+        found          = UserInclude.new( 'src/Foo.h' )
+        spelled        = UserInclude.new( 'src/Foo.h', include_path: 'src/Foo.h' )
+        allow(@partializer).to receive(:searched_header).with( @config ).and_return( found )
+        allow(found).to receive(:spelled_by).with( @header_search, resolved: true ).and_return( spelled )
+        expect_second( 'second' )
+
+        @manager.stage_generate_partials( @state )
+
+        remaps.each_value { |remap| expect(@partializer).to have_received(remap).with( hash_including( second_form: true, own_header: spelled ) ).twice }
       end
 
       it "records the second form's includes, so a change to them alone regenerates" do

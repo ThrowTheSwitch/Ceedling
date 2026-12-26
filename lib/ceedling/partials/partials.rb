@@ -34,6 +34,8 @@ module Partials
   # A header or source file to be partialized, and what stages 6 and 7 made of it. A
   # preprocessed path is nil when that file wasn't written.
   #
+  # - `searched_filepath`: the module's real header, where only the compiler's search finds it.
+  #   `filepath` is nil then, and the module is read without its header.
   # - `raw_directives_only_filepath`: the -fdirectives-only output, line markers and every
   #   included header's macros intact. Nil in fallback.
   # - `assembled_filepath`: the file's own content with its #includes restored, which
@@ -43,11 +45,11 @@ module Partials
   # - `fallback`: true when this file was preprocessed without -fdirectives-only.
   ConfigFileInfo = Struct.new(
     :filepath, :raw_directives_only_filepath, :assembled_filepath, :raw_expansion_filepath, :expansion_filepath,
-    :fallback, :includes, keyword_init: true
+    :fallback, :includes, :searched_filepath, keyword_init: true
   ) do
     def initialize(
         filepath: nil, raw_directives_only_filepath: nil, assembled_filepath: nil, raw_expansion_filepath: nil,
-        expansion_filepath: nil, fallback: false, includes: []
+        expansion_filepath: nil, fallback: false, includes: [], searched_filepath: nil
       )
       super
     end

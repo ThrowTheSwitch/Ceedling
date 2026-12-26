@@ -10,6 +10,7 @@ require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/test_build_validations'
 require 'ceedling/includes/includes'
+require 'ceedling/filesystem/project_paths'
 require 'ceedling/paths/matchinator'
 require 'ceedling/paths/mock_naminator'
 
@@ -98,7 +99,7 @@ class TestBuildPlanner
 
       partials_configs = {}
       if @configurator.project_use_partials
-        partials_configs = assemble_partials_config( filepath: filepath, testable: testable )
+        partials_configs = assemble_partials_config( filepath: filepath, testable: testable, search: collection )
       end
 
       # `pre_test` runs outside the lock -- it's a plugin hook, not a write into
@@ -229,14 +230,17 @@ class TestBuildPlanner
   # test's own search paths, so a TEST_INCLUDE_PATH() in the test decides which module
   # it gets. A module can be named by path and sit at any depth below a search path,
   # which is why this is the prioritized whole collection rather than the immediate
-  # contents a compiler's own -I search would list.
-  def assemble_partials_config(filepath:, testable:)
+  # contents a compiler's own -I search would list. `search` is that -I search, for a
+  # header the collection misses or the compiler would pick differently.
+  def assemble_partials_config(filepath:, testable:, search:)
     configs = @test_context_extractor.lookup_partials_config( filepath )
 
     return @partializer.populate_filepaths(
       configs,
       collection:    @include_pathinator.prioritized_header_files( testable.search_paths ),
-      test_filepath: filepath
+      search:        search,
+      test_filepath: filepath,
+      defines:       testable.compile_defines | testable.preprocess_defines
     )
   end
 
@@ -314,7 +318,13 @@ class TestBuildPlanner
     # same generated basename would then collide as "ambiguous," even though each
     # unambiguously belongs to its own test.
     partials.tests.each do |_module|
-      sources << @file_finder.find_build_input_file( filepath: _module, complain: :ignore, context: context, test: test_name )
+      resolved = partials.configs[_module]&.source&.filepath
+      # A lookup by name alone can reach a same-named module's source, and report that choice
+      sources << if resolved
+                   partial_original( resolved, sources )
+                 else
+                   @file_finder.find_build_input_file( filepath: _module, complain: :ignore, context: context, test: test_name )
+                 end
     end
 
     sources = sources.compact.uniq
@@ -322,6 +332,15 @@ class TestBuildPlanner
     return @test_source_file_directive_resolver.remove_subtracted(
       sources, subtractive: subtractive_directive_sources, test_filepath: test_filepath
     )
+  end
+
+  # The original of a testable Partial, from the source its module resolved to. One object holds
+  # every source of a path less its extension, as `copy.s` beside `copy.c`. The file already
+  # listed for that object stands for the source, or else the one that compiles into it.
+  def partial_original(resolved, sources)
+    place = ProjectPaths.absolute( resolved.ext( '' ) )
+    files = sources.compact + @file_finder.find_compiled_test_inputs( resolved )
+    return files.find { |file| ProjectPaths.absolute( file.ext( '' ) ) == place } || resolved
   end
 
   # The sources a test #includes, which it must not link a second time. Each is the file its

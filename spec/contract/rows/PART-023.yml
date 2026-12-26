@@ -28,18 +28,3 @@ project:
 steps:
   - build: test:all
   - build: test:all
-target:
-  all:
-    - outcome:
-        status: pass
-      link_set:
-        build/test/out/test/test_uart/_t_/test_uart%{exe}:
-          - test/test_uart.c
-          - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-          - build/test/runners/test/test_uart_runner.c
-          - build/vendor/unity/src/unity.c
-    - outcome:
-        status: pass
-        stages:
-          Building Objects:
-            - Skipping compilation for 4 objects (nothing changed)...

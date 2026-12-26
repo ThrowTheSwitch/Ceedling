@@ -363,7 +363,7 @@ class PartialsManager
 
     first = remap_header_includes( split, types_header )
     first[:impl_source] = @partializer.remap_implementation_source_includes( **common, includes: spelled[:source] + spelled[:header] )
-    first[:second_form] = second_form_includes( first, split, types_header )
+    first[:second_form] = second_form_includes( first, split, types_header, spelled[:own_header] )
     return first
   end
 
@@ -376,21 +376,25 @@ class PartialsManager
     }
   end
 
-  # The second form differs only in what it does about the test's other Partial modules. A test
-  # with one Partial has no others. The first form's lists are the ones logged.
-  def second_form_includes(first, split, types_header)
-    return first.slice( :types, :impl_header, :interface ) if split[:partials].size == 1
+  # The second form differs only in the test's other Partial modules and in `own_header`, so
+  # one Partial without that header has the first form's lists. Those are the ones logged.
+  def second_form_includes(first, split, types_header, own_header)
+    return first.slice( :types, :impl_header, :interface ) if own_header.nil? and split[:partials].size == 1
 
-    return remap_header_includes( { **split, test: nil }, types_header, second_form: true )
+    return remap_header_includes( { **split, test: nil }, types_header, second_form: true, own_header: own_header )
   end
 
   # A Partial's #includes, each by a spelling the test's search paths reach its header by or,
   # where no spelling reaches it, by its absolute path (see HeaderSearch on spellings), so a
-  # generated file reaches it from the Partials directory, and modules are matched by that header
+  # generated file reaches it from the Partials directory, and modules are matched by that header.
+  # `own_header` is the module's real header where only the compiler's search finds it.
   def spell_partial_includes(config, search)
+    own_header = @partializer.searched_header( config ) if config.header.searched_filepath
+
     return {
-      source: spelled_includes( config.source, search ),
-      header: spelled_includes( config.header, search )
+      source:     spelled_includes( config.source, search ),
+      header:     spelled_includes( config.header, search ),
+      own_header: own_header&.spelled_by( search, resolved: true )
     }
   end
 

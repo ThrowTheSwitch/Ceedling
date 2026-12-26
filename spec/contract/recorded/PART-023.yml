@@ -10,9 +10,9 @@ current:
     all:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Test Executables
-        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -45,12 +45,17 @@ current:
           Building Objects:
           - Compiling test_uart.c...
           - Compiling test/test_uart::ceedling_partial_uart_impl.c...
-          - Compiling test/test_uart::uart.c...
           - Compiling test/test_uart::test_uart_runner.c...
           - Compiling test/test_uart::unity.c...
           Building Test Executables:
           - Linking test_uart.out...
+          Executing:
+          - Running test_uart.out...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
@@ -80,15 +85,6 @@ current:
           - build/vendor/cmock/src
           - build/vendor/ceedling
           test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
-          - build/test/mocks/test/test_uart/_t_
-          - build/test/partials/test/test_uart/_t_
-          - build/test/partials/test/test_uart/_t_/src/drivers
-          - "."
-          - src/drivers
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
-          - build/vendor/ceedling
-          test/test_uart lib/drivers/uart.c:
           - build/test/mocks/test/test_uart/_t_
           - build/test/partials/test/test_uart/_t_
           - build/test/partials/test/test_uart/_t_/src/drivers
@@ -138,7 +134,6 @@ current:
           test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c: build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o
           test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
           test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
-          test/test_uart lib/drivers/uart.c: build/test/out/test/test_uart/_t_/lib/drivers/uart.o
           test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
         mock_headers: {}
         isolation: {}
@@ -150,7 +145,6 @@ current:
         build/test/out/test/test_uart/_t_/test_uart.out:
         - test/test_uart.c
         - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-        - lib/drivers/uart.c
         - build/test/runners/test/test_uart_runner.c
         - build/vendor/unity/src/unity.c
       entered:
@@ -171,9 +165,6 @@ current:
             path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
           - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
             path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
-          test/test_uart lib/drivers/uart.c:
-          - raw: lib/drivers/uart.c
-            path: lib/drivers/uart.c
           test/test_uart build/test/runners/test/test_uart_runner.c:
           - raw: build/test/runners/test/test_uart_runner.c
             path: build/test/runners/test/test_uart_runner.c
@@ -205,9 +196,9 @@ current:
         mocks_read: {}
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Test Executables
-        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -234,9 +225,11 @@ current:
           - Skipping test runner generation for 1 test runner (nothing changed)...
           Determining Artifacts to Be Built...: []
           Building Objects:
-          - Skipping compilation for 5 objects (nothing changed)...
+          - Skipping compilation for 4 objects (nothing changed)...
           Building Test Executables:
-          - Linking test_uart.out...
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
         tests:
       resolved:
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
@@ -257,8 +250,7 @@ current:
             - build/vendor/ceedling
             mocks: []
         compile: {}
-        link:
-          build/test/out/test/test_uart/_t_/test_uart.out: []
+        link: {}
       placements:
         mocks: []
         standins: []
@@ -289,13 +281,7 @@ current:
         generated:
           mocks: []
           runners: []
-      link_set:
-        build/test/out/test/test_uart/_t_/test_uart.out:
-        - test/test_uart.c
-        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-        - lib/drivers/uart.c
-        - build/test/runners/test/test_uart_runner.c
-        - build/vendor/unity/src/unity.c
+      link_set: {}
       entered:
         dependencies: {}
         markers:
@@ -315,9 +301,9 @@ current:
     all:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Test Executables
-        error: 'duplicate symbol ''_uart_port'' in:'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -350,12 +336,17 @@ current:
           Building Objects:
           - Compiling test_uart.c...
           - Compiling test/test_uart::ceedling_partial_uart_impl.c...
-          - Compiling test/test_uart::uart.c...
           - Compiling test/test_uart::test_uart_runner.c...
           - Compiling test/test_uart::unity.c...
           Building Test Executables:
           - Linking test_uart.out...
+          Executing:
+          - Running test_uart.out...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
@@ -385,15 +376,6 @@ current:
           - build/vendor/cmock/src
           - build/vendor/ceedling
           test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
-          - build/test/mocks/test/test_uart/_t_
-          - build/test/partials/test/test_uart/_t_
-          - build/test/partials/test/test_uart/_t_/src/drivers
-          - "."
-          - src/drivers
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
-          - build/vendor/ceedling
-          test/test_uart lib/drivers/uart.c:
           - build/test/mocks/test/test_uart/_t_
           - build/test/partials/test/test_uart/_t_
           - build/test/partials/test/test_uart/_t_/src/drivers
@@ -443,7 +425,6 @@ current:
           test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c: build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o
           test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
           test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
-          test/test_uart lib/drivers/uart.c: build/test/out/test/test_uart/_t_/lib/drivers/uart.o
           test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
         mock_headers: {}
         isolation: {}
@@ -455,7 +436,6 @@ current:
         build/test/out/test/test_uart/_t_/test_uart.out:
         - test/test_uart.c
         - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-        - lib/drivers/uart.c
         - build/test/runners/test/test_uart_runner.c
         - build/vendor/unity/src/unity.c
       entered:
@@ -476,9 +456,6 @@ current:
             path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
           - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
             path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
-          test/test_uart lib/drivers/uart.c:
-          - raw: lib/drivers/uart.c
-            path: lib/drivers/uart.c
           test/test_uart build/test/runners/test/test_uart_runner.c:
           - raw: build/test/runners/test/test_uart_runner.c
             path: build/test/runners/test/test_uart_runner.c
@@ -510,9 +487,9 @@ current:
         mocks_read: {}
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Test Executables
-        error: 'duplicate symbol ''_uart_port'' in:'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -539,9 +516,11 @@ current:
           - Skipping test runner generation for 1 test runner (nothing changed)...
           Determining Artifacts to Be Built...: []
           Building Objects:
-          - Skipping compilation for 5 objects (nothing changed)...
+          - Skipping compilation for 4 objects (nothing changed)...
           Building Test Executables:
-          - Linking test_uart.out...
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
         tests:
       resolved:
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
@@ -562,8 +541,7 @@ current:
             - build/vendor/ceedling
             mocks: []
         compile: {}
-        link:
-          build/test/out/test/test_uart/_t_/test_uart.out: []
+        link: {}
       placements:
         mocks: []
         standins: []
@@ -594,13 +572,7 @@ current:
         generated:
           mocks: []
           runners: []
-      link_set:
-        build/test/out/test/test_uart/_t_/test_uart.out:
-        - test/test_uart.c
-        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-        - lib/drivers/uart.c
-        - build/test/runners/test/test_uart_runner.c
-        - build/vendor/unity/src/unity.c
+      link_set: {}
       entered:
         dependencies: {}
         markers:
@@ -620,9 +592,9 @@ current:
     all:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Test Executables
-        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -655,12 +627,17 @@ current:
           Building Objects:
           - Compiling test_uart.c...
           - Compiling test/test_uart::ceedling_partial_uart_impl.c...
-          - Compiling test/test_uart::uart.c...
           - Compiling test/test_uart::test_uart_runner.c...
           - Compiling test/test_uart::unity.c...
           Building Test Executables:
           - Linking test_uart.exe...
+          Executing:
+          - Running test_uart.exe...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
@@ -690,15 +667,6 @@ current:
           - build/vendor/cmock/src
           - build/vendor/ceedling
           test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
-          - build/test/mocks/test/test_uart/_t_
-          - build/test/partials/test/test_uart/_t_
-          - build/test/partials/test/test_uart/_t_/src/drivers
-          - "."
-          - src/drivers
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
-          - build/vendor/ceedling
-          test/test_uart lib/drivers/uart.c:
           - build/test/mocks/test/test_uart/_t_
           - build/test/partials/test/test_uart/_t_
           - build/test/partials/test/test_uart/_t_/src/drivers
@@ -748,7 +716,6 @@ current:
           test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c: build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o
           test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
           test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
-          test/test_uart lib/drivers/uart.c: build/test/out/test/test_uart/_t_/lib/drivers/uart.o
           test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
         mock_headers: {}
         isolation: {}
@@ -760,7 +727,6 @@ current:
         build/test/out/test/test_uart/_t_/test_uart.exe:
         - test/test_uart.c
         - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-        - lib/drivers/uart.c
         - build/test/runners/test/test_uart_runner.c
         - build/vendor/unity/src/unity.c
       entered:
@@ -781,9 +747,6 @@ current:
             path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
           - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
             path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
-          test/test_uart lib/drivers/uart.c:
-          - raw: lib/drivers/uart.c
-            path: lib/drivers/uart.c
           test/test_uart build/test/runners/test/test_uart_runner.c:
           - raw: build/test/runners/test/test_uart_runner.c
             path: build/test/runners/test/test_uart_runner.c
@@ -815,9 +778,9 @@ current:
         mocks_read: {}
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Test Executables
-        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -844,9 +807,11 @@ current:
           - Skipping test runner generation for 1 test runner (nothing changed)...
           Determining Artifacts to Be Built...: []
           Building Objects:
-          - Skipping compilation for 5 objects (nothing changed)...
+          - Skipping compilation for 4 objects (nothing changed)...
           Building Test Executables:
-          - Linking test_uart.exe...
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
         tests:
       resolved:
         test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
@@ -867,8 +832,7 @@ current:
             - build/vendor/ceedling
             mocks: []
         compile: {}
-        link:
-          build/test/out/test/test_uart/_t_/test_uart.exe: []
+        link: {}
       placements:
         mocks: []
         standins: []
@@ -899,13 +863,7 @@ current:
         generated:
           mocks: []
           runners: []
-      link_set:
-        build/test/out/test/test_uart/_t_/test_uart.exe:
-        - test/test_uart.c
-        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
-        - lib/drivers/uart.c
-        - build/test/runners/test/test_uart_runner.c
-        - build/vendor/unity/src/unity.c
+      link_set: {}
       entered:
         dependencies: {}
         markers:
