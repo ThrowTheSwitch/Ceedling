@@ -12,6 +12,39 @@ require 'ceedling/filesystem/path_spellings'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/paths/matchinator'
 
+# Whether a header's text has the include guard that HeaderCollisionGuidance asks for: an
+# #ifndef and its #define first, and their #endif last. A guard of any other shape is taken
+# for none, which costs no more than one needless option.
+module WholeFileIncludeGuard
+
+  def self.in?(text)
+    code  = code_lines( text )
+    macro = code.first.to_s[/\A#\s*ifndef\s+(\w+)\z/, 1]
+    return false unless macro && code[1].to_s.match?( /\A#\s*define\s+#{macro}(?!\w)/ )
+
+    return closing_line( code ) == code.size - 1
+  end
+
+  # The lines that hold more than a comment, from the first that is no #pragma. They are read as
+  # bytes, since a header may be in any encoding.
+  def self.code_lines(text)
+    text = text.b.delete_prefix( "\xEF\xBB\xBF".b ).gsub( %r{/\*.*?\*/|//[^\n]*}m, ' ' )
+    return text.lines.map( &:strip ).reject( &:empty? ).drop_while { |line| line.match?( /\A#\s*pragma\b/ ) }
+  end
+
+  # The index of the line whose #endif closes the conditional the first line opens, or nil
+  def self.closing_line(code)
+    depth = 0
+
+    return code.index do |line|
+      depth += 1 if line.match?( /\A#\s*if/ )
+      depth -= 1 if line.match?( /\A#\s*endif\b/ )
+      depth.zero?
+    end
+  end
+  private_class_method :code_lines, :closing_line
+end
+
 # Explains compiler errors where one translation unit declares a name twice or two ways.
 #
 # A mock or Partial substitutes a header only through the #include directives a test
@@ -63,7 +96,17 @@ class HeaderCollisionSpecialist
     return nil if culprit.nil?
 
     substitute = @test_substitutions.partialized?( testable, culprit.last ) ? 'Partial' : 'mock'
-    return substituted_header_prescription( *culprit, substitute: substitute )
+    return substituted_header_prescription( failed_compile( kase ), *culprit, substitute: substitute )
+  end
+
+  # The outcome each notice opens with, naming the file the compiler was given
+  def failed_compile(kase)
+    return "'#{kase.inputs[:source]}' did not compile."
+  end
+
+  # A header that can't be read is taken to have no guard
+  def include_guard?(header)
+    return @file_wrapper.exist?( header ) && WholeFileIncludeGuard.in?( @file_wrapper.read( header ) )
   end
 
   # The substituted header, as `[basename, real path]`, that a mentioned path names
@@ -90,7 +133,7 @@ class HeaderCollisionSpecialist
     return named_by_directory( kase.output ).filter_map do |dir, headers|
       next if within?( dir, excluded ) || !neighbors?( dir, headers, reached )
 
-      shared_directory_prescription( headers, reached: !reached.nil? )
+      shared_directory_prescription( failed_compile( kase ), headers, reached: !reached.nil? )
     end
   end
 
@@ -139,10 +182,10 @@ class HeaderCollisionSpecialist
     return ToolchainOutput::HEADER_EXTENSIONS.include?( File.extname( filepath ).delete_prefix( '.' ).downcase )
   end
 
-  def substituted_header_prescription(basename, real_path, substitute:)
-    guidance = HeaderCollisionGuidance.substituted_header( substitute: substitute, **features )
+  def substituted_header_prescription(outcome, basename, real_path, substitute:)
+    guidance = HeaderCollisionGuidance.substituted_header( substitute: substitute, guarded: include_guard?( real_path ) )
 
-    return "The compiler output appears to report a redeclaration or conflicting types in '#{basename}'. " \
+    return "#{outcome} The compiler output appears to report a redeclaration or conflicting types in '#{basename}'. " \
            "If so, this test's #{substitute} of '#{basename}' may be colliding with its real content ('#{real_path}'), " \
            "which can reach this compilation through a second #include chain that bypasses the #{substitute}.\n" \
            "\n" + guidance
@@ -154,14 +197,14 @@ class HeaderCollisionSpecialist
   end
 
   # The directory is spelled as the output spelled it
-  def shared_directory_prescription(headers, reached:)
+  def shared_directory_prescription(outcome, headers, reached:)
     dir      = File.dirname( headers.first )
     names    = headers.map { |header| "'#{File.basename( header )}'" }
     listing  = names.size == 1 ? names.first : "#{names[0..-2].join( ', ' )} and #{names.last}"
     subject  = names.size == 1 ? 'This header shares' : 'Each of these headers shares'
     company  = reached ? "other headers this test's compilation reaches" : 'other headers'
 
-    return "The compiler output appears to report a redeclaration or conflicting types involving #{listing}. " \
+    return "#{outcome} The compiler output appears to report a redeclaration or conflicting types involving #{listing}. " \
            "If so, the cause may lie in how headers reach this compilation. #{subject} the directory '#{dir}' with #{company}.\n" \
            "\n" + HeaderCollisionGuidance.shared_directory( **features )
   end

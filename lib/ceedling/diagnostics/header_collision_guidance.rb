@@ -10,8 +10,7 @@ require 'ceedling/diagnostics/guidance_phrases'
 
 # The education and options that follow each HeaderCollisionSpecialist prescription's
 # lead sentence. Each opens with how C produces the collision, then numbers the ways to
-# resolve it. Reportinator.generate_guidance lays the text out. A remedy that mocks or
-# Partializes a header names the setting a disabled feature needs.
+# resolve it. Reportinator.generate_guidance lays the text out.
 module HeaderCollisionGuidance
 
   # The causes after the first of a substituted-header collision, which names the substitute
@@ -21,11 +20,16 @@ module HeaderCollisionGuidance
     "Ceedling isolates the real header's direct neighbors, one level deep. A chain that passes through further headers or directories is beyond that isolation."
   ].freeze
 
-  # The options around the second, which the project's features word
   SUBSTITUTED_HEADER_OPTIONS = [
     'Trace the #include chain that brings in the real header.',
     "Change the source's #include so it reaches the header the way the test does."
   ].freeze
+
+  # A guard can't tell a test's copy of a variable, or a mocked function, from the real one. The
+  # words also rule out anything between the #ifndef and its #define, which Ceedling doesn't
+  # read as a guard.
+  INCLUDE_GUARD_OPTION = 'If the real header defines no variables or function bodies, give it its own include guard: ' \
+                         "#ifndef, #define on the next line, and #endif at the end of the file. #pragma once alone isn't enough.".freeze
 
   SHARED_DIRECTORY_CAUSES = [
     'One translation unit may define a type, a tag, or an enum value only once, and every declaration of a name must agree.',
@@ -42,17 +46,16 @@ module HeaderCollisionGuidance
     'Add or fix the include guard of a header that arrives twice.'
   ].freeze
 
-  # `substitute` is 'mock' or 'Partial', whichever this test made of the header
-  def self.substituted_header(substitute:, mocks:, partials:)
-    remedy = 'the intermediate header that #includes it, without necessarily using it, to break the chain.'
-    first, last = SUBSTITUTED_HEADER_OPTIONS
-
+  # `substitute` is 'mock' or 'Partial', whichever this test made of the header. `guarded` leaves
+  # out the include guard option for a header that already has one.
+  def self.substituted_header(substitute:, guarded:)
     return Reportinator.generate_guidance(
       causes:  ["A #{substitute} replaces a header only where an #include names it and the search paths find the substitute first.", *SUBSTITUTED_HEADER_CAUSES],
-      options: [first, GuidancePhrases.substitute( remedy, mocks: mocks, partials: partials ), last]
+      options: [*SUBSTITUTED_HEADER_OPTIONS, (INCLUDE_GUARD_OPTION unless guarded)]
     )
   end
 
+  # The remedy that mocks or Partializes a header names the setting a disabled feature needs
   def self.shared_directory(mocks:, partials:)
     remedy = 'the header whose content should be substituted so that Ceedling isolates its neighbors.'
     first, *rest = SHARED_DIRECTORY_OPTIONS
