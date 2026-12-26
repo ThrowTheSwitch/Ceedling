@@ -9,6 +9,7 @@ require 'set'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/partials/two_forms'
 require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/compilation_retryinator'
 require 'ceedling/test_invoker/test_invoker_types'
@@ -789,6 +790,7 @@ class TestBuildExecutor
       # upfront, but a mirrored subdirectory beneath one is not.
       @file_wrapper.mkdir( File.dirname( object ) )
       @file_wrapper.mkdir( File.dirname( dependencies ) )
+      remove_last_compile( object, dependencies ) unless testable.partials.configs.empty?
 
       arg_hash = {
         tool:         tool,
@@ -882,31 +884,69 @@ class TestBuildExecutor
     return nil
   end
 
+  # Removes what an object's last compile left. More than one compile may follow, and each
+  # lists only the headers it read. An old object left by a build that stopped between them
+  # could look fresh to the next one, for want of a header its .d file doesn't name.
+  def remove_last_compile(object, dependencies)
+    [object, dependencies, isolated_dependencies( dependencies )].each { |file| @file_wrapper.rm_f( file ) }
+  end
+
+  # The .d file of a compile with isolated headers
+  def isolated_dependencies(dependencies)
+    return "#{dependencies}.isolated_retry"
+  end
+
   # Compiles a test's own file, and again with isolated headers when its .d file calls for
   # them. Returns the failure that stands, or nil.
   #
   # A first compile that failed may be repaired, so the isolated one is its next attempt. One
   # that passed left an object holding the real inline functions, so the isolated one is a
-  # compile of its own that must pass too. The list resumes only past a failure, so either
-  # way isolation is worked out once.
+  # compile of its own that must pass too.
+  #
+  # The second form of the test's generated Partial headers (see each_form) can reach further
+  # headers to isolate, so each compile that used it is followed by another look.
   def compile_test_file(arg_hash:, testable:)
-    attempts = Enumerator.new do |list|
-      list << ORIGINAL_ATTEMPT
-      isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
-      list << isolated if isolated
-    end
+    tried    = ORIGINAL_ATTEMPT
+    attempts = test_file_attempts( arg_hash, testable ) { |isolated| tried = isolated }
 
     # A failure with the isolated headers is the one left to fix
     result = @compilation_retryinator.compile( arg_hash, attempts, report: :isolated_headers )
-    return result.failure unless result.attempt == ORIGINAL_ATTEMPT
+    settle_dependencies( result, tried, arg_hash, testable )
+    return result.failure || compile_with_isolated_headers( result, arg_hash: arg_hash, testable: testable )
+  end
+
+  # Compiles a test file again where the compile that gave `last` as its result reached headers
+  # still to isolate, and so on until one reaches no more. Returns the failure that stands, or nil.
+  # The first form failed already where the second compiled, so only the second is tried, and the
+  # first form's failure is the one that stands.
+  def compile_with_isolated_headers(last, arg_hash:, testable:)
+    # The first form gets one look, before its headers are isolated
+    return nil if last.attempt.name == :isolated_headers
 
     isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
     return nil if isolated.nil?
 
-    return @compilation_retryinator.compile( arg_hash, [isolated] ).failure
+    forms  = each_form( isolated, arg_hash, testable )
+    forms  = [forms.last] if Partials::TwoForms.second?( last.attempt )
+    result = @compilation_retryinator.compile( arg_hash, forms )
+    settle_dependencies( result, isolated, arg_hash, testable )
+    failure = result.failure || compile_with_isolated_headers( result, arg_hash: arg_hash, testable: testable )
+    return failure && ( last.failures.last || failure )
   end
 
-  # Compiles any other source of a test, once. Returns its failure, or nil. Its search paths are
+  # Each way to compile a test's own file, worked out as the list is read. Yields the attempt
+  # with isolated headers, once a failed first compile has shown there are some.
+  def test_file_attempts(arg_hash, testable)
+    return Enumerator.new do |list|
+      original, second = each_form( ORIGINAL_ATTEMPT, arg_hash, testable )
+      list << original
+      isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
+      yield isolated if isolated
+      (isolated ? each_form( isolated, arg_hash, testable ) : [second].compact).each { |attempt| list << attempt }
+    end
+  end
+
+  # Compiles any other source of a test. Returns its failure, or nil. Its search paths are
   # already whatever the test file's own compile settled on (see stage_build_objects's
   # two-pass split).
   def compile_test_source(arg_hash:, testable:)
@@ -916,11 +956,58 @@ class TestBuildExecutor
       if shadowed_header
         compile_isolated_source( arg_hash: arg_hash, testable: testable, header: shadowed_header )
       else
-        @compilation_retryinator.compile( arg_hash, [ORIGINAL_ATTEMPT] ).failure
+        compile_each_form( ORIGINAL_ATTEMPT, arg_hash, testable )
       end
 
     register_written_dependencies( testable, arg_hash[:dependencies] )
     return failure
+  end
+
+  # Compiles by `attempt` in each form, up to the first that works. Returns the failure that
+  # stands, or nil.
+  def compile_each_form(attempt, arg_hash, testable)
+    result = @compilation_retryinator.compile( arg_hash, each_form( attempt, arg_hash, testable ) )
+    settle_dependencies( result, attempt, arg_hash, testable )
+    return result.failure
+  end
+
+  # `attempt`, and in a test with Partials, the same with the second form of their headers (see
+  # Partials::TwoForms). Any C file of such a test may read them, through whatever it includes.
+  def each_form(attempt, arg_hash, testable)
+    return [attempt] if testable.partials.configs.empty?
+
+    return Partials::TwoForms.attempts( attempt, arg_hash )
+  end
+
+  # Leaves the object one .d file, once `attempt` has been tried in each form it has. That file
+  # names what every form read. A change to a header that failed the first form may let it
+  # compile, and an object's form must follow from the files alone.
+  def settle_dependencies(result, attempt, arg_hash, testable)
+    _, second = each_form( attempt, arg_hash, testable )
+    return if second.nil?
+
+    written = second.changes[:dependencies]
+    if result.failure.nil? and Partials::TwoForms.second?( result.attempt )
+      lists = [first_form_dependencies( result, attempt ), written].compact
+      lists.each { |list| add_dependencies( list, arg_hash[:dependencies], testable ) }
+    end
+    @file_wrapper.rm_f( written )
+  end
+
+  # The .d file `attempt` wrote apart from the lasting one, where its first form ran and failed.
+  # Without a failure, the second form was the only one tried.
+  def first_form_dependencies(result, attempt)
+    return result.failures.empty? ? nil : attempt.changes[:dependencies]
+  end
+
+  # Puts one .d file's content ahead of the lasting one's, so the headers the object holds come
+  # first. The lasting file names isolated headers by their originals.
+  def add_dependencies(written, lasting, testable)
+    return unless @file_wrapper.exist_with_retry?( written )
+
+    restore_isolated_dependencies( testable, written )
+    earlier = @file_wrapper.exist?( lasting ) ? @file_wrapper.read_binary( lasting ) : ''
+    @file_wrapper.write( lasting, @file_wrapper.read_binary( written ) + earlier, 'wb' )
   end
 
   # Registers the .d file a compile just wrote, if it wrote one.
@@ -939,10 +1026,10 @@ class TestBuildExecutor
     @dependinator.register_gcc_deps_file( dependencies )
   end
 
-  # The attempt that compiles a test file with its isolated headers, or nil when the .d file
-  # its original attempt wrote shows none to isolate.
+  # The attempt that compiles a test file with its isolated headers, or nil when the test file's
+  # .d file shows none to isolate beyond those isolated already.
   #
-  # This attempt's own .d file is never registered, so the original's, with real headers and
+  # This attempt's own .d file is never registered. The original's, with real headers and
   # real paths, stays the lasting record of this object's antecedents. The isolated copy is
   # always freshly derived from those same tracked files, so it never goes stale on its own.
   #
@@ -958,12 +1045,12 @@ class TestBuildExecutor
     search_paths = tailor_search_paths( search_paths: isolation[:search_paths], filepath: arg_hash[:source] )
     return CompilationRetryinator::Attempt.new(
       name:    :isolated_headers,
-      changes: { search_paths: search_paths, dependencies: "#{arg_hash[:dependencies]}.isolated_retry" }
+      changes: { search_paths: search_paths, dependencies: isolated_dependencies( arg_hash[:dependencies] ) }
     )
   end
 
-  # The doctor sees the first attempt's .d file, whose paths are the real headers,
-  # whichever attempt produced the failure
+  # The doctor sees the object's own .d file, whose paths are the real headers, whichever
+  # attempt produced the failure
   def diagnose_compile_failure(failure, arg_hash:, testable:)
     inputs = arg_hash.slice( :tool, :source, :object, :search_paths, :flags, :defines, :dependencies )
 
@@ -993,7 +1080,7 @@ class TestBuildExecutor
             search_paths:   arg_hash[:search_paths] + [File.dirname( source )]
           }
         )
-        @compilation_retryinator.compile( arg_hash, [attempt] ).failure
+        compile_each_form( attempt, arg_hash, testable )
       ensure
         @quote_include_isolator.restore_dependencies( isolation, arg_hash[:dependencies] )
       end
@@ -1054,7 +1141,8 @@ class TestBuildExecutor
   # last actually compiled it) for a sibling-header risk, and mutates `testable`
   # in place to apply whatever it finds -- the one path both a real compile and a
   # skipped one share, so search_paths reads the same way regardless of which one
-  # happened this run. Returns whatever isolate_sibling_headers itself returned.
+  # happened this run. An isolation made earlier in the same compile is replaced.
+  # Returns whatever isolate_sibling_headers itself returned.
   # BARRIER INVARIANT (see also stage_build_objects's own note): the writes below to
   # testable.search_paths/header_isolation are completely unguarded -- no mutex --
   # which is only safe because this method is only ever called while compiling a
@@ -1068,6 +1156,7 @@ class TestBuildExecutor
     isolation = isolate_sibling_headers( testable: testable, dependencies_filepath: dependencies_filepath )
     return nil if isolation.nil?
 
+    @quote_include_isolator.release( testable.header_isolation.dir ) if testable.header_isolation
     testable.search_paths     = isolation[:search_paths]
     testable.header_isolation = isolation[:isolation]
 
@@ -1100,7 +1189,7 @@ class TestBuildExecutor
   # on. Should the compilation fail with a collision there, the build step doctor's
   # shared-directory diagnosis explains it.
   #
-  # Returns nil when nothing needs isolating; otherwise a hash of the search paths to
+  # Returns nil when nothing needs isolating that isn't isolated already; otherwise a hash of the search paths to
   # compile with (isolation directory listed first) and the isolation itself, for the
   # caller to track and eventually clean up.
   def isolate_sibling_headers(testable:, dependencies_filepath:)
@@ -1111,6 +1200,7 @@ class TestBuildExecutor
     dependencies = parsed.values.flatten.uniq
     by_directory = dependencies.group_by { |dep| File.dirname( dep ) }
 
+    staged   = testable.header_isolation&.copies.to_h.keys
     isolated = []
 
     mocked_headers.each_value do |real_path|
@@ -1126,6 +1216,7 @@ class TestBuildExecutor
 
       siblings.each do |sibling|
         isolated << sibling
+        next if staged.include?( sibling )
 
         msg = "Isolated '#{sibling}' into its own directory for this test's build because it shares a " \
               "directory with '#{real_path}' and C conventions could bypass mock substitution leading to " \
@@ -1134,13 +1225,13 @@ class TestBuildExecutor
       end
     end
 
-    return nil if isolated.empty?
+    return nil if (isolated - staged).empty?
 
     # Each copy names its original through #line, so diagnostics, __FILE__, debug info and
     # coverage data report the original
     isolation = @quote_include_isolator.isolate( parent: testable.paths[:build], files: isolated.uniq, preserve_location: true )
 
-    { search_paths: [isolation.dir] + testable.search_paths, isolation: isolation }
+    { search_paths: [isolation.dir] + (testable.search_paths - [testable.header_isolation&.dir]), isolation: isolation }
   end
 
   # Registers `object`'s antecedents (its source file, plus whatever headers

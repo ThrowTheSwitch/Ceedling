@@ -5,6 +5,9 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'ceedling/test_invoker/compilation_retryinator'
+require 'ceedling/constants'
+
 module Partials
   # A generated Partial header's two forms, and how one file holds both.
   #
@@ -34,6 +37,33 @@ module Partials
       one, two = [first, second].map { |text| text.delete_prefix( opening ).delete_suffix( closing ) }
 
       return "#{opening.chomp}#ifndef #{MACRO}\n#{one}#else\n#{two}#endif\n#{closing}"
+    end
+
+    # The ways to compile a file that may read generated headers: `attempt`, then the same with
+    # their second form. The first form always goes first, so which form an object holds follows
+    # from the files alone and never from an earlier build.
+    #
+    # `arg_hash` holds the compile's own arguments, which `attempt` changes some of.
+    def self.attempts(attempt, arg_hash)
+      return [attempt, second_attempt( attempt, arg_hash )]
+    end
+
+    # Repeats `attempt` with the second form, quietly, since its file already has a progress line.
+    #
+    # It writes a dependency file of its own. A compile that fails then leaves the first form's
+    # in place, which is the failure a developer is shown.
+    def self.second_attempt(attempt, arg_hash)
+      defines, dependencies = arg_hash.merge( attempt.changes ).values_at( :defines, :dependencies )
+      changes = { defines: defines + [MACRO], dependencies: "#{dependencies}.second_form" }
+
+      return CompilationRetryinator::Attempt.new(
+        name: :"#{attempt.name}_second_form", changes: attempt.changes.merge( changes ), verbosity: Verbosity::OBNOXIOUS
+      )
+    end
+
+    # Whether `attempt` compiles with the second form
+    def self.second?(attempt)
+      return attempt.changes.fetch( :defines, [] ).include?( MACRO )
     end
   end
 end

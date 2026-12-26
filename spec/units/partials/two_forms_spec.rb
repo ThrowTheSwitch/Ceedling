@@ -85,6 +85,45 @@ describe Partials::TwoForms do
     end
   end
 
+  context ".attempts" do
+    let(:arg_hash) { { source: 'test/a.c', defines: ['TEST'], dependencies: 'build/a.d', search_paths: ['src'] } }
+
+    it "lists an attempt as it stands, then the same with the second form's macro" do
+      original = CompilationRetryinator::Attempt.new( name: :original )
+      first, second = described_class.attempts( original, arg_hash )
+
+      expect( first ).to equal( original )
+      expect( second.name ).to eq( :original_second_form )
+      expect( second.changes ).to eq( { defines: ['TEST', described_class::MACRO], dependencies: 'build/a.d.second_form' } )
+    end
+
+    it "builds on what the attempt itself changes" do
+      isolated = CompilationRetryinator::Attempt.new( name: :isolated, changes: { search_paths: ['copies'], dependencies: 'build/a.d.isolated' } )
+
+      expect( described_class.attempts( isolated, arg_hash ).last.changes ).to eq(
+        { search_paths: ['copies'], defines: ['TEST', described_class::MACRO], dependencies: 'build/a.d.isolated.second_form' }
+      )
+    end
+
+    it "changes none of the arguments it is given, which the first form still compiles with" do
+      described_class.attempts( CompilationRetryinator::Attempt.new( name: :original ), arg_hash )
+
+      expect( arg_hash ).to include( defines: ['TEST'], dependencies: 'build/a.d' )
+    end
+
+    # The console shows one line for each file
+    it "keeps the second attempt's progress line off the console" do
+      expect( described_class.attempts( CompilationRetryinator::Attempt.new( name: :original ), arg_hash ).map( &:verbosity ) )
+        .to eq( [Verbosity::NORMAL, Verbosity::OBNOXIOUS] )
+    end
+
+    it "tells the second attempt from the first" do
+      attempts = described_class.attempts( CompilationRetryinator::Attempt.new( name: :original ), arg_hash )
+
+      expect( attempts.map { |attempt| described_class.second?( attempt ) } ).to eq( [false, true] )
+    end
+  end
+
   # Random modules through the real generator. Each header read with the macro off is what the
   # generator writes when it is asked for one form, and with it on, the second form.
   context "fuzz" do

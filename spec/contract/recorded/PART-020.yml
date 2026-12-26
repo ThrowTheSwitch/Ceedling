@@ -17,9 +17,9 @@ current:
     all:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h:6:16: error: redeclaration of enumerator ''LOG_OK'''
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -52,7 +52,17 @@ current:
           - Compiling test_log_macros.c...
           - Compiling test/test_log_macros::mock_ceedling_partial_log_interface.c...
           - Compiling test/test_log_macros::test_log_macros_runner.c...
+          - Compiling test/test_log_macros::unity.c...
+          - Compiling test/test_log_macros::cmock.c...
+          Building Test Executables:
+          - Linking test_log_macros.out...
+          Executing:
+          - Running test_log_macros.out...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_log_macros.c "src/log/log_macros.h": src/log/log_macros.h
         test/test_log_macros.c "src/log/log_macros.h" source: []
@@ -105,7 +115,13 @@ current:
           - build/vendor/unity/src
           - build/vendor/cmock/src
           - build/vendor/ceedling
-        link: {}
+          test/test_log_macros build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_log_macros build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_log_macros/_t_/test_log_macros.out: []
       placements:
         mocks:
         - build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c
@@ -130,6 +146,8 @@ current:
         objects:
           test/test_log_macros build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c: build/test/out/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.o
           test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
+          test/test_log_macros build/vendor/cmock/src/cmock.c: build/test/out/test/test_log_macros/_t_/cmock.o
+          test/test_log_macros build/vendor/unity/src/unity.c: build/test/out/test/test_log_macros/_t_/unity.o
           test/test_log_macros test/test_log_macros.c: build/test/out/test/test_log_macros/_t_/test/test_log_macros.o
         mock_headers: {}
         isolation: {}
@@ -138,7 +156,13 @@ current:
           - build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           runners:
           - build/test/runners/test/test_log_macros_runner.c
-      link_set: {}
+      link_set:
+        build/test/out/test/test_log_macros/_t_/test_log_macros.out:
+        - test/test_log_macros.c
+        - build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c
+        - build/test/runners/test/test_log_macros_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
       entered:
         dependencies:
           test/test_log_macros test/test_log_macros.c:
@@ -198,6 +222,24 @@ current:
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
+          test/test_log_macros build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_log_macros build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -219,9 +261,9 @@ current:
             build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h: stand-in
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h:6:16: error: redeclaration of enumerator ''LOG_OK'''
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -249,7 +291,11 @@ current:
           - Skipping test runner generation for 1 test runner (nothing changed)...
           Determining Artifacts to Be Built...: []
           Building Objects:
-          - Compiling test/test_log_macros::test_log_macros_runner.c...
+          - Skipping compilation for 5 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
         tests:
       resolved:
         test/test_log_macros.c "src/log/log_macros.h": src/log/log_macros.h
@@ -272,17 +318,7 @@ current:
             - build/vendor/cmock/src
             - build/vendor/ceedling
             mocks: []
-        compile:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c:
-          - build/test/mocks/test/test_log_macros/_t_
-          - build/test/partials/test/test_log_macros/_t_
-          - build/test/partials/test/test_log_macros/_t_/src/log
-          - "."
-          - src
-          - src/log
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
-          - build/vendor/ceedling
+        compile: {}
         link: {}
       placements:
         mocks:
@@ -305,8 +341,7 @@ current:
         - build/test/preprocess/files/test/test_log_macros/_t_/full_expansion/test/test_log_macros.c
         - build/test/preprocess/files/test/test_log_macros/_t_/src/log/log.h
         - build/test/preprocess/files/test/test_log_macros/_t_/test/test_log_macros.c
-        objects:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
+        objects: {}
         mock_headers: {}
         isolation: {}
         generated:
@@ -314,28 +349,7 @@ current:
           runners: []
       link_set: {}
       entered:
-        dependencies:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c:
-          - raw: build/test/runners/test/test_log_macros_runner.c
-            path: build/test/runners/test/test_log_macros_runner.c
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
-          - raw: build/vendor/cmock/src/cmock.h
-            path: build/vendor/cmock/src/cmock.h
-          - raw: build/vendor/cmock/src/cmock_internals.h
-            path: build/vendor/cmock/src/cmock_internals.h
-          - raw: src/log/log_macros.h
-            path: src/log/log_macros.h
-          - raw: src/log/log.h
-            path: src/log/log.h
-          - raw: build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h
-            path: build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h
-          - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
-            path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
-          - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
-            path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
+        dependencies: {}
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -389,9 +403,7 @@ current:
           Building Objects:
           - Compiling test_log_macros.c...
           - Compiling test/test_log_macros::test_log_macros_runner.c...
-          - Compiling test/test_log_macros::unity.c...
-          - Compiling test/test_log_macros::cmock.c...
-          - Skipping compilation for 1 object (nothing changed)...
+          - Skipping compilation for 3 objects (nothing changed)...
           Building Test Executables:
           - Linking test_log_macros.out...
           Executing:
@@ -441,11 +453,6 @@ current:
           - build/vendor/unity/src
           - build/vendor/cmock/src
           - build/vendor/ceedling
-          test/test_log_macros build/vendor/unity/src/unity.c:
-          - build/vendor/unity/src
-          test/test_log_macros build/vendor/cmock/src/cmock.c:
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
         link:
           build/test/out/test/test_log_macros/_t_/test_log_macros.out: []
       placements:
@@ -471,8 +478,6 @@ current:
         - build/test/preprocess/files/test/test_log_macros/_t_/test/test_log_macros.c
         objects:
           test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
-          test/test_log_macros build/vendor/cmock/src/cmock.c: build/test/out/test/test_log_macros/_t_/cmock.o
-          test/test_log_macros build/vendor/unity/src/unity.c: build/test/out/test/test_log_macros/_t_/unity.o
           test/test_log_macros test/test_log_macros.c: build/test/out/test/test_log_macros/_t_/test/test_log_macros.o
         mock_headers: {}
         isolation: {}
@@ -521,24 +526,6 @@ current:
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
-          test/test_log_macros build/vendor/unity/src/unity.c:
-          - raw: build/vendor/unity/src/unity.c
-            path: build/vendor/unity/src/unity.c
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
-          test/test_log_macros build/vendor/cmock/src/cmock.c:
-          - raw: build/vendor/cmock/src/cmock.c
-            path: build/vendor/cmock/src/cmock.c
-          - raw: build/vendor/cmock/src/cmock.h
-            path: build/vendor/cmock/src/cmock.h
-          - raw: build/vendor/cmock/src/cmock_internals.h
-            path: build/vendor/cmock/src/cmock_internals.h
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -562,9 +549,9 @@ current:
     all:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h:6:16: error: redefinition of enumerator ''LOG_OK'''
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -597,7 +584,17 @@ current:
           - Compiling test_log_macros.c...
           - Compiling test/test_log_macros::mock_ceedling_partial_log_interface.c...
           - Compiling test/test_log_macros::test_log_macros_runner.c...
+          - Compiling test/test_log_macros::unity.c...
+          - Compiling test/test_log_macros::cmock.c...
+          Building Test Executables:
+          - Linking test_log_macros.out...
+          Executing:
+          - Running test_log_macros.out...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_log_macros.c "src/log/log_macros.h": src/log/log_macros.h
         test/test_log_macros.c "src/log/log_macros.h" source: []
@@ -650,7 +647,13 @@ current:
           - build/vendor/unity/src
           - build/vendor/cmock/src
           - build/vendor/ceedling
-        link: {}
+          test/test_log_macros build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_log_macros build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_log_macros/_t_/test_log_macros.out: []
       placements:
         mocks:
         - build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c
@@ -675,6 +678,8 @@ current:
         objects:
           test/test_log_macros build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c: build/test/out/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.o
           test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
+          test/test_log_macros build/vendor/cmock/src/cmock.c: build/test/out/test/test_log_macros/_t_/cmock.o
+          test/test_log_macros build/vendor/unity/src/unity.c: build/test/out/test/test_log_macros/_t_/unity.o
           test/test_log_macros test/test_log_macros.c: build/test/out/test/test_log_macros/_t_/test/test_log_macros.o
         mock_headers: {}
         isolation: {}
@@ -683,7 +688,13 @@ current:
           - build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           runners:
           - build/test/runners/test/test_log_macros_runner.c
-      link_set: {}
+      link_set:
+        build/test/out/test/test_log_macros/_t_/test_log_macros.out:
+        - test/test_log_macros.c
+        - build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c
+        - build/test/runners/test/test_log_macros_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
       entered:
         dependencies:
           test/test_log_macros test/test_log_macros.c:
@@ -743,6 +754,24 @@ current:
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
+          test/test_log_macros build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_log_macros build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -764,9 +793,9 @@ current:
             build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h: stand-in
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h:6:16: error: redefinition of enumerator ''LOG_OK'''
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -794,7 +823,11 @@ current:
           - Skipping test runner generation for 1 test runner (nothing changed)...
           Determining Artifacts to Be Built...: []
           Building Objects:
-          - Compiling test/test_log_macros::test_log_macros_runner.c...
+          - Skipping compilation for 5 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
         tests:
       resolved:
         test/test_log_macros.c "src/log/log_macros.h": src/log/log_macros.h
@@ -817,17 +850,7 @@ current:
             - build/vendor/cmock/src
             - build/vendor/ceedling
             mocks: []
-        compile:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c:
-          - build/test/mocks/test/test_log_macros/_t_
-          - build/test/partials/test/test_log_macros/_t_
-          - build/test/partials/test/test_log_macros/_t_/src/log
-          - "."
-          - src
-          - src/log
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
-          - build/vendor/ceedling
+        compile: {}
         link: {}
       placements:
         mocks:
@@ -850,8 +873,7 @@ current:
         - build/test/preprocess/files/test/test_log_macros/_t_/full_expansion/test/test_log_macros.c
         - build/test/preprocess/files/test/test_log_macros/_t_/src/log/log.h
         - build/test/preprocess/files/test/test_log_macros/_t_/test/test_log_macros.c
-        objects:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
+        objects: {}
         mock_headers: {}
         isolation: {}
         generated:
@@ -859,28 +881,7 @@ current:
           runners: []
       link_set: {}
       entered:
-        dependencies:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c:
-          - raw: build/test/runners/test/test_log_macros_runner.c
-            path: build/test/runners/test/test_log_macros_runner.c
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
-          - raw: build/vendor/cmock/src/cmock.h
-            path: build/vendor/cmock/src/cmock.h
-          - raw: build/vendor/cmock/src/cmock_internals.h
-            path: build/vendor/cmock/src/cmock_internals.h
-          - raw: src/log/log_macros.h
-            path: src/log/log_macros.h
-          - raw: src/log/log.h
-            path: src/log/log.h
-          - raw: build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h
-            path: build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h
-          - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
-            path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
-          - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
-            path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
+        dependencies: {}
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -934,9 +935,7 @@ current:
           Building Objects:
           - Compiling test_log_macros.c...
           - Compiling test/test_log_macros::test_log_macros_runner.c...
-          - Compiling test/test_log_macros::unity.c...
-          - Compiling test/test_log_macros::cmock.c...
-          - Skipping compilation for 1 object (nothing changed)...
+          - Skipping compilation for 3 objects (nothing changed)...
           Building Test Executables:
           - Linking test_log_macros.out...
           Executing:
@@ -986,11 +985,6 @@ current:
           - build/vendor/unity/src
           - build/vendor/cmock/src
           - build/vendor/ceedling
-          test/test_log_macros build/vendor/unity/src/unity.c:
-          - build/vendor/unity/src
-          test/test_log_macros build/vendor/cmock/src/cmock.c:
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
         link:
           build/test/out/test/test_log_macros/_t_/test_log_macros.out: []
       placements:
@@ -1016,8 +1010,6 @@ current:
         - build/test/preprocess/files/test/test_log_macros/_t_/test/test_log_macros.c
         objects:
           test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
-          test/test_log_macros build/vendor/cmock/src/cmock.c: build/test/out/test/test_log_macros/_t_/cmock.o
-          test/test_log_macros build/vendor/unity/src/unity.c: build/test/out/test/test_log_macros/_t_/unity.o
           test/test_log_macros test/test_log_macros.c: build/test/out/test/test_log_macros/_t_/test/test_log_macros.o
         mock_headers: {}
         isolation: {}
@@ -1066,24 +1058,6 @@ current:
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
-          test/test_log_macros build/vendor/unity/src/unity.c:
-          - raw: build/vendor/unity/src/unity.c
-            path: build/vendor/unity/src/unity.c
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
-          test/test_log_macros build/vendor/cmock/src/cmock.c:
-          - raw: build/vendor/cmock/src/cmock.c
-            path: build/vendor/cmock/src/cmock.c
-          - raw: build/vendor/cmock/src/cmock.h
-            path: build/vendor/cmock/src/cmock.h
-          - raw: build/vendor/cmock/src/cmock_internals.h
-            path: build/vendor/cmock/src/cmock_internals.h
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -1107,9 +1081,9 @@ current:
     all:
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h:6:16: error: redeclaration of enumerator ''LOG_OK'''
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -1142,7 +1116,17 @@ current:
           - Compiling test_log_macros.c...
           - Compiling test/test_log_macros::mock_ceedling_partial_log_interface.c...
           - Compiling test/test_log_macros::test_log_macros_runner.c...
+          - Compiling test/test_log_macros::unity.c...
+          - Compiling test/test_log_macros::cmock.c...
+          Building Test Executables:
+          - Linking test_log_macros.exe...
+          Executing:
+          - Running test_log_macros.exe...
         tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
       resolved:
         test/test_log_macros.c "src/log/log_macros.h": src/log/log_macros.h
         test/test_log_macros.c "src/log/log_macros.h" source: []
@@ -1195,7 +1179,13 @@ current:
           - build/vendor/unity/src
           - build/vendor/cmock/src
           - build/vendor/ceedling
-        link: {}
+          test/test_log_macros build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_log_macros build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_log_macros/_t_/test_log_macros.exe: []
       placements:
         mocks:
         - build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c
@@ -1220,6 +1210,8 @@ current:
         objects:
           test/test_log_macros build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c: build/test/out/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.o
           test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
+          test/test_log_macros build/vendor/cmock/src/cmock.c: build/test/out/test/test_log_macros/_t_/cmock.o
+          test/test_log_macros build/vendor/unity/src/unity.c: build/test/out/test/test_log_macros/_t_/unity.o
           test/test_log_macros test/test_log_macros.c: build/test/out/test/test_log_macros/_t_/test/test_log_macros.o
         mock_headers: {}
         isolation: {}
@@ -1228,7 +1220,13 @@ current:
           - build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           runners:
           - build/test/runners/test/test_log_macros_runner.c
-      link_set: {}
+      link_set:
+        build/test/out/test/test_log_macros/_t_/test_log_macros.exe:
+        - test/test_log_macros.c
+        - build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.c
+        - build/test/runners/test/test_log_macros_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
       entered:
         dependencies:
           test/test_log_macros test/test_log_macros.c:
@@ -1288,6 +1286,24 @@ current:
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
+          test/test_log_macros build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_log_macros build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -1309,9 +1325,9 @@ current:
             build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h: stand-in
     - task: test:all
       outcome:
-        status: fail
-        stage: Building Objects
-        error: 'build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h:6:16: error: redeclaration of enumerator ''LOG_OK'''
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -1339,7 +1355,11 @@ current:
           - Skipping test runner generation for 1 test runner (nothing changed)...
           Determining Artifacts to Be Built...: []
           Building Objects:
-          - Compiling test/test_log_macros::test_log_macros_runner.c...
+          - Skipping compilation for 5 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
         tests:
       resolved:
         test/test_log_macros.c "src/log/log_macros.h": src/log/log_macros.h
@@ -1362,17 +1382,7 @@ current:
             - build/vendor/cmock/src
             - build/vendor/ceedling
             mocks: []
-        compile:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c:
-          - build/test/mocks/test/test_log_macros/_t_
-          - build/test/partials/test/test_log_macros/_t_
-          - build/test/partials/test/test_log_macros/_t_/src/log
-          - "."
-          - src
-          - src/log
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
-          - build/vendor/ceedling
+        compile: {}
         link: {}
       placements:
         mocks:
@@ -1395,8 +1405,7 @@ current:
         - build/test/preprocess/files/test/test_log_macros/_t_/full_expansion/test/test_log_macros.c
         - build/test/preprocess/files/test/test_log_macros/_t_/src/log/log.h
         - build/test/preprocess/files/test/test_log_macros/_t_/test/test_log_macros.c
-        objects:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
+        objects: {}
         mock_headers: {}
         isolation: {}
         generated:
@@ -1404,28 +1413,7 @@ current:
           runners: []
       link_set: {}
       entered:
-        dependencies:
-          test/test_log_macros build/test/runners/test/test_log_macros_runner.c:
-          - raw: build/test/runners/test/test_log_macros_runner.c
-            path: build/test/runners/test/test_log_macros_runner.c
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
-          - raw: build/vendor/cmock/src/cmock.h
-            path: build/vendor/cmock/src/cmock.h
-          - raw: build/vendor/cmock/src/cmock_internals.h
-            path: build/vendor/cmock/src/cmock_internals.h
-          - raw: src/log/log_macros.h
-            path: src/log/log_macros.h
-          - raw: src/log/log.h
-            path: src/log/log.h
-          - raw: build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h
-            path: build/test/mocks/test/test_log_macros/_t_/src/log/mock_ceedling_partial_log_interface.h
-          - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
-            path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
-          - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
-            path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
+        dependencies: {}
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c
@@ -1479,9 +1467,7 @@ current:
           Building Objects:
           - Compiling test_log_macros.c...
           - Compiling test/test_log_macros::test_log_macros_runner.c...
-          - Compiling test/test_log_macros::unity.c...
-          - Compiling test/test_log_macros::cmock.c...
-          - Skipping compilation for 1 object (nothing changed)...
+          - Skipping compilation for 3 objects (nothing changed)...
           Building Test Executables:
           - Linking test_log_macros.exe...
           Executing:
@@ -1531,11 +1517,6 @@ current:
           - build/vendor/unity/src
           - build/vendor/cmock/src
           - build/vendor/ceedling
-          test/test_log_macros build/vendor/unity/src/unity.c:
-          - build/vendor/unity/src
-          test/test_log_macros build/vendor/cmock/src/cmock.c:
-          - build/vendor/unity/src
-          - build/vendor/cmock/src
         link:
           build/test/out/test/test_log_macros/_t_/test_log_macros.exe: []
       placements:
@@ -1561,8 +1542,6 @@ current:
         - build/test/preprocess/files/test/test_log_macros/_t_/test/test_log_macros.c
         objects:
           test/test_log_macros build/test/runners/test/test_log_macros_runner.c: build/test/out/test/test_log_macros/_t_/test_log_macros_runner.o
-          test/test_log_macros build/vendor/cmock/src/cmock.c: build/test/out/test/test_log_macros/_t_/cmock.o
-          test/test_log_macros build/vendor/unity/src/unity.c: build/test/out/test/test_log_macros/_t_/unity.o
           test/test_log_macros test/test_log_macros.c: build/test/out/test/test_log_macros/_t_/test/test_log_macros.o
         mock_headers: {}
         isolation: {}
@@ -1611,24 +1590,6 @@ current:
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_interface.h
           - raw: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
             path: build/test/partials/test/test_log_macros/_t_/src/log/ceedling_partial_log_types.h
-          test/test_log_macros build/vendor/unity/src/unity.c:
-          - raw: build/vendor/unity/src/unity.c
-            path: build/vendor/unity/src/unity.c
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
-          test/test_log_macros build/vendor/cmock/src/cmock.c:
-          - raw: build/vendor/cmock/src/cmock.c
-            path: build/vendor/cmock/src/cmock.c
-          - raw: build/vendor/cmock/src/cmock.h
-            path: build/vendor/cmock/src/cmock.h
-          - raw: build/vendor/cmock/src/cmock_internals.h
-            path: build/vendor/cmock/src/cmock_internals.h
-          - raw: build/vendor/unity/src/unity.h
-            path: build/vendor/unity/src/unity.h
-          - raw: build/vendor/unity/src/unity_internals.h
-            path: build/vendor/unity/src/unity_internals.h
         markers:
           test/test_log_macros:
           - raw: test/test_log_macros.c

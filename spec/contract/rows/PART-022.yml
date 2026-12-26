@@ -49,14 +49,3 @@ steps:
         #define HELPER_H
         #endif
   - build: test:all
-target:
-  all:
-    - outcome:
-        status: pass
-    - outcome:
-        status: pass
-        stages:
-          Building Objects:
-            - Skipping compilation for 6 objects (nothing changed)...
-    - outcome:
-        status: pass

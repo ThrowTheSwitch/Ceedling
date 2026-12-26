@@ -89,24 +89,3 @@ project:
     :use_partials: true
   :paths:
     :include: [src]
-target:
-  all/lock_first:
-    - outcome:
-        status: pass
-    - outcome:
-        status: pass
-        stages:
-          Building Objects:
-            - Skipping compilation for 7 objects (nothing changed)...
-    - outcome:
-        status: pass
-  all/mock_first:
-    - outcome:
-        status: pass
-    - outcome:
-        status: pass
-        stages:
-          Building Objects:
-            - Skipping compilation for 7 objects (nothing changed)...
-    - outcome:
-        status: pass

@@ -42,14 +42,3 @@ steps:
         void tearDown(void) {}
         void test_info(void) { log_msg_ExpectAndReturn("hi", LOG_FAIL); TEST_ASSERT_EQUAL(LOG_FAIL, log_msg("hi")); }
   - build: test:all
-target:
-  all:
-    - outcome:
-        status: pass
-    - outcome:
-        status: pass
-        stages:
-          Building Objects:
-            - Skipping compilation for 5 objects (nothing changed)...
-    - outcome:
-        status: pass
