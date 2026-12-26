@@ -207,6 +207,8 @@ A `-:` entry has a second file to remove, the one the lookup by name finds. `Tes
 
 Every C compile in stage 15 goes through `CompilationRetryinator`, which can try a file more than one way. Its caller gives a list of attempts. It runs them in order and stops at the first that compiles. An attempt is a name, the compile arguments it changes, and the verbosity of its progress line.
 
+An object's last compile is removed before a new one, with its `.d` file. A compile that fails writes a `.d` file that names only the headers it got to. An old object kept beside that file could look up to date to the next build, whatever had changed in a header the file lacks. A plugin's `pre_compile_execute` hook doesn't find the old object either.
+
 `TestBuildExecutor` chooses the attempts. It also owns the `.d` file, the copies on disk, and the hand-off to the build step doctor. `HEADER_COLLISIONS.md` explains the two kinds of isolation:
 
 | File | Attempts |
@@ -222,10 +224,9 @@ In a test with Partials, each of those attempts is followed by a second with the
 - **The first form's failure stands when both fail,** so a plain mistake in a test costs one more compile and shows its own message. That holds too where the second form compiles at first and then fails with headers isolated.
 - **The second form writes a `.d` file of its own.** What it names is added to the object's once that form compiles, and dropped if it fails. A first form with isolated headers also writes its own, which is added with the second's. The object's `.d` file then names what every form read, since a change to a header that failed the first form may let it compile.
 - **The second form can reach further headers to isolate.** Each compile of a test file in that form is followed by another look, and by another compile where the look finds more.
-- **An object's last compile is removed before a new one,** with its `.d` file. A build that fails or is stopped between two compiles then leaves nothing the next build could take for up to date. A plugin's `pre_compile_execute` hook doesn't find it either.
 - **The second attempt's progress line is logged at OBNOXIOUS,** so it adds no line to the console at the default verbosity. A plugin's compile hooks see both attempts.
 
-A test file that compiles as it stands can still hold a mocked header's real inline functions. When it has headers to isolate, it is compiled again as a list of its own, and that compile must pass too.
+A test file that compiles as it stands can still hold a mocked header's real inline functions. When it has headers to isolate, its object is removed and it is compiled again as a list of its own, and that compile must pass too.
 
 The list is read one attempt at a time, so a caller can work out the next attempt from what the last left on disk. The headers to isolate come from the object's `.d` file, which holds what the forms tried so far read.
 

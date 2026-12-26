@@ -52,6 +52,7 @@ describe TestBuildExecutor do
     @tools_test_backtrace_gdb                = { name: 'fake gdb backtrace' }
     @tools_test_fixture_simple_backtrace     = { name: 'fake simple backtrace' }
 
+    allow(@file_wrapper).to receive(:rm_f)
     allow(@configurator).to receive(:extension_assembly).and_return( FilenameExtension.new('.asm') )
     allow(@configurator).to receive(:extension_testfail).and_return( FilenameExtension.new('.fail') )
     allow(@configurator).to receive(:tools_test_compiler).and_return( @tools_test_compiler )
@@ -962,7 +963,7 @@ describe TestBuildExecutor do
     end
 
     # Only the compiler can say whether a file reads its generated Partial headers' first form
-    context "in a test with Partials" do
+    context "trying each form of a test's Partial headers" do
       before(:each) do
         allow(@configurator).to receive(:test_build_use_assembly).and_return( false )
         allow(@configurator).to receive(:project_use_mocks).and_return( true )
@@ -1081,16 +1082,26 @@ describe TestBuildExecutor do
         end
       end
 
-      it "compiles once in a test without Partials, over what the last build left" do
-        @testable.partials.configs = {}
-        first = failure( 'first' )
-        allow(@generator).to receive(:generate_object_file_c).and_raise( first )
+      %w[test/a_test.c src/other.c].each do |source|
+        context "for #{source} in a test without Partials" do
+          before(:each) { @testable.partials.configs = {} }
 
-        expect {
-          @executor.send( :compile_test_component, context: :test, test: :a_test, source: 'src/other.c', object: 'build/foo.o', state: @state )
-        }.to raise_error( first )
-        expect( @generator ).to have_received( :generate_object_file_c ).once
-        expect( @files['build/foo.o'] ).to eq( 'last build' )
+          # A failed compile's .d file may lack a header the source reads. An old object beside it
+          # would look fresh to the next build, whatever changed in that header.
+          it "compiles once, and leaves no object of an earlier build where that fails" do
+            @files['build/deps.isolated_retry'] = 'src/last_build.h'
+            first = failure( 'first' )
+
+            expect( compile( source, [first, 'first.h'] ) ).to eq( [[[:first, 'deps']], first] )
+            expect( @files ).to eq( 'build/deps' => "first.h\n" )
+          end
+
+          it "leaves an object that is up to date alone" do
+            allow(@dependinator).to receive(:stale?).and_return( false )
+            compile( source )
+            expect( @files ).to eq( 'build/foo.o' => 'last build', 'build/deps' => 'src/last_build.h' )
+          end
+        end
       end
 
       # A source beside a header mocked with inline shadowing compiles from a copy
@@ -1143,6 +1154,12 @@ describe TestBuildExecutor do
         it "tries the isolated headers in both forms after a first compile that passed" do
           expect( compile( 'test/a_test.c', [nil, *near], failure( 'isolated' ), nil ) ).to eq( [[[:first, 'deps'], *isolated], nil] )
           expect( $exit_code ).to be_nil
+        end
+
+        # It holds the mocked header's real inline functions, and could look fresh to the next build
+        it "leaves no object of a first compile that passed where the isolated headers fail" do
+          compile( 'test/a_test.c', [nil, *near], failure( 'isolated' ), failure( 'second' ) )
+          expect( @files.keys ).not_to include( 'build/foo.o' )
         end
 
         { "failed" => 'first', "passed" => nil }.each do |ending, first|

@@ -790,7 +790,7 @@ class TestBuildExecutor
       # upfront, but a mirrored subdirectory beneath one is not.
       @file_wrapper.mkdir( File.dirname( object ) )
       @file_wrapper.mkdir( File.dirname( dependencies ) )
-      remove_last_compile( object, dependencies ) unless testable.partials.configs.empty?
+      remove_last_compile( object, dependencies )
 
       arg_hash = {
         tool:         tool,
@@ -884,9 +884,9 @@ class TestBuildExecutor
     return nil
   end
 
-  # Removes what an object's last compile left. More than one compile may follow, and each
-  # lists only the headers it read. An old object left by a build that stopped between them
-  # could look fresh to the next one, for want of a header its .d file doesn't name.
+  # Removes what an object's last compile left. A compile that fails lists only the headers it
+  # got to, so an old object kept beside that list could look fresh to the next build, whatever
+  # had changed in a header the list lacks.
   def remove_last_compile(object, dependencies)
     [object, dependencies, isolated_dependencies( dependencies )].each { |file| @file_wrapper.rm_f( file ) }
   end
@@ -1033,6 +1033,9 @@ class TestBuildExecutor
   # real paths, stays the lasting record of this object's antecedents. The isolated copy is
   # always freshly derived from those same tracked files, so it never goes stale on its own.
   #
+  # An object the real headers gave holds their inline functions, so it goes first. It can't stay
+  # where this attempt fails.
+  #
   # The .d file is looked for again after it is registered. One slow enough to miss its
   # registration still names the headers to isolate.
   def isolated_headers_attempt(arg_hash:, testable:)
@@ -1042,6 +1045,7 @@ class TestBuildExecutor
     isolation = apply_sibling_isolation( testable: testable, dependencies_filepath: arg_hash[:dependencies] )
     return nil if isolation.nil?
 
+    @file_wrapper.rm_f( arg_hash[:object] )
     search_paths = tailor_search_paths( search_paths: isolation[:search_paths], filepath: arg_hash[:source] )
     return CompilationRetryinator::Attempt.new(
       name:    :isolated_headers,
