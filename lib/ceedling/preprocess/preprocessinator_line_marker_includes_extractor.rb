@@ -144,9 +144,10 @@ class PreprocessinatorLineMarkerIncludesExtractor
     return extract_entered_files( parse_markers( StringIO.new( content ) ) )
   end
 
-  # As extract_entered_files_from_string, reading this build's own preprocessor output
-  def extract_entered_files_from_file(filepath)
-    return extract_entered_files( open_markers( filepath ) )
+  # As extract_entered_files_from_string, reading this build's own preprocessor output, unless
+  # its `markers` are already read
+  def extract_entered_files_from_file(filepath, markers: nil)
+    return extract_entered_files( markers || open_markers( filepath ) )
   end
 
   # Parse preprocessor output from a string (testing use)
@@ -169,8 +170,8 @@ class PreprocessinatorLineMarkerIncludesExtractor
   #   intact, comments stripped or not -- physical line count is 1:1 with the source
   #   either way, which is all this walk needs), or a test file's plain fallback
   #   expansion, read as a best effort (see correlate_computed_includes)
-  # @param source_basename [String] basename of the original source file, used to
-  #   recognize its own line markers in the stream
+  # @param source_basename [String] basename of the original source file. The first marker
+  #   with it gives the path that all of the file's own line markers carry
   # @param source_lines [Enumerable<Integer>] 1-indexed source line numbers to report
   #   a resolution for, each the last line of an `#include`
   # @param markers [Array<LineMarker>, nil] the output's markers, when already read
@@ -243,13 +244,18 @@ class PreprocessinatorLineMarkerIncludesExtractor
   # A plain expansion, fallback's stand-in for directives-only output, drops runs of lines
   # it has no use for, but it ends each such gap with a `# n` marker for the file, which
   # resets the count. Fallback reads it as a best effort.
+  #
+  # The file of interest is known by its path. It can include a file of its own name, as
+  # `drv/sensor.h` includes `cfg/sensor.h`, and only the path tells their markers apart. The
+  # preprocessor names the file it was given before any file that one includes.
   def correlate_computed_includes(markers:, source_basename:, wanted:)
     resolved = {}
+    own_path = markers.map( &:path ).find { |path| File.basename( path ) == source_basename }
     in_file_of_interest = false
     src_line = 0
 
     markers.each do |marker|
-      if File.basename(marker.path) == source_basename
+      if marker.path == own_path
         # Entering or resuming the file of interest: its own markers carry the
         # authoritative line number for whatever comes next.
         src_line = marker.line + marker.body_lines

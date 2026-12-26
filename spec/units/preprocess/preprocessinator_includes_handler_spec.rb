@@ -12,6 +12,7 @@ require 'ceedling/preprocess/preprocessinator_includes_handler'
 require 'ceedling/preprocess/preprocessinator_line_marker_includes_extractor'
 require 'ceedling/parsing_parcels'
 require 'ceedling/includes/includes'
+require 'ceedling/includes/header_search'
 require 'ceedling/encodinator'
 
 RSpec.describe PreprocessinatorIncludesHandler do
@@ -566,6 +567,187 @@ RSpec.describe PreprocessinatorIncludesHandler do
     end
   end
 
+
+  # ===========================================================================
+  describe '#extract_entered_includes' do
+  # ===========================================================================
+  # Which header each literal #include of a file entered, for a file that reads two headers of
+  # one name. A line marker says so for an #include that opened its header. One whose header
+  # was read before has no marker, and the compiler's own search says so.
+
+    let(:filepath) { 'src/drv/uart.c' }
+    let(:headers)  { ['src/config.h', 'src/drv/config.h', 'lib/config.h'] }
+
+    # The map for a file holding `text`. `by_line` is the header each line's marker names, and
+    # `read` lists every header the preprocessor entered. `tree` is what the search paths hold.
+    def entered(text, by_line: {}, read: headers, live: nil, paths: ['src', 'lib'], tree: headers, user: nil)
+      stub_file_open( filepath, text )
+      allow(@preprocessinator_line_marker_includes_extractor).to receive(:resolve_computed_includes) { |source_lines:, **| by_line.slice( *source_lines ) }
+      allow(@preprocessinator_line_marker_includes_extractor).to receive(:extract_entered_files_from_file).and_return( read )
+
+      search = paths && HeaderSearch.new( paths, ->(dir) { tree.select { |header| File.dirname( header ) == dir } } )
+      live ||= text.scan( /["<]([^">]+)[">]/ ).flatten
+      return subject.extract_entered_includes(
+        filepath: filepath, preprocessed_filepath: 'build/do/uart.c', markers: [:the_markers], user: user || read.map { |path| UserInclude.new( path ) },
+        live: live.map { |path| Include.new( path ) }, search: search
+      )
+    end
+
+    it "gives the header each #include's own line entered" do
+      expect( entered( %(#include "config.h"\nint a;\n#include <sub/config.h>\n), by_line: { 1 => 'src/drv/config.h', 3 => 'lib/sub/config.h' } ) )
+        .to eq( { 'config.h' => 'src/drv/config.h', 'sub/config.h' => 'lib/sub/config.h' } )
+    end
+
+    it "asks the line-marker extractor about its own file, from the markers already read" do
+      entered( %(#include "config.h"\n) )
+
+      expect(@preprocessinator_line_marker_includes_extractor).to have_received(:resolve_computed_includes).with(
+        preprocessed_filepath: 'build/do/uart.c', markers: [:the_markers], source_basename: 'uart.c', source_lines: [1]
+      )
+      expect(@preprocessinator_line_marker_includes_extractor).to have_received(:extract_entered_files_from_file).with( 'build/do/uart.c', markers: [:the_markers] )
+    end
+
+    it "lists no headers entered where every #include has a marker" do
+      entered( %(#include "config.h"\n), by_line: { 1 => 'lib/config.h' } )
+
+      expect(@preprocessinator_line_marker_includes_extractor).to_not have_received(:extract_entered_files_from_file)
+    end
+
+    it "takes filenames that differ in letter case for one where Matchinator does" do
+      stub_const( 'Matchinator::KEY', :downcase.to_proc )
+
+      expect( entered( %(#include "Config.h"\n), by_line: { 1 => 'lib/config.h' }, read: ['src/Config.h', 'lib/config.h'] ) )
+        .to eq( { 'Config.h' => 'lib/config.h' } )
+    end
+
+    # The marker replaces the last line of a continued directive
+    it "asks about the last physical line of a continued #include" do
+      expect( entered( %(#include \\\n  "config.h"\n), by_line: { 2 => 'lib/config.h' } ) ).to eq( { 'config.h' => 'lib/config.h' } )
+    end
+
+    it "takes the marker of whichever line has one, where branches repeat an #include" do
+      text = %(#ifdef A\n#include "config.h"\n#else\n#include "config.h"\n#endif\n)
+
+      expect( entered( text, by_line: { 4 => 'lib/config.h' } ) ).to eq( { 'config.h' => 'lib/config.h' } )
+    end
+
+    # Quotes and angle brackets can lead one text to two headers. The first is the one read first.
+    it "takes the first header of a text written in quotes and in angle brackets" do
+      expect( entered( %(#include "config.h"\n#include <config.h>\n), by_line: { 1 => 'src/drv/config.h', 2 => 'src/config.h' } ) )
+        .to eq( { 'config.h' => 'src/drv/config.h' } )
+    end
+
+    context "for a file whose headers all have names of their own" do
+      it "answers nothing and reads nothing" do
+        expect(@file_wrapper).to_not receive(:open)
+        expect(@preprocessinator_line_marker_includes_extractor).to_not receive(:resolve_computed_includes)
+
+        expect(
+          subject.extract_entered_includes(
+            filepath: filepath, preprocessed_filepath: 'build/do/uart.c', markers: [], live: [],
+            user: [UserInclude.new('src/config.h'), UserInclude.new('src/./config.h'), UserInclude.new('src/types.h')]
+          )
+        ).to eq( {} )
+      end
+
+      it "counts no mocks, whose lines enter stand-ins" do
+        expect(@file_wrapper).to_not receive(:open)
+
+        expect(
+          subject.extract_entered_includes(
+            filepath: filepath, preprocessed_filepath: 'build/do/uart.c', markers: [], live: [],
+            user: [MockInclude.new('a/mock_config.h'), MockInclude.new('b/mock_config.h')]
+          )
+        ).to eq( {} )
+      end
+    end
+
+    it "leaves out an #include whose filename no two headers share" do
+      expect( entered( %(#include "types.h"\n#include "config.h"\n), by_line: { 1 => 'src/types.h', 2 => 'lib/config.h' }, read: headers + ['src/types.h'] ) )
+        .to eq( { 'config.h' => 'lib/config.h' } )
+    end
+
+    context "for an #include with no marker" do
+      it "finds a quoted #include's header beside the file first" do
+        expect( entered( %(#include "config.h"\n) ) ).to eq( { 'config.h' => 'src/drv/config.h' } )
+      end
+
+      it "finds a climbing #include's header from the file's directory" do
+        expect( entered( %(#include "../config.h"\n) ) ).to eq( { '../config.h' => 'src/config.h' } )
+      end
+
+      it "finds an angle-bracket #include's header through the search paths alone" do
+        expect( entered( %(#include <config.h>\n) ) ).to eq( { 'config.h' => 'src/config.h' } )
+      end
+
+      it "searches the search paths, in order, where no header lies beside the file" do
+        read = ['src/config.h', 'lib/config.h']
+
+        expect( entered( %(#include "config.h"\n), read: read, tree: read, paths: ['lib', 'src'] ) ).to eq( { 'config.h' => 'lib/config.h' } )
+      end
+
+      it "matches the header found to the one entered, however each is spelled" do
+        read = [File.expand_path( 'lib/config.h' ), 'src/config.h']
+
+        expect( entered( %(#include <config.h>\n), read: read, tree: headers, paths: ['lib', 'src'] ) ).to eq( { 'config.h' => read.first } )
+      end
+
+      # The compiler stops at the first header it finds, so a later one is never the answer
+      it "leaves out one whose first header found was never entered" do
+        read = ['lib/config.h', 'other/config.h']
+
+        expect( entered( %(#include <config.h>\n), read: read, paths: ['src', 'lib'] ) ).to eq( {} )
+        expect( entered( %(#include "config.h"\n), read: read, paths: ['lib'] ) ).to eq( {} )
+      end
+
+      it "leaves out one no search path reaches" do
+        expect( entered( %(#include <config.h>\n), paths: ['src/other'] ) ).to eq( {} )
+      end
+
+      # The compiler joins a text to a search path. HeaderSearch also matches the end of a path.
+      it "leaves out one whose folder only the end of a header's path names" do
+        read = ['lib/sub/config.h', 'src/config.h']
+
+        expect( entered( %(#include <sub/config.h>\n), read: read, tree: read, paths: ['lib/sub'] ) ).to eq( {} )
+      end
+
+      it "looks beside the file alone without a search" do
+        expect( entered( %(#include "config.h"\n#include <sub/config.h>\n), paths: nil ) ).to eq( { 'config.h' => 'src/drv/config.h' } )
+        expect( entered( %(#include "config.h"\n), read: ['src/config.h', 'lib/config.h'], paths: nil ) ).to eq( {} )
+      end
+
+      # A branch that is off gives no marker either, and its #include entered nothing
+      it "leaves out one the first pass didn't list as live" do
+        expect( entered( %(#include "config.h"\n#include <sub/config.h>\n), live: ['sub/config.h'], tree: ['lib/sub/config.h'], read: ['lib/sub/config.h', 'src/drv/config.h'] ) )
+          .to eq( { 'sub/config.h' => 'lib/sub/config.h' } )
+      end
+
+      it "compares a live #include by its segments" do
+        expect( entered( %(#include "./config.h"\n), live: ['config.h'] ) ).to eq( { './config.h' => 'src/drv/config.h' } )
+      end
+    end
+  end
+
+
+  # ===========================================================================
+  describe '#written_include' do
+  # ===========================================================================
+
+    it "gives an #include's path as the file writes it, delimiters and all" do
+      text = %(#include "other/config.h"\n#include "./config.h"\n#include <sub/config.h>\n)
+
+      { 'config.h' => '"./config.h"', 'sub/config.h' => '<sub/config.h>' }.each do |path, written|
+        stub_file_open( 'src/uart.c', text )
+        expect( subject.written_include( 'src/uart.c', path ) ).to eq( written )
+      end
+    end
+
+    it "quotes the path of an #include a macro writes" do
+      stub_file_open( 'src/uart.c', "#include CONFIG_HEADER\n" )
+
+      expect( subject.written_include( 'src/uart.c', 'src/config.h' ) ).to eq( '"src/config.h"' )
+    end
+  end
 
   # ===========================================================================
   describe '#extract_system_includes_from_text' do

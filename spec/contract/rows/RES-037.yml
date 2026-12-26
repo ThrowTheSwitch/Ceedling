@@ -47,7 +47,3 @@ project:
     :test:
       :preprocess: [-Ialt]
       :compile: [-Ialt]
-target:
-  all:
-    - outcome:
-        status: pass

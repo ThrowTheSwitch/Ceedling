@@ -8,6 +8,7 @@
 require 'spec_helper'
 require 'ceedling/preprocess/preprocessinator'
 require 'ceedling/includes/includes'
+require 'ceedling/reportinator'
 require 'ceedling/includes/header_search'
 require 'ceedling/tools/tool_executor'
 
@@ -31,6 +32,7 @@ RSpec.describe Preprocessinator do
     allow(@reportinator).to receive(:generate_module_progress).and_return('')
     allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
     allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
+    allow(@configurator).to receive(:collection_all_tests).and_return([])
     # Whoever writes a preprocessed file creates its directory, since the path may mirror
     # a source's own namespace below the test's flat preprocess directories.
     allow(@file_wrapper).to receive(:mkdir)
@@ -87,6 +89,7 @@ RSpec.describe Preprocessinator do
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.c.yml')
       allow(@includes_handler).to receive(:write_includes_list)
       allow(@includes_handler).to receive(:read_line_markers).and_return([])
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return({})
 
       allow(@includes_handler).to receive(:extract_system_includes_preprocess).and_return([])
       # Computed-include supplement: off by default here; the dedicated cases below
@@ -192,6 +195,53 @@ RSpec.describe Preprocessinator do
       call_it()
     end
 
+  end
+
+  # ===========================================================================
+  describe '#preprocess_file_includes_common, for two headers of one name' do
+  # ===========================================================================
+
+    let(:user)   { [UserInclude.new('src/config/sensor.h'), UserInclude.new('src/sensor/sensor.h')] }
+    let(:search) { double( 'HeaderSearch' ) }
+
+    before do
+      allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/sensor.c.yml')
+      allow(@includes_handler).to receive_messages(
+        write_includes_list: nil, read_line_markers: [:the_markers], extract_bare_includes: [Include.new('sensor.h')],
+        extract_bare_includes_from_text: [Include.new('sensor.h'), Include.new('off/sensor.h')], extract_computed_includes: [],
+        extract_user_includes_preprocess: user, extract_user_includes_from_text: user,
+        extract_system_includes_preprocess: [], extract_system_includes_from_text: [], written_include: '"sensor.h"'
+      )
+      allow(@loginator).to receive(:log_once)
+    end
+
+    def includes(**args)
+      return subject.preprocess_file_includes_common(
+        test: 'test', filepath: 'src/sensor/sensor.c', directives_only_filepath: 'build/do/sensor.c', fallback: false, flags: [], vendor_paths: [], defines: [], **args
+      )
+    end
+
+    it "pairs an #include with the header its own line entered" do
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return( { 'sensor.h' => 'src/sensor/sensor.h' } )
+
+      expect( includes.map( &:filepath ) ).to eq( ['src/sensor/sensor.h'] )
+    end
+
+    # The preprocessor's own list has evaluated each branch. The text's has not.
+    it "asks from the markers already read, with the preprocessor's own #includes as the live ones" do
+      expect(@includes_handler).to receive(:extract_entered_includes).with(
+        filepath: 'src/sensor/sensor.c', preprocessed_filepath: 'build/do/sensor.c', markers: [:the_markers], user: user,
+        live: [Include.new('sensor.h')], search: search
+      ).and_return( { 'sensor.h' => 'src/sensor/sensor.h' } )
+
+      includes( include_search: search )
+    end
+
+    it "pairs by name in fallback, which has no line markers" do
+      expect(@includes_handler).to_not receive(:extract_entered_includes)
+
+      expect( includes( fallback: true ).map( &:filepath ) ).to eq( ['src/config/sensor.h'] )
+    end
   end
 
   # ===========================================================================
@@ -571,10 +621,11 @@ RSpec.describe Preprocessinator do
     end
 
     it "logs an ℹ️ NOTICE naming the chosen file and the candidates passed over for an ambiguous #include" do
-      expect(@loginator).to receive(:log).with(
+      expect(@loginator).to receive(:log_once).with(
         a_string_matching(/foo\/bar\.h/).and(a_string_matching(/baz\/bar\.h/)).and(a_string_matching(%r{test/T\.c})),
-        Verbosity::COMPLAIN, LogLabels::NOTICE
+        Verbosity::COMPLAIN, LogLabels::NOTICE, cause: anything
       )
+      allow(@includes_handler).to receive(:written_include).and_return( '"bar.h"' )
       subject.reconcile_includes(
         bare:   [ Include.new('bar.h') ],
         user:   [ UserInclude.new('foo/bar.h'), UserInclude.new('baz/bar.h') ],
@@ -583,8 +634,115 @@ RSpec.describe Preprocessinator do
       )
     end
 
+    # What log_once received for one #include written as `text`, with `headers` in the order
+    # read. `paths` are the search paths, by default the project root, each header's own directory
+    # and the one above it. A Partial's file is reconciled with none, `searched: false`.
+    def ambiguity(text, headers, filepath: 'src/sensor.c', paths: nil, written: "\"#{text}\"", searched: true)
+      allow(@includes_handler).to receive(:written_include).with( filepath, text ).and_return( written )
+      paths ||= ['.', *headers.map { |header| File.dirname( header ) }.flat_map { |dir| [File.dirname( dir ), dir] }].uniq
+      search  = HeaderSearch.new( paths, ->(dir) { headers.select { |header| File.dirname( header ) == dir.delete_prefix( './' ) } } )
+      logged = []
+      allow(@loginator).to receive(:log_once) { |message, *, cause:| logged << [message, cause] }
+      subject.reconcile_includes( bare: [Include.new( text )], user: headers.map { |path| UserInclude.new( path ) }, system: [], test_filepath: filepath, search: (search if searched) )
+      return logged.first
+    end
+
+    it "opens with what may come out wrong, then lists the headers read and how to name another" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'src/sub/config.h'] ).first ).to eq( <<~TEXT )
+        'src/sensor.c' may build with the wrong header. Its #include "config.h" matches more than one header the preprocessor read, and Ceedling chose 'src/config.h', the first one read.
+
+        HEADERS READ:
+        • 'src/config.h'
+        • 'src/sub/config.h'
+
+        If that's the wrong header, write more of its path in the #include, as in #include "sub/config.h".
+      TEXT
+    end
+
+    it "suggests enough of a path to name one header alone" do
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'b/sub/config.h'] ).first ).to include( 'as in #include "b/sub/config.h".' )
+    end
+
+    it "suggests a header whose path has more to write, and none where no path has" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'lib/config.h', 'config.h'] ).first ).to end_with( "in the #include, as in #include \"src/config.h\".\n" )
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'config.h', 'b/sub/config.h'] ).first ).to include( 'as in #include "b/sub/config.h".' )
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'config.h'] ).first ).to_not include( 'as in' )
+    end
+
+    it "says which directory to list where the compiler could not find a header by a longer path yet" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'alt/config.h'], paths: ['src', 'alt'] ).first ).to end_with(
+        "write more of its path in the #include, as in #include \"alt/config.h\", and add '.' to :paths ↳ :include so the compiler finds it.\n"
+      )
+      expect( ambiguity( 'config.h', ['src/config.h', 'lib/hal/alt/config.h'], paths: ['src', 'lib/hal/alt'] ).first ).to end_with(
+        "as in #include \"alt/config.h\", and add 'lib/hal/' to :paths ↳ :include so the compiler finds it.\n"
+      )
+    end
+
+    it "prefers a longer path the compiler already finds to one that needs another directory" do
+      text = ambiguity( 'config.h', ['src/config.h', 'inc/hw/config.h'], paths: ['src', '.'] ).first
+      expect( text ).to end_with( "as in #include \"inc/hw/config.h\".\n" )
+    end
+
+    it "claims no directory is missing where the search paths aren't known" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'src/alt/config.h'], searched: false ).first ).to end_with( "as in #include \"alt/config.h\".\n" )
+    end
+
+    # `src` leads the compiler to one of them by `hal/config.h`, which names the other as well
+    it "suggests no path that two of the headers share" do
+      text = ambiguity( 'config.h', ['inc/config.h', 'src/hal/config.h', 'lib/hal/config.h'], paths: ['inc', 'src', 'src/hal', 'lib/hal'] ).first
+      expect( text ).to end_with( "as in #include \"src/hal/config.h\", and add '.' to :paths ↳ :include so the compiler finds it.\n" )
+    end
+
+    it "gives only the general advice where no other header has more path to write" do
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'config.h'], paths: [] ).first ).to end_with( "write more of its path in the #include.\n" )
+    end
+
+    it "tells a test file alone how to name the source the other header needs" do
+      allow(@configurator).to receive(:collection_all_tests).and_return(['test/test_sensor.c'])
+      headers = ['src/config.h', 'src/sub/config.h']
+
+      expect( ambiguity( 'config.h', headers, filepath: 'test/test_sensor.c' ).first ).to end_with(
+        "as in #include \"sub/config.h\". If the test then doesn't link that header's source file, name it with TEST_SOURCE_FILE().\n"
+      )
+      expect( ambiguity( 'config.h', headers ).first ).to_not include( 'TEST_SOURCE_FILE' )
+    end
+
+    it "quotes the #include as the file writes it, and its suggestion the same way" do
+      text = ambiguity( 'config.h', ['src/config.h', 'src/sub/config.h'], written: '<config.h>' ).first
+
+      expect( text ).to include( 'Its #include <config.h> matches' )
+      expect( text ).to include( 'as in #include <sub/config.h>.' )
+    end
+
+    it "says why it chose a header read later" do
+      expect( ambiguity( 'lib/config.h', ['x/lib/config.h', 'lib/config.h'] ).first )
+        .to include( "Ceedling chose 'lib/config.h', the one whose whole path it writes.\n\nHEADERS READ:\n• 'x/lib/config.h'\n• 'lib/config.h'\n" )
+    end
+
+    it "gives each file, #include and set of headers a cause of its own" do
+      headers = ['src/config.h', 'src/sub/config.h']
+      causes  = [
+        ambiguity( 'config.h', headers ), ambiguity( 'config.h', headers ), ambiguity( 'config.h', headers, filepath: 'src/b.c' ),
+        ambiguity( './config.h', headers ), ambiguity( 'config.h', headers.reverse ), ambiguity( 'config.h', headers + ['x/config.h'] )
+      ].map( &:last )
+
+      expect( causes[0] ).to eq( causes[1] )
+      expect( causes.uniq.length ).to eq( 5 )
+    end
+
+    it "pairs an #include with the header its line entered, and logs nothing" do
+      expect(@loginator).to_not receive(:log_once)
+
+      result = subject.reconcile_includes(
+        bare: [Include.new('bar.h')], user: [UserInclude.new('foo/bar.h'), UserInclude.new('baz/bar.h')], system: [],
+        test_filepath: 'test/T.c', entered: { 'bar.h' => 'baz/bar.h' }
+      )
+
+      expect( result.map( &:filepath ) ).to eq( ['baz/bar.h'] )
+    end
+
     it "logs no NOTICE when every bare #include resolves uniquely" do
-      expect(@loginator).to_not receive(:log).with(anything, Verbosity::COMPLAIN, LogLabels::NOTICE)
+      expect(@loginator).to_not receive(:log_once)
       subject.reconcile_includes(
         bare:   [ Include.new('bar.h') ],
         user:   [ UserInclude.new('foo/bar.h') ],
@@ -651,6 +809,7 @@ RSpec.describe Preprocessinator do
       allow(@file_path_utils).to receive(:preprocessed_file_subpath).and_return('drivers/uart/module.h')
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.h.yml')
       allow(@includes_handler).to receive(:read_line_markers).and_return([])
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return({})
       allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:extract_computed_includes).and_return([])
@@ -692,6 +851,16 @@ RSpec.describe Preprocessinator do
 
       expect( assembled_includes( [UserInclude.new( '/src/drivers/foo.h' ), SystemInclude.new( 'stdint.h' )], search ) )
         .to eq( ['#include "drivers/foo.h"', '#include <stdint.h>'] )
+    end
+
+    it "hands the test's search to the extraction, which pairs same-named headers by it" do
+      search = header_search_over( ['/src'], [] )
+      expect(subject).to receive(:preprocess_file_includes_common).with( hash_including( include_search: search ) ).and_return( [] )
+
+      subject.preprocess_mockable_header_file(
+        test: 'test', filepath: filepath, directives_only_filepath: nil, fallback: false, flags: [], include_paths: [],
+        vendor_paths: [], defines: [], include_search: search
+      )
     end
 
     # A preprocessor's #include holds the path the compiler found its header by
@@ -772,6 +941,7 @@ RSpec.describe Preprocessinator do
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return('/build/preprocessed/module.h')
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.h.yml')
       allow(@includes_handler).to receive(:read_line_markers).and_return([])
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return({})
       allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:extract_computed_includes).and_return([])

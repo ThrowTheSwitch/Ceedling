@@ -7,6 +7,8 @@
 
 require 'ceedling/includes/includes'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 require 'ceedling/preprocess/preprocessinator_bare_includes_extractor'
 require 'ceedling/preprocess/preprocessinator_line_marker_includes_extractor'
 require 'ceedling/preprocess/c_preprocessor_conditionals'
@@ -161,6 +163,39 @@ class PreprocessinatorIncludesHandler
     clean_self_reference( filepath, includes )
   end
 
+  # The header each literal #include of `filepath` entered, as { text as written => path }.
+  # Reconciliation otherwise pairs an #include by its text, which can't tell two headers of
+  # one name apart. So only an #include whose filename two headers of `user` share is looked
+  # into, and a file without one is never read.
+  #
+  # A line marker names the header its #include entered. The preprocessor skips a header it
+  # has already read and guarded, which leaves no marker. The compiler's own search then names
+  # the header (`searched_header`). An #include in a branch that is off has no marker either.
+  # Only one of the `live` #includes, which the preprocessor listed itself, was skipped.
+  #
+  # `markers` are those of the preprocessor's output at `preprocessed_filepath`. `search` is
+  # the test's HeaderSearch, or nil where only the file's own directory can be searched.
+  def extract_entered_includes(filepath:, preprocessed_filepath:, markers:, user:, live:, search: nil)
+    literals = literal_includes( filepath, shared_filenames( user ) )
+    return {} if literals.empty?
+
+    entered = marked_headers( literals, filepath, preprocessed_filepath, markers )
+    skipped = live_includes( literals, live ).reject { |literal| entered.key?( literal.text ) }
+    return entered if skipped.empty?
+
+    files = @line_marker_includes_extractor.extract_entered_files_from_file( preprocessed_filepath, markers: markers )
+    return entered.merge( skipped.to_h { |literal| [literal.text, searched_header( literal, filepath, files, search )] }.compact )
+  end
+
+  # The path of an #include as `filepath` writes it, delimiters and all. `text` is that path as
+  # the preprocessor lists it. One that a macro writes isn't in the file, and gets quotes.
+  def written_include(filepath, text)
+    literal = literal_includes( filepath, [filename_key( text )] ).find { |include| Matchinator.segments( include.text ) == Matchinator.segments( text ) }
+    return "\"#{text}\"" if literal.nil?
+
+    return literal.quoted ? "\"#{literal.text}\"" : "<#{literal.text}>"
+  end
+
   def extract_user_includes_from_text(name:, filepath:, defines: [])
     _extract_includes_from_text( :user_include_from_directive, 'user', name: name, filepath: filepath, defines: defines )
   end
@@ -285,6 +320,76 @@ class PreprocessinatorIncludesHandler
     end
 
     lines
+  end
+
+  # An #include with its filename written out: its text, whether in quotes, and its last
+  # physical line, which is the one its marker replaces
+  LiteralInclude = Struct.new( :text, :quoted, :line ) unless const_defined?(:LiteralInclude, false)
+
+  # Each filename that two or more headers have. A mock's line enters its stand-in, so mocks
+  # are left out.
+  def shared_filenames(user)
+    headers = user.reject { |include| include.is_a?( MockInclude ) }.uniq { |include| Matchinator.segments( include.filepath ) }
+    return headers.map { |include| filename_key( include.filename ) }.tally.select { |_, count| count > 1 }.keys
+  end
+
+  def filename_key(path)
+    return Matchinator::KEY.call( File.basename( path ) )
+  end
+
+  # The literal #includes of `filepath` that name any of `filenames`
+  def literal_includes(filepath, filenames)
+    return [] if filenames.empty?
+
+    includes = []
+    @file_wrapper.open( filepath, 'rb' ) do |input|
+      @parsing_parcels.code_lines_with_num( input ) do |line, _line_num, end_line_num|
+        quoted = line[PATTERNS::USER_INCLUDE_DIRECTIVE_FILENAME, 1]
+        text   = quoted || line[PATTERNS::SYSTEM_INCLUDE_DIRECTIVE_FILENAME, 1]
+        includes << LiteralInclude.new( text, !quoted.nil?, end_line_num ) unless text.nil?
+      end
+    end
+
+    return includes.select { |include| filenames.include?( filename_key( include.text ) ) }
+  end
+
+  # The header each literal's own line entered, for those with a line marker. One text can
+  # stand on several lines, as in both arms of an #if, and its first marker answers for it.
+  # The reversed order leaves the first in place, since a later pair replaces an earlier one.
+  def marked_headers(literals, filepath, preprocessed_filepath, markers)
+    by_line = @line_marker_includes_extractor.resolve_computed_includes(
+      preprocessed_filepath: preprocessed_filepath, markers: markers,
+      source_basename:       File.basename( filepath ),
+      source_lines:          literals.map( &:line )
+    )
+    return literals.select { |literal| by_line.key?( literal.line ) }.reverse.to_h { |literal| [literal.text, by_line[literal.line]] }
+  end
+
+  # The literals the preprocessor's own list holds, which evaluated each branch
+  def live_includes(literals, live)
+    texts = live.map { |include| Matchinator.segments( include.filepath ) }
+    return literals.select { |literal| texts.include?( Matchinator.segments( literal.text ) ) }
+  end
+
+  # The one of the `files` entered that the compiler's search for `literal` finds: beside
+  # `filepath` for a quoted #include, then through `search`. The compiler stops at the first
+  # header it finds. When that one was never entered, this #include didn't enter it, and no
+  # later header answers for it. Nil then, and where nothing is found.
+  def searched_header(literal, filepath, files, search)
+    if literal.quoted
+      beside = PathMatcher.resolve_relative( File.join( File.dirname( filepath ), literal.text ), anchor: '' )
+      found  = file_at( beside, files )
+      return found unless found.nil? && search&.at( beside ).nil?
+    end
+    return nil unless search&.joins?( literal.text )
+
+    return file_at( search.header_candidates( literal.text ).first, files )
+  end
+
+  # The one of `files` at `path`, however either is spelled
+  def file_at(path, files)
+    place = ->(name) { Matchinator::KEY.call( ProjectPaths.absolute( name ) ) }
+    return files.find { |file| place.( file ) == place.( path ) }
   end
 
   # Shared progress line for the four extraction methods above.

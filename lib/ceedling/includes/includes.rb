@@ -249,7 +249,12 @@ class Includes
   # the test file itself. It's also carried so a caller's own `on_ambiguous` block can
   # name the one test file whose #include statement is worth a closer look, since
   # nothing further up the call stack adds that context on its own.
-  def self.reconcile(bare:, user:, system:, test_filepath: nil, &on_ambiguous)
+  #
+  # `entered` gives the header an #include's line entered, as { text => path }, for each
+  # #include where that is known. Such an entry pairs with that header alone, so no same-named
+  # header can take its place. A nil path marks an entry that pairs by its text on purpose, so
+  # its choice is never called ambiguous.
+  def self.reconcile(bare:, user:, system:, test_filepath: nil, entered: {}, &on_ambiguous)
     # Validate input types
 
     # `bare` can only be base Include objects, no sub-classes.
@@ -286,13 +291,19 @@ class Includes
     user_by_filepath = {}
     user.each { |include| user_by_filepath[include.filepath] ||= include }
 
+    anchor = test_filepath && File.dirname(test_filepath)
+
+    # Text and header both by the place they name, as a bare entry and a candidate compare
+    entered = entered.to_h { |text, path| [Matchinator.segments(PathMatcher.resolve_relative(text, anchor: anchor)), path && Matchinator.segments(path)] }
+    by_text = entered.select { |_text, header| header.nil? }
+
     entries = bare.map do |bare_include|
       # A directory-relative #include's own literal text is anchored to the one file
       # a bare scan could have found it in -- the test file itself, never a header,
       # since bare extraction never recurses into one. Resolving here, once, means
       # every candidate below is compared against an ordinary, ..-free path exactly
       # as if it had been written that way to begin with.
-      bare_filepath = PathMatcher.resolve_relative(bare_include.filepath, anchor: test_filepath && File.dirname(test_filepath))
+      bare_filepath = PathMatcher.resolve_relative(bare_include.filepath, anchor: anchor)
 
       # Matching is deliberately bidirectional: a bare entry can carry either more path
       # than its candidate (literal, unresolved #include text against a bare-scanned
@@ -303,6 +314,9 @@ class Includes
       # The candidate the entry's whole path names comes first
       matched = user_filepaths.select { |filepath| paths_correspond?(bare_filepath, filepath) }
       matched = matched.partition { |filepath| Matchinator.segments(filepath) == Matchinator.segments(bare_filepath) }.flatten
+
+      header  = entered[Matchinator.segments(bare_filepath)]
+      matched = only_entered(matched, header, user_by_filepath) if header
 
       [bare_include, bare_filepath, matched]
     end
@@ -315,7 +329,7 @@ class Includes
       next if filepath.nil?
 
       passed_over = matched - chosen.values
-      on_ambiguous&.call(bare_include.filepath, filepath, passed_over) unless passed_over.empty?
+      on_ambiguous&.call(bare_include.filepath, filepath, passed_over) unless passed_over.empty? || by_text.key?(Matchinator.segments(bare_filepath))
 
       user_includes << as_written(user_by_filepath[filepath], bare_include, bare_filepath)
     end
@@ -335,6 +349,14 @@ class Includes
     self.sort!(reconciled)
     return reconciled
   end
+
+  # The one candidate that is the `header` an entry's line entered, or every candidate when none
+  # is. A mock's line entered the stand-in for it, so a mock is never settled this way.
+  def self.only_entered(matched, header, user_by_filepath)
+    found = matched.find { |filepath| Matchinator.segments(filepath) == header && !user_by_filepath[filepath].is_a?(MockInclude) }
+    return found ? [found] : matched
+  end
+  private_class_method :only_entered
 
   # Pairs bare entries with candidates, as { entry index => candidate filepath }. The most
   # constrained entry claims first, so a pathless #include never takes the header an
@@ -440,7 +462,6 @@ class Includes
 
     segments.join('/')
   end
-  private_class_method :disambiguating_user_include_path
 
   # Sort list so system includes are at the beginning
   # (Best practice)

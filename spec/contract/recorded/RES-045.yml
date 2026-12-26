@@ -1,0 +1,718 @@
+---
+id: RES-045
+compiler:
+- src/app.c "app.h": src/app.h
+  src/app.h "net/config.h": src/net/config.h
+  test/test_app.c "app.h": src/app.h
+  test/test_app.c "config.h": port/config.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_app.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_app.c for include path build directive macros...
+          - Parsing test_app.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_app.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_app.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_app.c...
+          - Parsing test_app.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_app.c...
+          Test Runners:
+          - Generating runner for test_app.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_app.c...
+          - Compiling test/test_app::app.c...
+          - Compiling test/test_app::config.c...
+          - Compiling test/test_app::test_app_runner.c...
+          - Compiling test/test_app::unity.c...
+          Building Test Executables:
+          - Linking test_app.out...
+          Executing:
+          - Running test_app.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_app.c "app.h": src/app.h
+        test/test_app.c "app.h" source:
+        - src/app.c
+        test/test_app.c "config.h": src/net/config.h
+        test/test_app.c "config.h" source:
+        - src/net/config.c
+      search_paths:
+        tests:
+          test/test_app:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_app/_t_
+            - src
+            - port
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_app test/test_app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/net/config.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_app/_t_/test_app.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_app_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/raw/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/full_expansion/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/test/test_app.c
+        objects:
+          test/test_app build/test/runners/test/test_app_runner.c: build/test/out/test/test_app/_t_/test_app_runner.o
+          test/test_app build/vendor/unity/src/unity.c: build/test/out/test/test_app/_t_/unity.o
+          test/test_app src/app.c: build/test/out/test/test_app/_t_/src/app.o
+          test/test_app src/net/config.c: build/test/out/test/test_app/_t_/src/net/config.o
+          test/test_app test/test_app.c: build/test/out/test/test_app/_t_/test/test_app.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_app_runner.c
+      link_set:
+        build/test/out/test/test_app/_t_/test_app.out:
+        - test/test_app.c
+        - src/app.c
+        - src/net/config.c
+        - build/test/runners/test/test_app_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_app test/test_app.c:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+          test/test_app src/app.c:
+          - raw: src/app.c
+            path: src/app.c
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app src/net/config.c:
+          - raw: src/net/config.c
+            path: src/net/config.c
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - raw: build/test/runners/test/test_app_runner.c
+            path: build/test/runners/test/test_app_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_app:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_app.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_app.c for include path build directive macros...
+          - Parsing test_app.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_app.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_app.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_app.c...
+          - Parsing test_app.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_app.c...
+          Test Runners:
+          - Generating runner for test_app.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_app.c...
+          - Compiling test/test_app::app.c...
+          - Compiling test/test_app::config.c...
+          - Compiling test/test_app::test_app_runner.c...
+          - Compiling test/test_app::unity.c...
+          Building Test Executables:
+          - Linking test_app.out...
+          Executing:
+          - Running test_app.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_app.c "app.h": src/app.h
+        test/test_app.c "app.h" source:
+        - src/app.c
+        test/test_app.c "config.h": src/net/config.h
+        test/test_app.c "config.h" source:
+        - src/net/config.c
+      search_paths:
+        tests:
+          test/test_app:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_app/_t_
+            - src
+            - port
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_app test/test_app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/net/config.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_app/_t_/test_app.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_app_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/raw/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/full_expansion/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/test/test_app.c
+        objects:
+          test/test_app build/test/runners/test/test_app_runner.c: build/test/out/test/test_app/_t_/test_app_runner.o
+          test/test_app build/vendor/unity/src/unity.c: build/test/out/test/test_app/_t_/unity.o
+          test/test_app src/app.c: build/test/out/test/test_app/_t_/src/app.o
+          test/test_app src/net/config.c: build/test/out/test/test_app/_t_/src/net/config.o
+          test/test_app test/test_app.c: build/test/out/test/test_app/_t_/test/test_app.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_app_runner.c
+      link_set:
+        build/test/out/test/test_app/_t_/test_app.out:
+        - test/test_app.c
+        - src/app.c
+        - src/net/config.c
+        - build/test/runners/test/test_app_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_app test/test_app.c:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+          test/test_app src/app.c:
+          - raw: src/app.c
+            path: src/app.c
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app src/net/config.c:
+          - raw: src/net/config.c
+            path: src/net/config.c
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - raw: build/test/runners/test/test_app_runner.c
+            path: build/test/runners/test/test_app_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_app:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_app.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_app.c for include path build directive macros...
+          - Parsing test_app.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_app.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_app.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_app.c...
+          - Parsing test_app.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_app.c...
+          Test Runners:
+          - Generating runner for test_app.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_app.c...
+          - Compiling test/test_app::app.c...
+          - Compiling test/test_app::config.c...
+          - Compiling test/test_app::test_app_runner.c...
+          - Compiling test/test_app::unity.c...
+          Building Test Executables:
+          - Linking test_app.out...
+          Executing:
+          - Running test_app.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_app.c "app.h": src/app.h
+        test/test_app.c "app.h" source:
+        - src/app.c
+        test/test_app.c "config.h": src/net/config.h
+        test/test_app.c "config.h" source:
+        - src/net/config.c
+      search_paths:
+        tests:
+          test/test_app:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_app/_t_
+            - src
+            - port
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_app test/test_app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/net/config.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_app/_t_/test_app.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_app_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/raw/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/full_expansion/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/test/test_app.c
+        objects:
+          test/test_app build/test/runners/test/test_app_runner.c: build/test/out/test/test_app/_t_/test_app_runner.o
+          test/test_app build/vendor/unity/src/unity.c: build/test/out/test/test_app/_t_/unity.o
+          test/test_app src/app.c: build/test/out/test/test_app/_t_/src/app.o
+          test/test_app src/net/config.c: build/test/out/test/test_app/_t_/src/net/config.o
+          test/test_app test/test_app.c: build/test/out/test/test_app/_t_/test/test_app.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_app_runner.c
+      link_set:
+        build/test/out/test/test_app/_t_/test_app.out:
+        - test/test_app.c
+        - src/app.c
+        - src/net/config.c
+        - build/test/runners/test/test_app_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_app test/test_app.c:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+          test/test_app src/app.c:
+          - raw: src/app.c
+            path: src/app.c
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app src/net/config.c:
+          - raw: src/net/config.c
+            path: src/net/config.c
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - raw: build/test/runners/test/test_app_runner.c
+            path: build/test/runners/test/test_app_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_app:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_app.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_app.c for include path build directive macros...
+          - Parsing test_app.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_app.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_app.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_app.c...
+          - Parsing test_app.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_app.c...
+          Test Runners:
+          - Generating runner for test_app.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_app.c...
+          - Compiling test/test_app::app.c...
+          - Compiling test/test_app::config.c...
+          - Compiling test/test_app::test_app_runner.c...
+          - Compiling test/test_app::unity.c...
+          Building Test Executables:
+          - Linking test_app.out...
+          Executing:
+          - Running test_app.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_app.c "app.h": src/app.h
+        test/test_app.c "app.h" source:
+        - src/app.c
+        test/test_app.c "config.h": src/net/config.h
+        test/test_app.c "config.h" source:
+        - src/net/config.c
+      search_paths:
+        tests:
+          test/test_app:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_app/_t_
+            - src
+            - port
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_app test/test_app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/app.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app src/net/config.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - build/test/mocks/test/test_app/_t_
+          - src
+          - port
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_app build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_app/_t_/test_app.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_app_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/raw/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/directives_only/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/full_expansion/test/test_app.c
+        - build/test/preprocess/files/test/test_app/_t_/test/test_app.c
+        objects:
+          test/test_app build/test/runners/test/test_app_runner.c: build/test/out/test/test_app/_t_/test_app_runner.o
+          test/test_app build/vendor/unity/src/unity.c: build/test/out/test/test_app/_t_/unity.o
+          test/test_app src/app.c: build/test/out/test/test_app/_t_/src/app.o
+          test/test_app src/net/config.c: build/test/out/test/test_app/_t_/src/net/config.o
+          test/test_app test/test_app.c: build/test/out/test/test_app/_t_/test/test_app.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_app_runner.c
+      link_set:
+        build/test/out/test/test_app/_t_/test_app.out:
+        - test/test_app.c
+        - src/app.c
+        - src/net/config.c
+        - build/test/runners/test/test_app_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_app test/test_app.c:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+          test/test_app src/app.c:
+          - raw: src/app.c
+            path: src/app.c
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app src/net/config.c:
+          - raw: src/net/config.c
+            path: src/net/config.c
+          test/test_app build/test/runners/test/test_app_runner.c:
+          - raw: build/test/runners/test/test_app_runner.c
+            path: build/test/runners/test/test_app_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          test/test_app build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_app:
+          - raw: test/test_app.c
+            path: test/test_app.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/app.h
+            path: src/app.h
+          - raw: src/net/config.h
+            path: src/net/config.h
+          - raw: port/config.h
+            path: port/config.h
+        mocks_read: {}

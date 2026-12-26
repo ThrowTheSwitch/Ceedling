@@ -353,6 +353,21 @@ describe PreprocessinatorLineMarkerIncludesExtractor do
       )
     end
 
+    # The two share a filename, so only the path tells one's markers from the other's
+    it 'counts no line of a same-named file that the file of interest includes' do
+      content = <<~OUTPUT
+        # 1 "drv/sensor.h"
+        # 1 "cfg/sensor.h" 1
+        int a;
+        # 1 "cfg/deep.h" 1
+        # 3 "cfg/sensor.h" 2
+        # 2 "drv/sensor.h" 2
+        # 1 "drv/types.h" 1
+      OUTPUT
+
+      expect( resolve( content, 'sensor.h', [1, 2] ) ).to eq( { 1 => 'cfg/sensor.h', 2 => 'drv/types.h' } )
+    end
+
     it 'skips <built-in> / <command-line> markers without disturbing correlation' do
       content = <<~OUTPUT
         # 1 "<built-in>"
@@ -459,6 +474,7 @@ describe PreprocessinatorLineMarkerIncludesExtractor do
 
       expect(@file_wrapper).to_not receive(:open_with_retry)
 
+      expect( @extractor.extract_entered_files_from_file( 'build/foo.c', markers: markers ) ).to eq( ['widget.h'] )
       expect( paths_of( @extractor.extract_includes_from_file( 'build/foo.c', described_class::USER, markers: markers ) ) ).to eq( ['widget.h'] )
       expect( paths_of( @extractor.extract_includes_from_file( 'build/foo.c', described_class::SYSTEM, 5, markers: markers ) ) ).to eq( ['/usr/include/stdio.h'] )
       expect(
@@ -549,15 +565,17 @@ describe PreprocessinatorLineMarkerIncludesExtractor do
       return found.uniq( &:first ).select { |_, is_system| is_system == system }.map( &:first )
     end
 
-    # The header each line of the source entered, by counting the source's lines one by one
+    # The header each line of the source entered, by counting the source's lines one by one. The
+    # source is the first file with its name.
     def lines_entered(lines)
       at      = nil
       entered = {}
+      source  = reading( lines ).compact.map { |_, path, _| path }.find { |path| File.basename( path ) == 'sensor.h' }
       reading( lines ).each do |marker|
         next at &&= at + 1 if marker.nil?
 
         number, path, flags = marker
-        next at = number if File.basename( path ) == 'sensor.h'
+        next at = number if path == source
 
         entered[at] = path if at && flags.include?( 1 )
         at = nil
@@ -574,7 +592,7 @@ describe PreprocessinatorLineMarkerIncludesExtractor do
         depth   = random.rand( 2..4 )
         wanted  = (1..12).to_a.sample( 9, random: random )
 
-        expect( @extractor.extract_entered_files_from_file( 'out/sensor.h' ) ).to eq( entered_files( lines ) )
+        expect( @extractor.extract_entered_files_from_file( 'out/sensor.h', markers: markers ) ).to eq( entered_files( lines ) )
         expect( paths_of( @extractor.extract_includes_from_file( 'out/sensor.h', described_class::USER, markers: markers ) ) )
           .to eq( includes( lines, system: false ) )
         expect( paths_of( @extractor.extract_includes_from_file( 'out/sensor.h', described_class::SYSTEM, depth, markers: markers ) ) )

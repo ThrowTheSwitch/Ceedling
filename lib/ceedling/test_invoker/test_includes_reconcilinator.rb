@@ -22,16 +22,8 @@ class TestIncludesReconcilinator
 
   include TestPipelineHelpers
 
-  constructor(
-    :configurator,
-    :loginator,
-    :reportinator,
-    :batchinator,
-    :test_context_extractor,
-    :preprocessinator,
-    :test_search_paths,
-    :mock_locator
-  )
+  constructor :configurator, :loginator, :reportinator, :batchinator, :test_context_extractor, :preprocessinator,
+              :test_search_paths, :mock_locator, :test_include_pairinator
 
   def setup()
     @context_extractor = @test_context_extractor
@@ -64,8 +56,16 @@ class TestIncludesReconcilinator
     markers      = line_markers( testable )
     user, system = accurate_includes( testable, markers )
     return @preprocessinator.reconcile_includes(
-      bare: bare( testable, markers ), user: user, system: system, test_filepath: testable.filepath, drop_mocked: false
+      bare: bare( testable, markers ), user: user, system: system, test_filepath: testable.filepath,
+      entered: entered( testable, user, markers ), search: @mock_locator.header_search( testable ), drop_mocked: false
     )
+  end
+
+  # The header each #include entered, which only the second pass's output tells
+  def entered(testable, user, markers)
+    return {} if markers.nil?
+
+    return @test_include_pairinator.entered( testable, user: user, markers: markers, preprocessed: preprocessed_filepath( testable ) )
   end
 
   # The second pass's output, read once for every question below, or nil without one

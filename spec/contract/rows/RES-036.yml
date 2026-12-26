@@ -41,7 +41,3 @@ project:
     :include: [.]
   :files:
     :include: ['+:src/sensor/sensor.h']
-target:
-  all:
-    - outcome:
-        status: pass

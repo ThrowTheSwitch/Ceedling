@@ -509,6 +509,14 @@ test_includes_reconcilinator:
     - preprocessinator
     - test_search_paths
     - mock_locator
+    - test_include_pairinator
+
+test_include_pairinator:
+  compose:
+    - configurator
+    - preprocessinator
+    - mock_locator
+    - file_finder
 
 standin_headerinator:
   compose:
