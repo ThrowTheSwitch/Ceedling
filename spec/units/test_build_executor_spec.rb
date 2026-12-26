@@ -9,6 +9,7 @@ require 'spec_helper'
 require 'ceedling/filename_extension'
 require 'rake'
 require 'ceedling/test_invoker/test_build_executor'
+require 'ceedling/test_invoker/compilation_retryinator'
 require 'ceedling/test_invoker/mock_locator'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/partials/partials'
@@ -118,6 +119,9 @@ describe TestBuildExecutor do
     allow(@library_resolver).to receive(:link_files).and_return( [] )
     allow(@library_resolver).to receive(:search_path_arguments).and_return( [] )
 
+    # The real one over the generator's double, so each example sees every compile it asks for
+    @compilation_retryinator = CompilationRetryinator.new( generator: @generator )
+
     @executor = described_class.new(
       {
         :configurator            => @configurator,
@@ -133,6 +137,7 @@ describe TestBuildExecutor do
         :dependinator            => @dependinator,
         :gcc_dependency_parser   => @gcc_dependency_parser,
         :quote_include_isolator  => @quote_include_isolator,
+        :compilation_retryinator => @compilation_retryinator,
         :test_substitutions      => TestSubstitutions.new( configurator: @configurator ),
         :build_step_doctor       => @build_step_doctor,
         :library_resolver        => @library_resolver,
@@ -311,6 +316,21 @@ describe TestBuildExecutor do
       )
     end
 
+    it "registers the dependency file of a source whose compile failed, since the compiler still wrote it" do
+      allow(@file_wrapper).to receive(:extname).with( 'src/foo.c' ).and_return( '.c' )
+      allow(@configurator).to receive(:test_build_use_assembly).and_return( false )
+      allow(@file_wrapper).to receive(:exist_with_retry?).with( 'build/deps' ).and_return( true )
+      allow(@generator).to receive(:generate_object_file_c).and_raise( ShellException.new( shell_result: { output: 'error' }, name: 'compiler' ) )
+
+      expect {
+        @executor.send(
+          :compile_test_component,
+          :context => :test, :test => :a_test, :source => 'src/foo.c', :object => 'build/foo.o', :state => @state
+        )
+      }.to raise_error( ShellException )
+      expect(@dependinator).to have_received(:register_gcc_deps_file).with( 'build/deps' )
+    end
+
     # A plugin tells a Partial's original from every other source by this argument. The original
     # is compiled only so coverage can read it, and its object never links.
     context "marking a Partial's original source for the compile hook" do
@@ -462,6 +482,37 @@ describe TestBuildExecutor do
         allow(@generator).to receive(:generate_object_file_c).and_raise( ex )
 
         expect { compile() }.to raise_error( ShellException )
+        expect(@quote_include_isolator).to have_received(:restore_dependencies).with( isolation, 'build/deps' )
+      end
+
+      it "raises an isolated copy's failure after diagnosing it with the original's arguments" do
+        ex = ShellException.new( shell_result: { output: 'error' }, name: 'compiler' )
+        allow(@generator).to receive(:generate_object_file_c).and_raise( ex )
+
+        expect { compile() }.to raise_error( ex )
+        expect(@generator).to have_received(:generate_object_file_c).once
+        expect(@build_step_doctor).to have_received(:diagnose).once.with(
+          step: :compile, output: 'error',
+          inputs: hash_including( source: 'src/gpio.c', search_paths: ['build/test/mocks/a_test', 'src'], dependencies: 'build/deps' )
+        )
+      end
+
+      # The copy exists only inside the isolation's block
+      it "compiles and restores the dependency file before the copy goes" do
+        events = []
+        allow(@quote_include_isolator).to receive(:within) { |**_, &block| block.call( isolation ).tap { events << :released } }
+        allow(@generator).to receive(:generate_object_file_c) { events << :compiled }
+        allow(@quote_include_isolator).to receive(:restore_dependencies) { events << :restored }
+
+        compile()
+
+        expect( events ).to eq( [:compiled, :restored, :released] )
+      end
+
+      it "restores the dependency file when something other than the compiler fails" do
+        allow(@generator).to receive(:generate_object_file_c).and_raise( IOError, 'disk' )
+
+        expect { compile() }.to raise_error( IOError, 'disk' )
         expect(@quote_include_isolator).to have_received(:restore_dependencies).with( isolation, 'build/deps' )
       end
 
@@ -619,6 +670,142 @@ describe TestBuildExecutor do
             :context => :test, :test => :a_test, :source => 'test/a_test.c', :object => 'build/foo.o', :state => @state
           )
         }.to raise_error( ShellException )
+      end
+
+      # Runs the test file's compile against a scripted compiler. Each outcome is nil for a pass,
+      # or a failure. Returns each compile's arguments and the failure raised, if any.
+      def compile_test_file(*outcomes)
+        compiles = []
+        allow(@generator).to receive(:generate_object_file_c) do |**args|
+          compiles << args
+          outcome = outcomes[compiles.length - 1]
+          raise outcome if outcome
+        end
+        allow(@quote_include_isolator).to receive(:isolate).and_return( isolation_in( 'build/test/out/a_test/copies' ) )
+        allow(@compilation_retryinator).to receive(:compile).and_call_original
+
+        begin
+          @executor.send(
+            :compile_test_component,
+            :context => :test, :test => :a_test, :source => 'test/a_test.c', :object => 'build/foo.o', :state => @state
+          )
+        rescue ShellException => e
+          raised = e
+        end
+        return compiles, raised
+      end
+
+      def compile_error(output)
+        return ShellException.new( shell_result: { output: output }, name: 'compiler' )
+      end
+
+      # The first object holds the real inline functions, so a pass is no reason to stop there
+      it "compiles again with the copies after a first compile that passed, as a call of its own" do
+        compiles, raised = compile_test_file( nil, nil )
+
+        expect( raised ).to be_nil
+        expect( compiles.map { |args| args[:search_paths] } ).to eq( [[], ['build/test/out/a_test/copies']] )
+        expect( compiles.map { |args| args[:dependencies] } ).to eq( ['build/deps', 'build/deps.isolated_retry'] )
+        expect( @compilation_retryinator ).to have_received( :compile ).twice
+      end
+
+      it "compiles again with the copies in the same call after a first compile that failed" do
+        compiles, raised = compile_test_file( compile_error( 'first' ), nil )
+
+        expect( raised ).to be_nil
+        expect( compiles.map { |args| args[:search_paths] } ).to eq( [[], ['build/test/out/a_test/copies']] )
+        expect( compiles.map { |args| args[:dependencies] } ).to eq( ['build/deps', 'build/deps.isolated_retry'] )
+        expect( @compilation_retryinator ).to have_received( :compile ).once
+      end
+
+      it "logs both compiles' progress lines at NORMAL verbosity" do
+        compiles, = compile_test_file( compile_error( 'first' ), nil )
+
+        expect( compiles.map { |args| args[:verbosity] } ).to eq( [Verbosity::NORMAL, Verbosity::NORMAL] )
+      end
+
+      it "works out the isolation once after a first compile that passed" do
+        compile_test_file( nil, nil )
+        expect( @quote_include_isolator ).to have_received( :isolate ).once
+      end
+
+      it "works out the isolation once after a first compile that failed" do
+        compile_test_file( compile_error( 'first' ), nil )
+        expect( @quote_include_isolator ).to have_received( :isolate ).once
+      end
+
+      it "raises and diagnoses the retry's failure, not the first compile's, with the original arguments" do
+        second = compile_error( 'second' )
+        _, raised = compile_test_file( compile_error( 'first' ), second )
+
+        expect( raised ).to equal( second )
+        expect( @build_step_doctor ).to have_received( :diagnose ).once.with(
+          step: :compile, output: 'second', inputs: hash_including( search_paths: [], dependencies: 'build/deps' )
+        )
+      end
+
+      it "raises the retry's failure when the first compile passed" do
+        second = compile_error( 'second' )
+        _, raised = compile_test_file( nil, second )
+
+        expect( raised ).to equal( second )
+        expect( @dependinator ).to_not have_received( :mark_fresh )
+      end
+
+      it "raises the first compile's failure when there is nothing to isolate" do
+        allow(@gcc_dependency_parser).to receive(:parse).and_return( { 'build/foo.o' => ['test/a_test.c'] } )
+        first = compile_error( 'first' )
+        compiles, raised = compile_test_file( first )
+
+        expect( raised ).to equal( first )
+        expect( compiles.length ).to eq( 1 )
+      end
+
+      # The first compile's .d file is the lasting record, whichever way that compile went
+      { "passed" => false, "failed" => true }.each do |ending, fails|
+        it "registers the .d file of a first compile that #{ending} before the retry runs" do
+          events = []
+          allow(@dependinator).to receive(:register_gcc_deps_file) { |path| events << path }
+          allow(@quote_include_isolator).to receive(:isolate).and_return( isolation_in( 'build/test/out/a_test/copies' ) )
+          allow(@generator).to receive(:generate_object_file_c) do |**args|
+            events << :compile
+            raise compile_error( 'first' ) if fails && args[:dependencies] == 'build/deps'
+          end
+
+          @executor.send(
+            :compile_test_component,
+            :context => :test, :test => :a_test, :source => 'test/a_test.c', :object => 'build/foo.o', :state => @state
+          )
+
+          expect( events ).to eq( [:compile, 'build/deps', :compile] )
+        end
+      end
+
+      it "looks for nothing to isolate when the first compile wrote no .d file" do
+        allow(@file_wrapper).to receive(:exist_with_retry?).with( 'build/deps' ).and_return( false )
+        expect(@gcc_dependency_parser).to_not receive(:parse)
+
+        compiles, = compile_test_file( nil )
+
+        expect( compiles.length ).to eq( 1 )
+        expect( @dependinator ).to_not have_received( :register_gcc_deps_file )
+      end
+
+      # Isolation is worth a second look, since a miss would leave the real inline functions in the object
+      it "still isolates when the .d file appears too late to be registered" do
+        allow(@file_wrapper).to receive(:exist_with_retry?).with( 'build/deps' ).and_return( false, true )
+
+        compiles, = compile_test_file( nil, nil )
+
+        expect( compiles.length ).to eq( 2 )
+        expect( @dependinator ).to_not have_received( :register_gcc_deps_file )
+      end
+
+      it "gives the copies' search paths what the test file's own source needs added" do
+        allow(@executor).to receive(:tailor_search_paths) { |filepath:, search_paths:| [filepath, *search_paths] }
+        compiles, = compile_test_file( nil, nil )
+
+        expect( compiles.last[:search_paths] ).to eq( ['test/a_test.c', 'build/test/out/a_test/copies'] )
       end
 
       it "does not retry, and still raises, when no sibling risk is found" do

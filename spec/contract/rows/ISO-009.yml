@@ -28,7 +28,3 @@ divergences:
   - at: resolved test/test_board.c "mock_gpio.h"
     kind: convention
     note: A mock include names the mocked header, which the compiler never sees
-target:
-  tests:
-    - outcome:
-        status: pass

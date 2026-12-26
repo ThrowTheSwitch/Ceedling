@@ -134,6 +134,58 @@ describe ToolExecutor do
     end
   end
 
+  # A command run with :boom false reads as a success. A caller that raises the failure itself
+  # asks for the process's own exit code, so its logging and its message match a :boom run's.
+  describe '#exec with :relay_exit_code' do
+    def run(exitstatus, **options)
+      status = instance_double( Process::Status, exitstatus: exitstatus )
+      allow(@system_wrapper).to receive(:shell_capture3).and_return( { output: +'', exit_code: 0, status: status } )
+      allow(@tool_executor_helper).to receive(:stderr_redirect_cmdline_append).and_return( nil )
+      return @tool_executor.exec( { name: 'cc', executable: 'cc', line: 'cc a.c', options: { boom: false, **options } } )
+    end
+
+    it 'returns and logs the process\'s own exit code' do
+      expect(run( 3, relay_exit_code: true )[:exit_code]).to eq( 3 )
+      expect(@tool_executor_helper).to have_received(:log_results).with( 'cc a.c', hash_including( exit_code: 3 ) )
+    end
+
+    it 'returns and logs no exit code for a process a signal ended' do
+      expect(run( nil, relay_exit_code: true )[:exit_code]).to be_nil
+      expect(@tool_executor_helper).to have_received(:log_results).with( 'cc a.c', hash_including( exit_code: nil ) )
+    end
+
+    it 'keeps the exit code it was given when the result holds no process status' do
+      allow(@system_wrapper).to receive(:shell_capture3).and_return( { output: +'', exit_code: 0, status: nil } )
+      command = { name: 'cc', executable: 'cc', line: 'cc a.c', options: { boom: false, relay_exit_code: true } }
+
+      expect(@tool_executor.exec( command )[:exit_code]).to eq( 0 )
+    end
+
+    it 'leaves the exit code at 0 without the option' do
+      expect(run( 3 )[:exit_code]).to eq( 0 )
+      expect(@tool_executor_helper).to have_received(:log_results).with( 'cc a.c', hash_including( exit_code: 0 ) )
+    end
+  end
+
+  describe '#failure' do
+    let(:command) { { name: 'test_compiler', executable: 'gcc', line: 'gcc a.c ', options: {} } }
+
+    it 'names the tool, its exit code, its output and its command line' do
+      failure = @tool_executor.failure( command, { output: 'a.c:1: error', exit_code: 3 } )
+
+      expect(failure).to be_a( ShellException )
+      expect(failure.shell_result).to include( exit_code: 3 )
+      expect(failure.message).to match( /\A'Test Compiler' \(gcc\) terminated with exit code \[3\].*\na\.c:1: error\nExecuted Command: gcc a\.c\z/ )
+    end
+
+    it 'is what a failed run raises, with the arguments added to its command line' do
+      allow(@tool_executor_helper).to receive(:stderr_redirect_cmdline_append).and_return( nil )
+      allow(@system_wrapper).to receive(:shell_capture3).and_return( { output: +'', exit_code: 3 } )
+
+      expect { @tool_executor.exec( command, ['-v'] ) }.to raise_error( ShellException, /Executed Command: gcc a\.c -v\z/ )
+    end
+  end
+
   describe '.default_name!' do
     it 'sets tool[:name] to the default when tool[:name] is nil' do
       tool = { :name => nil }

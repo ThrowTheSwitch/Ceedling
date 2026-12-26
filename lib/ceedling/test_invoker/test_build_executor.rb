@@ -10,6 +10,7 @@ require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/paths/mock_naminator'
+require 'ceedling/test_invoker/compilation_retryinator'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 
@@ -32,6 +33,7 @@ class TestBuildExecutor
     :dependinator,
     :gcc_dependency_parser,
     :quote_include_isolator,
+    :compilation_retryinator,
     :test_substitutions,
     :build_step_doctor,
     :library_resolver,
@@ -42,6 +44,9 @@ class TestBuildExecutor
   # The endings a header copy and its mock take while set aside, which no header search finds
   HELD_COPY_SUFFIX = '.held'
   HELD_MOCK_SUFFIX = '.held_mock'
+
+  # The compile of a source as it stands, which most sources need alone
+  ORIGINAL_ATTEMPT = CompilationRetryinator::Attempt.new( name: :original ).freeze
 
   # Before stage 4: sets aside each copy of a header in a test's mock root, and the mock beside
   # it, under names no search finds. Under :treat_inlines :include, CMock and an FFF fake write a
@@ -740,9 +745,10 @@ class TestBuildExecutor
   #
   # A test file's own C compile (only) gets one extra check: isolate_sibling_headers
   # inspects its freshly-written .d file for a real header sharing a directory with
-  # one this test mocks under inline handling, and retries with corrected search paths if
-  # it finds one. A failure still standing afterward, with nothing to isolate or a
-  # retry that failed too, goes to the build step doctor before it is raised.
+  # one this test mocks under inline handling, and compiles again with corrected search
+  # paths if it finds one (compile_test_file). A failure still standing afterward, with
+  # nothing to isolate or a retry that failed too, goes to the build step doctor before
+  # it is raised.
   #
   # Any other source sharing a directory with a header mocked under inline shadowing
   # compiles from an isolated copy instead (compile_isolated_source).
@@ -797,38 +803,12 @@ class TestBuildExecutor
         dependencies: dependencies
       }
 
-      compile_failure = nil
-      shadowed_header = inline_mocked_sibling_header( testable, source )
-
-      if shadowed_header
-        compile_failure = compile_isolated_source( arg_hash: arg_hash, testable: testable, header: shadowed_header )
-      else
-        begin
-          @generator.generate_object_file_c( **arg_hash )
-        rescue ShellException => ex
-          compile_failure = ex
+      compile_failure =
+        if source == testable.filepath
+          compile_test_file( arg_hash: arg_hash, testable: testable )
+        else
+          compile_test_source( arg_hash: arg_hash, testable: testable )
         end
-      end
-
-      # gcc's dependency output is a side effect of preprocessing -- already written to
-      # disk by the time a later parse/type-check phase can still fail -- so this
-      # attempt's own .d file is worth registering whether or not it went on to fail.
-      # exist_with_retry? rides out the file briefly not yet being visible right after
-      # the shell-out exits (a raw miss here silently drops this compile's discovered
-      # header dependencies -- self-correcting into one extra recompile next run, but
-      # worth riding out directly).
-      if @file_wrapper.exist_with_retry?( dependencies )
-        restore_isolated_dependencies( testable, dependencies )
-        @dependinator.register_gcc_deps_file( dependencies )
-      end
-
-      # Only the test file's own compile is ever checked here directly -- every other
-      # object in the same test's build already sees whatever search paths that check
-      # settled on (see stage_build_objects's own two-pass split).
-      if source == testable.filepath && @file_wrapper.exist_with_retry?( dependencies )
-        isolation = apply_sibling_isolation( testable: testable, dependencies_filepath: dependencies )
-        compile_failure = compile_isolated_retry( arg_hash: arg_hash, isolation: isolation ) if isolation
-      end
 
       if compile_failure
         diagnose_compile_failure( compile_failure, arg_hash: arg_hash, testable: testable )
@@ -902,21 +882,84 @@ class TestBuildExecutor
     return nil
   end
 
-  # A throwaway retry with the isolation's search paths. Its .d file is never
-  # registered, so the first attempt's, with real headers and real paths, stays the
-  # lasting record of this object's antecedents. The isolated copy is always freshly
-  # derived from those same tracked files, so it never goes stale on its own. Returns
-  # the retry's failure, or nil when it compiles.
-  def compile_isolated_retry(arg_hash:, isolation:)
-    retry_arg_hash = arg_hash.merge(
-      search_paths: tailor_search_paths( search_paths: isolation[:search_paths], filepath: arg_hash[:source] ),
-      dependencies: arg_hash[:dependencies] + '.isolated_retry'
-    )
+  # Compiles a test's own file, and again with isolated headers when its .d file calls for
+  # them. Returns the failure that stands, or nil.
+  #
+  # A first compile that failed may be repaired, so the isolated one is its next attempt. One
+  # that passed left an object holding the real inline functions, so the isolated one is a
+  # compile of its own that must pass too. The list resumes only past a failure, so either
+  # way isolation is worked out once.
+  def compile_test_file(arg_hash:, testable:)
+    attempts = Enumerator.new do |list|
+      list << ORIGINAL_ATTEMPT
+      isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
+      list << isolated if isolated
+    end
 
-    @generator.generate_object_file_c( **retry_arg_hash )
-    return nil
-  rescue ShellException => ex
-    return ex
+    # A failure with the isolated headers is the one left to fix
+    result = @compilation_retryinator.compile( arg_hash, attempts, report: :isolated_headers )
+    return result.failure unless result.attempt == ORIGINAL_ATTEMPT
+
+    isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
+    return nil if isolated.nil?
+
+    return @compilation_retryinator.compile( arg_hash, [isolated] ).failure
+  end
+
+  # Compiles any other source of a test, once. Returns its failure, or nil. Its search paths are
+  # already whatever the test file's own compile settled on (see stage_build_objects's
+  # two-pass split).
+  def compile_test_source(arg_hash:, testable:)
+    shadowed_header = inline_mocked_sibling_header( testable, arg_hash[:source] )
+
+    failure =
+      if shadowed_header
+        compile_isolated_source( arg_hash: arg_hash, testable: testable, header: shadowed_header )
+      else
+        @compilation_retryinator.compile( arg_hash, [ORIGINAL_ATTEMPT] ).failure
+      end
+
+    register_written_dependencies( testable, arg_hash[:dependencies] )
+    return failure
+  end
+
+  # Registers the .d file a compile just wrote, if it wrote one.
+  #
+  # gcc's dependency output is a side effect of preprocessing -- already written to
+  # disk by the time a later parse/type-check phase can still fail -- so an original
+  # attempt's own .d file is worth registering whether or not it went on to fail.
+  # exist_with_retry? rides out the file briefly not yet being visible right after
+  # the shell-out exits (a raw miss here silently drops this compile's discovered
+  # header dependencies -- self-correcting into one extra recompile next run, but
+  # worth riding out directly).
+  def register_written_dependencies(testable, dependencies)
+    return unless @file_wrapper.exist_with_retry?( dependencies )
+
+    restore_isolated_dependencies( testable, dependencies )
+    @dependinator.register_gcc_deps_file( dependencies )
+  end
+
+  # The attempt that compiles a test file with its isolated headers, or nil when the .d file
+  # its original attempt wrote shows none to isolate.
+  #
+  # This attempt's own .d file is never registered, so the original's, with real headers and
+  # real paths, stays the lasting record of this object's antecedents. The isolated copy is
+  # always freshly derived from those same tracked files, so it never goes stale on its own.
+  #
+  # The .d file is looked for again after it is registered. One slow enough to miss its
+  # registration still names the headers to isolate.
+  def isolated_headers_attempt(arg_hash:, testable:)
+    register_written_dependencies( testable, arg_hash[:dependencies] )
+    return nil unless @file_wrapper.exist_with_retry?( arg_hash[:dependencies] )
+
+    isolation = apply_sibling_isolation( testable: testable, dependencies_filepath: arg_hash[:dependencies] )
+    return nil if isolation.nil?
+
+    search_paths = tailor_search_paths( search_paths: isolation[:search_paths], filepath: arg_hash[:source] )
+    return CompilationRetryinator::Attempt.new(
+      name:    :isolated_headers,
+      changes: { search_paths: search_paths, dependencies: "#{arg_hash[:dependencies]}.isolated_retry" }
+    )
   end
 
   # The doctor sees the first attempt's .d file, whose paths are the real headers,
@@ -943,15 +986,14 @@ class TestBuildExecutor
 
     @quote_include_isolator.within( parent: testable.paths[:build], files: [source], preserve_location: true ) do |isolation|
       begin
-        @generator.generate_object_file_c(
-          **arg_hash.merge(
+        attempt = CompilationRetryinator::Attempt.new(
+          name:    :isolated_copy,
+          changes: {
             compile_source: isolation.copy_of( source ),
             search_paths:   arg_hash[:search_paths] + [File.dirname( source )]
-          )
+          }
         )
-        nil
-      rescue ShellException => ex
-        ex
+        @compilation_retryinator.compile( arg_hash, [attempt] ).failure
       ensure
         @quote_include_isolator.restore_dependencies( isolation, arg_hash[:dependencies] )
       end
