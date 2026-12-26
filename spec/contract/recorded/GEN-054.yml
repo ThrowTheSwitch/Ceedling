@@ -1,0 +1,208 @@
+---
+id: GEN-054
+compiler:
+- src/x.c "x.h": src/x.h
+  src/x_runner.c "x_runner.h": src/x_runner.h
+  test/test_x.c "x.h": src/x.h
+  test/test_x_runner.c "x_runner.h": src/x_runner.h
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: "/usr/bin/ld: build/test/out/test/test_x_runner/_t_/test_x_runner_runner.o:build/test/runners/test/test_x_runner_runner.c:7: multiple definition of `GlobalExpectCount'; build/test/out/test/test_x_runner/_t_/test/test_x_runner.o:build/test/runners/test/test_x_runner.c:7: first defined here"
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_x.c for user & system #includes...'
+          - Parsing test_x.c for build directive macros...
+          - Parsing test_x.c for test case names...
+          - 'Parsing test_x_runner.c for user & system #includes...'
+          - Parsing test_x_runner.c for build directive macros...
+          - Parsing test_x_runner.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_x.c...
+          - Collecting search paths, flags, and defines for test_x_runner.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_x.c...
+          - Generating runner for test_x_runner.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_x::x.c...
+          - Compiling test/test_x::test_x_runner.c...
+          - Compiling test/test_x::unity.c...
+          - Compiling test_x_runner.c...
+          - Compiling test/test_x_runner::x_runner.c...
+          - Compiling test/test_x_runner::test_x_runner_runner.c...
+          - Compiling test/test_x_runner::unity.c...
+          Building Test Executables:
+          - Linking test_x.out...
+          - Linking test_x_runner.out...
+        tests:
+      resolved:
+        test/test_x.c "x.h" source:
+        - src/x.c
+        test/test_x_runner.c "x_runner.h" source:
+        - src/x_runner.c
+      search_paths:
+        tests:
+          test/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+          test/test_x_runner:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_x_runner/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_x test/test_x.c:
+          - build/test/mocks/test/test_x/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x src/x.c:
+          - build/test/mocks/test/test_x/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_x_runner build/test/runners/test/test_x_runner.c:
+          - build/test/mocks/test/test_x_runner/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x_runner src/x_runner.c:
+          - build/test/mocks/test/test_x_runner/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x_runner build/test/runners/test/test_x_runner_runner.c:
+          - build/test/mocks/test/test_x_runner/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_x_runner build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_x/_t_/test_x.out: []
+          build/test/out/test/test_x_runner/_t_/test_x_runner.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_x_runner.c
+        - build/test/runners/test/test_x_runner_runner.c
+        preprocessed: []
+        objects:
+          test/test_x build/test/runners/test/test_x_runner.c: build/test/out/test/test_x/_t_/test_x_runner.o
+          test/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_x/_t_/unity.o
+          test/test_x src/x.c: build/test/out/test/test_x/_t_/src/x.o
+          test/test_x test/test_x.c: build/test/out/test/test_x/_t_/test/test_x.o
+          test/test_x_runner build/test/runners/test/test_x_runner.c: build/test/out/test/test_x_runner/_t_/test/test_x_runner.o
+          test/test_x_runner build/test/runners/test/test_x_runner_runner.c: build/test/out/test/test_x_runner/_t_/test_x_runner_runner.o
+          test/test_x_runner build/vendor/unity/src/unity.c: build/test/out/test/test_x_runner/_t_/unity.o
+          test/test_x_runner src/x_runner.c: build/test/out/test/test_x_runner/_t_/src/x_runner.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_x_runner.c
+          - build/test/runners/test/test_x_runner_runner.c
+      link_set:
+        build/test/out/test/test_x/_t_/test_x.out:
+        - test/test_x.c
+        - src/x.c
+        - build/test/runners/test/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+        build/test/out/test/test_x_runner/_t_/test_x_runner.out:
+        - build/test/runners/test/test_x_runner.c
+        - src/x_runner.c
+        - build/test/runners/test/test_x_runner_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_x test/test_x.c:
+          - raw: test/test_x.c
+            path: test/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x.h
+            path: src/x.h
+          test/test_x src/x.c:
+          - raw: src/x.c
+            path: src/x.c
+          - raw: src/x.h
+            path: src/x.h
+          test/test_x build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x.h
+            path: src/x.h
+          test/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_x_runner build/test/runners/test/test_x_runner.c:
+          - raw: build/test/runners/test/test_x_runner.c
+            path: build/test/runners/test/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x.h
+            path: src/x.h
+          test/test_x_runner src/x_runner.c:
+          - raw: src/x_runner.c
+            path: src/x_runner.c
+          - raw: src/x_runner.h
+            path: src/x_runner.h
+          test/test_x_runner build/test/runners/test/test_x_runner_runner.c:
+          - raw: build/test/runners/test/test_x_runner_runner.c
+            path: build/test/runners/test/test_x_runner_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x_runner.h
+            path: src/x_runner.h
+          test/test_x_runner build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

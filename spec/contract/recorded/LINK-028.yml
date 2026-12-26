@@ -1,0 +1,125 @@
+---
+id: LINK-028
+compiler:
+- {}
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_crc.c for user & system #includes...'
+          - Parsing test_crc.c for build directive macros...
+          - Parsing test_crc.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_crc.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_crc.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_crc.c...
+          - Compiling test/test_crc::crc.c...
+          - Compiling test/test_crc::test_crc_runner.c...
+          - Compiling test/test_crc::unity.c...
+          Building Test Executables:
+          - Linking test_crc.out...
+          Executing:
+          - Running test_crc.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved: {}
+      search_paths:
+        tests:
+          test/test_crc:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_crc/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_crc test/test_crc.c:
+          - build/test/mocks/test/test_crc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_crc vendor/acme/src/crc.c:
+          - build/test/mocks/test/test_crc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_crc build/test/runners/test/test_crc_runner.c:
+          - build/test/mocks/test/test_crc/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_crc build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_crc/_t_/test_crc.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_crc_runner.c
+        preprocessed: []
+        objects:
+          test/test_crc build/test/runners/test/test_crc_runner.c: build/test/out/test/test_crc/_t_/test_crc_runner.o
+          test/test_crc build/vendor/unity/src/unity.c: build/test/out/test/test_crc/_t_/unity.o
+          test/test_crc test/test_crc.c: build/test/out/test/test_crc/_t_/test/test_crc.o
+          test/test_crc vendor/acme/src/crc.c: build/test/out/test/test_crc/_t_/vendor/acme/src/crc.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_crc_runner.c
+      link_set:
+        build/test/out/test/test_crc/_t_/test_crc.out:
+        - test/test_crc.c
+        - vendor/acme/src/crc.c
+        - build/test/runners/test/test_crc_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_crc test/test_crc.c:
+          - raw: test/test_crc.c
+            path: test/test_crc.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_crc vendor/acme/src/crc.c:
+          - raw: vendor/acme/src/crc.c
+            path: vendor/acme/src/crc.c
+          test/test_crc build/test/runners/test/test_crc_runner.c:
+          - raw: build/test/runners/test/test_crc_runner.c
+            path: build/test/runners/test/test_crc_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_crc build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+      messages:
+      - 'NOTICE: Multiple files matched ''crc.c'' but chose ''vendor/acme/src/crc.c'' by search-path priority. Other candidates: src/crc.c. Add more path to ''crc.c'' at its point of reference to select a different file.'

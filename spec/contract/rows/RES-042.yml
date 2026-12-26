@@ -1,0 +1,44 @@
+id: RES-042
+title: A header under test/ that stands in for a same-named source header
+modes: [tests]
+tree:
+  src/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    #define LIMIT 100
+    int config_get(void);
+    #endif
+  src/config.c: |
+    #include "config.h"
+    int config_get(void) { return LIMIT; }
+  src/app.h: |
+    #ifndef APP_H
+    #define APP_H
+    #include "config.h"
+    int app(void);
+    #endif
+  src/app.c: |
+    #include "app.h"
+    int app(void) { return config_get(); }
+  # The test file finds this one beside itself. No source defines what it declares.
+  test/config.h: |
+    #ifndef TEST_CONFIG_H
+    #define TEST_CONFIG_H
+    #define TEST_LIMIT 100
+    #endif
+  test/test_app.c: |
+    #include "unity.h"
+    #include "app.h"
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_app(void) { TEST_ASSERT_EQUAL(TEST_LIMIT, app()); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_app.c "config.h"
+    kind: convention
+    note: >-
+      No source belongs to the header under test/, so the test links the source of
+      the name the include writes

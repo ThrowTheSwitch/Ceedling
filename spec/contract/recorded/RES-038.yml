@@ -1,0 +1,225 @@
+---
+id: RES-038
+compiler:
+- src/api/api.h "config/config.h": src/config/config.h
+  src/api/api.h "types.h": src/api/types.h
+  src/config/config.h "types.h": src/config/types.h
+  test/test_api.c "mock_api.h": missing
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/mocks/test/test_api/_t_/api.h:7:14: error: unknown type name ''api_t'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_api.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_api.c for include path build directive macros...
+          - Parsing test_api.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_api.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_api.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_api::api.h...
+          Mocking:
+          - Generating mock for test/test_api::api.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_api.c...
+          - Parsing test_api.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_api.c...
+          Test Runners:
+          - Generating runner for test_api.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_api.c...
+        tests:
+      resolved:
+        test/test_api.c "mock_api.h": src/api/api.h
+      search_paths:
+        tests:
+          test/test_api:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_api/_t_
+            - src
+            - src/api
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_api/_t_
+        compile:
+          test/test_api test/test_api.c:
+          - build/test/mocks/test/test_api/_t_
+          - src
+          - src/api
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_api/_t_/mock_api.c
+        - build/test/mocks/test/test_api/_t_/mock_api.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_api/_t_/api.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_api_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_api/_t_/directives_only/raw/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/directives_only/raw/test/test_api.c
+        - build/test/preprocess/files/test/test_api/_t_/directives_only/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/directives_only/test/test_api.c
+        - build/test/preprocess/files/test/test_api/_t_/full_expansion/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/full_expansion/test/test_api.c
+        - build/test/preprocess/files/test/test_api/_t_/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/test/test_api.c
+        objects:
+          test/test_api test/test_api.c: build/test/out/test/test_api/_t_/test/test_api.o
+        mock_headers:
+          mock_api.h: src/api/api.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_api/_t_/src/api/api.h
+          runners:
+          - build/test/runners/test/test_api_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_api test/test_api.c:
+          - raw: test/test_api.c
+            path: test/test_api.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_api/_t_/mock_api.h
+            path: build/test/mocks/test/test_api/_t_/mock_api.h
+          - raw: build/test/mocks/test/test_api/_t_/api.h
+            path: build/test/mocks/test/test_api/_t_/api.h
+          - raw: src/config/config.h
+            path: src/config/config.h
+          - raw: src/config/types.h
+            path: src/config/types.h
+        markers:
+          test/test_api:
+          - raw: test/test_api.c
+            path: test/test_api.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_api/_t_/mock_api.h
+            path: build/test/mocks/test/test_api/_t_/mock_api.h
+          - raw: src/api/api.h
+            path: src/api/api.h
+          - raw: src/config/config.h
+            path: src/config/config.h
+          - raw: src/config/types.h
+            path: src/config/types.h
+          - raw: src/api/types.h
+            path: src/api/types.h
+        mocks_read:
+          test/test_api:
+            build/test/mocks/test/test_api/_t_/mock_api.h: stand-in
+    mocks:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/mocks/test/test_api/_t_/api.h:7:14: error: unknown type name ''api_t'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_api.c for user & system #includes...'
+          - Parsing test_api.c for build directive macros...
+          - Parsing test_api.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_api.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_api::api.h...
+          Mocking:
+          - Generating mock for test/test_api::api.h...
+          Test Runners:
+          - Generating runner for test_api.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_api.c...
+        tests:
+      resolved:
+        test/test_api.c "mock_api.h": src/api/api.h
+      search_paths:
+        tests:
+          test/test_api:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_api/_t_
+            - src
+            - src/api
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_api/_t_
+        compile:
+          test/test_api test/test_api.c:
+          - build/test/mocks/test/test_api/_t_
+          - src
+          - src/api
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_api/_t_/mock_api.c
+        - build/test/mocks/test/test_api/_t_/mock_api.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_api/_t_/api.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_api_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_api/_t_/directives_only/raw/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/directives_only/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/full_expansion/src/api/api.h
+        - build/test/preprocess/files/test/test_api/_t_/src/api/api.h
+        objects:
+          test/test_api test/test_api.c: build/test/out/test/test_api/_t_/test/test_api.o
+        mock_headers:
+          mock_api.h: src/api/api.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_api/_t_/src/api/api.h
+          runners:
+          - build/test/runners/test/test_api_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_api test/test_api.c:
+          - raw: test/test_api.c
+            path: test/test_api.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_api/_t_/mock_api.h
+            path: build/test/mocks/test/test_api/_t_/mock_api.h
+          - raw: build/test/mocks/test/test_api/_t_/api.h
+            path: build/test/mocks/test/test_api/_t_/api.h
+          - raw: src/config/config.h
+            path: src/config/config.h
+          - raw: src/config/types.h
+            path: src/config/types.h
+        markers: {}
+        mocks_read: {}

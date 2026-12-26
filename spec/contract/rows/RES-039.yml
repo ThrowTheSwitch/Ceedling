@@ -1,0 +1,53 @@
+id: RES-039
+title: 'A test file whose headers use #pragma once and share a name at another depth'
+modes: [tests]
+tree:
+  src/config.h: |
+    #pragma once
+    int config_get(void);
+  src/config.c: |
+    #include "config.h"
+    int config_get(void) { return 1; }
+  src/sub/config.h: |
+    #pragma once
+    int sub_config_get(void);
+  src/sub/config.c: |
+    #include "config.h"
+    int sub_config_get(void) { return 2; }
+  src/a.h: |
+    #pragma once
+    #include "sub/config.h"
+  # Enters src/config.h first, so the test file's own include of it is skipped
+  src/b.h: |
+    #pragma once
+    #include "config.h"
+  test/test_config.c: |
+    #include "unity.h"
+    #include "a.h"
+    #include "b.h"
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_config(void) { TEST_ASSERT_EQUAL(1, config_get()); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_config.c "config.h"
+    kind: defect
+    note: >-
+      Ceedling pairs the pathless include with the first same-named header the
+      preprocessor entered, not the header the compiler finds
+target:
+  tests:
+    - outcome:
+        status: pass
+      resolved:
+        test/test_config.c "config.h": src/config.h
+        test/test_config.c "config.h" source: [src/config.c]
+      link_set:
+        build/test/out/test/test_config/_t_/test_config%{exe}:
+          - test/test_config.c
+          - src/config.c
+          - build/test/runners/test/test_config_runner.c
+          - build/vendor/unity/src/unity.c

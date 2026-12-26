@@ -1,0 +1,44 @@
+id: GEN-054
+title: A test file named as another test's runner is
+modes: [none]
+tree:
+  src/x.h: |
+    int x(void);
+  src/x.c: |
+    #include "x.h"
+    int x(void) { return 1; }
+  src/x_runner.h: |
+    int x_runner(void);
+  src/x_runner.c: |
+    #include "x_runner.h"
+    int x_runner(void) { return 2; }
+  test/test_x.c: |
+    #include "unity.h"
+    #include "x.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_x(void) { TEST_ASSERT_EQUAL(1, x()); }
+  test/test_x_runner.c: |
+    #include "unity.h"
+    #include "x_runner.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_x_runner(void) { TEST_ASSERT_EQUAL(2, x_runner()); }
+project:
+  :paths:
+    :include: [src]
+target:
+  none:
+    - outcome:
+        status: pass
+      link_set:
+        build/test/out/test/test_x/_t_/test_x%{exe}:
+          - test/test_x.c
+          - src/x.c
+          - build/test/runners/test/test_x_runner.c
+          - build/vendor/unity/src/unity.c
+        build/test/out/test/test_x_runner/_t_/test_x_runner%{exe}:
+          - test/test_x_runner.c
+          - src/x_runner.c
+          - build/test/runners/test/test_x_runner_runner.c
+          - build/vendor/unity/src/unity.c

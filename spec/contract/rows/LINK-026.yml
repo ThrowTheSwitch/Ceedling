@@ -1,0 +1,35 @@
+id: LINK-026
+title: A TEST_SOURCE_FILE() path that climbs from the test file
+modes: [none]
+tree:
+  lib/foo.c: |
+    int foo(void) { return 2; }
+  # Gives the header search paths a header, so their order can be checked
+  src/foo.h: |
+    int foo(void);
+  src/foo.c: |
+    int foo(void) { return 1; }
+  test/test_foo.c: |
+    #include "unity.h"
+    TEST_SOURCE_FILE("../src/foo.c")
+    int foo(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo(void) { TEST_ASSERT_EQUAL(1, foo()); }
+project:
+  :paths:
+    :include: [lib/**, src/**]
+    :source: [lib/**, src/**]
+steps:
+  - build: test:all
+    messages: true
+target:
+  none:
+    - outcome:
+        status: pass
+      link_set:
+        build/test/out/test/test_foo/_t_/test_foo%{exe}:
+          - test/test_foo.c
+          - src/foo.c
+          - build/test/runners/test/test_foo_runner.c
+          - build/vendor/unity/src/unity.c

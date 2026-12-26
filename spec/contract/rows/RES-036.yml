@@ -1,0 +1,47 @@
+id: RES-036
+title: A Partial source's pathless include beside a same-named header entered first
+modes: [all]
+tree:
+  src/sensor/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    typedef struct { int raw; } sensor_t;
+    #endif
+  src/sensor/sensor.c: |
+    #include "src/config/config.h"
+    #include "sensor.h"
+    #include "src/log/sensor_log.h"
+    static int scale(sensor_t* s) { return s->raw * SENSOR_SCALE; }
+  src/config/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    #include "sensor.h"
+    #endif
+  src/config/sensor.h: |
+    #ifndef CONFIG_SENSOR_H
+    #define CONFIG_SENSOR_H
+    #define SENSOR_SCALE 3
+    #endif
+  src/log/sensor_log.h: |
+    #ifndef SENSOR_LOG_H
+    #define SENSOR_LOG_H
+    void sensor_log(const sensor_t* s);
+    #endif
+  test/test_sensor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_ALL_MODULE_AT(src/sensor, sensor)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_scale(void) { sensor_t s = { 4 }; TEST_ASSERT_EQUAL(12, scale(&s)); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [.]
+  :files:
+    :include: ['+:src/sensor/sensor.h']
+target:
+  all:
+    - outcome:
+        status: pass

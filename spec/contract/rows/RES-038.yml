@@ -1,0 +1,50 @@
+id: RES-038
+title: A mocked header's pathless include beside a same-named header entered first
+modes: [mocks, all]
+tree:
+  src/config/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    #include "types.h"
+    #endif
+  src/config/types.h: |
+    #ifndef CONFIG_TYPES_H
+    #define CONFIG_TYPES_H
+    typedef int config_t;
+    #endif
+  src/api/types.h: |
+    #ifndef API_TYPES_H
+    #define API_TYPES_H
+    typedef struct { int v; } api_t;
+    #endif
+  # The inline function makes CMock write its own copy of this header
+  src/api/api.h: |
+    #ifndef API_H
+    #define API_H
+    #include "config/config.h"
+    #include "types.h"
+    int api_read(api_t* a);
+    static inline int api_twice(int v) { return v * 2; }
+    #endif
+  test/test_api.c: |
+    #include "unity.h"
+    #include "mock_api.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_read(void) { api_t a = { 1 }; api_read_ExpectAndReturn(&a, 7); TEST_ASSERT_EQUAL(7, api_read(&a)); }
+project:
+  :paths:
+    :include: [src, src/api]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_api.c "mock_api.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  mocks:
+    - outcome:
+        status: pass
+  all:
+    - outcome:
+        status: pass

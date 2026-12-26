@@ -1,0 +1,34 @@
+id: ISO-009
+title: A test file compile that fails until sibling isolation repairs it
+modes: [tests]
+tree:
+  # HW_GPIO exists on the target only, so only CMock's inline-stripped copy compiles
+  library/gpio.h: |
+    #ifndef GPIO_H
+    #define GPIO_H
+    static inline int gpio_read(int pin) { return HW_GPIO[pin]; }
+    #endif
+  # Sits beside gpio.h, so its include reaches the real header
+  library/board.h: |
+    #include "gpio.h"
+  test/test_board.c: |
+    #include "unity.h"
+    #include "board.h"
+    #include "mock_gpio.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_read(void) { gpio_read_ExpectAndReturn(1, 7); TEST_ASSERT_EQUAL(7, gpio_read(1)); }
+project:
+  :paths:
+    :include: [library]
+    :source: [library]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_board.c "mock_gpio.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  tests:
+    - outcome:
+        status: pass
