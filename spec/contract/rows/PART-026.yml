@@ -1,5 +1,5 @@
 id: PART-026
-title: A mocked header whose #if asks for a macro that another file defines
+title: 'A mocked header whose #if asks for a macro that another file defines'
 modes: [all]
 tree:
   src/a.h: |

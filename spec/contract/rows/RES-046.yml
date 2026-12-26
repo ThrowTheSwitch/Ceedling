@@ -1,5 +1,5 @@
 id: RES-046
-title: A test's own header that needs a macro the test defines above its #include
+title: "A test's own header that needs a macro the test defines above its #include"
 modes: [tests, all]
 tree:
   src/net/config.h: |

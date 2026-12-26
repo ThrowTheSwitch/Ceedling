@@ -1,5 +1,5 @@
 id: PART-030
-title: A header whose last macro changes what its own #includes mean
+title: 'A header whose last macro changes what its own #includes mean'
 modes: [all]
 legs:
   test_first:
