@@ -1,0 +1,923 @@
+---
+id: PART-023
+compiler:
+- src/drivers/uart.c "uart.h": src/drivers/uart.h
+  test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+- src/drivers/uart.c "uart.h": src/drivers/uart.h
+  test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for include path build directive macros...
+          - Parsing test_uart.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_uart.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_uart::uart.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::uart.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::uart.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_uart::uart.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::uart.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::uart.c...
+          Partials:
+          - Generating Partial implementation for test/test_uart::src/drivers/uart...
+          Preprocessing Test Files:
+          - Preprocessing test file test_uart.c...
+          - Parsing test_uart.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_uart.c...
+          Test Runners:
+          - Generating runner for test_uart.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart.c...
+          - Compiling test/test_uart::ceedling_partial_uart_impl.c...
+          - Compiling test/test_uart::uart.c...
+          - Compiling test/test_uart::test_uart_runner.c...
+          - Compiling test/test_uart::unity.c...
+          Building Test Executables:
+          - Linking test_uart.out...
+        tests:
+      resolved:
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/src/drivers
+            - "."
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_uart test/test_uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart lib/drivers/uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c: build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o
+          test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
+          test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
+          test/test_uart lib/drivers/uart.c: build/test/out/test/test_uart/_t_/lib/drivers/uart.o
+          test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_uart_runner.c
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.out:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - lib/drivers/uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_uart test/test_uart.c:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart lib/drivers/uart.c:
+          - raw: lib/drivers/uart.c
+            path: lib/drivers/uart.c
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - raw: build/test/runners/test/test_uart_runner.c
+            path: build/test/runners/test/test_uart_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 5 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_uart.out...
+        tests:
+      resolved:
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/src/drivers
+            - "."
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.out:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - lib/drivers/uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies: {}
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'duplicate symbol ''_uart_port'' in:'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for include path build directive macros...
+          - Parsing test_uart.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_uart.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_uart::uart.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::uart.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::uart.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_uart::uart.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::uart.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::uart.c...
+          Partials:
+          - Generating Partial implementation for test/test_uart::src/drivers/uart...
+          Preprocessing Test Files:
+          - Preprocessing test file test_uart.c...
+          - Parsing test_uart.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_uart.c...
+          Test Runners:
+          - Generating runner for test_uart.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart.c...
+          - Compiling test/test_uart::ceedling_partial_uart_impl.c...
+          - Compiling test/test_uart::uart.c...
+          - Compiling test/test_uart::test_uart_runner.c...
+          - Compiling test/test_uart::unity.c...
+          Building Test Executables:
+          - Linking test_uart.out...
+        tests:
+      resolved:
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/src/drivers
+            - "."
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_uart test/test_uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart lib/drivers/uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c: build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o
+          test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
+          test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
+          test/test_uart lib/drivers/uart.c: build/test/out/test/test_uart/_t_/lib/drivers/uart.o
+          test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_uart_runner.c
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.out:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - lib/drivers/uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_uart test/test_uart.c:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart lib/drivers/uart.c:
+          - raw: lib/drivers/uart.c
+            path: lib/drivers/uart.c
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - raw: build/test/runners/test/test_uart_runner.c
+            path: build/test/runners/test/test_uart_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'duplicate symbol ''_uart_port'' in:'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 5 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_uart.out...
+        tests:
+      resolved:
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/src/drivers
+            - "."
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.out:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - lib/drivers/uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies: {}
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for include path build directive macros...
+          - Parsing test_uart.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_uart.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_uart::uart.h...
+          - Preprocessing header file for follow-on Partials handling test/test_uart::uart.h...
+          - Full-preprocessing for Partial reconciliation test/test_uart::uart.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_uart::uart.c...
+          - Preprocessing source file for follow-on Partials handling test/test_uart::uart.c...
+          - Full-preprocessing for Partial reconciliation test/test_uart::uart.c...
+          Partials:
+          - Generating Partial implementation for test/test_uart::src/drivers/uart...
+          Preprocessing Test Files:
+          - Preprocessing test file test_uart.c...
+          - Parsing test_uart.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_uart.c...
+          Test Runners:
+          - Generating runner for test_uart.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_uart.c...
+          - Compiling test/test_uart::ceedling_partial_uart_impl.c...
+          - Compiling test/test_uart::uart.c...
+          - Compiling test/test_uart::test_uart_runner.c...
+          - Compiling test/test_uart::unity.c...
+          Building Test Executables:
+          - Linking test_uart.exe...
+        tests:
+      resolved:
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/src/drivers
+            - "."
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_uart test/test_uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart lib/drivers/uart.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - build/test/mocks/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_
+          - build/test/partials/test/test_uart/_t_/src/drivers
+          - "."
+          - src/drivers
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_uart build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c: build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o
+          test/test_uart build/test/runners/test/test_uart_runner.c: build/test/out/test/test_uart/_t_/test_uart_runner.o
+          test/test_uart build/vendor/unity/src/unity.c: build/test/out/test/test_uart/_t_/unity.o
+          test/test_uart lib/drivers/uart.c: build/test/out/test/test_uart/_t_/lib/drivers/uart.o
+          test/test_uart test/test_uart.c: build/test/out/test/test_uart/_t_/test/test_uart.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_uart_runner.c
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.exe:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - lib/drivers/uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_uart test/test_uart.c:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart lib/drivers/uart.c:
+          - raw: lib/drivers/uart.c
+            path: lib/drivers/uart.c
+          test/test_uart build/test/runners/test/test_uart_runner.c:
+          - raw: build/test/runners/test/test_uart_runner.c
+            path: build/test/runners/test/test_uart_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+          test/test_uart build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        mocks_read: {}
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'lib/drivers/uart.c:1: multiple definition of `uart_port''; build/test/out/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.o:build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c:2: first defined here'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_uart.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_uart.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_uart.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 5 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_uart.exe...
+        tests:
+      resolved:
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart): src/drivers/uart.h
+        test/test_uart.c TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart) source: src/drivers/uart.c
+      search_paths:
+        tests:
+          test/test_uart:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_
+            - build/test/partials/test/test_uart/_t_/src/drivers
+            - "."
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link:
+          build/test/out/test/test_uart/_t_/test_uart.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        runners:
+        - build/test/runners/test/test_uart_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/raw/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/directives_only/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/expanded_code/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/full_expansion/test/test_uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.c
+        - build/test/preprocess/files/test/test_uart/_t_/src/drivers/uart.h
+        - build/test/preprocess/files/test/test_uart/_t_/test/test_uart.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart.exe:
+        - test/test_uart.c
+        - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+        - lib/drivers/uart.c
+        - build/test/runners/test/test_uart_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies: {}
+        markers:
+          test/test_uart:
+          - raw: test/test_uart.c
+            path: test/test_uart.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+            path: build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.h
+        mocks_read: {}

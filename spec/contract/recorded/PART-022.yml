@@ -1,0 +1,1713 @@
+---
+id: PART-022
+compiler:
+- src/a.c "a.h": src/a.h
+  src/a.c "b.h": src/b.h
+  src/b.c "b.h": src/b.h
+  src/helper.h "b.h": src/b.h
+  test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+  test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+- src/a.c "a.h": src/a.h
+  src/a.c "b.h": src/b.h
+  src/b.c "b.h": src/b.h
+  src/helper.h "b.h": src/b.h
+  test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+  test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+- src/a.c "a.h": src/a.h
+  src/a.c "b.h": src/b.h
+  src/b.c "b.h": src/b.h
+  test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+  test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h:6:16: error: redeclaration of enumerator ''B_OK'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for include path build directive macros...
+          - Parsing test_a.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_a.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_a::a.h...
+          - Preprocessing header file for follow-on Partials handling test/test_a::a.h...
+          - Full-preprocessing for Partial reconciliation test/test_a::a.h...
+          - Preprocessing partial header for test/test_a::b.h...
+          - Preprocessing header file for follow-on Partials handling test/test_a::b.h...
+          - Full-preprocessing for Partial reconciliation test/test_a::b.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_a::a.c...
+          - Preprocessing source file for follow-on Partials handling test/test_a::a.c...
+          - Full-preprocessing for Partial reconciliation test/test_a::a.c...
+          Partials:
+          - Generating Partial implementation for test/test_a::a...
+          - Generating shared Partial types for test/test_a::b...
+          - Generating Partial mockable interface for test/test_a::b...
+          Mocking:
+          - Generating mock for test/test_a::ceedling_partial_b_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_a.c...
+          Test Runners:
+          - Generating runner for test_a.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+        tests:
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          runners:
+          - build/test/runners/test/test_a_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: src/b.h
+            path: src/b.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h:6:16: error: redeclaration of enumerator ''B_OK'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 2 headers (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial types generation for 1 types header (nothing changed)...
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          - Skipping Partial interface generation for 1 interface (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+        tests:
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: src/b.h
+            path: src/b.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 2 headers (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial types generation for 1 types header (nothing changed)...
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          - Skipping Partial interface generation for 1 interface (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+          - Compiling test/test_a::ceedling_partial_a_impl.c...
+          - Compiling test/test_a::mock_ceedling_partial_b_interface.c...
+          - Compiling test/test_a::test_a_runner.c...
+          - Compiling test/test_a::unity.c...
+          - Compiling test/test_a::cmock.c...
+          Building Test Executables:
+          - Linking test_a.out...
+          Executing:
+          - Running test_a.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_a/_t_/test_a.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c: build/test/out/test/test_a/_t_/mock_ceedling_partial_b_interface.o
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c: build/test/out/test/test_a/_t_/ceedling_partial_a_impl.o
+          test/test_a build/test/runners/test/test_a_runner.c: build/test/out/test/test_a/_t_/test_a_runner.o
+          test/test_a build/vendor/cmock/src/cmock.c: build/test/out/test/test_a/_t_/cmock.o
+          test/test_a build/vendor/unity/src/unity.c: build/test/out/test/test_a/_t_/unity.o
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/test/out/test/test_a/_t_/test_a.out:
+        - test/test_a.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/runners/test/test_a_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c:
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c:
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - raw: build/test/runners/test/test_a_runner.c
+            path: build/test/runners/test/test_a_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h:6:16: error: redefinition of enumerator ''B_OK'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for include path build directive macros...
+          - Parsing test_a.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_a.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_a::a.h...
+          - Preprocessing header file for follow-on Partials handling test/test_a::a.h...
+          - Full-preprocessing for Partial reconciliation test/test_a::a.h...
+          - Preprocessing partial header for test/test_a::b.h...
+          - Preprocessing header file for follow-on Partials handling test/test_a::b.h...
+          - Full-preprocessing for Partial reconciliation test/test_a::b.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_a::a.c...
+          - Preprocessing source file for follow-on Partials handling test/test_a::a.c...
+          - Full-preprocessing for Partial reconciliation test/test_a::a.c...
+          Partials:
+          - Generating Partial implementation for test/test_a::a...
+          - Generating shared Partial types for test/test_a::b...
+          - Generating Partial mockable interface for test/test_a::b...
+          Mocking:
+          - Generating mock for test/test_a::ceedling_partial_b_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_a.c...
+          Test Runners:
+          - Generating runner for test_a.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+        tests:
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          runners:
+          - build/test/runners/test/test_a_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: src/b.h
+            path: src/b.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h:6:16: error: redefinition of enumerator ''B_OK'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 2 headers (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial types generation for 1 types header (nothing changed)...
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          - Skipping Partial interface generation for 1 interface (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+        tests:
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: src/b.h
+            path: src/b.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 2 headers (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial types generation for 1 types header (nothing changed)...
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          - Skipping Partial interface generation for 1 interface (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+          - Compiling test/test_a::ceedling_partial_a_impl.c...
+          - Compiling test/test_a::mock_ceedling_partial_b_interface.c...
+          - Compiling test/test_a::test_a_runner.c...
+          - Compiling test/test_a::unity.c...
+          - Compiling test/test_a::cmock.c...
+          Building Test Executables:
+          - Linking test_a.out...
+          Executing:
+          - Running test_a.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_a/_t_/test_a.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c: build/test/out/test/test_a/_t_/mock_ceedling_partial_b_interface.o
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c: build/test/out/test/test_a/_t_/ceedling_partial_a_impl.o
+          test/test_a build/test/runners/test/test_a_runner.c: build/test/out/test/test_a/_t_/test_a_runner.o
+          test/test_a build/vendor/cmock/src/cmock.c: build/test/out/test/test_a/_t_/cmock.o
+          test/test_a build/vendor/unity/src/unity.c: build/test/out/test/test_a/_t_/unity.o
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/test/out/test/test_a/_t_/test_a.out:
+        - test/test_a.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/runners/test/test_a_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c:
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c:
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - raw: build/test/runners/test/test_a_runner.c
+            path: build/test/runners/test/test_a_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h:6:16: error: redeclaration of enumerator ''B_OK'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for include path build directive macros...
+          - Parsing test_a.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_a.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_a::a.h...
+          - Preprocessing header file for follow-on Partials handling test/test_a::a.h...
+          - Full-preprocessing for Partial reconciliation test/test_a::a.h...
+          - Preprocessing partial header for test/test_a::b.h...
+          - Preprocessing header file for follow-on Partials handling test/test_a::b.h...
+          - Full-preprocessing for Partial reconciliation test/test_a::b.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_a::a.c...
+          - Preprocessing source file for follow-on Partials handling test/test_a::a.c...
+          - Full-preprocessing for Partial reconciliation test/test_a::a.c...
+          Partials:
+          - Generating Partial implementation for test/test_a::a...
+          - Generating shared Partial types for test/test_a::b...
+          - Generating Partial mockable interface for test/test_a::b...
+          Mocking:
+          - Generating mock for test/test_a::ceedling_partial_b_interface.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_a.c...
+          Test Runners:
+          - Generating runner for test_a.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+        tests:
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          runners:
+          - build/test/runners/test/test_a_runner.c
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: src/b.h
+            path: src/b.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Objects
+        error: 'build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h:6:16: error: redeclaration of enumerator ''B_OK'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 2 headers (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial types generation for 1 types header (nothing changed)...
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          - Skipping Partial interface generation for 1 interface (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+        tests:
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+        link: {}
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: src/b.h
+            path: src/b.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 2 headers (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial types generation for 1 types header (nothing changed)...
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          - Skipping Partial interface generation for 1 interface (nothing changed)...
+          Mocking:
+          - Skipping mock generation for 1 mock (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+          - Compiling test/test_a::ceedling_partial_a_impl.c...
+          - Compiling test/test_a::mock_ceedling_partial_b_interface.c...
+          - Compiling test/test_a::test_a_runner.c...
+          - Compiling test/test_a::unity.c...
+          - Compiling test/test_a::cmock.c...
+          Building Test Executables:
+          - Linking test_a.exe...
+          Executing:
+          - Running test_a.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b): src/b.h
+        test/test_a.c MOCK_PARTIAL_PUBLIC_MODULE(b) source: none
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a): src/a.h
+        test/test_a.c TEST_PARTIAL_PUBLIC_MODULE(a) source: src/a.c
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/partials/test/test_a/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - build/test/mocks/test/test_a/_t_
+          - build/test/partials/test/test_a/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_a build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_a/_t_/test_a.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+        - build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/expanded_code/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.c
+        - build/test/preprocess/files/test/test_a/_t_/src/a.h
+        - build/test/preprocess/files/test/test_a/_t_/src/b.h
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c: build/test/out/test/test_a/_t_/mock_ceedling_partial_b_interface.o
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c: build/test/out/test/test_a/_t_/ceedling_partial_a_impl.o
+          test/test_a build/test/runners/test/test_a_runner.c: build/test/out/test/test_a/_t_/test_a_runner.o
+          test/test_a build/vendor/cmock/src/cmock.c: build/test/out/test/test_a/_t_/cmock.o
+          test/test_a build/vendor/unity/src/unity.c: build/test/out/test/test_a/_t_/unity.o
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set:
+        build/test/out/test/test_a/_t_/test_a.exe:
+        - test/test_a.c
+        - build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+        - build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+        - build/test/runners/test/test_a_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c:
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c:
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - raw: build/test/runners/test/test_a_runner.c
+            path: build/test/runners/test/test_a_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+          - raw: src/helper.h
+            path: src/helper.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_interface.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_b_types.h
+          test/test_a build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+            path: build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+            path: build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/mock_ceedling_partial_b_interface.h: stand-in

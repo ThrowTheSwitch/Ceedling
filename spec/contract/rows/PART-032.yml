@@ -1,0 +1,37 @@
+id: PART-032
+title: A second copy of a tested module's variable fails to compile
+modes: [all]
+tree:
+  src/log.h: |
+    #ifndef LOG_H
+    #define LOG_H
+    #define STATIC static
+    typedef int log_op_t;
+    STATIC int log_count = 3;
+    int log_level(void);
+    #endif
+  src/log.c: |
+    #include "log.h"
+    int log_level(void) { log_count++; return log_count; }
+  src/lock.h: |
+    #ifndef LOCK_H
+    #define LOCK_H
+    #include "log.h"
+    int lock_take(log_op_t op);
+    #endif
+  src/lock.c: |
+    #include "lock.h"
+    int lock_take(log_op_t op) { return op; }
+  test/test_log.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_ALL_MODULE(lock)
+    #include TEST_PARTIAL_ALL_MODULE(log)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_level(void) { TEST_ASSERT_EQUAL(4, log_level()); TEST_ASSERT_EQUAL_MESSAGE(3, log_count, "log_level() must leave log_count alone"); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]

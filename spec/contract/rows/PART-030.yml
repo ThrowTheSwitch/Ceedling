@@ -1,0 +1,66 @@
+id: PART-030
+title: A header whose last macro changes what its own #includes mean
+modes: [all]
+legs:
+  test_first:
+    note: The Test Partial's include comes before the Mock Partial's
+    steps:
+      - write:
+          test/test_log.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include TEST_PARTIAL_PUBLIC_MODULE(log)
+            #include MOCK_PARTIAL_ALL_MODULE(bus)
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_level(void) { bus_send_IgnoreAndReturn(3); TEST_ASSERT_EQUAL(3, log_level()); }
+      - build: test:all
+  mock_first:
+    note: The Mock Partial's include comes before the Test Partial's
+    steps:
+      - write:
+          test/test_log.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include MOCK_PARTIAL_ALL_MODULE(bus)
+            #include TEST_PARTIAL_PUBLIC_MODULE(log)
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_level(void) { bus_send_IgnoreAndReturn(3); TEST_ASSERT_EQUAL(3, log_level()); }
+      - build: test:all
+tree:
+  src/port.h: |
+    /* Prototypes only */
+    void port_log(const char *text);
+  src/port.c: |
+    #include "port.h"
+    void port_log(const char *text) { (void)text; }
+  src/bus.h: |
+    #ifndef BUS_H
+    #define BUS_H
+    #include "port.h"
+    typedef struct { int id; } bus_t;
+    int bus_send(bus_t *bus, int value);
+    #define port_log(text) ((void)0)
+    #endif
+  src/bus.c: |
+    #include "bus.h"
+    #include "log.h"
+    int bus_send(bus_t *bus, int value) { port_log("send"); return bus->id + value + log_level(); }
+  src/log.h: |
+    #ifndef LOG_H
+    #define LOG_H
+    int log_level(void);
+    #endif
+  src/log.c: |
+    #include "log.h"
+    #include "bus.h"
+    int log_level(void) { bus_t b = { 1 }; return bus_send(&b, 2); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]
+  :cmock:
+    :plugins:
+      - :ignore

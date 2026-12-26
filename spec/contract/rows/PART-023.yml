@@ -1,0 +1,45 @@
+id: PART-023
+title: A Partial named by directory beside a same-named source earlier in :source
+modes: [all]
+tree:
+  src/drivers/uart.h: |
+    #ifndef DRIVERS_UART_H
+    #define DRIVERS_UART_H
+    int uart_port(void);
+    #endif
+  src/drivers/uart.c: |
+    #include "uart.h"
+    int uart_port(void) { return 81; }
+  lib/drivers/uart.c: |
+    int uart_port(void) { return 80; }
+  test/test_uart.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_port(void) { TEST_ASSERT_EQUAL(81, uart_port()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :source: [lib/**, src/**]
+    :include: [., src/drivers]
+steps:
+  - build: test:all
+  - build: test:all
+target:
+  all:
+    - outcome:
+        status: pass
+      link_set:
+        build/test/out/test/test_uart/_t_/test_uart%{exe}:
+          - test/test_uart.c
+          - build/test/partials/test/test_uart/_t_/src/drivers/ceedling_partial_uart_impl.c
+          - build/test/runners/test/test_uart_runner.c
+          - build/vendor/unity/src/unity.c
+    - outcome:
+        status: pass
+        stages:
+          Building Objects:
+            - Skipping compilation for 4 objects (nothing changed)...

@@ -1,0 +1,55 @@
+id: PART-020
+title: A Mock Partial whose real header arrives through a header the runner includes first
+modes: [all]
+tree:
+  src/log/log.h: |
+    #ifndef LOG_H
+    #define LOG_H
+    typedef enum { LOG_OK, LOG_FAIL } log_status_t;
+    log_status_t log_msg(const char *msg);
+    #endif
+  src/log/log.c: |
+    #include "src/log/log.h"
+    log_status_t log_msg(const char *msg) { return msg ? LOG_OK : LOG_FAIL; }
+  src/log/log_macros.h: |
+    #ifndef LOG_MACROS_H
+    #define LOG_MACROS_H
+    #include "src/log/log.h"
+    #define LOG_INFO(msg) log_msg(msg)
+    #endif
+  test/test_log_macros.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include MOCK_PARTIAL_PUBLIC_MODULE_AT(src/log, log)
+    #include "src/log/log_macros.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_info(void) { log_msg_ExpectAndReturn("hi", LOG_FAIL); TEST_ASSERT_EQUAL(LOG_FAIL, LOG_INFO("hi")); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [., src/**]
+steps:
+  - build: test:all
+  - build: test:all
+  - write:
+      test/test_log_macros.c: |
+        #include "unity.h"
+        #include "ceedling.h"
+        #include MOCK_PARTIAL_PUBLIC_MODULE_AT(src/log, log)
+        void setUp(void) {}
+        void tearDown(void) {}
+        void test_info(void) { log_msg_ExpectAndReturn("hi", LOG_FAIL); TEST_ASSERT_EQUAL(LOG_FAIL, log_msg("hi")); }
+  - build: test:all
+target:
+  all:
+    - outcome:
+        status: pass
+    - outcome:
+        status: pass
+        stages:
+          Building Objects:
+            - Skipping compilation for 5 objects (nothing changed)...
+    - outcome:
+        status: pass
