@@ -38,11 +38,11 @@ class PartialHeaderWriter
   # @param includes      [Array]       The includes ahead of the header's content
   # @param flag          [String, nil] Defined ahead of the spoof only when the real header's guard
   #   isn't yet, so content the real header would supply follows only where it hasn't arrived
-  def preamble(include_guard, includes, flag: nil)
+  # @param wanted        [String, nil] As `flag`, for the types the real header would supply
+  def preamble(include_guard, includes, flag: nil, wanted: nil)
     @io << "#ifndef #{@guard}\n"
     @io << "#define #{@guard}\n\n"
-    @io << "#ifndef #{include_guard}\n#define #{flag}\n#endif\n" if include_guard and flag
-    @io << "#define #{include_guard}\n\n" if include_guard
+    _spoof( include_guard, [flag, wanted].compact ) if include_guard
     return if includes.empty?
 
     includes.each { |include| @io << "#{include}\n" }
@@ -87,6 +87,12 @@ class PartialHeaderWriter
   end
 
   private
+
+  # `macros` note that the real header hasn't arrived, which its guard can't say once spoofed
+  def _spoof(include_guard, macros)
+    @io << "#ifndef #{include_guard}\n#{macros.map { |macro| "#define #{macro}\n" }.join}#endif\n" if macros.any?
+    @io << "#define #{include_guard}\n\n"
+  end
 
   def _wrote(function:)
     @last_was_function = function

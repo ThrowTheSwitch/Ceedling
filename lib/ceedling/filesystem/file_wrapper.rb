@@ -108,6 +108,17 @@ class FileWrapper
     return [head, base.upcase, 'H'].reject(&:empty?).join('_') + GENERATED_INCLUDE_GUARD_SUFFIX
   end
 
+  # drivers/ceedling_partial_sensor_types.h --> CEEDLING_PARTIAL_WANTED_CAADF630_SENSOR_TYPES
+  #
+  # A macro by which generated Partial headers tell one another something about `header`, one
+  # of them. `kind` says what. The hash covers the header's whole path, so modules sharing a
+  # basename get macros of their own, and it comes early for the reasons a guard's does.
+  def self.generate_partial_macro(kind, header)
+    role = File.basename( header ).delete_prefix( PARTIAL_FILENAME_PREFIX ).sub( /\.[^.]*\z/, '' )
+
+    return "CEEDLING_PARTIAL_#{kind}_#{include_guard_hash( header )}_#{CIdentifier.fold( role ).upcase}".squeeze( '_' )
+  end
+
   def get_expanded_path(path)
     return File.expand_path(path)
   end

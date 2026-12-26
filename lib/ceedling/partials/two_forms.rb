@@ -1,0 +1,39 @@
+# =========================================================================
+#   Ceedling - Test-Centered Build System for C
+#   ThrowTheSwitch.org
+#   Copyright (c) 2010-26 Mike Karlesky, Mark VanderVoord, & Greg Williams
+#   SPDX-License-Identifier: MIT
+# =========================================================================
+
+module Partials
+  # A generated Partial header's two forms, and how one file holds both.
+  #
+  # A Partial's headers stand in for a module's real header. Whether they can share a file with
+  # that header, and with other modules' headers, depends on C that only the compiler reads
+  # correctly. So each header is written twice over. The first form suits nearly every test. The
+  # second includes more and defines less, for a file the first form doesn't compile.
+  module TwoForms
+    # Selects the second form. Without it, every generated header reads as its first form.
+    MACRO = 'CEEDLING_PARTIALS_SECOND_FORM'.freeze unless const_defined?(:MACRO, false)
+
+    # What every generated header opens and closes with (see PartialHeaderWriter)
+    OPENING = /\A#ifndef \S+\n#define \S+\n\n/ unless const_defined?(:OPENING, false)
+    CLOSING = %r{^#endif // \S+\n\n\z} unless const_defined?(:CLOSING, false)
+
+    # One header holding both forms, each given as the whole header it would be alone. Equal
+    # forms need only one.
+    #
+    # Both stand inside the header's one include guard. The macro's test takes the blank line
+    # below the guard, so each line of the first form keeps its number, which compiler messages
+    # and debug information show.
+    def self.merge(first, second)
+      return first if first == second
+
+      opening = first[OPENING]
+      closing = first[CLOSING]
+      one, two = [first, second].map { |text| text.delete_prefix( opening ).delete_suffix( closing ) }
+
+      return "#{opening.chomp}#ifndef #{MACRO}\n#{one}#else\n#{two}#endif\n#{closing}"
+    end
+  end
+end

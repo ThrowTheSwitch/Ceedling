@@ -2566,6 +2566,79 @@ describe Partializer do
   end
 
   ###
+  ### The remaps of generated headers, second form
+  ###
+
+  context "remapping a generated header's includes for its second form" do
+    HEADER_REMAPS = %i[remap_types_header_includes remap_implementation_header_includes remap_interface_header_includes].freeze
+
+    before(:each) do
+      allow(@file_path_utils).to receive(:form_partial_interface_header_filename) { |name| File.join( File.dirname( name ), "#{File.basename( name )}_interface.h" ).delete_prefix( './' ) }
+    end
+
+    # A module's config, with the names its source includes
+    def config(mocks: nil, tests: nil, includes: [])
+      made        = make_partial_config( mocks_type: mocks, tests_type: tests )
+      made.source = OpenStruct.new( includes: includes.map { |name| UserInclude.new( name ) } )
+      return made
+    end
+
+    # Each remap's leading and following groups, as filepaths
+    def second_forms(source, partials)
+      return HEADER_REMAPS.map do |remap|
+        groups = @partializer.public_send(
+          remap, name: 'module', source_includes: source.map { |name| UserInclude.new( name ) }, partials: partials, second_form: true
+        )
+        [groups.leading.map( &:filepath ), groups.following.map( &:filepath )]
+      end.uniq
+    end
+
+    it "keeps another tested module's real header" do
+      partials = { 'module' => config( tests: :public ), 'other' => config( tests: :public ) }
+
+      expect( second_forms( ['other.h', 'module.h', 'log.h'], partials ) ).to eq( [[['other.h'], ['log.h']]] )
+    end
+
+    it "gives another mocked module's interface header in place of its real one" do
+      partials = { 'module' => config( tests: :public ), 'other' => config( mocks: :public ) }
+
+      expect( second_forms( ['module.h', 'other.h', 'log.h'], partials ) ).to eq( [[[], ['other_interface.h', 'log.h']]] )
+    end
+
+    it "never gives the module its own interface header" do
+      partials = { 'module' => config( tests: :public, mocks: :private ), 'other' => config( tests: :public ) }
+
+      expect( second_forms( ['module.h', 'other.h'], partials ) ).to eq( [[[], ['other.h']]] )
+    end
+
+    # `other.h` may include the real `bus.h`, whose inline functions would answer for the mock
+    it "puts every mocked module's interface header ahead of the first real header it keeps" do
+      partials = {
+        'module' => config( tests: :public ), 'other' => config( tests: :public ),
+        'bus' => config( mocks: :public ), 'drivers/pin' => config( mocks: :private )
+      }
+
+      expect( second_forms( ['log.h', 'other.h', 'module.h', 'bus.h'], partials ) ).to eq(
+        [[['log.h', 'bus_interface.h', 'drivers/pin_interface.h', 'other.h'], []]]
+      )
+    end
+
+    it "leaves a mocked module that includes another Partial module in its place" do
+      partials = {
+        'module' => config( tests: :public ), 'other' => config( tests: :public ), 'bus' => config( mocks: :public, includes: ['other.h'] )
+      }
+
+      expect( second_forms( ['other.h', 'module.h', 'bus.h'], partials ) ).to eq( [[['other.h'], ['bus_interface.h']]] )
+    end
+
+    it "adds no interface header where it keeps no real one" do
+      partials = { 'module' => config( tests: :public ), 'bus' => config( mocks: :public ) }
+
+      expect( second_forms( ['log.h', 'module.h'], partials ) ).to eq( [[['log.h'], []]] )
+    end
+  end
+
+  ###
   ### remap_types_header_includes()
   ###
 

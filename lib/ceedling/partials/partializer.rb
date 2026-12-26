@@ -283,15 +283,18 @@ class Partializer
   # module's own header is replaced by the shared types header at its original list position;
   # every other partialized module's include is dropped.
   #
+  # The header's second form (see Partials::TwoForms) keeps the others instead. A mocked module
+  # gives its generated interface header, and any other its real header.
+  #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
-  def remap_implementation_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil)
+  def remap_implementation_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil, second_form: false)
     _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
       partials:    partials,
       replacement: types_header,
-      others:      :drop,
+      others:      second_form ? :mock_or_real : :drop,
       noun:        'Header includes to inject for testable Partial',
       test:        test
     )
@@ -299,17 +302,18 @@ class Partializer
 
   # Includes for the generated mockable interface header. Same treatment as the implementation
   # header: both files carry the shared types header, which is how a module tested and mocked
-  # in one test file still gets exactly one definition of each of its types.
+  # in one test file still gets exactly one definition of each of its types. The second form is
+  # the implementation header's too.
   #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
-  def remap_interface_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil)
+  def remap_interface_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil, second_form: false)
     _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
       partials:    partials,
       replacement: types_header,
-      others:      :drop,
+      others:      second_form ? :mock_or_real : :drop,
       noun:        'Header includes to inject for mockable Partial',
       test:        test
     )
@@ -337,17 +341,18 @@ class Partializer
   # lands. Nothing replaces this module's own header here -- the types header cannot include
   # itself -- so it is simply dropped. Another partialized module is redirected to its generated
   # interface header when mocked and dropped otherwise: its real header would reintroduce the
-  # very content that module's own Partial replaced.
+  # very content that module's own Partial replaced. The second form keeps that real header, for
+  # types this module's own may need.
   #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
-  def remap_types_header_includes(name:, source_includes:, partials:, header_includes: [], test: nil)
+  def remap_types_header_includes(name:, source_includes:, partials:, header_includes: [], test: nil, second_form: false)
     _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
       partials:    partials,
       replacement: nil,
-      others:      :mock_or_drop,
+      others:      second_form ? :mock_or_real : :mock_or_drop,
       noun:        'Dependency includes to carry into the shared types header for Partial',
       test:        test
     )
@@ -938,6 +943,8 @@ class Partializer
   #   :drop         -- remove its include outright, with no substitute
   #   :mock_or_keep -- redirect to its interface header when mocked, else leave its real header
   #   :mock_or_drop -- redirect to its interface header when mocked, else drop it
+  #   :mock_or_real -- as :mock_or_keep for a generated header, with every mocked module's
+  #                    interface header ahead of the first real header kept
   def _remap_includes(name:, includes:, partials:, replacement:, others:, noun:, test: nil)
     _includes = includes.clone()
 
@@ -948,32 +955,30 @@ class Partializer
       case others
       when :drop
         remove_matching_includes( includes: _includes, modules: (partials.keys - [name]), partials: partials )
-      when :mock_or_keep, :mock_or_drop
-        # The types header differs from the generated source in two ways at once, which is why
-        # both flags below read from one condition.
+      when :mock_or_keep, :mock_or_drop, :mock_or_real
+        # A generated header skips this module: the interface header includes the types header,
+        # so carrying the interface back in would fold that file's declarations into this one.
+        # The generated source needs the opposite -- a module tested and mocked in one test file
+        # keeps its public bodies in the implementation and the private declarations they call in
+        # the interface, so it needs both.
         #
-        # It skips this module: the interface header includes the types header, so carrying the
-        # interface back in would fold that file's declarations into this one. The generated
-        # source needs the opposite -- a module tested and mocked in one test file keeps its
-        # public bodies in the implementation and the private declarations they call in the
-        # interface, so it needs both.
-        #
-        # And it drops an unmocked partialized dependency rather than keeping its real header,
-        # which would reintroduce content that module's own Partial replaced.
-        shared_types_header = ( others == :mock_or_drop )
-
+        # The types header's first form also drops an unmocked partialized dependency rather than
+        # keeping its real header, which would reintroduce content that module's own Partial
+        # replaced.
         _redirect_mocked_partials(
           includes: _includes,
           original: includes,
           name: name,
           partials: partials,
-          drop_unmocked: shared_types_header,
-          skip_self: shared_types_header,
+          drop_unmocked: ( others == :mock_or_drop ),
+          skip_self: ( others != :mock_or_keep ),
           replacement: replacement
         )
       else
         PartializerRuntime.raise_on_option( others )
       end
+
+    _lead_with_interfaces( _includes, name, partials ) if others == :mock_or_real
 
     # Remove any duplicates, and fallback's unresolved text beside the header it names
     Includes.sanitize!(_includes)
@@ -1016,6 +1021,30 @@ class Partializer
     end
 
     remove_matching_includes( includes: includes, modules: retired, partials: partials )
+  end
+
+  # Puts every mocked module's interface header ahead of the first real header kept for another
+  # partialized module. That header may lead to a mocked module's real one, whose inline
+  # functions would then answer in place of the mock. An interface header that comes first
+  # claims the real header's guard.
+  #
+  # A mocked module whose own files include a partialized module keeps its place, since its
+  # interface needs what that module declares. Mutates `includes`. The caller removes the
+  # duplicates this leaves.
+  def _lead_with_interfaces(includes, name, partials)
+    others = partials.reject { |_module, _| _module == name }
+    kept   = others.select { |_, config| config.mocks.type.nil? }.keys
+    index  = includes.index { |include| kept.any? { |_module| _names_module?( include, _module, partials ) } }
+    return if index.nil?
+
+    leading = (others.keys - kept).reject { |_module| _includes_partial?( _module, partials ) }
+    includes.insert( index, *leading.map { |_module| UserInclude.new( @file_path_utils.form_partial_interface_header_filename( _module ) ) } )
+  end
+
+  # Whether a partialized module's own files include another partialized module's header
+  def _includes_partial?(_module, partials)
+    includes = _module_files( partials[_module] ).flat_map { |file| Array( file.includes ) }
+    return (partials.keys - [_module]).any? { |other| includes.any? { |include| _names_module?( include, other, partials ) } }
   end
 
   # Whether a list names a partialized module. The module being generated is named by the

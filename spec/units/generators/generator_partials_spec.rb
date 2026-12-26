@@ -422,7 +422,7 @@ describe GeneratorPartials do
         include_guard: 'SENSOR_H', extras: extras
       )
 
-      flag = "#{FileWrapper.generate_include_guard( 'sensor_extras.h' )}_WANTED"
+      flag = FileWrapper.generate_partial_macro( 'WANTED', 'sensor_extras.h' )
       expect( interface.string ).to include( "#ifndef SENSOR_H\n#define #{flag}\n#endif\n#define SENSOR_H\n" )
     end
 
@@ -466,6 +466,109 @@ describe GeneratorPartials do
         interface, 'sensor_interface.h', [], [], c_module,
         { include_variables: false, include_guard: nil, following_includes: [UserInclude.new('sensor_extras.h'), UserInclude.new('later.h')], extras_flag: nil }
       )
+    end
+  end
+
+  # A second form's text follows the `#else`, and the first form's precedes it
+  context "second form" do
+    let(:wanted) { FileWrapper.generate_partial_macro( 'WANTED', 'sensor_types.h' ) }
+    let(:first)  { [UserInclude.new( 'config.h' )] }
+    let(:second) { Partials::IncludeGroups.new( leading: [UserInclude.new( 'other.h' )], following: [UserInclude.new( 'later.h' )] ) }
+    let(:files)  { {} }
+
+    before(:each) do
+      %i[types interface implementation extras].each do |kind|
+        allow(@file_path_utils).to receive(:"form_partial_#{kind}_header_filename").and_return( "sensor_#{kind}.h" )
+      end
+      allow(@file_path_utils).to receive(:form_partial_implementation_source_filename).and_return( 'sensor_impl.c' )
+      allow(@file_wrapper).to receive(:open) { |path, _mode, &block| block.call( files[path] = StringIO.new ) }
+    end
+
+    def statement(kind, text, origin, type_name: nil)
+      return CExtractorTypes::CStatement.new( kind: kind, text: text, origin: origin, type_name: type_name )
+    end
+
+    def types_module(*items)
+      return CExtractorTypes::CModule.new( type_definitions: items, element_sequence: items )
+    end
+
+    def second_form(path)
+      return files[path].string[/^#else\n(.*)^#endif\n#endif \/\//m, 1]
+    end
+
+    def generate_types(c_module, include_guard: 'SENSOR_H')
+      @generator.generate_types( name: 'sensor', c_module: c_module, output_path: '/out', includes: first, include_guard: include_guard, second: second )
+      return second_form( '/out/sensor_types.h' )
+    end
+
+    it "has the header's types stand aside where the real header came first" do
+      form = generate_types( types_module( statement( :typedef, 'typedef int a_t;', :header ), statement( :typedef, 'typedef int b_t;', :source ) ) )
+
+      expect( form ).to eq( <<~HEADER )
+        #ifndef SENSOR_H
+        #define #{wanted}
+        #endif
+        #define SENSOR_H
+
+        #include "other.h"
+
+        #ifdef #{wanted}
+        typedef int a_t;
+        #endif
+
+        #include "later.h"
+
+        typedef int b_t;
+
+      HEADER
+    end
+
+    # Ceedling forms this typedef for the variable's sake, so no real header supplies it
+    it "always gives the typedef formed for a variable's type" do
+      form = generate_types( types_module( statement( :aggregate, 'struct { int a; };', :header, type_name: 'sensor_ctx_t' ) ) )
+
+      expect( form ).to include( "typedef struct { int a; } sensor_ctx_t;" )
+      expect( form ).not_to include( wanted )
+    end
+
+    it "always gives the types of a header without an include guard, which can't say whether it came first" do
+      form = generate_types( types_module( statement( :typedef, 'typedef int a_t;', :header ) ), include_guard: nil )
+
+      expect( form ).to include( "typedef int a_t;" )
+      expect( form ).not_to include( '#if' )
+    end
+
+    # Whichever of the module's headers a file reads first spoofs the guard, and so must take the note
+    it "notes in the interface and implementation headers whether the real header came first" do
+      c_module = types_module( statement( :typedef, 'typedef int a_t;', :header ) )
+      common   = { name: 'sensor', c_module: c_module, output_path: '/out', include_guard: 'SENSOR_H', second: second }
+
+      @generator.generate_interface( **common, function_declarations: [], includes: first )
+      @generator.generate_implementation( **common, function_definitions: [], source_includes: [], header_includes: first )
+
+      %w[interface implementation].each do |kind|
+        expect( second_form( "/out/sensor_#{kind}.h" ) ).to eq(
+          "#ifndef SENSOR_H\n#define #{wanted}\n#endif\n#define SENSOR_H\n\n#include \"other.h\"\n\n#include \"later.h\"\n\n"
+        )
+      end
+    end
+
+    it "keeps an interface's extras, ahead of the later includes" do
+      helper = CExtractorTypes::CVariableDeclaration.new( name: 'port', type: 'int', text: 'int port;', decorators: ['extern'], origin: :header )
+      @generator.generate_interface(
+        name: 'sensor', c_module: types_module, output_path: '/out', function_declarations: [], includes: first,
+        extras: Partials::InterfaceExtras.new( items: [helper] ), second: second
+      )
+
+      expect( second_form( '/out/sensor_interface.h' ) ).to eq( "#include \"other.h\"\n\n#include \"sensor_extras.h\"\n#include \"later.h\"\n\n" )
+    end
+
+    it "is not written where it is the same as the first" do
+      c_module = types_module( statement( :typedef, 'typedef int b_t;', :source ) )
+      same     = Partials::IncludeGroups.new( leading: first )
+      @generator.generate_types( name: 'sensor', c_module: c_module, output_path: '/out', includes: first, include_guard: 'SENSOR_H', second: same )
+
+      expect( files['/out/sensor_types.h'].string ).not_to include( Partials::TwoForms::MACRO )
     end
   end
 

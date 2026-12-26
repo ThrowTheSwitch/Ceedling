@@ -6,8 +6,11 @@
 # =========================================================================
 
 require 'set'
+require 'stringio'
 require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/partials/partials'
+require 'ceedling/partials/include_groups'
+require 'ceedling/partials/two_forms'
 require 'ceedling/c_extractor/c_extractor_types'
 require 'ceedling/c_extractor/c_extractor_constants'
 require 'ceedling/generators/partial_source_writer'
@@ -24,6 +27,8 @@ class GeneratorPartials
     return filepath
   end
 
+  # The implementation header and source. `second` holds the includes of the header's second
+  # form (see Partials::TwoForms), or is nil for a header of one form.
   def generate_implementation(
       name:,
       function_definitions:,
@@ -32,6 +37,7 @@ class GeneratorPartials
       c_module:,
       output_path:,
       header_following_includes: [],
+      second: nil,
       include_guard: nil,
       carry: Partials::CarryPlan.new,
       suppress_redundant_decls: true,
@@ -40,9 +46,10 @@ class GeneratorPartials
     header = @file_path_utils.form_partial_implementation_header_filename(name)
     source = File.join(output_path, @file_path_utils.form_partial_implementation_source_filename(name))
 
-    _write( File.join(output_path, header) ) do |file|
-      generate_header(file, header, header_includes, function_definitions, c_module,
-                      include_variables: true, include_guard: include_guard, following_includes: header_following_includes)
+    forms  = _forms( [header_includes, header_following_includes], second, name: name, c_module: c_module, include_guard: include_guard )
+
+    _write_forms( File.join(output_path, header), forms ) do |file, groups, **options|
+      generate_header(file, header, groups.leading, function_definitions, c_module, include_variables: true, include_guard: include_guard, following_includes: groups.following, **options)
     end
 
     return _write( source ) do |file|
@@ -53,24 +60,25 @@ class GeneratorPartials
 
   # The mockable interface header. With `extras` it also writes the extras header and includes
   # it where the module header's items end, ahead of the source's later includes, as the rest
-  # of the real header it stands in for.
+  # of the real header it stands in for. `second` is as for generate_implementation.
   def generate_interface(name:, function_declarations:, includes:, c_module:, output_path:, following_includes: [], include_guard: nil,
-                         extras: nil)
+                         extras: nil, second: nil)
     header    = @file_path_utils.form_partial_interface_header_filename(name)
     flag      = (include_guard and extras and !extras.empty?) ? _extras_flag( name ) : nil
     extras_h  = generate_extras( name: name, extras: extras, c_module: c_module, output_path: output_path, flag: flag )
-    following = extras_h ? [UserInclude.new( extras_h )] + following_includes : following_includes
+    extras_h  = extras_h ? [UserInclude.new( extras_h )] : []
+    forms     = _forms( [includes, following_includes], second, name: name, c_module: c_module, include_guard: include_guard )
 
-    return _write( File.join(output_path, header) ) do |file|
-      generate_header(file, header, includes, function_declarations, c_module,
-                      include_variables: false, include_guard: include_guard, following_includes: following, extras_flag: flag)
+    return _write_forms( File.join(output_path, header), forms ) do |file, groups, **options|
+      generate_header(file, header, groups.leading, function_declarations, c_module, include_variables: false,
+                      include_guard: include_guard, following_includes: extras_h + groups.following, extras_flag: flag, **options)
     end
   end
 
   # Defined by an interface that spoofs its real header's guard, where the real header hasn't
   # arrived yet, so the extras hold what it would have supplied there and nowhere else
   def _extras_flag(name)
-    return "#{FileWrapper.generate_include_guard( @file_path_utils.form_partial_extras_header_filename( name ) )}_WANTED"
+    return FileWrapper.generate_partial_macro( 'WANTED', @file_path_utils.form_partial_extras_header_filename( name ) )
   end
 
   # What a mock-only Partial keeps of its real header beyond the mocked functions (see
@@ -119,15 +127,19 @@ class GeneratorPartials
   # @param includes [Array] Includes ahead of the module's types
   # @param following_includes [Array] The source's includes after the module header, written where
   #   the header's items end (see PartialHeaderWriter#following_includes)
+  # @param second [Partials::IncludeGroups, nil] As for generate_implementation. In this form, the
+  #   types from the module's header stand aside where the real header has already arrived.
   # @return [String, nil] The bare filename (for use as a sibling #include), or nil if nothing was generated
-  def generate_types(name:, c_module:, output_path:, includes: [], following_includes: [], include_guard: nil)
+  def generate_types(name:, c_module:, output_path:, includes: [], following_includes: [], include_guard: nil, second: nil)
     return nil unless c_module.types?
 
     header = @file_path_utils.form_partial_types_header_filename(name)
-    _write( File.join(output_path, header) ) do |file|
+    forms  = _forms( [includes, following_includes], second, name: name, c_module: c_module, include_guard: include_guard )
+
+    _write_forms( File.join(output_path, header), forms ) do |file, groups, **options|
       writer = PartialHeaderWriter.new( io: file, name: header )
-      writer.preamble( include_guard, includes )
-      write_types( writer, c_module, following_includes.dup )
+      writer.preamble( include_guard, groups.leading, **options )
+      write_types( writer, c_module, groups.following.dup, **options )
       writer.finish
     end
 
@@ -150,6 +162,50 @@ class GeneratorPartials
     return filepath
   end
 
+  # A form's includes, and the options only a second form takes
+  Form = Struct.new( :includes, :options ) unless const_defined?(:Form, false)
+
+  # Each form of a generated header. `first` holds the first form's leading and following
+  # includes, and `second` the second form's groups, or nil for a header of one form.
+  def _forms(first, second, name:, c_module:, include_guard:)
+    leading, following = first
+    forms = [Form.new( Partials::IncludeGroups.new( leading: leading, following: following ), {} )]
+    forms << Form.new( second, _second_form_options( name, c_module, include_guard ) ) if second
+    return forms
+  end
+
+  # Writes a generated header. The block writes one form.
+  #
+  # Each of two forms is written whole in memory first, as bytes, since only then can they be
+  # compared.
+  def _write_forms(filepath, forms)
+    return _write( filepath ) { |file| yield( file, forms.first.includes ) } if forms.one?
+
+    texts = forms.map do |form|
+      StringIO.new( ''.b ).tap { |io| yield( io, form.includes, **form.options ) }.string
+    end
+
+    return _write( filepath ) { |file| file << Partials::TwoForms.merge( *texts ) }
+  end
+
+  # The options a second form takes. `wanted` names the macro that the module's header types
+  # stand under. Any generated header of the module may be the first to spoof the real header's
+  # guard, so each defines the macro. A module needs none without a guard to spoof, or where
+  # its real header defines no type.
+  def _second_form_options(name, c_module, include_guard)
+    return {} unless include_guard and c_module.element_sequence.any? { |item| _header_type?( item ) }
+
+    return { wanted: FileWrapper.generate_partial_macro( 'WANTED', @file_path_utils.form_partial_types_header_filename( name ) ) }
+  end
+
+  # Whether the module's real header defines `item` as a type, which one file may hold once. A
+  # typedef Ceedling forms (see _type_text) is no part of that header.
+  def _header_type?(item)
+    return false unless item.is_a?( CExtractorTypes::CStatement ) and item.origin == :header
+
+    return ( TYPE_KINDS.include?( item.kind ) and !( item.kind == :aggregate and item.type_name ) )
+  end
+
   # The types header's content: each type in element_sequence order, any macro ahead of it,
   # and the source's later includes where the header's items end. `following` is consumed.
   #
@@ -157,24 +213,27 @@ class GeneratorPartials
   # the original source. This header is included before any macro generate_header writes inline,
   # so such a macro is carried just ahead of the type that follows it. An identical #define may
   # legally repeat, so generate_header's own copy causes no redefinition.
-  def write_types(writer, c_module, following)
+  #
+  # `wanted` names the macro each type from the module's header stands under, or is nil.
+  def write_types(writer, c_module, following, wanted: nil)
     held = []
     c_module.element_sequence.each do |item|
       writer.following_includes( following, macros: held ) if item.origin == :source
-      _write_type_item( writer, item, held )
+      _write_type_item( writer, item, held, wanted )
     end
 
     writer.following_includes( following, macros: held )
   end
 
   # A macro is held until a type follows it. A type is written after the macros held for it.
-  def _write_type_item(writer, item, held)
+  def _write_type_item(writer, item, held, wanted)
     return unless item.is_a?( CExtractorTypes::CStatement )
     return held << item if item.kind == :macro
     return unless TYPE_KINDS.include?( item.kind )
 
     held.each { |macro| writer.line( macro.text ) }.clear
-    writer.line( _type_text( item ) )
+    text = _type_text( item )
+    writer.line( (wanted and _header_type?( item )) ? "#ifdef #{wanted}\n#{text}\n#endif" : text )
   end
 
   # A type statement as the types header writes it. A type a declaration defines, as
@@ -258,12 +317,13 @@ class GeneratorPartials
   # @param following_includes [Array] The source's includes after the module header, written where
   #   the header's items end (see PartialHeaderWriter#following_includes)
   # @param extras_flag [String, nil] An interface's flag for its extras header (see _extras_flag)
+  # @param wanted      [String, nil] The macro the module's header types stand under (see _second_form_options)
   def generate_header(io, name, includes, function_list, c_module, include_variables:, include_guard: nil, following_includes: [],
-                      extras_flag: nil)
+                      extras_flag: nil, wanted: nil)
     context   = _header_context( io, name, function_list, include_variables ? _variables( c_module ) : nil )
     following = following_includes.dup
 
-    context.writer.preamble( include_guard, includes, flag: extras_flag )
+    context.writer.preamble( include_guard, includes, flag: extras_flag, wanted: wanted )
     c_module.element_sequence.each do |item|
       context.writer.following_includes( following ) if item.origin == :source
       _write_header_item( item, context )
