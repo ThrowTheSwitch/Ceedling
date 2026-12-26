@@ -17,8 +17,8 @@ must appear above their use in a test file.
 
 !!! tip
     Ceedling [distinguishes files of the same name by their path](../testing-guide/conventions.md#distinguishing-same-named-files).
-    Include a partial path to distinguish any source files of the
-    same name to be compiled and linked with your test executable.
+    Include a path to distinguish any source files of the same name to be
+    compiled and linked with your test executable.
 
 Inject a specific source file into a test executable's build. Use this when
 a source file has no corresponding header file that Ceedling can discover by
@@ -26,6 +26,9 @@ convention, or when you need to explicitly include an assembly file (`.s`) in
 a test build that has assembly support enabled.
 
 - Argument: a filepath string using forward slashes
+- The path starts at one of your [`:paths` ↳ `:source`](../configuration/reference/paths.md#paths-source)
+  directories. With `src/**` in that list, `TEST_SOURCE_FILE("drivers/uart.c")`
+  names `src/drivers/uart.c`.
 - The file must exist within Ceedling's source file collection
 - Multiple uses per test file are allowed, one per line
 

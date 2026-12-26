@@ -54,12 +54,52 @@ single filename or filepath as a string enclosed in quotation marks. Use
 forward slashes for path separators. The filename or filepath must be 
 present within Ceedling’s source file collection.
 
+Start the path at one of your [`:paths` ↳ `:source`](../configuration/reference/paths.md#paths-source)
+directories. With `src/**` in that list, each of these lines compiles and links
+`src/drivers/uart.c`:
+
+```c
+TEST_SOURCE_FILE("drivers/uart.c")  // Below src/
+TEST_SOURCE_FILE("uart.c")          // Below src/drivers/, which src/** also lists
+```
+
+If two of the directories hold a file at the path, Ceedling compiles the one
+whose directory comes first in the list. It logs a notice that names both files.
+To use the other, list its directory first or write more of its path.
+
+Ceedling also reads a path in these other ways:
+
+- **From the project root.** `TEST_SOURCE_FILE("src/drivers/uart.c")` compiles 
+  that file. Ceedling logs a notice that says how to write the path from a 
+  `:source` directory. To keep such paths as they are, add `.` to the end of 
+  `:paths` ↳ `:source`, so that other directories still come first. That also 
+  adds any source files in the project root itself.
+- **From the test file.** A path that climbs with `..`, such as
+  `TEST_SOURCE_FILE("../src/drivers/uart.c")`, starts at the test file’s own 
+  directory. Ceedling compiles exactly the file it names, as it does for an 
+  absolute path.
+- **By its end.** If no file is at the path, Ceedling looks for a file whose path
+  ends the same way. Failing that, it can take a file that shares only the
+  filename. Either way it logs a notice that names the file it compiles.
+
+If a C file and an assembly file in different directories share a name, the
+extension you write decides between them. Ceedling logs a notice that names both
+when it compiles the C file.
+
+Every test links each file in your `:paths` ↳ `:support` directories, so a support
+file needs no `TEST_SOURCE_FILE()`. Support files are for extending Unity and CMock,
+not for replacing a source file. If one has the same name as the source file you
+name, Ceedling can compile the support file in its place and log a notice that names
+both. To replace a source file in one test, take the support file out of `:support`,
+drop the `TEST_SOURCE_FILE()` that names the source, and mock the source’s header.
+
 To understand your source file collection:
 
 - See the documentation for project file configuration section 
   [`:paths`](../configuration/reference/paths.md).
 - Dump a listing your project’s source files with the command line task
-  `ceedling files:source`.
+  `ceedling files:source`. It lists each file by its path from the project root.
+  Leave the `:source` directory off the front to get the path to write.
 
 Multiple uses of `TEST_SOURCE_FILE()` are perfectly fine. You'll likely
 want one per line within your test file.
@@ -93,6 +133,10 @@ assembled list for a test. It removes the named file regardless of how
 that file was added to the list and acts only after every other source 
 has already been added to the list.
 
+The path starts where any other `TEST_SOURCE_FILE()` path does. If the test 
+does not link the file you name, Ceedling can remove a file of the same name 
+that the test does link.
+
 This is useful whenever Ceedling’s convention of compiling and linking any
 `.c` file matching an `#include`d header’s name pulls in a file that
 should not be part of a particular test executable. Certain splits of 
@@ -118,6 +162,7 @@ solely for formatting or self-documentation purposes.
 //#include "mycode.h" // Header file corresponding to mycode.c by convention does not exist
 
 // Tell Ceedling to compile and link mycode.c as part of the test_mycode executable
+// With src/** in :paths ↳ :source, this names src/foo/bar/mycode.c
 TEST_SOURCE_FILE("foo/bar/mycode.c")
 
 // --- Unit test framework calls ---

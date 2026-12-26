@@ -48,8 +48,14 @@ directives in a test file. When more than one search path holds the header,
 Ceedling uses the first but logs an informational notice naming the others, so
 the choice is not silent.
 
-A source file a test needs resolves by its trailing path against the file
-collection, which is ordered by the same `:paths` configuration.
+The source file for an `#include`d header resolves by its trailing path against
+the file collection, which is ordered by the same `:paths` configuration.
+
+A [`TEST_SOURCE_FILE()`](build-directives.md#test_source_file) path starts at one of
+your [`:paths` ↳ `:source`](../configuration/reference/paths.md#paths-source)
+directories. With `src/**` in that list, `TEST_SOURCE_FILE("drivers/uart.c")` compiles
+`src/drivers/uart.c`. If two of the directories hold a file at the path, Ceedling
+uses the first and logs a notice naming both.
 
 If Ceedling uses the wrong match for lack of path information, your test build 
 fails downstream with an ordinary compilation error indirectly revealing the
@@ -62,7 +68,8 @@ meant.
   `#include "foo/bar/file.h"` and/or `#include "foo/bar/mock_file.h"`.
 * Use the [`TEST_SOURCE_FILE()` build directive macro][build-directive-macros]
   to provide a path to distinguish source files of the same name to be 
-  compiled and linked with a test executable.
+  compiled and linked with a test executable. Example:
+  `TEST_SOURCE_FILE("drivers/uart.c")` for `src/drivers/uart.c`.
 
 !!! tip "Mocking two same-named headers in one test file"
     Include each mock through its folder, as in `#include "drivers/uart/mock_config.h"`
