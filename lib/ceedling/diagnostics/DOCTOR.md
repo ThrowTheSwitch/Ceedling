@@ -63,7 +63,7 @@ The doctor composes its specialists, rather than each specialist registering its
 2. Give it symptoms for each toolchain family you can, ending in a generic net. Err toward matching, since the examination decides whether the case applies.
 3. Write its examination against the `Case` inputs. Return nil when the inputs show the cause doesn't apply.
 4. Build its prescription with `Reportinator.generate_guidance`, which lays out the shared shape. Pass the text of each part and leave the layout to the formatter:
-   - `lead:` a tentative opening, such as "The linker output appears to report…", since no matcher reads every toolchain perfectly. An Array of lines adds a finding the examination made.
+   - `lead:` the outcome. Its first line says what failed and names the file it happened to, and how it happened comes after. The wording is tentative, such as "The linker output appears to report…", since no matcher reads every toolchain perfectly. An Array of lines adds a finding the examination made.
    - `causes:` the C mechanics, mentioning Ceedling only briefly, as `•` bullets under `HOW THIS HAPPENS:`. `headings:` renames a section, as `MissingSymbolSpecialist` does with `POSSIBLE CAUSES:`.
    - `notes:` education that no cause or option carries, as `•` bullets under `NOTES:`.
    - `options:` the ways to resolve the problem, numbered under `OPTIONS:`.

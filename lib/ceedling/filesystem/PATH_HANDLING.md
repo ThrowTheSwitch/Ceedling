@@ -268,7 +268,7 @@ Every lookup in one of the project's collections goes through that collection's 
 
 `mirrored_query(filepath, release:, test:, context:)` turns an object path into a source query.
 
-1. A path outside the build root is a source-tree query from an `#include` or `TEST_SOURCE_FILE()`. `header_root_relative_query` handles it.
+1. A path outside the build root is a source-tree query, from an `#include` or from the lookup by name of a `TEST_SOURCE_FILE()` entry. `header_root_relative_query` handles it. `TestSourceFileLocator` weighs that lookup's answer against the entry's own path (see `test_invoker/PIPELINE.md`).
 2. Inside the build root, `placement_root` names the release output root or the test's build path.
 3. The subdirectory below that root is decoded by `BuildSubpath.decode` with `FilePathUtils#build_roots`, in the release spelling for a release object, and joined with the basename. The query is marked exact. A marker no root holds falls back to the bare basename.
 
@@ -277,6 +277,8 @@ Every lookup in one of the project's collections goes through that collection's 
 `test_context_of(filepath, context)` recovers a test name from a build file's path through `TestBuildLayout#locate`. A source-tree query, from an `#include` or `TEST_SOURCE_FILE()`, recovers none. The mock and Partial searches look only below a known test's own roots, so such a query never finds another test's generated files.
 
 A name with a mock's form, or with the Partial prefix, may also be a hand-written source's, linked through `TEST_SOURCE_FILE()`. A miss among the test's own generated files therefore falls through to `find_compiled_input`. A miss of both complains of the generated file, by the name the generated search sought.
+
+A generated runner is known by its test. Where a lookup knows the test, only `<test>_runner` names a runner, so a test or a source with a name of that form is found as itself (`runner_name?`). Where it knows none, any name of the form `test_*_runner` does.
 
 `header_root_relative_query(filepath)` correlates a header with the source beside it. Headers and sources often sit below different roots, such as `include/` and `src/`. The query is the header's subdirectory below its root in `collection_mirror_roots_include`, so `include/drv/gpio.h` looks for a source whose path ends in `drv/gpio`. `Partializer` uses the same roots for module sources.
 

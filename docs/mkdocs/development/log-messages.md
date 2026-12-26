@@ -51,7 +51,13 @@ An `#include` is quoted as written, so its delimiters show its form. Where the f
 
 ## Layout
 
-Every message with more than its lead shares one layout, which `Reportinator.generate_guidance()` builds. A message never writes its own `Fix:` line or headings. A lead alone may stay a plain string.
+Guidance is for a failed build, or for a condition that could give an unexpected result. Only those messages use the layout that `Reportinator.generate_guidance()` builds. A notice that only informs is plain sentences, with no headings and no numbered options. No message writes its own `Fix:` line or headings. A lead alone may stay a plain string.
+
+Guidance opens with the outcome. Its first line says what failed, or what may come out wrong, and names the file it happened to. How it happened comes after.
+
+```
+'test/test_comm.c' may test the wrong code. TEST_SOURCE_FILE("uart.c") names both 'src/hal/uart.c' and 'src/sim/uart.c', and Ceedling compiles 'src/hal/uart.c'.
+```
 
 One fix is a lone option, which reads as a plain sentence:
 
@@ -72,7 +78,7 @@ A fix that only makes sense after a short explanation of C or of Ceedling gives 
 
 ```ruby
 message = Reportinator.generate_guidance(
-  lead:     %q{#include "uart.h" in 'test/test_comm.c' reaches no header through this test's search paths.},
+  lead:     %q{'test/test_comm.c' can't build. Its #include "uart.h" reaches no header through this test's search paths.},
   causes:   'A compiler joins quoted include text to the including file\'s directory, then to each search path in order.',
   notes:    ["'src/hal/uart.h'", "'vendor/uart/uart.h'"],
   options:  ['Add the directory of the header you mean to :paths ↳ :include.',
@@ -83,7 +89,7 @@ message = Reportinator.generate_guidance(
 ```
 
 ```
-#include "uart.h" in 'test/test_comm.c' reaches no header through this test's search paths.
+'test/test_comm.c' can't build. Its #include "uart.h" reaches no header through this test's search paths.
 
 HOW THIS HAPPENS: A compiler joins quoted include text to the including file's directory, then to each search path in order.
 
@@ -153,6 +159,16 @@ ConsoleWriter.write( $stdout, "##teamcity[testStarted name='test_add']\n" )
 
 ## Repeats
 
-A warning or notice logs once per cause in a run, at its cause's first occurrence. A cause is the same text with the same specifics. Many tests can meet one cause, and one fix serves them all. So the first message names its test, and later occurrences log only at `Verbosity::OBNOXIOUS`. Tests build in parallel, so keep the record of logged causes thread-safe.
+A warning or notice that several tests can repeat logs once per cause in a command. `log_once` does this. The first message of a cause logs at the given verbosity, and each repeat logs at `Verbosity::OBNOXIOUS` under the same label. So a notice at `Verbosity::COMPLAIN` shows once at the `warnings` and `normal` levels, and every time at `obnoxious` and `debug`. The log file gets them all.
+
+```ruby
+@loginator.log_once( message, Verbosity::COMPLAIN, LogLabels::NOTICE, cause: [:source_tie, entry, files] )
+```
+
+A `cause:` is any value that is equal for each repeat. Give it the kind of message and the specifics one fix would settle, such as an entry as written and the files it names. Never change the value afterward.
+
+Leave the test out of the cause. Many tests can meet one cause, and one fix serves them all, so the first message names its test. Name a file in the cause only where the fix is in that file alone, as it is for an `#include` that matches several headers.
+
+Tests build in parallel, so the test that logs first can differ from one run to the next. `log_once` holds a lock while it records a cause and logs the message, so a repeat never comes ahead of the first.
 
 A failure logs each time, since it names the test it stops.
