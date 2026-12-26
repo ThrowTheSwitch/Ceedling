@@ -122,8 +122,7 @@ class FileFinder
 
     # Generated test runners -- searched for in the runners directory of this test's name,
     # so two same-named tests' runners are never mistaken for each other
-    if (!release) and
-       (source_file =~ /^#{Regexp.escape(@configurator.project_test_file_prefix)}.+#{Regexp.escape(@configurator.test_runner_file_suffix)}$/)
+    if (!release) and runner_name?( source_file, test_context )
       _source_file = source_file + EXTENSION_CORE_SOURCE
       # #104 -- runner_scope_dir mirrors the test's own subdirectory, which may itself
       # contain a literal `[`/`]` (e.g. a test living directly under a bracket-named
@@ -233,6 +232,51 @@ class FileFinder
   end
 
 
+  # The methods from here to `support_file?` answer TestSourceFileAnswers and
+  # TestSourceFileAdvice, which weigh what each finds. They log nothing and never complain of a
+  # miss. Each file comes back as collection_existing_test_build_input spells it.
+
+  # The file a test build compiles at exactly `path`: a source, a support file or any other
+  def find_test_input_at(path)
+    return test_input.exact( path )
+  end
+
+  # Every file a test build compiles whose path ends with `text`, in collection order
+  def find_test_inputs_ending(text)
+    return test_input.trailing( text )
+  end
+
+  # Every source of the filename `name`, assembly files among them where test builds assemble
+  def find_test_sources_named(name)
+    sources = @indexes.of( @configurator.collection_all_source )
+    return find_test_inputs_ending( name ).select { |file| sources.exact( file ) || assembly_source?( file ) }
+  end
+
+  # Every file `find_build_input_file` could take for the source-tree path `path`, its own
+  # choice first
+  def find_test_inputs_by_name(path, context:)
+    query, _exact = mirrored_query( path, release: false, test: nil, context: context )
+    names         = compiled_extensions( false ).flat_map { |extension| extension.map { |ext| query + ext } }
+
+    return names.flat_map { |name| PathMatcher.candidates( name, test_input ) }
+  end
+
+  # Every file that could compile into the object of `source`, the one that does first. An
+  # object's name carries no source extension, so a file beside `source` can take its place.
+  def find_compiled_test_inputs(source)
+    query = source.ext('')
+
+    return compiled_extensions( false ).flat_map do |extension|
+      names = extension.map { |ext| query + ext }
+      names.filter_map { |name| find_test_input_at( name ) } + names.flat_map { |name| find_test_inputs_ending( name ) }
+    end.uniq
+  end
+
+  def support_file?(path)
+    return !@indexes.of( @configurator.collection_all_support ).exact( path ).nil?
+  end
+
+
   # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch, its
   # PrioritizedHeaders, or a caller's own ordered header list -- see
   # find_header_input_for_mock's comment.
@@ -268,6 +312,17 @@ class FileFinder
     end
 
     return nil
+  end
+
+  def test_input
+    return @indexes.of( @configurator.collection_existing_test_build_input )
+  end
+
+  # Collected assembly files take in those of support directories, which are no sources
+  def assembly_source?(path)
+    return false unless @configurator.test_build_use_assembly && !support_file?( path )
+
+    return !@indexes.of( @configurator.collection_all_assembly ).exact( path ).nil?
   end
 
   def compiled_extensions(release)
@@ -320,6 +375,16 @@ class FileFinder
   # #include or TEST_SOURCE_FILE(), has no test to recover and gives ''.
   def test_context_of(filepath, context)
     return @test_build_layout.locate( filepath, context: context ) || ''
+  end
+
+  # Whether `source_file`, a filename without its extension, names a generated runner. A known
+  # test has one runner, `<test>_runner`, so a test or a source of that form is itself. Where
+  # no test is known, any name of the form counts.
+  def runner_name?(source_file, test_context)
+    suffix = @configurator.test_runner_file_suffix
+    return source_file == File.basename( test_context ) + suffix unless test_context.empty?
+
+    return source_file.match?( /^#{Regexp.escape( @configurator.project_test_file_prefix )}.+#{Regexp.escape( suffix )}$/ )
   end
 
   # A test's runner lives where FilePathUtils#form_test_runners_path puts it. Takes the test

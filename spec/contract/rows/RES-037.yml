@@ -1,0 +1,49 @@
+id: RES-037
+title: A Partial source's pathless include, with a search path given by :flags
+modes: [all]
+tree:
+  src/sensor/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    typedef struct { int raw; } sensor_t;
+    #endif
+  src/sensor/sensor.c: |
+    #include "src/sensor/sensor.h"
+    #include "src/config/config.h"
+    #include "scale.h"
+    static int scale(sensor_t* s) { return s->raw * SENSOR_SCALE; }
+  src/config/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    #include "scale.h"
+    #endif
+  # The config header finds this one beside itself
+  src/config/scale.h: |
+    #ifndef CONFIG_SCALE_H
+    #define CONFIG_SCALE_H
+    typedef int config_t;
+    #endif
+  # The source finds this one through the flag's search path
+  alt/scale.h: |
+    #ifndef ALT_SCALE_H
+    #define ALT_SCALE_H
+    #define SENSOR_SCALE 3
+    #endif
+  test/test_sensor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_ALL_MODULE_AT(src/sensor, sensor)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_scale(void) { sensor_t s = { 4 }; TEST_ASSERT_EQUAL(12, scale(&s)); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [.]
+  :files:
+    :include: ['+:src/sensor/sensor.h']
+  :flags:
+    :test:
+      :preprocess: [-Ialt]
+      :compile: [-Ialt]

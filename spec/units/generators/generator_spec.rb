@@ -7,12 +7,14 @@
 
 require 'spec_helper'
 require 'ceedling/generators/generator'
+require 'ceedling/tools/tool_executor'
+require 'ceedling/exceptions'
 require 'ceedling/c_extractor/c_extractor_types'
 require 'ceedling/partials/carry_plan'
 require 'ceedling/constants'
 
-# Scoped to Generator#generate_object_file_c's choice of which file the compiler receives,
-# and to where Generator#generate_mock has CMock write a mock.
+# Scoped to Generator#generate_object_file_c's choice of which file the compiler receives and how
+# it reports a failure, and to where Generator#generate_mock has CMock write a mock.
 describe Generator do
   before(:each) do
     @tool_executor  = double('tool_executor')
@@ -71,6 +73,107 @@ describe Generator do
       expect(@tool_executor).to have_received(:build_command_line).with( :compiler, [], 'build/tmp1/gpio.c', any_args )
       expect(@plugin_manager).to have_received(:pre_compile_execute).with( hash_including( source: 'src/gpio.c' ) )
       expect(@plugin_manager).to have_received(:post_compile_execute).with( hash_including( source: 'src/gpio.c' ) )
+    end
+
+    it 'logs its progress line at NORMAL verbosity by default, and at the verbosity asked for' do
+      allow(@collaborators[:reportinator]).to receive(:generate_module_progress).and_return( 'Compiling gpio.c...' )
+      compile()
+      compile( verbosity: Verbosity::OBNOXIOUS )
+
+      expect(@collaborators[:loginator]).to have_received(:log).with( 'Compiling gpio.c...', Verbosity::NORMAL ).ordered
+      expect(@collaborators[:loginator]).to have_received(:log).with( 'Compiling gpio.c...', Verbosity::OBNOXIOUS ).ordered
+    end
+  end
+
+  # A compile whose failure may not stand must differ from an ordinary one in nothing but the
+  # exit status. A real ToolExecutor runs over a doubled shell, so the two can be compared.
+  describe '#generate_object_file_c with record_failure: false' do
+    let(:shell)    { double( 'system_wrapper' ) }
+    let(:logged)   { [] }
+    let(:hooked)   { [] }
+    let(:tool)     { { name: 'default_test_compiler', executable: 'gcc', arguments: ['-c', '${1}', '-o', '${2}'] } }
+    let(:compiler) do
+      helper = double( 'tool_executor_helper', osify_path_separators: 'gcc', stderr_redirect_cmdline_append: nil )
+      allow(helper).to receive(:log_results) { |line, result| logged << [line, result[:exit_code]] }
+      executor = ToolExecutor.new(
+        tool_executor_helper: helper, loginator: double( 'loginator' ).as_null_object, verbosinator: double( 'verbosinator' ),
+        system_wrapper: shell, ruby_expandinator: double( 'ruby_expandinator' ).tap { |ruby| allow(ruby).to receive(:expand) { |text, **| text } }
+      )
+      described_class.new( @collaborators.merge( tool_executor: executor, plugin_manager: @plugin_manager, generator_mocks: @generator_mocks ) )
+    end
+
+    before(:each) do
+      allow(@plugin_manager).to receive(:post_compile_execute) { |arg_hash| hooked << arg_hash.dup }
+    end
+
+    # Reports a process that ended with `status`, as SystemWrapper#shell_capture3 does. A nil status is a signal's.
+    def process_ends_with(status)
+      process = double( 'status', exitstatus: status, success?: status.nil? ? nil : status.zero? )
+      allow(shell).to receive(:shell_capture3) do |boom:, **|
+        { output: +'gpio.c:1: error', stdout: 'out', stderr: 'err', status: process, exit_code: boom ? status : 0 }
+      end
+    end
+
+    def run_compiler(**extra)
+      compiler.generate_object_file_c(
+        tool: tool, module_name: 'test_gpio', context: :test, source: 'src/gpio.c', object: 'build/gpio.o', **extra
+      )
+      return nil
+    rescue ShellException => e
+      return e
+    end
+
+    def untimed(shell_result)
+      return shell_result.reject { |key, _| key == :time }
+    end
+
+    { 'an ordinary failure' => 1, 'an unusual status' => 42, 'a signal' => nil }.each do |ending, status|
+      it "raises, logs and tells the plugins what an ordinary compile does after #{ending}" do
+        process_ends_with( status )
+        ordinary, unrecorded = run_compiler, run_compiler( record_failure: false )
+
+        expect(ordinary.message).to include( "exit code [#{status}]", "'Default Test Compiler' (gcc)", 'Executed Command: gcc -c src/gpio.c -o build/gpio.o' )
+        expect(unrecorded.message).to eq( ordinary.message )
+        expect(untimed( unrecorded.shell_result )).to eq( untimed( ordinary.shell_result ) )
+        expect(logged).to eq( [['gcc -c src/gpio.c -o build/gpio.o', status]] * 2 )
+        expect(hooked.map { |arg_hash| arg_hash[:shell_result][:exit_code] }).to eq( [status, status] )
+      end
+    end
+
+    it 'does the same for a compiler that cannot be started' do
+      allow(shell).to receive(:shell_capture3).and_raise( Errno::ENOENT, 'gcc' )
+      ordinary, unrecorded = run_compiler, run_compiler( record_failure: false )
+
+      expect(ordinary.message).to include( 'No such file or directory' )
+      expect(unrecorded.message).to eq( ordinary.message )
+      expect(unrecorded.shell_result).to eq( {} )
+      expect(hooked.map { |arg_hash| arg_hash[:shell_result] }).to eq( [{}, {}] )
+    end
+
+    it 'raises nothing when the compiler succeeds' do
+      process_ends_with( 0 )
+
+      expect(run_compiler( record_failure: false )).to be_nil
+      expect(hooked.first[:shell_result]).to include( exit_code: 0 )
+    end
+
+    # `boom` is what has SystemWrapper set the command's exit status
+    it 'runs the shell without boom, where an ordinary compile runs it with' do
+      process_ends_with( 1 )
+      run_compiler
+      run_compiler( record_failure: false )
+
+      expect(shell).to have_received(:shell_capture3).with( hash_including( boom: true ) ).ordered
+      expect(shell).to have_received(:shell_capture3).with( hash_including( boom: false ) ).ordered
+    end
+
+    it 'tells the plugins nothing of either option' do
+      process_ends_with( 0 )
+      run_compiler
+      run_compiler( record_failure: false, verbosity: Verbosity::OBNOXIOUS )
+
+      expect(hooked[1].keys).to eq( hooked[0].keys )
+      expect(hooked[1].keys).not_to include( :record_failure, :verbosity )
     end
   end
 

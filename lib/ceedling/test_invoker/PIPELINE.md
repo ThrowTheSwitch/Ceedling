@@ -11,7 +11,7 @@ Ten classes divide the stages, each owning one concern:
 - **`TestInvoker`** owns one test build run from start to finish. It opens the dependency cache before the run and flushes it afterward, and fires the `pre_test_build` and `post_test_build` plugin hooks around it. When anything in the pipeline raises, it catches the exception, logs it, and records the run as a failed build. Once a run finishes, it also answers narrow questions such as which sources a test pulled in, for callers that want dependency information rather than a real build.
 - **`TestPipelineManager`** owns the stage sequence: the fixed list of stages below, and the feature toggles and stop points that let a stage decline to run. It knows nothing of how a stage does its work, only whether it runs.
 - **`TestBuildSetup`** does each test's groundwork in stages 1–3: build directories, the text scan of the test file's `#include`s and build directives, and the flags, defines, and search paths every later stage uses.
-- **`TestIncludesExtractinator`** runs stage 4, which replaces the text scan's `#include`s with what the real preprocessor found. It sequences one class per pass: `TestBareIncludesExtractinator`, `TestIncludesPreprocessinator`, and `TestIncludesReconcilinator`.
+- **`TestIncludesExtractinator`** runs stage 4, which replaces the text scan's `#include`s with what the real preprocessor found. It sequences one class per pass: `TestBareIncludesExtractinator`, `TestIncludesPreprocessinator`, and `TestIncludesReconcilinator`. The last asks `TestIncludePairinator` which `#include`s pair with the header their own line entered.
 - **`TestBuildPlanner`** decides what to generate and build: which mocks a test needs, what its runner and Partials will be, and, once everything upstream has run, the final sources, objects, and artifacts to compile and link.
 - **`PartialFilesPreprocessinator`** runs stages 6 and 7, which preprocess each Partial's header and source files, one tracked job per file.
 - **`PartialsManager`** runs stage 8, which generates each Partial's implementation, interface, and, when needed, types and extras headers. It calls on `Partializer` (`lib/ceedling/partials/`) for the C parsing and extraction.
@@ -21,11 +21,12 @@ Ten classes divide the stages, each owning one concern:
 
 The eight stage classes never call each other. `TestPipelineManager` alone sequences them, calling each stage's method on the shared `PipelineState` in turn.
 
-Three collaborators hold logic more than one stage needs, so the stages cannot drift apart:
+Four collaborators hold logic more than one stage needs, so the stages cannot drift apart:
 
 - **`TestSearchPaths`** composes a test's search paths in the order the compiler searches them, gives the paths its real headers are found through and the paths mock preprocessing reads a mocked header through, and sets a test's mock search paths (stages 2, 3, 4, and 9).
 - **`MockLocator`** finds a test's real headers and places its mocks: a mock's directory below the test's mock root, the folder and root CMock writes it by, and the directory its `#include` as written reaches it from (stages 2, 4, 5, 10, 12, and 13).
 - **`StandinHeaderinator`** places stand-in headers for mocks and Partials (stage 4).
+- **`TestSourceFileLocator`** finds the file a `TEST_SOURCE_FILE()` entry names (stages 2, 11, and 14).
 
 ## `PipelineState` and `Testable`
 
@@ -68,7 +69,7 @@ Stages 2 and 3 run before stage 4, so anything they derive from the `#include`s 
 Each Partial file is one job of three preprocessor runs, each feeding a later step:
 
 1. A directives-only run keeps the file's macros and records every file it entered. Fallback has no such run.
-2. A bare-includes run yields the file's reconciled `#include`s. Assembly then writes the copy stage 8 extracts from.
+2. A bare-includes run, reconciled against the first run's output, yields the file's `#include`s. Assembly then writes the copy stage 8 extracts from.
 3. A full `-E` expansion shows what a macro hides, such as the `static` that `#define PRIVATE static` supplies. Its own lines are what stage 8 reconciles the extracted code with (see `partials/README.md`).
 
 A job is skipped when nothing it read has changed. The project headers named in the raw expansion's line markers are among its dependencies, so editing the header that defines `PRIVATE` reruns it. A job whose full expansion fails leaves no expansion behind and stays stale, so the next run tries again. A file whose directives-only run fails is preprocessed its fallback way, and its record says so for stage 8.
@@ -81,7 +82,7 @@ Two same-named headers mocked by directory stay distinct through `:cmock` ↳ `:
 
 Each of these stages is skipped when nothing its output is built from has changed, which takes in more than the test file. Stage 11's full expansion reads every header the test reaches, so the headers named in its line markers are among stage 11's dependencies, as the project's own are for stage 4's second pass. The expansion may read a header's text from a generated file instead: CMock's copy of a mocked header under `:treat_inlines: :include`, an FFF fake's copy, or a Partial. The line markers then name only that file, so stage 11 depends on generated files too. An edit that leaves their text unchanged, as one to a function's body leaves a Partial's header, doesn't rerun it. Editing the macro in a header that enables a test case therefore reruns stage 11. When stage 11 is skipped, its `TEST_SOURCE_FILE()` directives are recalled from a cache. Stages 12 and 13 check one runner target. It depends on the test file, the file test case names are parsed from, the runner and Unity configuration, and the test's mock and include lists. With test preprocessing, those lists come from stage 4's reconciliation, so a header that changes which mocks a test has regenerates its runner although the test file is unchanged.
 
-**Artifacts, build, and execution (stages 14-17)** close out the run. Stage 14 resolves each test's final sources, objects, executable path, and results paths. A transform flattens every test's objects into one list so stage 15 can compile them all as a parallel batch. That batch runs in two sequential passes: each test's own file first, fully complete before any other object in that test starts. A test's own compile is where sibling-header isolation (see `HEADER_COLLISIONS.md`) may correct the test's search paths, and every other object must see the correction. Stage 16 links each test's executable, and stage 17 runs each test fixture and collects its results.
+**Artifacts, build, and execution (stages 14-17)** close out the run. Stage 14 resolves each test's final sources, objects, executable path, and results paths. A transform flattens every test's objects into one list so stage 15 can compile them all as a parallel batch. That batch runs in two sequential passes: each test's own file first, fully complete before any other object in that test starts. A test's own compile is where sibling-header isolation (see `HEADER_COLLISIONS.md`) may correct the test's search paths, and every other object must see the correction. [Compiling an object](#compiling-an-object) describes one compile. Stage 16 links each test's executable, and stage 17 runs each test fixture and collects its results.
 
 A module a Partial has taken over, its original, never links into a test executable, since the Partial's generated source is what links for that module. A build compiles the original only when it asks, through the `:partial_originals` option, so a plain test build compiles the Partial and nothing more. Stage 14 picks out the originals by their sources with one predicate, `TestPipelineHelpers#partials_source_object?`, and forms their objects as it forms every object. It leaves the originals out of the compile list unless the build asks for them, and stage 16 leaves exactly those objects out of the link. The compile hook asks the same predicate of each source. No stage asks it of an object, since a shortened source root keeps an object's path from mirroring its source's. The original stays in the testable's sources either way, since the coverage reports and the untested-source scans read them. The `gcov` plugin asks for originals because ReportGenerator reads each original's `.gcno` for coverage of headers the Partial doesn't carry, and gcovr merges that data too. It compiles an original with `-w`, since the object never links and the Partial's own compile still reports any real warning in the code it carries. A function the Partial leaves out compiles only in the original, so its warnings show in no build. The Bullseye plugin asks for originals as well, since covc registers every function it compiles, so a function a Partial leaves out reports at 0% instead of vanishing. Stage 7 registers the original and the headers it reads as inputs of the Partial's preprocessing, so no build needs the compile for dependency tracking.
 
@@ -101,13 +102,22 @@ Stage 4 gets a test file's `#include`s from the real preprocessor, and its three
 
    Each bare entry pairs with one candidate, the most constrained entry first, so a pathless `config.h` never takes the header `app/config.h` names (see `preprocess/README.md`). A mock keeps the text of its `#include`, since CMock and the runner name the mock by it. The text comes from the first bare entry that names the mock, anchored to the test file's directory as the text scan anchors it. Pass 1's entry comes first. It holds the `#include` as the test wrote it, less a leading `./`, or the text a macro the isolated copy sees expands to. Pass 2 found the mock at its place below its mirror root, which can carry folders the `#include` never wrote. A mock that only a computed `#include`'s line-marker path names keeps that place, since no text names it.
 
+   Where two headers share a filename, an `#include` pairs with the header its own line entered. Pass 2's line markers name it. Where the preprocessor skipped a header it had already read, the test's `HeaderSearch` names it (see [The header each `#include` entered](../preprocess/README.md#the-header-each-include-entered)). `TestIncludePairinator` leaves two kinds of header out, and their `#include`s pair by text:
+
+   - **A header none of the test's search paths reaches.** A `-I` in `:flags` can lead the preprocessor to one, and stage 5's check of the test's headers would stop the build over it.
+   - **A stand-in header.** It has no source of its own, and another header the test read, which the `#include`'s text matches too, leads to a different source. A `test/config.h` can stand in for `src/config.h`. The test still links `src/config.c`, which only the text leads to. Where the text matches one other header, and every source of the filename lies beside another header of that name, none is likely the stand-in's. Pairing by text is then settled, and reconciliation doesn't call it ambiguous. Otherwise the choice is a guess, and reconciliation logs its notice.
+
+   Where every header the text matches leads to the same source, or to none, the choice changes nothing the test links. The `#include` then pairs with the header its line entered.
+
+   A header's own source is the one beside it, as `src/net/config.c` is for `src/net/config.h`. The lookup of a header's source can go by filename alone, and so find another module's. Folders of the same names prove nothing either. `port/net/config.h` can hold macros alone while `lib/net/config.c` goes with `lib/net/inc/config.h`. So with headers and sources in separate trees, such an `#include` pairs by text, and the notice shows how to write more of its path. Where that doesn't lead to the source either, `TEST_SOURCE_FILE()` names it, and the notice says so.
+
    If pass 2 failed for one file, that file's text-scan includes take its place, checked against GCC's list alone. The candidates hold those same text-scan includes, so checking against them would keep every one, including mocks in branches that are off. GCC's list still evaluated those branches. If GCC's list is empty too, nothing is left to check the text scan against. Stage 2's list then stands as it is, the Partial headers its configuration added included. That is a best effort, and mocks in branches that are off stay with it.
 
    Reconciliation never replaces a non-empty text-scan list with an empty one. An empty result while the test file's text names `#include`s means preprocessing found none it should have. Ingesting it would replace the test's header and source `#include`s at once. Stage 2's list stands instead, and a warning at default verbosity names the file. Configuration validation rejects the usual cause in advance: `-P` and `--no-line-commands`, which drop the line markers pass 2 is read through (see `preprocess/README.md`).
 
-Whole-run fallback mode reconciles as a best effort, with no guarantee that the result matches what the compile will see. Without `-fdirectives-only`, pass 2 runs the full preprocessor tool instead, a plain `-E` expansion (`Preprocessinator#generate_fallback_expansion_output`). A plain expansion keeps no macros, but its line markers still name every file it entered. Pass 3 reads those markers as it reads directives-only output, computed `#include`s included. The expansion is cached and tracked as directives-only output is.
+Whole-run fallback mode reconciles as a best effort, with no guarantee that the result matches what the compile will see. Without `-fdirectives-only`, pass 2 runs the full preprocessor tool instead, a plain `-E` expansion (`Preprocessinator#generate_fallback_expansion_output`). A plain expansion keeps no macros, but its line markers still name every file it entered. Pass 3 reads those markers as it reads directives-only output, for computed `#include`s and for the header each `#include` entered too. The expansion is cached and tracked as directives-only output is.
 
-A few details keep the two modes apart. The `MODES` table in `TestIncludesPreprocessinator` holds what differs: tool, output path, generator, and testable key. The expansion lives under the test's `fallback_expansion/` directory, apart from stage 11's own full expansion. It keeps the test file's name, since the line-marker reader finds the test file's own lines by that name. Its path is recorded in `testable.preprocess[:fallback_expansion]`, while `[:directives_only]` stays nil, so stage 11 still preprocesses the test file its fallback way. A test file whose expansion fails takes the per-file path above.
+A few details keep the two modes apart. The `MODES` table in `TestIncludesPreprocessinator` holds what differs: tool, output path, generator, and testable key. The expansion lives under the test's `fallback_expansion/` directory, apart from stage 11's own full expansion. It keeps the test file's name, since the line-marker reader finds where the test file's own lines begin by that name. Its path is recorded in `testable.preprocess[:fallback_expansion]`, while `[:directives_only]` stays nil, so stage 11 still preprocesses the test file its fallback way. A test file whose expansion fails takes the per-file path above.
 
 One shape still escapes: an `#include` of a mock that a macro from another header names. Neither pass 1 nor the text scan can find its file name, so no stand-in exists for it, and pass 2 fails on it.
 
@@ -154,6 +164,64 @@ A header whose own directory no search path lists, as is usual for one that only
 CMock includes a mock's real header by the folder the test named the mock by and the header's filename, as `drivers/foo.h` for `drivers/mock_foo.h`. A search path listing only the header's own directory, as `src/drivers/**` does, joins no such folder. Stage 5 then records a respelling, the spelling the search paths reach the header by (`MockLocator#header_respelling`), here `foo.h`, in the mock's `MockDetails#header_include`. Stage 10 records it so a change regenerates the mock. An FFF fake includes the header by it. CMock writes it into `:orig_header_include_fmt` only where the format's text is the whole operand, between quotes or angle brackets (`MockLocator#respellable_format?`). Under `:cmock` ↳ `:treat_inlines: :include` CMock keeps its own text, which reaches the copy of the header it writes beside the mock. CMock's text, and a fake's, stays wherever it reaches a header, even a same-named one the mock wasn't located by, since the compiler includes that one. It stays for a folder that climbs with `..` too. A stand-in includes the header by the respelling wherever the format takes one (`MockLocator#header_include`), even under `:include`, since CMock's copy doesn't exist when stage 4 writes the stand-in. Stage 2 derives no search path for that folder. One could hold a project header named like a system one, such as `string.h`, which `-I` puts ahead of the system's.
 
 Some `#include`s get no derived directory. One that climbs with `..`, including one the scan rewrote against the test file's directory (`Include#directory_relative?`), resolves without a search path, and so does an absolute one. A header below the build root is Ceedling's own. A bare name for a header outside the working directory would give the header's own directory, which can hold forwarding headers such as glibc's `sys/`. Stage 2 records a refusal for it in `search_path_refusals` instead, under each name the header's failed lookup can report: a mock's query, or a plain `#include`'s query with each configured header extension, since `FileFinder#find_header_file` reports the last it tries. Every stage looks a test's mocks up first, so a mock's refusal explains a name it shares with a plain `#include`. The test's `HeaderSearch` carries the refusals, so the header's failed lookup raises an error that explains the refusal and suggests an `#include` that references the parent folder (`HeaderSearch#refusal`). An `#include` that test preprocessing removes is never looked up, so its refusal never shows.
+
+## Finding the file `TEST_SOURCE_FILE()` names
+
+A `TEST_SOURCE_FILE()` entry is a path below a `:paths` ↳ `:source` directory. `TestSourceFileLocator` finds its file for `TestSourceFileDirectiveResolver`, which checks a test's entries in stage 2 or 11 and resolves them in stage 14. Three classes serve the locator:
+
+- **`TestSourceFileAnswers`** decides which file an entry comes to, and why. It logs nothing, so advice can be checked by asking it what an entry would come to.
+- **`TestSourceFileNotices`** writes the message for each reason.
+- **`TestSourceFileAdvice`** writes the fix in a message, and leaves out one that wouldn't give the file it promises.
+
+`FileFinder`'s lookup by name is looser than the entry's own path. It drops a header root from the front of the entry, so it can find a file the entry never named. Projects rely on some of what it finds. An entry therefore comes to the first of these files:
+
+1. The file the lookup by name finds, if its path ends with the whole entry.
+2. The same file, if it is a support file, the entry adds a file, and rule 3, 4 or 5 finds another. Every test links every support file, so a second file with the same functions would not link.
+3. The source at the entry's place below a source directory, in their order. The directories are those of `:paths` ↳ `:source`, then that of each source only `:files` ↳ `:source` adds.
+4. The source at the entry's place from the project root.
+5. Any file a test build compiles whose path ends with the entry.
+6. The file the lookup by name finds.
+
+An entry that climbs with `..`, or an absolute one, names one exact place. The file a test build compiles there is the answer. The lookup by name answers where there is none.
+
+An object's name carries no source extension, so a file named like the entry's but for its extension can compile in its place. Where rule 3, 4 or 5 or an exact place names such a file, the one that would compile is the answer. Rule 2 comes first, since the support file and that one would not link together either.
+
+An entry that names one source, below a source directory, logs nothing, and neither does an exact place whose file compiles. Any other answer has a notice, which gives its reason:
+
+| Notice | Reason |
+|---|---|
+| `:tie` | Another source also lies at the entry's place, below a source directory or the project root |
+| `:project_root` | Only the project root leads to the file |
+| `:path_end` | The file is no source at the entry's place, and its path ends with the entry |
+| `:support` | Rule 2 kept a support file |
+| `:neighbor` | A file with another extension compiles in place of the one named |
+| `:name_alone` | Only the lookup by name found a file |
+
+The locator logs a notice through `log_once`. Its cause is the reason, the entry and the files. All `:project_root` notices share one cause, since a project tends to write every path that way.
+
+A second notice can follow. The lookup by name takes an assembly file ahead of any other, so where an entry names `src/crc.c`, it can find `lib/crc.s`. The two can define the same function, and a test links with either. The locator names both, since only the test's results would tell them apart. An excluding entry compiles nothing, and gets no such notice.
+
+A `-:` entry has a second file to remove, the one the lookup by name finds. `TestSourceFileDirectiveResolver#remove_subtracted` removes the first of the two that the test links. Where another entry adds the named file, the `-:` entry was written for a different one, so only the second counts. It compares text, so the locator gives each file as `collection_existing_test_build_input` spells it. An entry that comes to no file stops the build.
+
+## Compiling an object
+
+Every C compile in stage 15 goes through `CompilationRetryinator`, which can try a file more than one way. Its caller gives a list of attempts. It runs them in order and stops at the first that compiles. An attempt is a name, the compile arguments it changes, and the verbosity of its progress line.
+
+`TestBuildExecutor` chooses the attempts. It also owns the `.d` file, the copies on disk, and the hand-off to the build step doctor. `HEADER_COLLISIONS.md` explains the two kinds of isolation:
+
+| File | Attempts |
+|---|---|
+| The test's own file | As it stands, then with isolated headers if its `.d` file shows any to isolate |
+| A source beside a mocked header it includes, under `:treat_inlines: :include` | An isolated copy |
+| Any other C source | As it stands |
+
+A test file that compiles as it stands can still hold a mocked header's real inline functions. When it has headers to isolate, it is compiled again as a list of its own, and that compile must pass too.
+
+The list is read one attempt at a time, so a caller can work out the next attempt from what the last left on disk. The headers to isolate come from the `.d` file the first attempt wrote.
+
+When no attempt compiles, one failure stands. It is the first, unless the caller's `report:` names another attempt that ran. A test file names its isolated attempt, whose failure is the one left to fix. `TestBuildExecutor` gives the failure that stands to the doctor and raises it. A failure that a later attempt repairs reaches neither.
+
+Only a failure that stands sets the exit status Ceedling ends with, which every thread shares. `CompilationRetryinator` runs each attempt with `record_failure: false`, so `Generator#generate_object_file_c` raises a failure and leaves the status alone. The message, the log and the plugins' `post_compile_execute` hook still get the compiler's own exit code. A repaired compile therefore leaves a passing build passing, and can't hide another thread's failure.
 
 ## Stop points
 

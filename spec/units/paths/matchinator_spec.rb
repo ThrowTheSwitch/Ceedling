@@ -77,6 +77,19 @@ describe Matchinator do
     end
   end
 
+  describe '.shared_ending' do
+    it 'gives the segments both paths end with, in order' do
+      expect(described_class.shared_ending( 'src/drv/uart.c', './lib\\drv/uart.c' )).to eq( %w[drv uart.c] )
+      expect(described_class.shared_ending( 'uart.c', 'src/drv/uart.c' )).to eq( %w[uart.c] )
+      expect(described_class.shared_ending( 'src/a.c', 'src/a.c' )).to eq( %w[src a.c] )
+    end
+
+    it 'gives none for paths whose last segments differ, or no path' do
+      expect(described_class.shared_ending( 'src/a.c', 'src/b.c' )).to eq( [] )
+      expect(described_class.shared_ending( '', 'src/b.c' )).to eq( [] )
+    end
+  end
+
   describe '.trailing?' do
     it 'matches whole trailing segments, however either path is separated' do
       expect(described_class.trailing?( 'src/drivers/uart/x.h', 'uart\\x.h' )).to be true

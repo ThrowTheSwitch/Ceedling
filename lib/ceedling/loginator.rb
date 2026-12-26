@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'set'
 require 'ceedling/constants'
 require 'ceedling/console_writer'
 
@@ -52,6 +53,10 @@ class Loginator
       /⏩️/ => '>>',
     }
 
+    # The causes `log_once()` has logged, and the lock that keeps their messages in order
+    @causes      = Set.new
+    @causes_lock = Mutex.new
+
     @project_logging = false
     @log_filepath = nil
   
@@ -75,6 +80,7 @@ class Loginator
               label     = item[:label]
               verbosity = item[:verbosity]
               stream    = item[:stream]
+              console   = item[:console]
               
               # Write to log as though Verbosity::DEBUG (no filtering at all) but without fun characters
               if @project_logging
@@ -89,8 +95,8 @@ class Loginator
                 logfile( sanitize( file_msg, false ), extract_stream_name( stream ) )
               end
         
-              # Output to console -- desired verbosity was checked at enqueueing
-              if !stream.nil?
+              # Output to console. A message queued for the log file alone stops here.
+              if console
                 # Add labels and fun characters
                 console_msg = format( message, verbosity, label, @decorators )
 
@@ -157,8 +163,12 @@ class Loginator
   #    simpler variants
 
   def log(message="\n", verbosity=Verbosity::NORMAL, label=LogLabels::AUTO, stream=nil)
+    # The console's answer travels with the message. The verbosity can change before the
+    # worker thread reaches it.
+    console = @verbosinator.should_output?( verbosity )
+
     # No sense posting if our verbosity is too low and we're not logging
-    return unless (@project_logging || @verbosinator.should_output?( verbosity ) )
+    return unless (@project_logging || console)
 
     # Choose appropriate console stream
     stream = get_stream( verbosity, stream )
@@ -174,9 +184,28 @@ class Loginator
       :message => message,
       :verbosity => verbosity,
       :label => label,
-      :stream => stream
+      :stream => stream,
+      :console => console
     }
     @queue << item
+  end
+
+  # log_once()
+  # ----------
+  #
+  # Log a message that several tests can repeat, but show it on the console once
+  #  - The first message of a cause logs at the given verbosity
+  #  - A repeat logs at OBNOXIOUS with the same label
+  #
+  # A cause is any value that is equal for each repeat, such as `[:source_tie, entry, files]`.
+  # It must not change once given. The record of causes lasts for the whole command.
+  def log_once(message, verbosity, label, cause:)
+    # The lock covers the call to `log()`. Another thread could otherwise queue a repeat
+    # ahead of the first message.
+    @causes_lock.synchronize do
+      verbosity = Verbosity::OBNOXIOUS unless @causes.add?( cause )
+      log( message, verbosity, label )
+    end
   end
 
   # Write a bulleted list to the log with an optional header.
@@ -200,8 +229,12 @@ class Loginator
   # The purpose of this version is to improve performance by only building strings that are needed
   # by the current log level
   def lazy(verbosity=Verbosity::NORMAL, label=LogLabels::AUTO, stream=nil, &block)
+    # The console's answer travels with the message. The verbosity can change before the
+    # worker thread reaches it.
+    console = @verbosinator.should_output?( verbosity )
+
     # No sense posting if our verbosity is too low and we're not logging
-    return unless (@project_logging || @verbosinator.should_output?( verbosity ) )
+    return unless (@project_logging || console)
 
     # we've decided we need to actually use this string, so figure it out!
     message = if block_given?
@@ -224,7 +257,8 @@ class Loginator
       :message => message,
       :verbosity => verbosity,
       :label => label,
-      :stream => stream
+      :stream => stream,
+      :console => console
     }
     @queue << item
   end

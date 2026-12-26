@@ -35,7 +35,8 @@ Ceedling project files use lists broken up per line.
     the merge order of those Mixins will dictate the ordering of your path
     lists. Particularly given that the search path list built with
     `:paths` ↳ `:include` you will want to pay attention to ordering issues
-    involved in specifying path lists in Mixins.
+    involved in specifying path lists in Mixins. The order of
+    [`:paths` ↳ `:source`](#paths-source) matters to test builds too.
 
 ## Example `:paths` YAML
 
@@ -122,6 +123,14 @@ All C files containing unit test code.
 ## `:paths` ↳ `:source`
 
 All C files containing release code (code to be tested).
+
+A [`TEST_SOURCE_FILE()`](../../testing-guide/build-directives.md#test_source_file)
+path in a test file starts at one of these directories.
+
+The order of this list matters where two source files share a name. If two
+directories hold a file at a `TEST_SOURCE_FILE()` path, a test build uses the one
+whose directory comes first. The first also wins where two source files match an
+`#include`d header. Ceedling logs a notice that names each file.
 
 !!! note "Build configuration requirement"
     `:paths` ↳ `:source` must be set for any build — release build or test suite —

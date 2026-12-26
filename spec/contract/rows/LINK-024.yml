@@ -1,0 +1,26 @@
+id: LINK-024
+title: A bare TEST_SOURCE_FILE() entry that names a support file over a source file
+modes: [none]
+tree:
+  # Gives the header search paths a header, so their order can be checked
+  src/foo.h: |
+    int foo(void);
+  src/foo.c: |
+    int foo(void) { return 1; }
+  test/support/foo.c: |
+    int foo(void) { return 2; }
+  test/test_foo.c: |
+    #include "unity.h"
+    TEST_SOURCE_FILE("foo.c")
+    int foo(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo(void) { TEST_ASSERT_EQUAL(2, foo()); }
+project:
+  :paths:
+    :include: [src]
+    :support: [test/support]
+    :test: [test/**, '-:test/support']
+steps:
+  - build: test:all
+    messages: true

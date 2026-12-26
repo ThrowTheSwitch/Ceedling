@@ -8,6 +8,7 @@
 require 'set'
 require 'spec_helper'
 require 'ceedling/includes/includes'
+require 'fuzz'
 require 'ceedling/exceptions'
 
 describe "Includes serialization" do
@@ -1656,6 +1657,141 @@ describe "Includes reconciliation" do
       expect {
         Includes.reconcile(bare: bare, user: user, system: system)
       }.to raise_error(CeedlingException, /\.\.\/common\/helper\.h/)
+    end
+
+    context "with an accurate #include that already carries its include path" do
+      it "takes a system header" do
+        result = Includes.reconcile(bare: [Include.new('sys/stat.h')], user: [], system: [SystemInclude.new('/usr/include/sys/stat.h', include_path: 'sys/stat.h')])
+        expect(result.map(&:to_s)).to eq(['#include <sys/stat.h>'])
+      end
+
+      it "takes a user header" do
+        result = Includes.reconcile(bare: [Include.new('sys/foo.h')], user: [UserInclude.new('inc/sys/foo.h', include_path: 'sys/foo.h')], system: [])
+        expect(result.map(&:filepath)).to eq(['inc/sys/foo.h'])
+      end
+    end
+
+    # The preprocessor says which header an #include line entered, which its text alone can't
+    context "with the header an #include's line entered" do
+      let(:user) { [UserInclude.new('src/sub/config.h'), UserInclude.new('src/config.h')] }
+
+      # The headers paired, and each call to on_ambiguous
+      def reconciled(bare, user, entered)
+        noted  = []
+        result = Includes.reconcile(
+          bare: bare.map { |text| Include.new( text ) }, user: user, system: [], test_filepath: 'test/unit/test_a.c', entered: entered
+        ) { |*args| noted << args }
+        return result.map( &:filepath ), noted
+      end
+
+      it "pairs the entry with that header, and calls no choice ambiguous" do
+        expect( reconciled( ['config.h'], user, { 'config.h' => 'src/config.h' } ) ).to eq( [['src/config.h'], []] )
+      end
+
+      it "pairs any other entry by name" do
+        paths, noted = reconciled( ['config.h', 'types.h'], user + [UserInclude.new('src/types.h')], { 'types.h' => 'src/types.h' } )
+
+        expect( paths ).to eq( ['src/sub/config.h', 'src/types.h'] )
+        expect( noted ).to eq( [['config.h', 'src/sub/config.h', ['src/config.h']]] )
+      end
+
+      it "never gives the entry a second header when another entry names the same one" do
+        expect( reconciled( ['src/config.h', 'config.h'], user, { 'config.h' => 'src/config.h' } ) ).to eq( [['src/config.h'], []] )
+      end
+
+      it "matches the entry's text by the place it names, however it is spelled" do
+        headers = [UserInclude.new('lib/test/common/a.h'), UserInclude.new('test/common/a.h'), *user]
+
+        expect( reconciled( ['../common/a.h', './config.h'], headers, { '../common/a.h' => 'lib/test/common/a.h', 'config.h' => 'src/./config.h' } ).first )
+          .to eq( ['lib/test/common/a.h', 'src/config.h'] )
+      end
+
+      # A stand-in header is passed over on purpose, so there is nothing to warn of
+      it "pairs an entry given no header by name, and calls no choice ambiguous" do
+        expect( reconciled( ['./config.h'], user, { 'config.h' => nil } ) ).to eq( [['src/sub/config.h'], []] )
+      end
+
+      it "pairs by name where the header entered is no candidate" do
+        expect( reconciled( ['config.h'], user, { 'config.h' => 'vendor/config.h' } ).first ).to eq( ['src/sub/config.h'] )
+      end
+
+      # The line of a mock's #include enters its stand-in, which says nothing of the mock
+      it "pairs a mock by name" do
+        mocks = [MockInclude.new('a/mock_config.h'), MockInclude.new('b/mock_config.h')]
+        _, noted = reconciled( ['mock_config.h'], mocks, { 'mock_config.h' => 'b/mock_config.h' } )
+
+        expect( noted ).to eq( [['mock_config.h', 'a/mock_config.h', ['b/mock_config.h']]] )
+      end
+    end
+
+    # A plain reading of the rules. An entry the map names has that one candidate, unless it is
+    # a mock's. Any other has each header that its text and the header's path agree on, as far
+    # as the shorter goes back. The text's own path comes first, and then the first read. The
+    # entry with the fewest candidates picks first, and one with more path than any candidate
+    # picks last. None picks a header already taken.
+    describe "fuzz" do
+      let(:fuzz)   { Fuzz.new( seed_var: 'RECONCILE_FUZZ_SEED', seed: 1225, runs_var: 'RECONCILE_FUZZ_RUNS', runs: 600 ) }
+      let(:random) { fuzz.random }
+
+      def header_paths
+        dirs  = ['', 'src/', 'src/sub/', 'lib/', 'lib/sub/', '../shared/']
+        names = ['config.h', 'types.h', 'mock_config.h']
+        return dirs.product( names ).map( &:join ).sample( random.rand( 1..9 ), random: random )
+      end
+
+      # The last few directories and the name of a path the test read, or of one it didn't
+      def text_of(path)
+        parts = path.delete_prefix( '../' ).split( '/' )
+        return parts.last( random.rand( 1..parts.length ) ).join( '/' )
+      end
+
+      def mock?(path)
+        return File.basename( path ).start_with?( 'mock_' )
+      end
+
+      def agree?(path, text)
+        return "/#{path}".end_with?( "/#{text}" ) || "/#{text}".end_with?( "/#{path}" )
+      end
+
+      def longer?(text, path)
+        return text.count( '/' ) > path.count( '/' )
+      end
+
+      def candidates(text, paths, entered)
+        header = entered[text]
+        return [header] if paths.include?( header ) && agree?( header, text ) && !mock?( header )
+
+        return paths.select { |path| agree?( path, text ) }.sort_by.with_index { |path, index| [path == text ? 0 : 1, index] }
+      end
+
+      # The header each text pairs with
+      def plain_pairs(texts, paths, entered)
+        options = texts.to_h { |text| [text, candidates( text, paths, entered )] }
+        order   = texts.sort_by.with_index { |text, index| [options[text].all? { |path| longer?( text, path ) } ? 1 : 0, options[text].length, index] }
+        return order.each_with_object( {} ) { |text, pairs| pairs[text] = options[text].find { |path| !pairs.value?( path ) } }
+      end
+
+      it "pairs an entry in the map with its header alone, and every other by name" do
+        fuzz.each_run do
+          paths   = header_paths
+          texts   = Array.new( random.rand( 1..5 ) ) { text_of( random.rand < 0.9 ? paths.sample( random: random ) : 'other/types.h' ) }.uniq
+          entered = texts.select { random.rand < 0.5 }.to_h { |text| [text, (paths + ['far/config.h']).sample( random: random )] }
+          noted   = []
+
+          result = Includes.reconcile(
+            bare: texts.map { |text| Include.new( text ) }, user: paths.map { |path| (mock?( path ) ? MockInclude : UserInclude).new( path ) },
+            system: [], test_filepath: 'test/test_a.c', entered: entered
+          ) { |text, *| noted << text }
+
+          pairs    = plain_pairs( texts, paths, entered )
+          leftover = ->(text) { candidates( text, paths, entered ) - pairs.values }
+
+          # A mock keeps its own text, unless that has more path than the mock
+          written = texts.filter_map { |text| pairs[text] && mock?( text ) && !longer?( text, pairs[text] ) ? text : pairs[text] }
+          expect( result.map( &:filepath ) ).to eq( written )
+          expect( noted ).to eq( texts.select { |text| pairs[text] && leftover.( text ).any? } )
+        end
+      end
     end
   end
 end

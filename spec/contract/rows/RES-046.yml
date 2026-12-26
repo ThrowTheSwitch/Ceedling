@@ -1,0 +1,24 @@
+id: RES-046
+title: A test's own header that needs a macro the test defines above its #include
+modes: [tests, all]
+tree:
+  src/net/config.h: |
+    #define NET 1
+  src/net/net.h: |
+    #include "config.h"
+  test/config.h: |
+    #ifndef BOARD
+    #error "define BOARD first"
+    #endif
+  # The runner repeats the test's #includes and none of its macros
+  test/test_net.c: |
+    #include "unity.h"
+    #include "net/net.h"
+    #define BOARD 1
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_net(void) { TEST_ASSERT_EQUAL(NET, BOARD); }
+project:
+  :paths:
+    :include: [src]

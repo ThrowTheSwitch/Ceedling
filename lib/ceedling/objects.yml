@@ -509,6 +509,14 @@ test_includes_reconcilinator:
     - preprocessinator
     - test_search_paths
     - mock_locator
+    - test_include_pairinator
+
+test_include_pairinator:
+  compose:
+    - configurator
+    - preprocessinator
+    - mock_locator
+    - file_finder
 
 standin_headerinator:
   compose:
@@ -525,10 +533,34 @@ test_search_paths:
     - include_pathinator
     - test_context_extractor
 
+test_source_file_answers:
+  compose:
+    - file_finder
+    - configurator
+
+test_source_file_advice:
+  compose:
+    - file_finder
+    - configurator
+    - test_source_file_answers
+
+test_source_file_notices:
+  compose:
+    - configurator
+    - test_source_file_answers
+    - test_source_file_advice
+
+test_source_file_locator:
+  compose:
+    - file_finder
+    - test_source_file_answers
+    - test_source_file_notices
+    - loginator
+
 test_source_file_directive_resolver:
   compose:
     - test_context_extractor
-    - file_finder
+    - test_source_file_locator
     - configurator
     - loginator
 
@@ -605,11 +637,16 @@ test_build_executor:
     - dependinator
     - gcc_dependency_parser
     - quote_include_isolator
+    - compilation_retryinator
     - test_substitutions
     - build_step_doctor
     - library_resolver
     - mock_locator
     - test_search_paths
+
+compilation_retryinator:
+  compose:
+    - generator
 
 partial_files_preprocessinator:
   compose:

@@ -1,0 +1,43 @@
+id: RES-043
+title: 'An include under a false #if that names two same-named headers'
+modes: [tests]
+tree:
+  src/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    int config_get(void);
+    #endif
+  # Stops the build if it is linked
+  src/config.c: |
+    #include <no_such_target_header.h>
+  src/sub/config.h: |
+    #ifndef SUB_CONFIG_H
+    #define SUB_CONFIG_H
+    int sub_get(void);
+    #endif
+  src/sub/config.c: |
+    #include "config.h"
+    int sub_get(void) { return 2; }
+  src/a.h: |
+    #ifndef A_H
+    #define A_H
+    #include "sub/config.h"
+    #include "config.h"
+    #endif
+  test/test_config.c: |
+    #include "unity.h"
+    #include "a.h"
+    #ifdef TARGET
+    #include "config.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_config(void) { TEST_ASSERT_EQUAL(2, sub_get()); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_config.c "config.h"
+    kind: convention
+    note: >-
+      The include is off in this build and enters no header, so Ceedling pairs it by name

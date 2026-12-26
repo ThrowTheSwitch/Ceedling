@@ -167,6 +167,10 @@ class Generator
   # `compile_source` is the file actually handed to the compiler when it differs from
   # `source`, such as an isolated copy. Plugins and logs still see `source`, and get
   # `:compile_source` too so a command naming the copy can be traced to the original.
+  #
+  # A failed compile raises ShellException. With `record_failure: false` it leaves the
+  # command's exit status alone, for a caller that may yet repair the compile. `verbosity`
+  # is the progress line's.
   def generate_object_file_c(
       tool:,
       module_name:,
@@ -179,7 +183,9 @@ class Generator
       list:'',
       dependencies:'',
       msg:nil,
-      compile_source:nil
+      compile_source:nil,
+      verbosity:Verbosity::NORMAL,
+      record_failure:true
     )
 
     shell_result = {}
@@ -206,7 +212,7 @@ class Generator
       module_name: module_name,
       filename: File.basename(arg_hash[:source])
       ) if msg.empty?
-    @loginator.log( msg )
+    @loginator.log( msg, verbosity )
 
     command =
       @tool_executor.build_command_line(
@@ -223,7 +229,7 @@ class Generator
       )
 
     begin
-      shell_result = @tool_executor.exec( command )
+      shell_result = record_failure ? @tool_executor.exec( command ) : exec_unrecorded( command )
     rescue ShellException => ex
       shell_result = ex.shell_result
       raise ex
@@ -393,6 +399,17 @@ class Generator
   ### Private ###
 
   private
+
+  # Runs a command that sets no exit status for Ceedling when it fails. Running a tool with
+  # `:boom` true sets it, so the failure is found and raised here instead. The log, the message
+  # and the result a plugin receives match a `:boom` run's.
+  def exec_unrecorded(command)
+    command[:options].merge!( boom: false, relay_exit_code: true )
+    shell_result = @tool_executor.exec( command )
+    raise @tool_executor.failure( command, shell_result ) if @tool_executor.failed?( shell_result )
+
+    return shell_result
+  end
 
   def fixture_arg_hash(**fields)
     return fields.merge( msg: @reportinator.generate_progress( "Running #{File.basename( fields[:executable] )}" ) )

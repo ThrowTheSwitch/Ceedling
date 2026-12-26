@@ -1,0 +1,43 @@
+id: RES-040
+title: A test file's include of a header already entered through the same search path
+modes: [tests]
+tree:
+  src/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    int config_get(void);
+    #endif
+  src/config.c: |
+    #include "config.h"
+    int config_get(void) { return 1; }
+  src/sub/config.h: |
+    #ifndef SUB_CONFIG_H
+    #define SUB_CONFIG_H
+    int sub_config_get(void);
+    #endif
+  src/sub/config.c: |
+    #include "config.h"
+    int sub_config_get(void) { return 2; }
+  src/a.h: |
+    #ifndef A_H
+    #define A_H
+    #include "sub/config.h"
+    #endif
+  # Reaches src/config.h through the search path the test file uses too, so the
+  # preprocessor skips the test file's include without a line marker
+  lib/b.h: |
+    #ifndef B_H
+    #define B_H
+    #include "config.h"
+    #endif
+  test/test_config.c: |
+    #include "unity.h"
+    #include "a.h"
+    #include "b.h"
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_config(void) { TEST_ASSERT_EQUAL(1, config_get()); }
+project:
+  :paths:
+    :include: [src, lib]

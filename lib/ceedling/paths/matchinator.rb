@@ -49,6 +49,12 @@ module Matchinator
     return ends_with?( segments( path ), segments( text ), key: key )
   end
 
+  # The segments two paths have in common at their ends, in path order
+  def self.shared_ending(path, other)
+    pairs = segments( path ).reverse.zip( segments( other ).reverse )
+    return pairs.take_while { |ours, theirs| ours == theirs }.map( &:first ).reverse
+  end
+
   # Whether `dir` is `path` or a directory above it
   def self.contains?(dir, path, key: KEY)
     return !subpath_below( dir, path, key: key ).nil?

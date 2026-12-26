@@ -79,6 +79,8 @@ class ToolExecutor
       time = Benchmark.realtime do 
         shell_result = @system_wrapper.shell_capture3( command:command_line, boom:options[:boom] )
       end
+
+      relay_exit_code( shell_result, options )
       shell_result[:time] = time
 
     # Ultimately, re-raise the exception as ShellException populated with the exception message
@@ -99,7 +101,7 @@ class ToolExecutor
     # Go boom if exit code is not 0 and that code means a fatal error
     # (Sometimes we don't want a non-0 exit code to cause an exception as the exit code may not mean a build-ending failure)
     if ((shell_result[:exit_code] != 0) and options[:boom])
-      raise ShellException.new( shell_result:shell_result, name:pretty_tool_name( command ), message: "Executed Command: #{command_line}" )
+      raise failure( command, shell_result, command_line: command_line )
     end
 
     return shell_result
@@ -119,8 +121,21 @@ class ToolExecutor
     return shell_result[:exit_code] != 0
   end
 
+  # The exception for a command that ran and failed, worded alike whether `exec` raises it or
+  # a caller that ran the command with `:boom` false does.
+  def failure(command, shell_result, command_line: command[:line].strip)
+    return ShellException.new( shell_result: shell_result, name: pretty_tool_name( command ), message: "Executed Command: #{command_line}" )
+  end
+
   private #############################
 
+  # A command run with `:boom` false reads as a success. A caller that raises the failure
+  # itself asks for the process's own exit code, so the log and the failure both report it.
+  def relay_exit_code(shell_result, options)
+    return unless options[:relay_exit_code] && shell_result[:status]
+
+    shell_result[:exit_code] = shell_result[:status].exitstatus
+  end
 
   def build_arguments(tool_name, config, *args)
     build_string = ''
