@@ -426,6 +426,26 @@ describe QuoteIncludeIsolator do
     end
   end
 
+  describe '#settled_defaults' do
+    it "gives the defaults a mock's copy holds outright, and reads each copy's files once" do
+      texts = { 'src/foo.h' => "#ifndef SIZE\n#define SIZE 16\n#endif\n", 'mocks/foo.h' => "#define SIZE 16\n" }
+      allow(@file_wrapper).to receive(:read_binary) { |path| texts.fetch( path ) }
+
+      2.times { expect( @isolator.settled_defaults( header: 'src/foo.h', copy: 'mocks/foo.h' ) ).to eq( 'SIZE' => '16' ) }
+      expect( @file_wrapper ).to have_received( :read_binary ).twice
+    end
+
+    it "keeps the answer for one mock's copy apart from another's" do
+      allow(@file_wrapper).to receive(:read_binary) do |path|
+        macro = File.basename( path, '.h' ).upcase
+        path.start_with?( 'src/' ) ? "#ifndef #{macro}\n#define #{macro} 16\n#endif\n" : "#define #{macro} 16\n"
+      end
+
+      answers = %w[foo bar].map { |name| @isolator.settled_defaults( header: "src/#{name}.h", copy: "mocks/#{name}.h" ) }
+      expect( answers ).to eq( [{ 'FOO' => '16' }, { 'BAR' => '16' }] )
+    end
+  end
+
   describe '#copies_named' do
     let(:isolation) { QuoteIncludeIsolator::Isolation.new( 'b/tmp1', { 'src/a.h' => 'b/tmp1/a.h', 'src/b.h' => 'b/tmp1/b.h' } ) }
 

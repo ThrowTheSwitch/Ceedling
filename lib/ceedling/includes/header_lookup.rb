@@ -10,6 +10,7 @@ require 'ceedling/filesystem/disk_places'
 require 'ceedling/includes/header_reach'
 require 'ceedling/includes/mock_header_copy'
 require 'ceedling/includes/quoted_includes'
+require 'ceedling/includes/settled_defaults'
 
 # What the headers of a project say of one another, as text and by where they stand.
 #
@@ -43,6 +44,7 @@ class HeaderLookup
     @places  = DiskPlaces.new( file_wrapper )
     @quoted  = {}
     @traits  = {}
+    @settled = {}
     @reaches = {}
     @lock    = Mutex.new
   end
@@ -72,6 +74,11 @@ class HeaderLookup
         MockHeaderCopy.leaves_bodies_out?( texts[input], texts[copy] ), MockHeaderCopy.shares_guard?( texts[header], texts[copy] ), input != header
       )
     end
+  end
+
+  # The defaults of `header` that its mock's `copy` holds outright, by macro (see SettledDefaults)
+  def settled_defaults(header:, copy:)
+    return remembered( @settled, copy ) { SettledDefaults.in( *[header, copy].map { |path| @file_wrapper.read_binary( path ) } ) }
   end
 
   # What the quoted #includes of one test's build reach (see HeaderReach). A test asks when its

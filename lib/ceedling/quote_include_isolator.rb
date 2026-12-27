@@ -34,7 +34,7 @@ class QuoteIncludeIsolator
   end
 
   # What a caller needs to know of a project's headers to say which to copy
-  def_delegators :@headers, :quoted_includes, :unquoted_includes?, :place_of, :mock_copy_traits, :header_reach
+  def_delegators :@headers, :quoted_includes, :unquoted_includes?, :place_of, :mock_copy_traits, :settled_defaults, :header_reach
 
   # A UTF-8 file's optional first bytes, which a compiler accepts nowhere else
   BYTE_ORDER_MARK = "\xEF\xBB\xBF".b.freeze unless const_defined?(:BYTE_ORDER_MARK, false)

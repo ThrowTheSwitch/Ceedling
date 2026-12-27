@@ -118,6 +118,91 @@ describe ToolchainOutput do
     end
   end
 
+  describe '.first_words' do
+    it 'gives the first line that says anything, trimmed and without colors' do
+      expect( described_class.first_words( "\n \t\n\e[1mserver: refused\e[0m \nretrying\n" ) ).to eq( 'server: refused' )
+    end
+
+    # GCC puts a warning about a file ahead of what stopped it
+    it 'prefers a line that the tool says of itself' do
+      warned = "In file included from src/a.c:2:\nsrc/a.h: In function 'f':\nsrc/a.h:3:8: warning: unused\n    3 | int a;\n"
+
+      expect( described_class.first_words( "#{warned}cc: failed to connect to server\n" ) ).to eq( 'cc: failed to connect to server' )
+      expect( described_class.first_words( warned ) ).to eq( 'In file included from src/a.c:2:' )
+    end
+
+    # GCC ends every line of a longer chain but the last with a comma
+    it 'passes over an #include chain of several files' do
+      output = "In file included from src/a.h:2,\n                 from src/a.c:3:\nsrc/b.h:3:8: warning: unused\ncc: failed to connect\n"
+      expect( described_class.first_words( output ) ).to eq( 'cc: failed to connect' )
+    end
+
+    it 'trims a line that opens with space where no other says anything' do
+      expect( described_class.first_words( "\n    out of licenses\n" ) ).to eq( 'out of licenses' )
+    end
+
+    it 'gives nothing for output that is missing or blank' do
+      expect( [nil, '', " \n\n"].map { |output| described_class.first_words( output ) } ).to eq( [nil, nil, nil] )
+    end
+  end
+
+  describe '.clashing_places' do
+    {
+      'GCC'        => "src/a.h:3:8: error: redefinition of 'struct a'\nsrc/b.h:2:8: note: originally defined here\n",
+      'older GCC'  => "src/a.h:3:5: error: conflicting types for 'a'\nsrc/b.h:2:5: note: previous declaration of 'a' was here\n",
+      'Clang'      => "src/a.h:3:8: error: redefinition of 'a'\n    3 | struct a {\nsrc/b.h:2:8: note: previous definition is here\n",
+      'MSVC'       => "src/a.h(3): error C2011: 'a': 'struct' type redefinition\nsrc/b.h(2): note: see declaration of 'a'\n",
+      'EDG'        => "\"src/a.h\", line 3: error #147: declaration is incompatible with \"int a(int)\" (declared at line 2 of \"src/b.h\")\n",
+      'EDG, later' => "\"src/a.h\",3  Error[Pe147]: declaration is incompatible with\n          \"int a(int)\" (declared at line 2 of \"src/b.h\")\n"
+    }.each do |family, output|
+      it "gives the place of the first error and of the earlier declaration, for #{family}" do
+        expect( described_class.clashing_places( output ) ).to eq( [['src/a.h', 3], ['src/b.h', 2]] )
+      end
+    end
+
+    it 'takes an EDG message that names no file to mean the file it is about' do
+      output = "\"src/a.h\",7  Error[Pe101]: \"a\" has already been declared in the current scope (declared at line 3)\n"
+      expect( described_class.clashing_places( output ) ).to eq( [['src/a.h', 7], ['src/a.h', 3]] )
+    end
+
+    # IAR breaks a long message at a blank
+    it 'finds the file of an EDG message on the next line' do
+      ["(declared at line 2 of\n          \"src/b.h\")", "(declared at line\n          2 of \"src/b.h\")", "(declared\n          at line 2 of \"src/b.h\")", '(at line 2 of "src/b.h")'].each do |place|
+        output = "\"src/a.h\",3  Error[Pe256]: invalid redeclaration of type name \"a\" #{place}\n"
+        expect( described_class.clashing_places( output ) ).to eq( [['src/a.h', 3], ['src/b.h', 2]] ), place
+      end
+    end
+
+    # A drive letter's colon and a digit in the path are no line number
+    it 'reads the line number after the path' do
+      output = "C:\\v2(1)\\a.h(31,5): error C2011: 'a': 'struct' type redefinition\nC:\\v2(1)\\b.h(4): note: see declaration of 'a'\n"
+      expect( described_class.clashing_places( output ) ).to eq( [['C:\\v2(1)\\a.h', 31], ['C:\\v2(1)\\b.h', 4]] )
+    end
+
+    it 'passes over a note that belongs to a later warning or error, or that tells of no earlier declaration' do
+      error = "src/a.h:3:8: error: redefinition of 'a'\nsrc/c.h:1:1: note: in definition of macro 'A'\n"
+      %w[warning error].each do |kind|
+        expect( described_class.clashing_places( "#{error}src/a.h:9:1: #{kind}: b\nsrc/b.h:2:5: note: previous declaration is here\n" ) ).to eq( [['src/a.h', 3]] )
+      end
+    end
+
+    it 'gives nothing without an error at a line' do
+      expect( described_class.clashing_places( "cc: failed\nsrc/b.h:3:8: note: previous definition is here\n" ) ).to eq( [] )
+    end
+  end
+
+  describe '.first_clash' do
+    it 'gives the first error with the notes that place an earlier declaration' do
+      error = "src/a.h:3:5: error: conflicting types for 'a'\n"
+      note  = "src/b.h:2:5: note: previous declaration of 'a'\n"
+      expect( described_class.first_clash( "src/c.h:1:1: warning: \"C\" redefined\n#{error}    3 | int a;\n#{note}src/c.h:4:1: error: redefinition of 'c'\n" ) ).to eq( error + note )
+    end
+
+    it 'gives nothing without an error at a line' do
+      expect( described_class.first_clash( "cc: redefinition of 'a'\n" ) ).to eq( '' )
+    end
+  end
+
   describe '.first_error' do
     # GCC writes a second sequence after each color, and Clang none
     it 'reads past the colors of a compiler asked for them, and leaves them out' do
