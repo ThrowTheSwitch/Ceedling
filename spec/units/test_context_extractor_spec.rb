@@ -48,7 +48,7 @@ describe TestContextExtractor do
 
     code_text                 = CExtractorCodeText.new
     c_extractor_preprocessing = CExtractorPreprocessing.new({ c_extractor_code_text: code_text })
-    partializer_config        = PartializerConfig.new({ c_extractor_preprocessing: c_extractor_preprocessing })
+    @partializer_config       = PartializerConfig.new({ c_extractor_preprocessing: c_extractor_preprocessing })
 
     # Provide configurations
     mock_prefix = 'mock_'
@@ -75,7 +75,7 @@ describe TestContextExtractor do
         :configurator       => @configurator,
         :parsing_parcels    => @parsing_parcels,
         :include_factory    => @include_factory,
-        :partializer_config => partializer_config,
+        :partializer_config => @partializer_config,
         :file_path_utils    => @file_path_utils,
         :file_wrapper       => @file_wrapper,
         :yaml_wrapper       => @yaml_wrapper,
@@ -518,6 +518,28 @@ describe TestContextExtractor do
 
       result = @extractor.lookup_partials_config( filepath )
       expect( result ).to have_key( 'foo' )
+    end
+
+    {
+      'a config macro that names no function'  => "#include TEST_PARTIAL_PUBLIC_MODULE(foo)\nTEST_PARTIAL_CONFIG(foo, )",
+      'a config macro for no declared module'  => 'TEST_PARTIAL_CONFIG(foo, add)',
+      'a module declared twice'                => "#include TEST_PARTIAL_PUBLIC_MODULE(foo)\n#include TEST_PARTIAL_PRIVATE_MODULE(foo)",
+      'a module that selects no function'      => '#include TEST_PARTIAL_MODULE(foo)',
+      'a module named by a path'               => '#include TEST_PARTIAL_PUBLIC_MODULE(drivers/foo)',
+      'a directory that climbs'                => '#include TEST_PARTIAL_PUBLIC_MODULE_AT(../drivers, foo)'
+    }.each do |mistake, macros|
+      it "should name the test file ahead of the error for #{mistake}" do
+        own_error = nil
+        begin
+          @partializer_config.extract_configs( macros )
+        rescue CeedlingException => ex
+          own_error = ex.message
+        end
+
+        expect {
+          @extractor.collect_context( './test/test_foo.c', StringIO.new( macros ), TestContextExtractor::Context::PARTIALS_CONFIGURATION )
+        }.to raise_error( CeedlingException, "'test/test_foo.c' can't be built. #{own_error}" )
+      end
     end
 
   end
