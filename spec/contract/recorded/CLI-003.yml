@@ -207,8 +207,6 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Values from the mixin ''mixins/report.yml'' replace project configuration values they can''t merge with.'
-      - 'WARNING: At :plugins >> :display_raw_test_results, the project configuration has `true` and the mixin has `false`.'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
@@ -420,8 +418,6 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Values from the mixin ''mixins/report.yml'' replace project configuration values they can''t merge with.'
-      - 'WARNING: At :plugins >> :display_raw_test_results, the project configuration has `true` and the mixin has `false`.'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
@@ -633,8 +629,6 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Values from the mixin ''mixins/report.yml'' replace project configuration values they can''t merge with.'
-      - 'WARNING: At :plugins >> :display_raw_test_results, the project configuration has `true` and the mixin has `false`.'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY

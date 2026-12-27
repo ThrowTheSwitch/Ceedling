@@ -63,9 +63,9 @@ class Merginator
       # When the config value is already a list, merging any mixin value into it is allowed —
       # RecursiveMerger handles all list combinations without type errors.
       elsif !config_value.is_a?(Array)
-        # Compare types of non-hash values
-        unless config_value.class == mixin_value.class
-          # If mergeable values at key paths in common are not the same type, register this
+        # Compare the kinds of non-hash values
+        unless same_kind?( config_value, mixin_value )
+          # If mergeable values at key paths in common are not the same kind, register this
           valid = false
           key_path_str = @reportinator.generate_config_walk( current_path )
           warning = "At #{key_path_str}, the project configuration has #{describe( config_value )} and the mixin has #{describe( mixin_value )}."
@@ -77,6 +77,13 @@ class Merginator
     end
         
     return valid
+  end
+
+  # Whether one value can stand in for the other. `true` and `false` are two classes in Ruby
+  # but one kind of setting.
+  def same_kind?(config_value, mixin_value)
+    return true if [config_value, mixin_value].all? { |value| [true, false].include?( value ) }
+    return config_value.class == mixin_value.class
   end
 
   # A value as a configuration file's author sees it. Only a simple one is short enough to show.

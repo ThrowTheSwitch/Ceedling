@@ -9,6 +9,7 @@ require 'spec_helper'
 require 'merginator'
 require 'recursive_merger'
 require 'ceedling/reportinator'
+require 'fuzz'
 
 describe Merginator do
   before(:each) do
@@ -196,6 +197,14 @@ describe Merginator do
       expect( warnings[3] ).to match( /configuration has a group of settings and the mixin has a list\./ )
     end
 
+    it "should look past the settings only one side has" do
+      warnings = []
+
+      expect( @merginator.merge( config: { :only => 1, :a => 'a', :b => 1 }, mixin: { :b => 'b', :more => 1 }, warnings: warnings ) ).to eq false
+
+      expect( warnings ).to contain_exactly( /:b, the project configuration has `1`/ )
+    end
+
     it "should say that a key with nothing after it has no value" do
       warnings = []
 
@@ -203,6 +212,72 @@ describe Merginator do
 
       expect( warnings[0] ).to match( /configuration has no value and the mixin has a group of settings\./ )
       expect( warnings[1] ).to match( /configuration has `1` and the mixin has no value\./ )
+    end
+
+    # Ruby gives `true` and `false` a class each, though a setting takes either
+    [[true, false], [false, true]].each do |config_value, mixin_value|
+      it "should replace #{config_value} with #{mixin_value} without a warning at any depth" do
+        warnings = []
+        config   = { :a => config_value, :b => { :c => { :d => config_value } } }
+
+        expect( @merginator.merge( config: config, mixin: { :a => mixin_value, :b => { :c => { :d => mixin_value } } }, warnings: warnings ) ).to eq true
+
+        expect( config ).to eq( { :a => mixin_value, :b => { :c => { :d => mixin_value } } } )
+        expect( warnings ).to eq []
+      end
+    end
+
+    it "should complain when only one side is true or false" do
+      [[true, 'true'], [false, nil], [true, 1], [:on, false], [false, { :b => 1 }], [true, [true]]].each do |config_value, mixin_value|
+        warnings = []
+
+        expect( @merginator.merge( config: { :a => config_value }, mixin: { :a => mixin_value }, warnings: warnings ) ).to eq false
+        expect( warnings.size ).to eq 1
+      end
+    end
+  end
+
+  # A merge complains exactly when a setting's two values are of different kinds
+  context "#merge with random settings" do
+    let(:values_by_kind) do
+      {
+        flag:   [true, false],
+        text:   ['', 'true', 'a'],
+        symbol: [:a, :on],
+        number: [0, 1, 42],
+        none:   [nil],
+        list:   [[], [true], ['a']]
+      }
+    end
+
+    let(:fuzz) { Fuzz.new( seed_var: 'MERGINATOR_FUZZ_SEED', seed: 20261227, runs_var: 'MERGINATOR_FUZZ_RUNS', runs: 300 ) }
+
+    it "should complain once for each pair of different kinds, and always take the mixin's single value" do
+      random = fuzz.random
+
+      fuzz.each_run do
+        expected = []
+        config, mixin = {}, {}
+
+        (1..random.rand( 1..6 )).each do |index|
+          key             = :"key#{index}"
+          kinds           = Array.new( 2 ) { values_by_kind.keys.sample( random: random ) }
+          values          = kinds.map { |kind| values_by_kind[kind].sample( random: random ) }
+          nested          = random.rand( 2 ).zero?
+          config[key]     = nested ? { :in => values[0] } : values[0]
+          mixin[key]      = nested ? { :in => values[1] } : values[1]
+          # A list takes any value into itself
+          expected << key if kinds.uniq.size > 1 and kinds[0] != :list
+        end
+
+        warnings = []
+        merged   = Marshal.load( Marshal.dump( config ) )
+        valid    = @merginator.merge( config: merged, mixin: mixin, warnings: warnings )
+
+        expect( valid ).to eq( expected.empty? )
+        expect( warnings.map { |warning| warning[/key\d/].to_sym } ).to eq( expected )
+        config.each { |key, value| expect( merged[key] ).to eq( mixin[key] ) unless [value, value.is_a?( Hash ) ? value[:in] : nil].any?( Array ) }
+      end
     end
   end
 
