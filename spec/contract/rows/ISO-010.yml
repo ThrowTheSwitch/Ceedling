@@ -1,0 +1,33 @@
+id: ISO-010
+title: A mocked header beside its includer, with search paths that reach both through two roots
+modes: [tests]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    static inline int foo_twice(int x) { return 2 * x; }
+    #endif
+  # Sits beside foo.h, so its include reaches the real header
+  src/drivers/helper.h: |
+    #include "foo.h"
+  test/test_helper.c: |
+    #include "unity.h"
+    #include "helper.h"
+    #include "src/drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_twice(void) { foo_twice_ExpectAndReturn(3, 100); TEST_ASSERT_EQUAL(100, foo_twice(3)); }
+project:
+  :paths:
+    # The project root finds src/drivers/mock_foo.h's header, and src/drivers finds helper.h
+    :include: [., src/drivers]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_helper.c "src/drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  tests:
+    - outcome:
+        status: pass

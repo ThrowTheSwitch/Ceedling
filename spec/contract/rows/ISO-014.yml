@@ -1,0 +1,38 @@
+id: ISO-014
+title: A copied header's neighbor that has a rival under -I, reached through -I .
+modes: [tests]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    static inline int foo_twice(int x) { return 2 * x; }
+    #endif
+  # Sits beside util.h and foo.h, so it reads both from its own directory
+  src/drivers/helper.h: |
+    #include "util.h"
+    #include "foo.h"
+  src/drivers/util.h: |
+    #define UTIL 7
+  # A header of the same name that the search path finds
+  inc/util.h: |
+    #define UTIL 9
+  test/test_a.c: |
+    #include "unity.h"
+    #include "src/drivers/helper.h"
+    #include "src/drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { TEST_ASSERT_EQUAL(7, UTIL); foo_twice_ExpectAndReturn(3, 100); TEST_ASSERT_EQUAL(100, foo_twice(3)); }
+project:
+  :paths:
+    :include: [., inc]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_a.c "src/drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  tests:
+    - outcome:
+        status: pass
