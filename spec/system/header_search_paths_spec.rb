@@ -324,7 +324,7 @@ ceedling_system_tests do
 
       configure( ['src'], :none, { :cmock => { :treat_inlines => :include } } )
       build_passing
-      expect(build_passing).to_not include( 'Multiple files matched' )
+      expect(build_passing).to_not include( 'may use the wrong file' )
 
       write( 'src/foo.h', CFixtures.mockable_header( 'foo_read', 'foo_more' ) )
       write( 'test/test_c.c', CFixtures.test_file( 'mock_foo.h', body: "void test_reads(void) { foo_more_ExpectAndReturn(6); TEST_ASSERT_EQUAL_INT(6, foo_more()); }\n" ) )

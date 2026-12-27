@@ -245,7 +245,7 @@ describe PartialsManager do
       allow(@partializer).to receive(:extract_interface_functions).and_return( interface )
 
       expect(@partializer).to receive(:explain_tested_mock).with(
-        test: 'a_test', c_module: @module_contents, interface: interface, header_guarded: true, config: @config,
+        c_module: @module_contents, interface: interface, header_guarded: true, config: @config,
         partials: @testable.partials.configs
       )
 

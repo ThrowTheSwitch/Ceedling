@@ -562,8 +562,14 @@ describe Bullseye do
 
       expect(plugin_manager).to receive(:register_build_failure) do |context, message|
         expect(context).to eq(BULLSEYE_SYM)
-        expect(message).to match(/covhtml exploded/)
-        expect(message).to match(/bullseye:license/)
+        expect(message).to eq( <<~MESSAGE )
+          Bullseye's HTML coverage report was not generated.
+          covhtml exploded
+
+          NOTE: Bullseye tools also fail this way when no valid license is available.
+
+          Run `ceedling bullseye:license` to see the status of your Bullseye license.
+        MESSAGE
       end
 
       bullseye.generate_html_report()
@@ -606,7 +612,7 @@ describe Bullseye do
       allow(tool_executor).to receive(:exec).and_raise(StandardError.new('covxml exploded'))
 
       expect(plugin_manager).to receive(:register_build_failure) do |_context, message|
-        expect(message).to match(/covxml exploded/)
+        expect(message).to start_with( "Bullseye's XML coverage report was not generated.\ncovxml exploded\n" )
         expect(message).to match(/bullseye:license/)
       end
 

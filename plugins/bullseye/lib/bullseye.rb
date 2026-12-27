@@ -8,6 +8,7 @@
 require 'csv'
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
+require 'ceedling/reportinator'
 require 'ceedling/exceptions'
 require 'ceedling/paths/mock_naminator'
 require 'bullseye_constants'
@@ -334,7 +335,7 @@ class Bullseye < Plugin
 
       @loginator.log( "Bullseye HTML coverage report: #{BULLSEYE_HTML_ARTIFACTS_PATH}" )
     rescue => ex
-      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, license_guidance( ex.message ) )
+      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, report_failure_guidance( 'HTML', ex.message ) )
     end
   end
 
@@ -359,7 +360,7 @@ class Bullseye < Plugin
 
       @loginator.log( "Bullseye #{format} XML coverage report: #{BULLSEYE_XML_ARTIFACT_PATH}" )
     rescue => ex
-      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, license_guidance( ex.message ) )
+      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, report_failure_guidance( 'XML', ex.message ) )
     end
   end
 
@@ -412,10 +413,12 @@ class Bullseye < Plugin
 
   # An unlicensed or expired Bullseye installation surfaces only as an opaque failure
   # from the tool itself. Naming the license diagnostic turns that into a next step.
-  def license_guidance(message)
-    return "#{message}\n" \
-           "NOTE: Bullseye tools also fail this way when no valid license is available.\n" \
-           "Run `ceedling bullseye:license` to report Bullseye license status.\n\n"
+  def report_failure_guidance(report, message)
+    return Reportinator.generate_guidance(
+      lead:    ["Bullseye's #{report} coverage report was not generated.", message],
+      notes:   'Bullseye tools also fail this way when no valid license is available.',
+      options: 'Run `ceedling bullseye:license` to see the status of your Bullseye license.'
+    )
   end
 
   # All project sources minus every source any test references

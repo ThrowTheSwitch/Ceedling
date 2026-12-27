@@ -75,12 +75,14 @@ class PartializerConfig
   end unless const_defined?(:PartialFunctions, false)
 
   # Top-level Partial configuration for a single C module.
-  Config = Struct.new(:module, :tests, :mocks, :header, :source, keyword_init: true) do
+  # `test_filepath` is the test file the Partial belongs to, which messages about it name
+  Config = Struct.new(:module, :tests, :mocks, :header, :source, :test_filepath, keyword_init: true) do
     def initialize(module:,
                    tests:  PartializerConfig::PartialFunctions.new,
                    mocks:  PartializerConfig::PartialFunctions.new,
                    header: Partials::ConfigFileInfo.new,
-                   source: Partials::ConfigFileInfo.new)
+                   source: Partials::ConfigFileInfo.new,
+                   test_filepath: nil)
       super
     end
 

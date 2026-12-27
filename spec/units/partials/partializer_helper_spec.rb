@@ -759,13 +759,24 @@ describe PartializerHelper do
       CExtractorTypes::CFunctionDefinition.new( name: name, signature: signature )
     end
 
+    def ticker_config(test_filepath: 'test/test_ticker.c')
+      PartializerConfig::Config.new( module: 'ticker', test_filepath: test_filepath )
+    end
+
+    it "opens with the function when no test file is known" do
+      c_module = CExtractorTypes::CModule.new( function_definitions: [defined( nil, 'int f(void)' )] )
+
+      expect { @helper.validate_function_names_readable( c_module, ticker_config( test_filepath: nil ) ) }
+        .to raise_error( CeedlingException, /\ACeedling can't read the name of the function that 'ticker' declares as `int f\(void\)`/ )
+    end
+
     it "does not raise when every definition has a name" do
       c_module = CExtractorTypes::CModule.new(
         function_definitions:  [defined( 'ticker_get', 'int (*ticker_get(void))(int)' )],
         function_declarations: [CExtractorTypes::CFunctionDeclaration.new( name: 'ticker_count', signature: 'int ticker_count(void);' )]
       )
 
-      expect { @helper.validate_function_names_readable( c_module, 'test_ticker', 'ticker' ) }.not_to raise_error
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }.not_to raise_error
     end
 
     it "names the test, the module and the signature of a definition without a name" do
@@ -774,14 +785,14 @@ describe PartializerHelper do
       )
 
       message = <<~MESSAGE
-        Partial test_ticker::ticker ⏩️ Cannot read the name of the function declared by `int (*ticker_get(void))(int)`.
+        'test/test_ticker.c' can't be built. Ceedling can't read the name of the function that 'ticker' declares as `int (*ticker_get(void))(int)`, and this test makes a Partial of it.
 
         OPTIONS:
         1. If it returns or takes a function pointer, give that type a name with a typedef and use the name in this declaration.
         2. If a macro generates the declaration, declare the function directly.
       MESSAGE
 
-      expect { @helper.validate_function_names_readable( c_module, 'test_ticker', 'ticker' ) }
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }
         .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
     end
 
@@ -791,14 +802,14 @@ describe PartializerHelper do
         function_declarations: [CExtractorTypes::CFunctionDeclaration.new( name: nil, signature: 'int __count__(void);' )]
       )
 
-      expect { @helper.validate_function_names_readable( c_module, 'test_ticker', 'ticker' ) }.not_to raise_error
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }.not_to raise_error
     end
 
     it "collapses whitespace in the signature it shows" do
       c_module = CExtractorTypes::CModule.new( function_definitions: [defined( nil, "int  __count__(\n  void )" )] )
 
-      expect { @helper.validate_function_names_readable( c_module, 'test_ticker', 'ticker' ) }
-        .to raise_error( CeedlingException, /declared by `int __count__\( void \)`\./ )
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }
+        .to raise_error( CeedlingException, /declares as `int __count__\( void \)`,/ )
     end
 
     # Extraction reads raw bytes, which may hold any character
@@ -807,8 +818,8 @@ describe PartializerHelper do
       c_module  = CExtractorTypes::CModule.new( function_definitions: [defined( nil, signature )] )
 
       expect( signature.encoding ).to eq( Encoding::BINARY )
-      expect { @helper.validate_function_names_readable( c_module, 'test_ticker', 'ticker' ) }
-        .to raise_error( CeedlingException, /declared by `int café\$x\(void\)`\./ )
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }
+        .to raise_error( CeedlingException, /declares as `int café\$x\(void\)`,/ )
     end
   end
 

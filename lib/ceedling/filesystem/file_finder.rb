@@ -8,6 +8,7 @@
 require 'rubygems'
 require 'rake' # for adding ext() method to string
 require 'ceedling/exceptions'
+require 'ceedling/diagnostics/step_outcome'
 require 'ceedling/reportinator'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/path_mirror'
@@ -173,7 +174,7 @@ class FileFinder
       # Ambiguity is detected here rather than rescued from the matching below. One
       # matching implementation stays in force, and the message is composed from the
       # module names the test author wrote instead of reworded by exception.
-      raise_ambiguous_partial!( _source_file, collection, partials_root )
+      raise_ambiguous_partial!( _source_file, collection, partials_root, test_context )
 
       found_file = @file_finder_helper.find_file_in_collection( _source_file, collection, :ignore )
       generated  = [_source_file, collection]
@@ -335,7 +336,7 @@ class FileFinder
   # typed, so reporting them offers nothing to act on. Candidates render as extensionless
   # module paths -- exactly what a directive macro takes -- so one can be pasted straight
   # into the macro the message names.
-  def raise_ambiguous_partial!(query, collection, root)
+  def raise_ambiguous_partial!(query, collection, root, test_context)
     candidates = PathMatcher.candidates( query, collection )
 
     return if candidates.length < 2
@@ -353,13 +354,13 @@ class FileFinder
     hint = modules.find { |candidate| File.dirname( candidate ) != '.' }
 
     message = Reportinator.generate_guidance(
-      lead:     "Ambiguous Partial module reference '#{_module}' found.",
-      notes:    modules,
-      options:  [
-        'Include more trailing path to distinguish among them.',
-        ("Name one with a directory, e.g. TEST_PARTIAL_ALL_MODULE_AT(#{File.dirname( hint )}, #{File.basename( hint )})." unless hint.nil?)
-      ],
-      headings: { notes: 'CANDIDATES' }
+      lead:     StepOutcome.ahead_of(
+        "More than one Partial module matches '#{_module}'.",
+        StepOutcome.of( test_files_by_name[test_context], "can't be built." )
+      ),
+      notes:    modules.map { |candidate| "'#{candidate}'" },
+      options:  "Name the one you mean with more of its path#{", as in TEST_PARTIAL_ALL_MODULE_AT(#{File.dirname( hint )}, #{File.basename( hint )})" unless hint.nil?}.",
+      headings: { notes: ['MODULES THAT MATCH', 'MODULE THAT MATCHES'] }
     )
 
     raise CeedlingException.new( message )

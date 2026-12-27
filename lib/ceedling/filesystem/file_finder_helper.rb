@@ -9,6 +9,7 @@ require 'fileutils'
 require 'ceedling/constants' # for Verbosity enumeration
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/reportinator'
 
 class FileFinderHelper
 
@@ -35,9 +36,7 @@ class FileFinderHelper
     return not_found_in_collection(filename, file_list, complain) if found.nil?
 
     unless others.empty?
-      msg = "Multiple files matched '#{filename}' but chose '#{found}' by search-path priority. " \
-            "Other candidates: #{others.join(', ')}. Add more path to '#{filename}' at its point " \
-            "of reference to select a different file."
+      msg   = choice_message( filename, found, others )
       first = @notice_mutex.synchronize { !@noticed.include?( msg ) && @noticed << msg }
       @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE ) if first
     end
@@ -85,6 +84,16 @@ class FileFinderHelper
   ### Private ###
 
   private
+
+  # Tells of a choice among files that the text naming one can't tell apart
+  def choice_message(filename, found, others)
+    return Reportinator.generate_guidance(
+      lead:     "This build may use the wrong file for '#{filename}'. Ceedling chose '#{found}', the first match in the order of the search paths.",
+      notes:    others.map { |other| "'#{other}'" },
+      options:  "To choose another, name it with more of its path wherever '#{filename}' appears.",
+      headings: { notes: ['OTHER FILES THAT MATCH', 'ANOTHER FILE THAT MATCHES'] }
+    )
+  end
 
   # Shared by both #find_file_in_collection and #resolve_file_in_collection: neither
   # can find any candidate at all, so the query's own basename gets one last check

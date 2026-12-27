@@ -324,7 +324,7 @@ class PartialsManager
 
   def explain_tested_mock(testable, config, module_contents, interface, include_guard)
     @partializer.explain_tested_mock(
-      test: testable.name, c_module: module_contents, interface: interface, header_guarded: !include_guard.nil?, config: config,
+      c_module: module_contents, interface: interface, header_guarded: !include_guard.nil?, config: config,
       partials: testable.partials.configs
     )
   end
