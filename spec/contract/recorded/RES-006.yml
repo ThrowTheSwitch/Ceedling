@@ -213,7 +213,7 @@ current:
           test/test_ambiguous_mock:
             build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     mocks:
     - task: test:all
       outcome:
@@ -399,7 +399,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     none:
     - task: test:all
       outcome:
@@ -579,7 +579,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     tests:
     - task: test:all
       outcome:
@@ -783,7 +783,7 @@ current:
           test/test_ambiguous_mock:
             build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
   macos:
     all:
     - task: test:all
@@ -994,7 +994,7 @@ current:
           test/test_ambiguous_mock:
             build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     mocks:
     - task: test:all
       outcome:
@@ -1180,7 +1180,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     none:
     - task: test:all
       outcome:
@@ -1360,7 +1360,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     tests:
     - task: test:all
       outcome:
@@ -1564,7 +1564,7 @@ current:
           test/test_ambiguous_mock:
             build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
   windows:
     all:
     - task: test:all
@@ -1775,7 +1775,7 @@ current:
           test/test_ambiguous_mock:
             build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     mocks:
     - task: test:all
       outcome:
@@ -1961,7 +1961,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     none:
     - task: test:all
       outcome:
@@ -2141,7 +2141,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'
     tests:
     - task: test:all
       outcome:
@@ -2345,4 +2345,4 @@ current:
           test/test_ambiguous_mock:
             build/test/mocks/test/test_ambiguous_mock/_t_/alt_drivers/mock_foo.h: stand-in
       messages:
-      - 'NOTICE: Multiple files matched ''foo.h'' but chose ''src/alt_drivers/foo.h'' by search-path priority. Other candidates: src/drivers/foo.h. Add more path to ''foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''foo.h''. Ceedling chose ''src/alt_drivers/foo.h'', the first match in the order of the search paths.'

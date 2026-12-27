@@ -12,7 +12,7 @@ current:
       outcome:
         status: fail
         stage: Test Runners
-        error: 'EXCEPTION: Ambiguous Partial module reference ''config'' found.'
+        error: 'EXCEPTION: ''test/test_bare_and_named.c'' can''t be built. More than one Partial module matches ''config''.'
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -141,7 +141,7 @@ current:
       outcome:
         status: fail
         stage: Test Runners
-        error: 'EXCEPTION: Ambiguous Partial module reference ''config'' found.'
+        error: 'EXCEPTION: ''test/test_bare_and_named.c'' can''t be built. More than one Partial module matches ''config''.'
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -270,7 +270,7 @@ current:
       outcome:
         status: fail
         stage: Test Runners
-        error: 'EXCEPTION: Ambiguous Partial module reference ''config'' found.'
+        error: 'EXCEPTION: ''test/test_bare_and_named.c'' can''t be built. More than one Partial module matches ''config''.'
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:

@@ -139,7 +139,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: The linker output appears to report a symbol defined more than once.'
+      - 'NOTICE: The test executable for ''test/test_foo.c'' did not link. The linker output appears to report a symbol defined more than once.'
   macos:
     none:
     - task: test:all
@@ -276,7 +276,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: The linker output appears to report a symbol defined more than once.'
+      - 'NOTICE: The test executable for ''test/test_foo.c'' did not link. The linker output appears to report a symbol defined more than once.'
   windows:
     none:
     - task: test:all
@@ -413,4 +413,4 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: The linker output appears to report a symbol defined more than once.'
+      - 'NOTICE: The test executable for ''test/test_foo.c'' did not link. The linker output appears to report a symbol defined more than once.'

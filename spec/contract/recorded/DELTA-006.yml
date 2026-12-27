@@ -289,7 +289,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'WARNING: Dependency cache ''build/cache/.test.dep_cache.json'' comes from an earlier version of Ceedling -- rebuilding everything once. Run `ceedling clobber` to remove any build output this version no longer uses.'
+      - 'WARNING: The dependency cache ''build/cache/.test.dep_cache.json'' comes from an earlier version of Ceedling, so this build rebuilds everything once. Run `ceedling clobber` to remove any build output this version no longer uses.'
       results:
         test/test_foo:
           file: build/test/results/test/test_foo.pass
@@ -579,7 +579,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'WARNING: Dependency cache ''build/cache/.test.dep_cache.json'' comes from an earlier version of Ceedling -- rebuilding everything once. Run `ceedling clobber` to remove any build output this version no longer uses.'
+      - 'WARNING: The dependency cache ''build/cache/.test.dep_cache.json'' comes from an earlier version of Ceedling, so this build rebuilds everything once. Run `ceedling clobber` to remove any build output this version no longer uses.'
       results:
         test/test_foo:
           file: build/test/results/test/test_foo.pass
@@ -869,7 +869,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'WARNING: Dependency cache ''build/cache/.test.dep_cache.json'' comes from an earlier version of Ceedling -- rebuilding everything once. Run `ceedling clobber` to remove any build output this version no longer uses.'
+      - 'WARNING: The dependency cache ''build/cache/.test.dep_cache.json'' comes from an earlier version of Ceedling, so this build rebuilds everything once. Run `ceedling clobber` to remove any build output this version no longer uses.'
       results:
         test/test_foo:
           file: build/test/results/test/test_foo.pass

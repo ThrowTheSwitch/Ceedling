@@ -207,8 +207,8 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
-      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
+      - 'NOTICE: Values from the mixin ''mixins/report.yml'' replace project configuration values they can''t merge with.'
+      - 'WARNING: At :plugins >> :display_raw_test_results, the project configuration has `true` and the mixin has `false`.'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
@@ -420,8 +420,8 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
-      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
+      - 'NOTICE: Values from the mixin ''mixins/report.yml'' replace project configuration values they can''t merge with.'
+      - 'WARNING: At :plugins >> :display_raw_test_results, the project configuration has `true` and the mixin has `false`.'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
@@ -633,8 +633,8 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
-      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
+      - 'NOTICE: Values from the mixin ''mixins/report.yml'' replace project configuration values they can''t merge with.'
+      - 'WARNING: At :plugins >> :display_raw_test_results, the project configuration has `true` and the mixin has `false`.'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
