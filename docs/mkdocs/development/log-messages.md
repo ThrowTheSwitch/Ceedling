@@ -167,7 +167,7 @@ A warning or notice that several tests can repeat logs once per cause in a comma
 
 A `cause:` is any value that is equal for each repeat. Give it the kind of message and the specifics one fix would settle, such as an entry as written and the files it names. Never change the value afterward.
 
-Leave the test out of the cause. Many tests can meet one cause, and one fix serves them all, so the first message names its test. Name a file in the cause only where the fix is in that file alone, as it is for an `#include` that matches several headers.
+Leave the test out of the cause where one fix serves every test that meets it. The first message then names its test. Keep the test in the cause where the message is about that test alone, as the notice of a header copy is. Name a file in the cause only where the fix is in that file alone, as it is for an `#include` that matches several headers.
 
 Tests build in parallel, so the test that logs first can differ from one run to the next. `log_once` holds a lock while it records a cause and logs the message, so a repeat never comes ahead of the first.
 

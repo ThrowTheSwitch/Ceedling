@@ -226,6 +226,26 @@ describe CompilationRetryinator do
       expect(retryinator.compile( arg_hash, attempts, report: :fewer_copies ).failure).to equal( failures[1] )
     end
 
+    it 'takes a test for a failure that ends the list and stands, whichever was to be reported' do
+      failures = [failure_of( 'every' ), failure_of( 'killed' )]
+      compiler_yields( *failures, nil )
+      attempts = [attempt( :every_copy ), attempt( :fewer_copies ), attempt( :no_copy )]
+      result   = retryinator.compile( arg_hash, attempts, report: :every_copy, final: ->(failure) { failure.equal?( failures[1] ) } )
+
+      expect(result.failure).to equal( failures[1] )
+      expect(result.failures).to eq( failures )
+      expect(compiled.length).to eq( 2 )
+    end
+
+    it 'lets the first failure stand where the test for a final one never holds' do
+      failures = [failure_of( 'every' ), failure_of( 'fewer' )]
+      compiler_yields( *failures )
+      result = retryinator.compile( arg_hash, [attempt( :every_copy ), attempt( :fewer_copies )], final: ->(_) { false } )
+
+      expect(result.failures).to eq( failures )
+      expect(result.failure).to equal( failures[0] )
+    end
+
     it 'takes an attempt whose progress line logs at OBNOXIOUS' do
       compiler_yields( failure_of( 'first form' ), nil )
       retryinator.compile( arg_hash, [attempt( :first_form ), attempt( :second_form, verbosity: Verbosity::OBNOXIOUS )] )

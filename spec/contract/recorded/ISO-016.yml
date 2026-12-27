@@ -1,0 +1,888 @@
+---
+id: ISO-016
+compiler:
+- lib/hal/app.h "bar.h": lib/hal/bar.h
+  lib/hal/top.h "app.h": lib/hal/app.h
+  src/drivers/helper.h "foo.h": src/drivers/foo.h
+  test/test_a.c "helper.h": src/drivers/helper.h
+  test/test_a.c "lib/hal/top.h": lib/hal/top.h
+  test/test_a.c "lib/hal/app.h": lib/hal/app.h
+  test/test_a.c "mock_foo.h": missing
+  test/test_a.c "lib/hal/mock_bar.h": missing
+current:
+  linux:
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage: Building Objects
+        error: 'HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. Its output appears to report one header read twice, as a copy and as the original. Its first error was: lib/hal/app.h:3:8: error: redeclaration of enumerator ''APP_ONE'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for include path build directive macros...
+          - Parsing test_a.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_a.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_a::foo.h...
+          - Generating mock for test/test_a::bar.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_a.c...
+          Test Runners:
+          - Generating runner for test_a.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+          - Compiling test_a.c...
+          - Compiling test_a.c...
+          - Compiling test/test_a::mock_foo.c...
+          - Compiling test/test_a::mock_bar.c...
+          - Compiling test/test_a::test_a_runner.c...
+          - Compiling test/test_a::unity.c...
+          - Compiling test/test_a::cmock.c...
+          Building Test Executables:
+          - Linking test_a.out...
+          Executing:
+          - Running test_a.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_a.c "helper.h": src/drivers/helper.h
+        test/test_a.c "helper.h" source: []
+        test/test_a.c "lib/hal/app.h": lib/hal/app.h
+        test/test_a.c "lib/hal/app.h" source: []
+        test/test_a.c "lib/hal/mock_bar.h": lib/hal/bar.h
+        test/test_a.c "lib/hal/top.h": lib/hal/top.h
+        test/test_a.c "lib/hal/top.h" source: []
+        test/test_a.c "mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            - src/drivers
+            - "."
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            final:
+            - build/test/out/test/test_a/_t_/<tmp>
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            - src/drivers
+            - "."
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_a/_t_/test_a.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+        - build/test/mocks/test/test_a/_t_/mock_foo.c
+        - build/test/mocks/test/test_a/_t_/mock_foo.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_a/_t_/foo.h
+        - build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c: build/test/out/test/test_a/_t_/lib/hal/mock_bar.o
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c: build/test/out/test/test_a/_t_/mock_foo.o
+          test/test_a build/test/runners/test/test_a_runner.c: build/test/out/test/test_a/_t_/test_a_runner.o
+          test/test_a build/vendor/cmock/src/cmock.c: build/test/out/test/test_a/_t_/cmock.o
+          test/test_a build/vendor/unity/src/unity.c: build/test/out/test/test_a/_t_/unity.o
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers:
+          lib/hal/mock_bar.h: "./lib/hal/bar.h"
+          mock_foo.h: src/drivers/foo.h
+        isolation:
+          test/test_a:
+            dir: build/test/out/test/test_a/_t_/<tmp>
+            copies:
+              src/drivers/helper.h: build/test/out/test/test_a/_t_/<tmp>/helper.h
+        generated:
+          mocks:
+          - lib/hal/bar.h
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_a_runner.c
+      link_set:
+        build/test/out/test/test_a/_t_/test_a.out:
+        - test/test_a.c
+        - build/test/mocks/test/test_a/_t_/mock_foo.c
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+        - build/test/runners/test/test_a_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/out/test/test_a/_t_/<tmp>/helper.h
+            path: build/test/out/test/test_a/_t_/<tmp>/helper.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          - raw: lib/hal/top.h
+            path: lib/hal/top.h
+          - raw: lib/hal/app.h
+            path: lib/hal/app.h
+          - raw: lib/hal/bar.h
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c:
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.c
+            path: build/test/mocks/test/test_a/_t_/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c:
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - raw: build/test/runners/test/test_a_runner.c
+            path: build/test/runners/test/test_a_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/helper.h
+            path: src/drivers/helper.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          - raw: lib/hal/top.h
+            path: lib/hal/top.h
+          - raw: lib/hal/app.h
+            path: lib/hal/app.h
+          - raw: lib/hal/bar.h
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/helper.h
+            path: src/drivers/helper.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: "./lib/hal/top.h"
+            path: lib/hal/top.h
+          - raw: "./lib/hal/app.h"
+            path: lib/hal/app.h
+          - raw: "./lib/hal/bar.h"
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h: stand-in
+            build/test/mocks/test/test_a/_t_/mock_foo.h: stand-in
+  macos:
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage: Building Objects
+        error: 'HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. Its output appears to report one header read twice, as a copy and as the original. Its first error was: lib/hal/app.h:3:8: error: redefinition of enumerator ''APP_ONE'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for include path build directive macros...
+          - Parsing test_a.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_a.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_a::foo.h...
+          - Generating mock for test/test_a::bar.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_a.c...
+          Test Runners:
+          - Generating runner for test_a.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+          - Compiling test_a.c...
+          - Compiling test_a.c...
+          - Compiling test/test_a::mock_foo.c...
+          - Compiling test/test_a::mock_bar.c...
+          - Compiling test/test_a::test_a_runner.c...
+          - Compiling test/test_a::unity.c...
+          - Compiling test/test_a::cmock.c...
+          Building Test Executables:
+          - Linking test_a.out...
+          Executing:
+          - Running test_a.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_a.c "helper.h": src/drivers/helper.h
+        test/test_a.c "helper.h" source: []
+        test/test_a.c "lib/hal/app.h": lib/hal/app.h
+        test/test_a.c "lib/hal/app.h" source: []
+        test/test_a.c "lib/hal/mock_bar.h": lib/hal/bar.h
+        test/test_a.c "lib/hal/top.h": lib/hal/top.h
+        test/test_a.c "lib/hal/top.h" source: []
+        test/test_a.c "mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            - src/drivers
+            - "."
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            final:
+            - build/test/out/test/test_a/_t_/<tmp>
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            - src/drivers
+            - "."
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_a/_t_/test_a.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+        - build/test/mocks/test/test_a/_t_/mock_foo.c
+        - build/test/mocks/test/test_a/_t_/mock_foo.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_a/_t_/foo.h
+        - build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c: build/test/out/test/test_a/_t_/lib/hal/mock_bar.o
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c: build/test/out/test/test_a/_t_/mock_foo.o
+          test/test_a build/test/runners/test/test_a_runner.c: build/test/out/test/test_a/_t_/test_a_runner.o
+          test/test_a build/vendor/cmock/src/cmock.c: build/test/out/test/test_a/_t_/cmock.o
+          test/test_a build/vendor/unity/src/unity.c: build/test/out/test/test_a/_t_/unity.o
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers:
+          lib/hal/mock_bar.h: "./lib/hal/bar.h"
+          mock_foo.h: src/drivers/foo.h
+        isolation:
+          test/test_a:
+            dir: build/test/out/test/test_a/_t_/<tmp>
+            copies:
+              src/drivers/helper.h: build/test/out/test/test_a/_t_/<tmp>/helper.h
+        generated:
+          mocks:
+          - lib/hal/bar.h
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_a_runner.c
+      link_set:
+        build/test/out/test/test_a/_t_/test_a.out:
+        - test/test_a.c
+        - build/test/mocks/test/test_a/_t_/mock_foo.c
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+        - build/test/runners/test/test_a_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/out/test/test_a/_t_/<tmp>/helper.h
+            path: build/test/out/test/test_a/_t_/<tmp>/helper.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          - raw: lib/hal/top.h
+            path: lib/hal/top.h
+          - raw: lib/hal/app.h
+            path: lib/hal/app.h
+          - raw: lib/hal/bar.h
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c:
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.c
+            path: build/test/mocks/test/test_a/_t_/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c:
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - raw: build/test/runners/test/test_a_runner.c
+            path: build/test/runners/test/test_a_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/helper.h
+            path: src/drivers/helper.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          - raw: lib/hal/top.h
+            path: lib/hal/top.h
+          - raw: lib/hal/app.h
+            path: lib/hal/app.h
+          - raw: lib/hal/bar.h
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/helper.h
+            path: src/drivers/helper.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: "./lib/hal/top.h"
+            path: lib/hal/top.h
+          - raw: "./lib/hal/app.h"
+            path: lib/hal/app.h
+          - raw: "./lib/hal/bar.h"
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h: stand-in
+            build/test/mocks/test/test_a/_t_/mock_foo.h: stand-in
+  windows:
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage: Building Objects
+        error: 'HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. Its output appears to report one header read twice, as a copy and as the original. Its first error was: lib/hal/app.h:3:8: error: redeclaration of enumerator ''APP_ONE'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_a.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_a.c for include path build directive macros...
+          - Parsing test_a.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_a.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_a.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_a::foo.h...
+          - Generating mock for test/test_a::bar.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_a.c...
+          - Parsing test_a.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_a.c...
+          Test Runners:
+          - Generating runner for test_a.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_a.c...
+          - Compiling test_a.c...
+          - Compiling test_a.c...
+          - Compiling test/test_a::mock_foo.c...
+          - Compiling test/test_a::mock_bar.c...
+          - Compiling test/test_a::test_a_runner.c...
+          - Compiling test/test_a::unity.c...
+          - Compiling test/test_a::cmock.c...
+          Building Test Executables:
+          - Linking test_a.exe...
+          Executing:
+          - Running test_a.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_a.c "helper.h": src/drivers/helper.h
+        test/test_a.c "helper.h" source: []
+        test/test_a.c "lib/hal/app.h": lib/hal/app.h
+        test/test_a.c "lib/hal/app.h" source: []
+        test/test_a.c "lib/hal/mock_bar.h": lib/hal/bar.h
+        test/test_a.c "lib/hal/top.h": lib/hal/top.h
+        test/test_a.c "lib/hal/top.h" source: []
+        test/test_a.c "mock_foo.h": src/drivers/foo.h
+      search_paths:
+        tests:
+          test/test_a:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            - src/drivers
+            - "."
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            final:
+            - build/test/out/test/test_a/_t_/<tmp>
+            - build/test/mocks/test/test_a/_t_
+            - build/test/mocks/test/test_a/_t_/lib/hal
+            - src/drivers
+            - "."
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile:
+          test/test_a test/test_a.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - build/test/out/test/test_a/_t_/<tmp>
+          - build/test/mocks/test/test_a/_t_
+          - build/test/mocks/test/test_a/_t_/lib/hal
+          - src/drivers
+          - "."
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_a build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_a/_t_/test_a.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+        - build/test/mocks/test/test_a/_t_/mock_foo.c
+        - build/test/mocks/test/test_a/_t_/mock_foo.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_a/_t_/foo.h
+        - build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_a_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/raw/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/directives_only/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/full_expansion/test/test_a.c
+        - build/test/preprocess/files/test/test_a/_t_/test/test_a.c
+        objects:
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c: build/test/out/test/test_a/_t_/lib/hal/mock_bar.o
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c: build/test/out/test/test_a/_t_/mock_foo.o
+          test/test_a build/test/runners/test/test_a_runner.c: build/test/out/test/test_a/_t_/test_a_runner.o
+          test/test_a build/vendor/cmock/src/cmock.c: build/test/out/test/test_a/_t_/cmock.o
+          test/test_a build/vendor/unity/src/unity.c: build/test/out/test/test_a/_t_/unity.o
+          test/test_a test/test_a.c: build/test/out/test/test_a/_t_/test/test_a.o
+        mock_headers:
+          lib/hal/mock_bar.h: "./lib/hal/bar.h"
+          mock_foo.h: src/drivers/foo.h
+        isolation:
+          test/test_a:
+            dir: build/test/out/test/test_a/_t_/<tmp>
+            copies:
+              src/drivers/helper.h: build/test/out/test/test_a/_t_/<tmp>/helper.h
+        generated:
+          mocks:
+          - lib/hal/bar.h
+          - src/drivers/foo.h
+          runners:
+          - build/test/runners/test/test_a_runner.c
+      link_set:
+        build/test/out/test/test_a/_t_/test_a.exe:
+        - test/test_a.c
+        - build/test/mocks/test/test_a/_t_/mock_foo.c
+        - build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+        - build/test/runners/test/test_a_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_a test/test_a.c:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/out/test/test_a/_t_/<tmp>/helper.h
+            path: build/test/out/test/test_a/_t_/<tmp>/helper.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          - raw: lib/hal/top.h
+            path: lib/hal/top.h
+          - raw: lib/hal/app.h
+            path: lib/hal/app.h
+          - raw: lib/hal/bar.h
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/test/mocks/test/test_a/_t_/mock_foo.c:
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.c
+            path: build/test/mocks/test/test_a/_t_/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          test/test_a build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c:
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/test/runners/test/test_a_runner.c:
+          - raw: build/test/runners/test/test_a_runner.c
+            path: build/test/runners/test/test_a_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/drivers/helper.h
+            path: src/drivers/helper.h
+          - raw: build/test/mocks/test/test_a/_t_/foo.h
+            path: build/test/mocks/test/test_a/_t_/foo.h
+          - raw: lib/hal/top.h
+            path: lib/hal/top.h
+          - raw: lib/hal/app.h
+            path: lib/hal/app.h
+          - raw: lib/hal/bar.h
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/bar.h
+          test/test_a build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_a build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_a:
+          - raw: test/test_a.c
+            path: test/test_a.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/drivers/helper.h
+            path: src/drivers/helper.h
+          - raw: src/drivers/foo.h
+            path: src/drivers/foo.h
+          - raw: "./lib/hal/top.h"
+            path: lib/hal/top.h
+          - raw: "./lib/hal/app.h"
+            path: lib/hal/app.h
+          - raw: "./lib/hal/bar.h"
+            path: lib/hal/bar.h
+          - raw: build/test/mocks/test/test_a/_t_/mock_foo.h
+            path: build/test/mocks/test/test_a/_t_/mock_foo.h
+          - raw: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+            path: build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h
+        mocks_read:
+          test/test_a:
+            build/test/mocks/test/test_a/_t_/lib/hal/mock_bar.h: stand-in
+            build/test/mocks/test/test_a/_t_/mock_foo.h: stand-in

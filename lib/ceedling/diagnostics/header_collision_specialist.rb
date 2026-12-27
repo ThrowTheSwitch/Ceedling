@@ -8,41 +8,119 @@
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/toolchain_output'
 require 'ceedling/diagnostics/header_collision_guidance'
-require 'ceedling/filesystem/path_spellings'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/includes/whole_file_include_guard'
+require 'ceedling/paths/listed_path'
 require 'ceedling/paths/matchinator'
 
-# Whether a header's text has the include guard that HeaderCollisionGuidance asks for: an
-# #ifndef and its #define first, and their #endif last. A guard of any other shape is taken
-# for none, which costs no more than one needless option.
-module WholeFileIncludeGuard
+# Explains a compile that failed with copies of a test's headers, whether or not it then worked
+# without them (see HEADER_COLLISIONS.md). A header that is reached both ways is then read as a copy and as the
+# original, which are two files to a compiler.
+module RejectedHeaderCopies
 
-  def self.in?(text)
-    code  = code_lines( text )
-    macro = code.first.to_s[/\A#\s*ifndef\s+(\w+)\z/, 1]
-    return false unless macro && code[1].to_s.match?( /\A#\s*define\s+#{macro}(?!\w)/ )
-
-    return closing_line( code ) == code.size - 1
+  # The user is told of every repaired compile, so any output is a symptom of one. A failed one
+  # speaks for itself unless a copy is the cause.
+  def self.diagnoses(file_wrapper, test_substitutions)
+    return [
+      BuildStepDoctor::Diagnosis.new(
+        name: :rejected_header_copies, steps: [:compile], outcomes: [:repaired], symptoms: //,
+        examination: ->(kase) { prescription( kase, file_wrapper, test_substitutions ) }
+      ),
+      BuildStepDoctor::Diagnosis.new(
+        name: :header_read_twice, steps: [:compile], symptoms: HeaderCollisionSpecialist::COLLISION_SYMPTOMS,
+        examination: ->(kase) { failure_prescription( kase, file_wrapper, test_substitutions ) }
+      )
+    ]
   end
 
-  # The lines that hold more than a comment, from the first that is no #pragma. They are read as
-  # bytes, since a header may be in any encoding.
-  def self.code_lines(text)
-    text = text.b.delete_prefix( "\xEF\xBB\xBF".b ).gsub( %r{/\*.*?\*/|//[^\n]*}m, ' ' )
-    return text.lines.map( &:strip ).reject( &:empty? ).drop_while { |line| line.match?( /\A#\s*pragma\b/ ) }
+  # The copied header behind a failed compile, or nil where it had no copies or they aren't the cause
+  def self.culprit(kase, file_wrapper, test_substitutions)
+    return kase.inputs[:copied].to_h.empty? ? nil : read_twice( kase, file_wrapper, test_substitutions )
   end
 
-  # The index of the line whose #endif closes the conditional the first line opens, or nil
-  def self.closing_line(code)
-    depth = 0
-
-    return code.index do |line|
-      depth += 1 if line.match?( /\A#\s*if/ )
-      depth -= 1 if line.match?( /\A#\s*endif\b/ )
-      depth.zero?
-    end
+  def self.failure_prescription(kase, file_wrapper, test_substitutions)
+    header = culprit( kase, file_wrapper, test_substitutions )
+    return header && HeaderCollisionGuidance.header_read_twice(
+      source: kase.inputs[:source], header: header, searched: kase.inputs[:copied][header]
+    )
   end
-  private_class_method :code_lines, :closing_line
+
+  def self.prescription(kase, file_wrapper, test_substitutions)
+    source, copied = kase.inputs.values_at( :source, :copied )
+    header = read_twice( kase, file_wrapper, test_substitutions )
+    error  = ToolchainOutput.first_error( kase.output )
+
+    return HeaderCollisionGuidance.rejected_copies(
+      test: kase.inputs[:testable].filepath, source: source, copies_kept: kase.inputs[:copies_kept],
+      first_error: error, said: ( ToolchainOutput.first_words( kase.output ) unless error ), header: header, searched: copied[header]
+    )
+  end
+
+  # The copied header a collision comes from, and that an include guard would help, or nil
+  def self.read_twice(kase, file_wrapper, test_substitutions)
+    return nil unless collision?( kase.output ) && one_header?( ToolchainOutput.clashing_places( kase.output ), kase.inputs[:testable], test_substitutions )
+
+    return copied_suspects( kase.output, kase.inputs[:copied].keys ).find { |header| guard_helps?( header, file_wrapper ) }
+  end
+
+  # Whether the first error is a collision. One further down can follow from another cause. Output
+  # that places no error in a file is read whole.
+  def self.collision?(output)
+    clash = ToolchainOutput.first_clash( output )
+    return HeaderCollisionSpecialist::COLLISION_SYMPTOMS.any? { |symptom| ( clash.empty? ? output : clash ).match?( symptom ) }
+  end
+
+  # The headers of `copied` that the output names, likeliest first
+  def self.copied_suspects(output, copied)
+    originals = copied.to_h { |header| [ListedPath.place( header ), header] }
+    return suspects( output ).filter_map { |header| originals[ListedPath.place( header )] }
+  end
+
+  # Whether the first error finds its name declared at one line of one header, as where that header is
+  # read twice. A mocked header beside its own mock's is such a reading too, of the header that
+  # includes it. Output that gives no place may tell of one.
+  def self.one_header?(places, testable, test_substitutions)
+    places = places.map { |file, line| [ListedPath.place( file ), line] }.uniq
+    return true if places.empty?
+
+    mocks, found = places.partition { |file, _| below?( file, test_substitutions.generated_dirs( testable ) ) }
+    return found.size == 1 && twice?( found.first.first, mocks.map( &:first ), test_substitutions.real_headers( testable ) )
+  end
+
+  def self.below?(file, dirs)
+    return dirs.any? { |dir| Matchinator.contains?( dir, file ) }
+  end
+
+  # Whether `file` is a header, and the one that each of `mocks` stands for, if there are any. A mock's
+  # copy of a header has its filename, and a fake's own header ends in it, as another mocked header's can.
+  def self.twice?(file, mocks, mocked)
+    return ToolchainOutput.headers( %("#{file}") ).any? if mocks.empty?
+
+    own, *others = [file, *mocked.keys].map { |path| filename( path ) }.uniq
+    return mocked.key?( file ) && mocks.map { |mock| filename( mock ) }.all? { |name| name.end_with?( own ) && !others.include?( name ) }
+  end
+
+  def self.filename(path)
+    return File.basename( path ).downcase
+  end
+
+  # The headers the output names, likeliest first. The first error can name the mocked header,
+  # where the real text meets the mock's. The header that includes it is then the one read twice.
+  # Output with no #include chain may name that header in a later error alone.
+  def self.suspects(output)
+    first_error = ToolchainOutput.first_error( output )
+    return ToolchainOutput.headers( first_error ) + ToolchainOutput.including_headers( output ) + ToolchainOutput.headers( output )
+  end
+
+  # A header with neither #pragma once nor a guard may be a list that its includers read again
+  # on purpose, which a guard would break
+  def self.guard_helps?(header, file_wrapper)
+    return false unless file_wrapper.exist?( header )
+
+    text = file_wrapper.read( header )
+    return text.b.match?( /^\s*#\s*pragma\s+once\b/ ) && !WholeFileIncludeGuard.in?( text )
+  end
+  private_class_method :prescription, :failure_prescription, :read_twice, :collision?, :copied_suspects, :one_header?, :below?, :twice?, :filename, :suspects, :guard_helps?
 end
 
 # Explains compiler errors where one translation unit declares a name twice or two ways.
@@ -76,7 +154,8 @@ class HeaderCollisionSpecialist
   def diagnoses()
     return [
       diagnosis( :substituted_header_collision, method( :examine_substituted_header ) ),
-      diagnosis( :shared_directory_collision, method( :examine_shared_directory ) )
+      diagnosis( :shared_directory_collision, method( :examine_shared_directory ) ),
+      *RejectedHeaderCopies.diagnoses( @file_wrapper, @test_substitutions )
     ]
   end
 
@@ -84,8 +163,12 @@ class HeaderCollisionSpecialist
 
   private
 
+  # A header read as a copy and as the original explains the same errors, and has a diagnosis of its own
   def diagnosis(name, examination)
-    return BuildStepDoctor::Diagnosis.new( name: name, steps: [:compile], symptoms: COLLISION_SYMPTOMS, examination: examination )
+    return BuildStepDoctor::Diagnosis.new(
+      name: name, steps: [:compile], symptoms: COLLISION_SYMPTOMS,
+      examination: ->(kase) { examination.call( kase ) unless RejectedHeaderCopies.culprit( kase, @file_wrapper, @test_substitutions ) }
+    )
   end
 
   # A header the output names that is also one the test substitutes means the real
@@ -95,8 +178,8 @@ class HeaderCollisionSpecialist
     culprit  = substituted_culprit( testable, ToolchainOutput.headers( kase.output ) )
     return nil if culprit.nil?
 
-    substitute = @test_substitutions.partialized?( testable, culprit.last ) ? 'Partial' : 'mock'
-    return substituted_header_prescription( failed_compile( kase ), *culprit, substitute: substitute )
+    substitute = @test_substitutions.partialized?( testable, culprit ) ? 'Partial' : 'mock'
+    return substituted_header_prescription( failed_compile( kase ), culprit, substitute: substitute )
   end
 
   # The outcome each notice opens with, naming the file the compiler was given
@@ -109,16 +192,16 @@ class HeaderCollisionSpecialist
     return @file_wrapper.exist?( header ) && WholeFileIncludeGuard.in?( @file_wrapper.read( header ) )
   end
 
-  # The substituted header, as `[basename, real path]`, that a mentioned path names
+  # The path of a substituted header that a mentioned path names, or nil
   def substituted_culprit(testable, mentioned)
     places = mentioned.map { |header| place( header ) }
-    return @test_substitutions.real_headers( testable ).find { |_, real_path| places.include?( place( real_path ) ) }
+    return @test_substitutions.real_headers( testable ).find { |place, _| places.include?( place ) }&.last
   end
 
   # A path as compared. A compiler may spell one in another letter case than Ceedling does,
   # which names the same place on Windows.
   def place(path)
-    return PathSpellings.key( ProjectPaths.absolute( path ) )
+    return ListedPath.place( path )
   end
 
   # A named header beside other headers, none of them substituted, may have reached its
@@ -182,7 +265,8 @@ class HeaderCollisionSpecialist
     return ToolchainOutput::HEADER_EXTENSIONS.include?( File.extname( filepath ).delete_prefix( '.' ).downcase )
   end
 
-  def substituted_header_prescription(outcome, basename, real_path, substitute:)
+  def substituted_header_prescription(outcome, real_path, substitute:)
+    basename = File.basename( real_path )
     guidance = HeaderCollisionGuidance.substituted_header( substitute: substitute, guarded: include_guard?( real_path ) )
 
     return "#{outcome} The compiler output appears to report a redeclaration or conflicting types in '#{basename}'. " \
@@ -191,12 +275,8 @@ class HeaderCollisionSpecialist
            "\n" + guidance
   end
 
-  # The substitution features the project has on, which decide how remedies are worded
-  def features()
-    return { mocks: @configurator.project_use_mocks, partials: @configurator.project_use_partials }
-  end
-
-  # The directory is spelled as the output spelled it
+  # The directory is spelled as the output spelled it, and the features the project has on word the
+  # remedies
   def shared_directory_prescription(outcome, headers, reached:)
     dir      = File.dirname( headers.first )
     names    = headers.map { |header| "'#{File.basename( header )}'" }
@@ -206,6 +286,6 @@ class HeaderCollisionSpecialist
 
     return "#{outcome} The compiler output appears to report a redeclaration or conflicting types involving #{listing}. " \
            "If so, the cause may lie in how headers reach this compilation. #{subject} the directory '#{dir}' with #{company}.\n" \
-           "\n" + HeaderCollisionGuidance.shared_directory( **features )
+           "\n" + HeaderCollisionGuidance.shared_directory( mocks: @configurator.project_use_mocks, partials: @configurator.project_use_partials )
   end
 end

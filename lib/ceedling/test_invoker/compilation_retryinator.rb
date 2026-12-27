@@ -39,27 +39,41 @@ class CompilationRetryinator
   # with `each`. It is read one attempt at a time and never past the one that compiles, so an
   # Enumerator can work out an attempt from what the last left on disk. The first failure
   # stands when none compiles, unless `report` names another attempt that ran.
-  def compile(arg_hash, attempts, report: nil)
-    failed = []
-
-    attempts.each do |attempt|
-      failure = failure_of( arg_hash, attempt )
-      return Result.new( attempt: attempt, failures: failed.map( &:last ) ) if failure.nil?
-
-      failed << [attempt.name, failure]
-    end
+  #
+  # `final` tells, given a failure, whether it leaves nothing to learn from another attempt. Such a
+  # failure ends the list and stands.
+  def compile(arg_hash, attempts, report: nil, final: nil)
+    attempt, failed = run( arg_hash, attempts, final )
+    failures = failed.map( &:last )
+    return Result.new( attempt: attempt, failures: failures ) if attempt
 
     # Without this, an empty list would return no attempt and no failure
     raise ::ArgumentError, "No attempts to compile #{arg_hash[:source]}" if failed.empty?
 
     _, standing = failed.assoc( report ) || failed.first
+    standing = failures.last if final&.call( failures.last )
     record( standing )
-    return Result.new( failure: standing, failures: failed.map( &:last ) )
+    return Result.new( failure: standing, failures: failures )
   end
 
   ### Private ###
 
   private
+
+  # The first attempt that compiles, or nil, and each that failed as `[name, failure]`
+  def run(arg_hash, attempts, final)
+    failed = []
+
+    attempts.each do |attempt|
+      failure = failure_of( arg_hash, attempt )
+      return attempt, failed if failure.nil?
+
+      failed << [attempt.name, failure]
+      break if final&.call( failure )
+    end
+
+    return nil, failed
+  end
 
   # The attempt's failure, or nil when it compiles
   def failure_of(arg_hash, attempt)

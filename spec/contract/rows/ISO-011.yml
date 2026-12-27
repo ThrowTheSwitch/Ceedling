@@ -1,0 +1,43 @@
+id: ISO-011
+title: Two mocked headers of one filename, each beside a header that includes it
+modes: [tests]
+tree:
+  src/x/foo.h: |
+    #ifndef X_FOO_H
+    #define X_FOO_H
+    static inline int x_twice(int x) { return 2 * x; }
+    #endif
+  src/y/foo.h: |
+    #ifndef Y_FOO_H
+    #define Y_FOO_H
+    static inline int y_thrice(int x) { return 3 * x; }
+    #endif
+  # Each sits beside its own foo.h, so its include reaches that real header
+  src/x/x_helper.h: |
+    #include "foo.h"
+  src/y/y_helper.h: |
+    #include "foo.h"
+  test/test_helper.c: |
+    #include "unity.h"
+    #include "x/x_helper.h"
+    #include "y/y_helper.h"
+    #include "x/mock_foo.h"
+    #include "y/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_x(void) { x_twice_ExpectAndReturn(3, 100); TEST_ASSERT_EQUAL(100, x_twice(3)); }
+    void test_y(void) { y_thrice_ExpectAndReturn(3, 200); TEST_ASSERT_EQUAL(200, y_thrice(3)); }
+project:
+  :paths:
+    :include: [src]
+  :cmock:
+    :treat_inlines: :include
+    # Keeps the two mocks apart by the folder each include names
+    :mock_name_include_folder: true
+divergences:
+  - at: resolved test/test_helper.c "x/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_helper.c "y/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees

@@ -1,0 +1,47 @@
+id: ISO-016
+title: A header copy that fails to compile beside one that the mock needs
+modes: [tests]
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    static inline int foo_twice(int x) { return 2 * x; }
+    #endif
+  # Sits beside foo.h, so the mock of foo_twice needs a copy of it
+  src/drivers/helper.h: |
+    #include "foo.h"
+  lib/hal/bar.h: |
+    #ifndef BAR_H
+    #define BAR_H
+    static inline int bar_half(int x) { return x / 2; }
+    #endif
+  # Sits beside bar.h. A copy and the original are two files to "#pragma once".
+  lib/hal/app.h: |
+    #pragma once
+    #include "bar.h"
+    enum { APP_ONE = 1 };
+  # Sits beside app.h, so it reads the original
+  lib/hal/top.h: |
+    #include "app.h"
+  test/test_a.c: |
+    #include "unity.h"
+    #include "helper.h"
+    #include "lib/hal/top.h"
+    #include "lib/hal/app.h"
+    #include "mock_foo.h"
+    #include "lib/hal/mock_bar.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { foo_twice_ExpectAndReturn(3, 100); TEST_ASSERT_EQUAL(100, foo_twice(3)); }
+project:
+  :paths:
+    :include: [src/drivers, .]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_a.c "lib/hal/mock_bar.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_a.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees

@@ -54,11 +54,16 @@ module Partials
     # in place, which is the failure a developer is shown.
     def self.second_attempt(attempt, arg_hash)
       defines, dependencies = arg_hash.merge( attempt.changes ).values_at( :defines, :dependencies )
-      changes = { defines: defines + [MACRO], dependencies: "#{dependencies}.second_form" }
+      changes = { defines: defines + [MACRO], dependencies: second_dependencies( dependencies ) }
 
       return CompilationRetryinator::Attempt.new(
         name: :"#{attempt.name}_second_form", changes: attempt.changes.merge( changes ), verbosity: Verbosity::OBNOXIOUS
       )
+    end
+
+    # The dependency file of the second form, by that of the first
+    def self.second_dependencies(dependencies)
+      return "#{dependencies}.second_form"
     end
 
     # Whether `attempt` compiles with the second form

@@ -16,6 +16,19 @@ Each release has its own section, listing every issue known to affect it. An iss
 
 ---
 
+## Unreleased
+
+These issues are new since 1.2.3. Each can appear only with `:cmock` ↳ `:treat_inlines: :include`, where a header beside a mocked header `#include`s it. Ceedling then compiles the test with copies of such headers, so that a mocked header’s real inline functions stay out of the test. A test that built before can stop or fail, and Ceedling can’t name the cause.
+
+1. A `#pragma once` header whose macros depend on being read once can give a test a wrong value. One example is a header that defines `LEVEL` as 1, or as 2 if `LEVEL` is already defined. A test that includes such a header, and includes it again through another header, can read the copy and then the original. `#pragma once` takes those for two headers. An include guard in place of `#pragma once` works around it: `#ifndef`, `#define` on the next line, and `#endif` at the end of the file.
+1. A source file that reads one `#pragma once` header by two paths can get a wrong header of another name, or none. An example is `#include "hal/util.h"` beside a header that has `#include "util.h"`. The source doesn’t compile with the copies, so Ceedling compiles it without them, and a header that only a copy leads to is then missing. Ceedling explains this where a mocked header has an inline function, and says nothing where none has. The same include guard in the header that is read twice works around it.
+1. A mocked header that names another header by a macro, as in `#include NEXT`, or that only asks for one with `__has_include("turbo.h")`, can find a different header of that name or none. The test then fails to compile or gets a wrong value. Listing the mocked header’s directory first in `:paths` ↳ `:include` works around it. Where the macro’s path starts with `..`, start it at one of your search paths instead, as in `"hal/../types.h"`.
+1. A mocked header that includes a header of a name you use twice, as `src/hal/foo.h` does with `#include "part.h"` where `src/net/part.h` also exists, can get the wrong one. It happens where the search paths list the other directory first and your test mocks a header in each. The test then fails to compile or gets a wrong value. Listing the mocked header’s directory first in `:paths` ↳ `:include` works around it.
+1. A test that reads two headers of one name can stop with a `redeclaration` or `redefinition` error where both define the same constant or type. An earlier release could read one of the two in place of the other. Ceedling logs that several files match the name, and doesn’t say which definition to change. Renaming the constant or type in one of the headers works around it.
+1. With `:use_test_preprocessor` set to `:mocks` or `:all`, a mocked header can keep its own default for a macro that is set before it, as in `#ifndef PATH_MAX`. Ceedling warns of this where it can see the other value. It can’t where a system header such as `<limits.h>` sets the macro, or where the default depends on a second macro, as in `#if !defined(USE_A) && !defined(USE_B)`. The test then uses the default without a warning. Setting the macro in `:defines` ↳ `:test`, and in `:defines` ↳ `:preprocess` if your project has it, works around it.
+
+---
+
 ## 1.2.3 — 2026-11-20
 
 Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.

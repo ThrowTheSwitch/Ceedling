@@ -11,13 +11,14 @@ require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/dependencies/gcc_dependency_parser'
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/header_collision_specialist'
+require 'ceedling/paths/listed_path'
 
 describe HeaderCollisionSpecialist do
   before(:each) do
     @testable = TestInvokerTypes::Testable.new( name: 'a_test', paths: {} )
 
     @test_substitutions = double( 'test_substitutions' )
-    allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( { 'gpio.h' => '/project/library/gpio.h' } )
+    substitutes( '/project/library/gpio.h' )
     allow( @test_substitutions ).to receive( :partialized? ).and_return( false )
     allow( @test_substitutions ).to receive( :generated_dirs ).with( @testable ).and_return( ['build/test/mocks/a_test', 'build/vendor/unity'] )
 
@@ -42,8 +43,14 @@ describe HeaderCollisionSpecialist do
       loginator: @loginator, header_collision_specialist: specialist,
       missing_symbol_specialist: nobody, duplicate_symbol_specialist: nobody, partial_name_specialist: nobody,
       include_depth_specialist: nobody,
-      prerequisite_header_specialist: nobody
+      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
     ).tap( &:setup )
+  end
+
+  # The real headers this test mocks or Partializes, by place
+  def substitutes(*paths)
+    headers = paths.to_h { |path| [ListedPath.place( path ), path] }
+    allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( headers )
   end
 
   def prescriptions(output, step: :compile, source: 'test/a_test.c')
@@ -89,6 +96,14 @@ describe HeaderCollisionSpecialist do
         "3. #{GUARD_OPTION}\n"
       )
       expect( notices.first.lines.grep( /\A\s/ ) ).to eq( ["\n", "\n"] )
+    end
+
+    it 'names the one of two same-named substituted headers that the output names' do
+      substitutes( '/project/x/gpio.h', '/project/y/gpio.h' )
+
+      notice = prescriptions( "/project/y/gpio.h:12:8: error: redeclaration of 'struct gpio'\n" ).first
+
+      expect( notice ).to include( "its real content ('/project/y/gpio.h')" )
     end
 
     it 'speaks of a Partial when the test Partializes the header' do
@@ -360,7 +375,7 @@ describe HeaderCollisionSpecialist do
   describe 'a compiler that prints paths in another letter case on Windows' do
     before(:each) do
       stub_const( 'ProjectPaths::WINDOWS', true )
-      allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( { 'gpio.h' => 'C:/project/library/gpio.h' } )
+      substitutes( 'C:/project/library/gpio.h' )
       allow( @test_substitutions ).to receive( :generated_dirs ).with( @testable ).and_return( ['C:/project/build/test/mocks/a_test'] )
     end
 
@@ -419,6 +434,317 @@ describe HeaderCollisionSpecialist do
       )
 
       expect( notices ).to match( [include( "involving 'ifx_core.h'.", "This header shares the directory 'c:/project/include'" )] )
+    end
+  end
+
+  # A compile that failed with header copies and that the build got past without them
+  describe 'a compile repaired without its header copies' do
+    ADVICE = "Give 'src/drivers/helper.h' an include guard:".freeze
+    TWICE  = 'one header read twice'.freeze
+
+    before(:each) do
+      @testable.filepath = 'test/a_test.c'
+      header( 'src/drivers/helper.h', "#pragma once\n#include \"foo.h\"\nstruct helper { int x; };\n" )
+    end
+
+    let(:redefinition) { "src/drivers/helper.h:3:8: error: redefinition of 'struct helper'\n" }
+
+    def header(path, text)
+      allow( @file_wrapper ).to receive( :exist? ).with( path ).and_return( true )
+      allow( @file_wrapper ).to receive( :read ).with( path ).and_return( text )
+    end
+
+    def repaired(output, source: 'src/app.c', copied: { 'src/drivers/helper.h' => 'drivers/helper.h' }, copies_kept: false)
+      return @doctor.diagnose(
+        step: :compile, outcome: :repaired, output: output,
+        inputs: { testable: @testable, source: source, dependencies: 'build/deps', copied: copied, copies_kept: copies_kept }
+      )
+    end
+
+    it 'warns once of a header read twice, naming the test, the file, the first error and the header' do
+      warnings = repaired( redefinition )
+
+      expect( warnings ).to eq( [
+        "'test/a_test.c' may call real inline functions in place of their mocks. 'src/app.c' does not compile with the header copies " \
+        "that keep them out of this test, so Ceedling built it without the copies.\n\n" \
+        "HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. Its output appears to report one header read twice, " \
+        "as a copy and as the original. Its first error was: src/drivers/helper.h:3:8: error: redefinition of 'struct helper'\n\n" \
+        "Give 'src/drivers/helper.h' an include guard: #ifndef, #define on the next line, and #endif at the end of the file. " \
+        "'#pragma once' does not match a copy with its original. The guard keeps the one read first, and only the copy reaches the mock. " \
+        "In the file that did not compile, #include this header as <drivers/helper.h>, ahead of any header that includes it.\n"
+      ] )
+      expect( @loginator ).to have_received( :log ).once.with( warnings.first, Verbosity::COMPLAIN )
+    end
+
+    it 'warns of any other error with no advice' do
+      expect( repaired( "src/drivers/helper.h:3:10: fatal error: 'limits.h' file not found\n" ) ).to eq( [
+        "'test/a_test.c' may call real inline functions in place of their mocks. 'src/app.c' does not compile with the header copies " \
+        "that keep them out of this test, so Ceedling built it without the copies.\n\n" \
+        "HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. " \
+        "Its first error was: src/drivers/helper.h:3:10: fatal error: 'limits.h' file not found\n"
+      ] )
+    end
+
+    it 'warns where the output is empty' do
+      expect( repaired( '' ) ).to match( [include( "HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals.\n\nIf the source is not at fault," )] )
+    end
+
+    it 'quotes the first line of output that names no error in a file' do
+      expect( repaired( "\nserver: connection refused\nretrying\n" ).first ).to include( 'The failed one reported no error at a line of a file. It said: server: connection refused', '`ceedling clobber`' )
+    end
+
+    it 'says where the build kept some of the copies' do
+      expect( repaired( redefinition, copies_kept: true ).first ).to include( 'built it without some of the copies.', ADVICE )
+      expect( repaired( '', copies_kept: true ).first ).to include( 'built it without some of the copies.' )
+    end
+
+    # Each other diagnosis explains a failure that stops the build
+    it 'draws nothing from the diagnoses of a failed compile, and answers no failure itself' do
+      gpio = "/project/library/gpio.h:12:8: error: redeclaration of 'struct gpio'\n"
+
+      expect( prescriptions( gpio ) ).to match( [include( 'did not compile' )] )
+      expect( repaired( gpio ) ).to match( [include( 'may call real inline functions' )] )
+    end
+
+    it 'covers compilation alone' do
+      expect( @doctor.diagnose( step: :link, outcome: :repaired, output: '', inputs: { testable: @testable } ) ).to eq( [] )
+    end
+
+    it 'names the header by its path as copied, however the output spells it' do
+      expect( repaired( redefinition.sub( 'src/', "#{Dir.pwd}/test/../src/" ) ).first ).to include( ADVICE )
+    end
+
+    # The error is where the mocked header's real text meets the mock's copy of it
+    it 'names the header that includes the one the first error names, in a GCC chain' do
+      header( 'src/drivers/a.h', "#pragma once\n" )
+      output = "In file included from src/drivers/helper.h:2,\n                 from src/util.h:2,\n                 from src/drivers/a.h:3,\n                 from src/app.c:1:\n" \
+               "src/drivers/foo.h:2:19: error: static declaration of 'foo' follows non-static declaration\n" \
+               "src/drivers/foo.h:2:5: note: previous declaration of 'foo'\n"
+
+      expect( repaired( output, copied: { 'src/drivers/a.h' => 'a.h', 'src/drivers/helper.h' => 'drivers/helper.h' } ).first ).to include( ADVICE )
+    end
+
+    it 'names the header that includes the one the first error names, in a Clang chain' do
+      header( 'src/drivers/a.h', "#pragma once\n" )
+      output = "In file included from src/app.c:1:\nIn file included from src/drivers/a.h:3:\nIn file included from src/util.h:2:\nIn file included from src/drivers/helper.h:2:\n" \
+               "src/drivers/foo.h:2:19: error: static declaration of 'foo' follows non-static declaration\n" \
+               "src/drivers/foo.h:2:5: note: previous declaration is here\n"
+
+      expect( repaired( output, copied: { 'src/drivers/a.h' => 'a.h', 'src/drivers/helper.h' => 'drivers/helper.h' } ).first ).to include( ADVICE )
+    end
+
+    it 'names the header the first error names ahead of one that includes it' do
+      header( 'src/drivers/a.h', "#pragma once\n" )
+      output = "In file included from src/drivers/a.h:2,\n                 from src/app.c:3:\n#{redefinition}"
+
+      expect( repaired( output, copied: { 'src/drivers/a.h' => 'a.h', 'src/drivers/helper.h' => 'drivers/helper.h' } ).first ).to include( ADVICE )
+    end
+
+    # Compilers such as IAR print no chain
+    it 'names a header that only a later error names' do
+      output = "\"src/drivers/foo.h\",2  Error[Pe147]: declaration is incompatible with \"int foo(int)\"\n" \
+               "\"src/drivers/helper.h\",3  Error[Pe101]: \"helper\" has already been declared in the current scope\n"
+
+      expect( repaired( output ).first ).to include( TWICE, ADVICE, 'Its first error was: "src/drivers/foo.h",2  Error[Pe147]' )
+    end
+
+    # Its only text is its own, so it was not read as a copy and as the original
+    it 'gives no advice for a collision in a header that was never copied' do
+      header( 'src/drivers/other.h', "#pragma once\nstruct other { int x; };\n" )
+      warning = repaired( "src/drivers/other.h:3:8: error: redefinition of 'struct other'\n" ).first
+
+      expect( warning ).to end_with( "accepts the originals. Its first error was: src/drivers/other.h:3:8: error: redefinition of 'struct other'\n" )
+    end
+
+    it 'gives no advice where a copied header reports another kind of error' do
+      expect( repaired( "src/drivers/helper.h:3:8: error: unknown type name 'x'\n" ).first ).not_to include( TWICE, 'Give' )
+    end
+
+    it 'gives no advice for a header that has an include guard' do
+      header( 'src/drivers/helper.h', "#pragma once\n#ifndef HELPER_H\n#define HELPER_H\nstruct helper { int x; };\n#endif\n" )
+
+      expect( repaired( redefinition ).first ).to end_with( "originals. Its first error was: #{redefinition}" )
+    end
+
+    # Such a header may be a list its includers read again on purpose, which a guard would break
+    it 'gives no advice for a header with no #pragma once' do
+      ["struct helper { int x; };\n", "// #pragma once\nstruct helper { int x; };\n"].each do |text|
+        header( 'src/drivers/helper.h', text )
+
+        expect( repaired( redefinition ).first ).not_to include( TWICE, 'Give' )
+      end
+    end
+
+    it 'reads #pragma once in any spacing, in a header of any encoding' do
+      header( 'src/drivers/helper.h', "// \xB0C\r\n  #  pragma  once // mine\r\nstruct helper { int x; };\r\n" )
+
+      expect( repaired( redefinition ).first ).to include( ADVICE )
+    end
+
+    it 'gives no advice for a header that can\'t be read' do
+      allow( @file_wrapper ).to receive( :exist? ).with( 'src/drivers/helper.h' ).and_return( false )
+
+      expect( repaired( redefinition ).first ).not_to include( TWICE, 'Give' )
+    end
+
+    # A quoted path that starts from the file's own directory reads the original
+    it 'gives the bracketed path that finds the copy from any file' do
+      ['src/drivers/app.c', 'src/x/app.c', 'test/test_helper.c'].each do |source|
+        expect( repaired( redefinition, source: source ).first ).to include( '#include this header as <drivers/helper.h>, ahead of any' )
+      end
+    end
+
+    it 'keeps the warning where the output holds a byte of another encoding' do
+      expect( repaired( "#{redefinition}    3 | struct helper { int x; }; // \xB0C\n" ).first ).to include( ADVICE )
+    end
+  end
+
+  # The build tells which copies such a failure may come from
+  describe 'a failed compile that had header copies' do
+    let(:redefinition) { "src/drivers/helper.h:3:8: error: redefinition of 'struct helper'\n" }
+
+    before(:each) do
+      allow( @file_wrapper ).to receive( :exist? ).with( 'src/drivers/helper.h' ).and_return( true )
+      allow( @file_wrapper ).to receive( :read ).with( 'src/drivers/helper.h' ).and_return( "#pragma once\nstruct helper { int x; };\n" )
+    end
+
+    def failed(output, copied: { 'src/drivers/helper.h' => 'drivers/helper.h' })
+      return @doctor.diagnose( step: :compile, output: output, inputs: { testable: @testable, source: 'src/app.c', dependencies: 'build/deps', copied: copied } )
+    end
+
+    it 'names the header read twice, and how to include it' do
+      expect( failed( redefinition ) ).to match( [start_with(
+        "'src/app.c' did not compile. The compiler output appears to report 'src/drivers/helper.h' read twice, as a copy and as the original.\n"
+      ).and( include( "Give 'src/drivers/helper.h' an include guard:", '#include this header as <drivers/helper.h>, ahead of any' ) )] )
+      expect( @loginator ).to have_received( :log ).with( anything, Verbosity::ERRORS, LogLabels::NOTICE ).once
+    end
+
+    # The disk can't be asked of a header that has no copy
+    it 'passes over a header that was never copied, though the first error names it' do
+      allow( @file_wrapper ).to receive( :exist? ).with( nil ).and_raise( TypeError )
+      output = "\"src/drivers/foo.h\",2  Error[Pe147]: declaration is incompatible with \"int foo(int)\"\n" \
+               "\"src/drivers/helper.h\",3  Error[Pe101]: \"helper\" has already been declared in the current scope\n"
+
+      expect( failed( output ) ).to match( [include( "report 'src/drivers/helper.h' read twice" )] )
+    end
+
+    # A user's own second declaration needs no guard
+    it 'says nothing of a second read where the two declarations are in two files' do
+      ["test/a_test.c:5:28: error: conflicting types for 'util_t'\nsrc/drivers/helper.h:3:27: note: previous declaration of 'util_t'\n",
+       "src/drivers/helper.h:3:27: error: conflicting types for 'util_t'\ntest/a_test.c:5:28: note: previous declaration of 'util_t'\n",
+       "src/drivers/helper.h:3:8: error: redefinition of 'helper'\nsrc/net/other.h:3:8: note: previous definition is here\n",
+       "test/a_test.c:5:8: error: redefinition of 'helper'\nIn file included from src/drivers/helper.h:2:\n"].each do |output|
+        expect( failed( output ).join ).not_to include( 'read twice' ), output
+        expect( failed( output ) ).to eq( failed( output, copied: {} ) ), output
+      end
+    end
+
+    # Two headers can share a name, and one can declare a name twice by itself. No guard mends either.
+    it 'says nothing of a second read where two headers of one name clash, or two lines of one header' do
+      output = "src/drivers/helper.h:3:8: error: redefinition of 'helper'\n%s:%d:8: note: previous definition is here\n"
+      [['src/net/helper.h', 3], ['src/drivers/app_helper.h', 3], ['src/drivers/helper.h', 2]].each do |file, line|
+        expect( failed( format( output, file, line ) ).join ).not_to include( 'read twice' ), file
+      end
+      expect( failed( format( output, 'src/drivers/helper.h', 3 ) ) ).to match( [include( 'read twice' )] )
+      expect( failed( format( output, './src/net/../drivers/helper.h', 3 ) ) ).to match( [include( 'read twice' )] )
+    end
+
+    it "takes a mocked header, its copy, and an FFF fake's header for one" do
+      substitutes( 'src/drivers/foo.h' )
+      %w[src/drivers/foo.h build/test/mocks/a_test/drivers/foo.h build/test/mocks/a_test/drivers/mock_Foo.h].each do |place|
+        output = "In file included from src/drivers/helper.h:2,\n                 from test/a_test.c:1:\n" \
+                 "src/drivers/foo.h:3:19: error: conflicting types for 'foo'\n#{place}:3:5: note: previous declaration of 'foo'\n"
+        expect( failed( output ) ).to match( [include( "report 'src/drivers/helper.h' read twice" )] ), output
+      end
+    end
+
+    # MSVC and others print backslashes, and a compiler can come to the mock's header first
+    it 'takes such headers for one in either order, by any separator' do
+      substitutes( 'src/drivers/foo.h' )
+      [%w[src/drivers/foo.h build/test/mocks/a_test/drivers/mock_foo.h], %w[src\\drivers\\foo.h build\\test\\mocks\\a_test\\drivers\\foo.h]].each do |places|
+        places.permutation do |first, second|
+          output = "In file included from src/drivers/helper.h:2,\n                 from test/a_test.c:1:\n" \
+                   "#{first}:3:19: error: conflicting types for 'foo'\n#{second}:3:5: note: previous declaration of 'foo'\n"
+          expect( failed( output ) ).to match( [include( "report 'src/drivers/helper.h' read twice" )] ), output
+        end
+      end
+    end
+
+    # A mock declares what its header does, so another header can clash with it too
+    it "says nothing of a second read where a mock's header clashes with one it does not stand for" do
+      substitutes( 'src/drivers/foo.h', 'src/net/bar.h' )
+      ['src/net/app_config.h', 'src/net/bar.h', 'src/drivers/helper.h', 'build/test/mocks/a_test/net/bar.h'].each do |other|
+        output = "In file included from src/drivers/helper.h:2,\n                 from test/a_test.c:1:\n" \
+                 "build/test/mocks/a_test/drivers/foo.h:4:27: error: conflicting types for 'cfg_t'\n#{other}:2:28: note: previous declaration of 'cfg_t'\n"
+        expect( failed( output ).join ).not_to include( 'read twice' ), other
+      end
+    end
+
+    # Its filename then ends as that of a fake's own header does
+    it 'says nothing of a second read where the mock is of a header with a longer name' do
+      substitutes( 'src/drivers/foo.h', 'src/net/hal_foo.h' )
+      output = "In file included from src/drivers/helper.h:2,\n                 from test/a_test.c:1:\n" \
+               "src/drivers/foo.h:2:28: error: conflicting types for 'cfg_t'\nbuild/test/mocks/a_test/net/hal_foo.h:2:27: note: previous declaration of 'cfg_t'\n"
+      expect( failed( output ).join ).not_to include( 'read twice' )
+    end
+
+    # A fake's own header holds what its header does, under a filename that no mocked header has
+    it 'says nothing of a second read where the header is not the one that every such mock is of' do
+      substitutes( 'src/drivers/foo.h', 'src/net/bar.h' )
+      copy, fake = %w[build/test/mocks/a_test/drivers/foo.h build/test/mocks/a_test/net/mock_bar.h]
+      [['src/other/foo.h', copy], ['src/drivers/foo.h', fake], ['src/drivers/foo.h', copy, fake]].each do |header, *mocks|
+        output = "In file included from src/drivers/helper.h:2,\n                 from test/a_test.c:1:\n" \
+                 "#{header}:4:27: error: conflicting types for 'cfg_t'\n" + mocks.map { |mock| "#{mock}:2:28: note: previous declaration of 'cfg_t'\n" }.join
+        expect( failed( output ).join ).not_to include( 'read twice' ), output
+      end
+    end
+
+    # A warning, or an error that follows from the first, can tell of a collision
+    it 'says nothing of a second read where the first error is of another kind' do
+      ["build/test/mocks/a_test/drivers/foo.h:4: warning: \"BUF\" redefined\nsrc/drivers/helper.h:3:18: error: unknown type name 'uint8_t'\n",
+       "src/drivers/helper.h:2:18: error: unknown type name 'uint8_t'\n#{redefinition}"].each do |output|
+        expect( failed( output ).join ).not_to include( 'read twice' ), output
+      end
+    end
+
+    # GCC words such an error by what the declarations are, and its note by their order
+    it 'reads the note of the first error for a collision' do
+      output = "src/drivers/helper.h:3:19: error: static declaration of 'f' follows non-static declaration\nsrc/drivers/helper.h:3:19: note: previous declaration of 'f'\n"
+      expect( failed( output ) ).to match( [include( 'read twice' )] )
+    end
+
+    it 'names the header where the output gives no place for the collision' do
+      expect( failed( "cc: redefinition of 'struct helper' in src/drivers/helper.h\n" ) ).to match( [include( "report 'src/drivers/helper.h' read twice" )] )
+    end
+
+    it 'still names a header that the search paths do not find' do
+      expect( failed( redefinition, copied: { 'src/drivers/helper.h' => nil } ) ).to match( [include( 'an include guard:' ).and( end_with( "only the copy reaches the mock.\n" ) )] )
+    end
+
+    # Each would explain the same error by another cause
+    it 'takes the place of the other collision diagnoses' do
+      substitutes( 'src/drivers/helper.h' )
+      output = "#{redefinition}src/drivers/other.h:9:8: note: in definition of macro 'HELPER'\n"
+
+      expect( failed( output, copied: {} ) ).to match( [include( "this test's mock of 'helper.h'" )] )
+      expect( failed( output ) ).to match( [include( 'read twice' )] )
+
+      substitutes( '/project/library/gpio.h' )
+      expect( failed( output, copied: {} ) ).to match( [include( "the directory 'src/drivers'" )] )
+      expect( failed( output ) ).to match( [include( 'read twice' )] )
+    end
+
+    # The error is then the source's own, or one that no copy caused
+    it 'leaves any other collision to those diagnoses' do
+      allow( @file_wrapper ).to receive( :read ).with( 'src/drivers/helper.h' ).and_return( "#ifndef HELPER_H\n#define HELPER_H\nstruct helper { int x; };\n#endif\n" )
+      substitutes( 'src/drivers/helper.h' )
+
+      expect( failed( redefinition ) ).to match( [include( "this test's mock of 'helper.h'" )] )
+    end
+
+    it 'says nothing of a failure of another kind, or of a compile that had no copies' do
+      expect( failed( "src/drivers/helper.h:3:8: error: unknown type name 'x'\n" ) ).to eq( [] )
+      expect( failed( redefinition, copied: nil ) ).to eq( [] )
     end
   end
 end

@@ -725,6 +725,12 @@ build_step_doctor:
     - partial_name_specialist
     - include_depth_specialist
     - prerequisite_header_specialist
+    - assembly_header_specialist
+
+assembly_header_specialist:
+  compose:
+    - test_substitutions
+    - file_wrapper
 
 header_collision_specialist:
   compose:
@@ -736,6 +742,7 @@ header_collision_specialist:
 missing_symbol_specialist:
   compose:
     - configurator
+    - file_wrapper
 
 duplicate_symbol_specialist:
   compose:
