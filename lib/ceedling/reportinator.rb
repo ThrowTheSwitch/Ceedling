@@ -19,7 +19,7 @@ class Reportinator
   # "second" are shortened to "hr", "min", and "sec" (pluralized as normal).
   def self.generate_duration_string(seconds_s, precision: 2, abbreviate: false)
     # Calculate duration as integer milliseconds
-    duration_ms = (seconds_s * 1000).to_i
+    duration_ms = (((seconds_s >= 1) ? seconds_s.round( precision ) : seconds_s) * 1000).to_i
 
     # Collect human readable time string tidbits
     duration = []

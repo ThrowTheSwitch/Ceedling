@@ -81,6 +81,21 @@ describe Reportinator do
       end
     end
 
+    context 'seconds that round up to a whole minute' do
+      it 'carries into the minutes' do
+        expect(described_class.generate_duration_string(59.996)).to eq('1 minute')
+        expect(described_class.generate_duration_string(119.999)).to eq('2 minutes')
+      end
+
+      it 'carries into the hours' do
+        expect(described_class.generate_duration_string(3599.999)).to eq('1 hour')
+      end
+
+      it 'carries at the requested precision' do
+        expect(described_class.generate_duration_string(119.6, precision: 0, abbreviate: true)).to eq('2 mins')
+      end
+    end
+
     context 'day-range durations' do
       it 'returns singular day for exactly 1 day' do
         expect(described_class.generate_duration_string(86400.0)).to eq('1 day')
