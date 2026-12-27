@@ -22,17 +22,14 @@ require 'ceedling/generators/generator_test_runner'
 describe FrameworkLogging do
   let(:loginator) { double( 'Loginator', log: nil ) }
 
-  # Another spec may leave Ceedling's global logger set, and an example with no logger must
-  # find none
+  # An example with no logger must find no global one either
   before(:each) do
-    @global_loginator = $loginator
     $loginator = nil
     FrameworkLogging.loginator = loginator
   end
 
   after(:each) do
     FrameworkLogging.loginator = nil
-    $loginator = @global_loginator
   end
 
   # A class that prints as CMock does, with bare `puts`, and writes a file through an IO
@@ -136,21 +133,15 @@ describe FrameworkLogging do
   describe '.loginator' do
     it 'falls back to the global logger' do
       FrameworkLogging.loginator = nil
-      saved = $loginator
       $loginator = loginator
 
       expect( FrameworkLogging.loginator ).to be( loginator )
-    ensure
-      $loginator = saved
     end
 
     it 'prefers the logger it was given' do
-      saved = $loginator
       $loginator = double( 'other' )
 
       expect( FrameworkLogging.loginator ).to be( loginator )
-    ensure
-      $loginator = saved
     end
   end
 
