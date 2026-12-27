@@ -209,13 +209,15 @@ describe 'BuildStepDoctor (integration)' do
           "'#pragma once' does not match a copy with its original. The guard keeps the one read first, and only the copy reaches the mock. " \
           "In the file that did not compile, #include this header as <helper.h>, ahead of any header that includes it.\n"
         ] ), "from #{compiler}'s output:\n#{output}"
-        expect( first ).to start_with( "#{helper}:" )
+        # Clang on Windows joins a header found beside its includer with a backslash
+        expect( first.tr( '\\', '/' ) ).to start_with( "#{helper}:" )
         expect( @logged ).to eq( [] )
       end
 
       # The source has a fault of its own, so the originals fail as well
       it 'explains a header read twice where the build stops' do
-        helper = write( 'src/drivers/helper.h', "#pragma once\nstruct helper { int x; };\n" )
+        # An enumerator can't be defined twice. C23 lets an identical struct be redefined.
+        helper = write( 'src/drivers/helper.h', "#pragma once\nenum { HELPER_ONE = 1 };\n" )
         write( 'src/drivers/util.h', "#pragma once\n#include \"helper.h\"\n" )
         write( 'copies/helper.h', "#line 1 \"#{helper}\"\n#{File.read( helper )}" )
         source = write( 'src/app.c', "#include \"helper.h\"\n#include \"util.h\"\nbroken;\n" )
