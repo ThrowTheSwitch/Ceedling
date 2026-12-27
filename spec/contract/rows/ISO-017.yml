@@ -5,7 +5,8 @@ tree:
   src/drivers/foo.h: |
     #pragma once
     static inline int foo_twice(int x) { return 2 * x; }
-  # Sits beside foo.h. The test reaches it by path, by name and through util.h.
+  # Sits beside foo.h. The test reaches it by name, by path and through util.h. Compilers
+  # spell foo.h alike in this order. With the path first, Clang releases differ.
   src/drivers/helper.h: |
     #pragma once
     #include "foo.h"
@@ -16,8 +17,8 @@ tree:
     #include "helper.h"
   test/test_a.c: |
     #include "unity.h"
-    #include "src/drivers/helper.h"
     #include "helper.h"
+    #include "src/drivers/helper.h"
     #include "util.h"
     #include "src/drivers/mock_foo.h"
     void setUp(void) {}

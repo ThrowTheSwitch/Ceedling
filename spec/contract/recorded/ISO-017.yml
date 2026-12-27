@@ -3,8 +3,8 @@ id: ISO-017
 compiler:
 - src/drivers/helper.h "foo.h": src/drivers/foo.h
   src/drivers/util.h "helper.h": src/drivers/helper.h
-  test/test_a.c "src/drivers/helper.h": src/drivers/helper.h
   test/test_a.c "helper.h": src/drivers/helper.h
+  test/test_a.c "src/drivers/helper.h": src/drivers/helper.h
   test/test_a.c "util.h": src/drivers/util.h
   test/test_a.c "src/drivers/mock_foo.h": missing
 current:
@@ -54,8 +54,8 @@ current:
           failed: 0
           ignored: 0
       resolved:
+        test/test_a.c "helper.h": src/drivers/helper.h
         test/test_a.c "helper.h" source: []
-        test/test_a.c "src/drivers/helper.h": src/drivers/helper.h
         test/test_a.c "src/drivers/helper.h" source: []
         test/test_a.c "src/drivers/mock_foo.h": src/drivers/foo.h
         test/test_a.c "util.h": src/drivers/util.h
@@ -225,9 +225,9 @@ current:
             path: build/vendor/unity/src/unity.h
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
-          - raw: "./src/drivers/helper.h"
+          - raw: src/drivers/helper.h
             path: src/drivers/helper.h
-          - raw: "./src/drivers/foo.h"
+          - raw: src/drivers/foo.h
             path: src/drivers/foo.h
           - raw: src/drivers/util.h
             path: src/drivers/util.h
@@ -282,8 +282,8 @@ current:
           failed: 0
           ignored: 0
       resolved:
+        test/test_a.c "helper.h": src/drivers/helper.h
         test/test_a.c "helper.h" source: []
-        test/test_a.c "src/drivers/helper.h": src/drivers/helper.h
         test/test_a.c "src/drivers/helper.h" source: []
         test/test_a.c "src/drivers/mock_foo.h": src/drivers/foo.h
         test/test_a.c "util.h": src/drivers/util.h
@@ -453,7 +453,7 @@ current:
             path: build/vendor/unity/src/unity.h
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
-          - raw: "./src/drivers/helper.h"
+          - raw: src/drivers/helper.h
             path: src/drivers/helper.h
           - raw: src/drivers/foo.h
             path: src/drivers/foo.h
@@ -510,8 +510,8 @@ current:
           failed: 0
           ignored: 0
       resolved:
+        test/test_a.c "helper.h": src/drivers/helper.h
         test/test_a.c "helper.h" source: []
-        test/test_a.c "src/drivers/helper.h": src/drivers/helper.h
         test/test_a.c "src/drivers/helper.h" source: []
         test/test_a.c "src/drivers/mock_foo.h": src/drivers/foo.h
         test/test_a.c "util.h": src/drivers/util.h
@@ -681,9 +681,9 @@ current:
             path: build/vendor/unity/src/unity.h
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
-          - raw: "./src/drivers/helper.h"
+          - raw: src/drivers/helper.h
             path: src/drivers/helper.h
-          - raw: "./src/drivers/foo.h"
+          - raw: src/drivers/foo.h
             path: src/drivers/foo.h
           - raw: src/drivers/util.h
             path: src/drivers/util.h
