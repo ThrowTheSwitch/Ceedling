@@ -33,6 +33,9 @@ module HeaderCollisionGuidance
   INCLUDE_GUARD_OPTION = "If the real header defines no variables or function bodies, give it its own #{INCLUDE_GUARD} " \
                          "#pragma once alone isn't enough.".freeze
 
+  # A build settles on a compile without the copies once the tool has failed twice in the same words
+  CLEAN_BUILD_OPTION = 'If the source is not at fault, as when a compile server was down, fix that, run `ceedling clobber` and build again.'.freeze
+
   SHARED_DIRECTORY_CAUSES = [
     'One translation unit may define a type, a tag, or an enum value only once, and every declaration of a name must agree.',
     'An include guard keeps a header out the second time only when both arrivals are the same file. Two copies of a header, or two headers that declare one name, pass every guard.',
@@ -68,23 +71,83 @@ module HeaderCollisionGuidance
     )
   end
 
+  # A macro that the compile of a test's `source` sets and that the mock's copy of a header gives the
+  # header's own default (see LostSettings)
+  def self.lost_setting(source:, test:, loss:)
+    return Reportinator.generate_guidance(
+      lead:    "'#{source}' may use the wrong value of #{loss.macro}.",
+      causes:  "'#{loss.header}' #{setting( loss.macro, loss.kept )} by default, and '#{loss.setter}' #{setting( 'it', loss.value )}. '#{test}' mocks " \
+               "'#{loss.header}', and test preprocessing wrote the default into the mock's version of that header.",
+      options: "Add #{define_entry( loss )} If your project has :defines ↳ :preprocess, add it there too. Every file of a test then gets this value, its sources included."
+    )
+  end
+
+  # Words that mean the same in every file
+  KEYWORDS = %w[const volatile static extern inline signed unsigned char short int long float double void sizeof restrict _Bool].freeze
+
+  # What a file does with a macro, whose value is nil where it isn't known
+  def self.setting(macro, value)
+    return "defines #{macro} otherwise" if value.nil?
+
+    return value.empty? ? "defines #{macro} as nothing" : "sets #{macro} to `#{value}`"
+  end
+
+  # What to add to a project file. Ceedling puts an entry between double quotes in a command, and no one
+  # spelling serves every shell and YAML for some characters, of which the last stands for a byte in
+  # another encoding.
+  def self.define_entry(loss)
+    if loss.value.nil? || loss.value.match?( /[$`\\%!:#\uFFFD]/ )
+      return "#{loss.macro}, with the value it needs, to :defines ↳ :test."
+    elsif names?( loss.value )
+      return "#{loss.macro} to :defines ↳ :test, with a value that every file of the test can use. " \
+             "Some files may not know the names in `#{loss.value}`, so write out what they stand for."
+    end
+
+    return "`#{loss.macro}=#{loss.value.gsub( '"', '\\"' )}` to :defines ↳ :test."
+  end
+
+  # Whether a value uses a name that only some files may have. A number can hold letters, and so can a
+  # string or a character, with a prefix.
+  def self.names?(value)
+    words = value.gsub( /(?:\b(?:u8|[LuU]))?(?:"[^"]*"|'[^']*')/, '' ).scan( /(?<![\w.])[A-Za-z_]\w*/ )
+    return ( words - KEYWORDS ).any?
+  end
+
   # A compile that fails with a test's header copies and that the build repaired by leaving out
   # all or some of them. `header` is the original of a copy that was read twice, once as each, or
   # nil for any other error. `searched` is the path by which the search paths find it, or nil where
-  # they don't, and no advice then holds. `source` is the file that did not compile.
-  def self.rejected_copies(test:, source:, copies_kept:, first_error:, header: nil, searched: nil)
-    cause = ['The compiler rejects the copies and accepts the originals.']
-    cause << 'Its output appears to report one header read twice, as a copy and as the original.' if header
-    cause << "Its first error was: #{first_error}" if first_error
-
+  # they don't, and no advice then holds. `source` is the file that did not compile. `said` is what
+  # the tool said where it reported no error at a line, which may be no fault of the source.
+  def self.rejected_copies(test:, source:, copies_kept:, first_error:, said: nil, header: nil, searched: nil)
     lead = "'#{test}' may call real inline functions in place of their mocks. '#{source}' does not compile with the header copies " \
            "that keep them out of this test, so Ceedling built it without #{'some of ' if copies_kept}the copies."
 
     return Reportinator.generate_guidance(
       lead:    lead,
-      causes:  cause.join( ' ' ),
-      options: (copied_header_option( header, searched: searched ) if searched)
+      causes:  rejection_cause( header, first_error, said ),
+      options: [(copied_header_option( header, searched: searched ) if searched), (CLEAN_BUILD_OPTION unless first_error || header)]
     )
+  end
+
+  # A compile that failed with a test's header copies and without them. `header` is the original of
+  # the copy that was read twice, and `searched` as for rejected_copies.
+  def self.header_read_twice(source:, header:, searched:)
+    return Reportinator.generate_guidance(
+      lead:    "'#{source}' did not compile. The compiler output appears to report '#{header}' read twice, as a copy and as the original.",
+      causes:  "Ceedling compiles this test with copies of the headers that would reach a mocked header's real inline functions. " \
+               'Two files with one text define the same names twice.',
+      options: copied_header_option( header, searched: searched )
+    )
+  end
+
+  def self.rejection_cause(header, first_error, said)
+    return "The compile with the copies failed, and the one without them worked. The failed one reported no error at a line of a file. It said: #{said}" if said
+
+    return [
+      'The compiler rejects the copies and accepts the originals.',
+      ('Its output appears to report one header read twice, as a copy and as the original.' if header),
+      ("Its first error was: #{first_error}" if first_error)
+    ].compact.join( ' ' )
   end
 
   # Both arrivals are one file's text, so its guard loses no variable or function body. The guard
@@ -93,8 +156,8 @@ module HeaderCollisionGuidance
   # brackets skip that directory.
   def self.copied_header_option(header, searched:)
     return "Give '#{header}' an #{INCLUDE_GUARD} '#pragma once' does not match a copy with its original. " \
-           'The guard keeps the one read first, and only the copy reaches the mock. ' \
-           "In the file that did not compile, #include this header as <#{searched}>, ahead of any header that includes it."
+           'The guard keeps the one read first, and only the copy reaches the mock.' \
+           "#{" In the file that did not compile, #include this header as <#{searched}>, ahead of any header that includes it." if searched}"
   end
-  private_class_method :copied_header_option
+  private_class_method :setting, :define_entry, :names?, :rejection_cause, :copied_header_option
 end

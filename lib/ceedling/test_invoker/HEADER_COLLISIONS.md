@@ -152,7 +152,25 @@ NOTICE: 'test/test_helper.c' builds with a copy of 'src/drivers/helper.h', so th
 WARNING: 'test/test_helper.c' may call real inline functions in place of their mocks. 'test/test_helper.c' does not compile with the header copies that keep them out of this test, so Ceedling built it without the copies.
 ```
 
-The lead ends "without some of the copies" where a step with near copies compiled. The cause quotes the compiler's first error. Where a copied header with `#pragma once` and no include guard appears to be read twice, the text also names that header and says how to guard and include it so that the mock answers. It gives the path that the search paths find the header by, in angle brackets, since a quoted `#include` can read the original from the file's own directory. A header that they don't find gets no such advice.
+The lead ends "without some of the copies" where a step with near copies compiled. The cause quotes the compiler's first error. Where a copied header with `#pragma once` and no include guard appears to be read twice, the text also names that header and says how to guard and include it so that the mock answers. It gives the path that the search paths find the header by, in angle brackets, since a quoted `#include` can read the original from the file's own directory. A header that they don't find gets no such advice. Where the output reports no error at a line of a file, the text quotes the first line that the tool says of itself and says how to build with the copies again, since a compile server that was down is no fault of the source.
+
+**A second WARNING** names a setting that a mock's copy of a header did not take. `LostSettings` looks for one in each compile that used a copy, where CMock read the header as preprocessed text. `SettledDefaults` finds the header's defaults that the mock's copy holds outright. `LostSettings` then follows the `#include`s of the files that the compile read, in the compiler's order, up to the mocked header. Another value that a macro has by then draws the WARNING. `log_once` shows it once for each header and macro, since an entry in `:defines` serves every test. The text gives the entry whole where its value means the same in every file, and the macro alone where the value uses another name.
+
+This is a reading of text and can be wrong both ways:
+
+- No branch is evaluated, so a value set in a branch that is off can draw a WARNING. So can one value written as two expressions, such as `1024` and `(1 << 10)`. Two integers are compared by value.
+- A setting that no listed file makes draws none, as one from a system header. Neither does a macro with parameters, nor a default that depends on another macro. Nor does a setting that follows an `#include` of the mocked header in a branch that is off.
+- Where a macro names the file of an `#include`, that file is taken to be one that no other `#include` names. Where none does, such a file is taken to come first, as one that a compiler flag forces in. In a test with both, a setting can go unseen.
+
+```
+WARNING: 'test/test_app.c' may use the wrong value of BUFFER_SIZE.
+```
+
+**A NOTICE** explains a failure that stops the build and that may come from the copies. The build step doctor writes it beside the tool's own error:
+
+- **A header read twice,** as a copy and as its original, in a compile that fails without the copies too. The text gives the advice of the first WARNING. Only the first error counts. It must find a name declared either twice at one line of one header, or in a mocked header and in that header's own mock, where a copied header brought the real one in. Output that places no error in a file counts too.
+- **A function missing at link time** that the mocked header defines and its mock leaves out, as CMock does with `extern inline`.
+- **An assembly source that finds no header** where one of that name is beside a mocked header. The text names each such header.
 
 ## A source beside a mocked header
 
@@ -188,7 +206,7 @@ A copy can also change what a test reads, in ways no step back repairs:
 - **A near header's filename.** `#include "helper.h"` finds the near header's copy, though the search paths may list another `helper.h` first. A longer path, such as `lib/helper.h`, tells them apart. Copies that compile can reach a further mocked header, and a near header beside that one can take the filename from the first.
 - **A neighbor that the check for wrong files doesn't see.** A mock's copy can then get another file of its name. This takes a mocked header that asks for its neighbor with `__has_include`, or that names it by a macro. A macro does no harm where the neighbor is in the mocked header's directory and the test's own compile reads it.
 - **A source that reads one `#pragma once` header twice,** as a copy and as its original. The source then compiles without any copy. A near header's filename finds the original, another file or nothing.
-- **A default that comes from a header read ahead.** `foo.h` holds `#ifndef SIZE` and defines `SIZE` as 8, and a header that the test includes first defines it as 16. With `:use_test_preprocessor:` `:mocks` or `:all`, CMock reads `foo.h` alone, so the mock's copy holds 8. This can happen to a mocked header with an inline function, and to a mocked header that such a one includes. It can also happen where a source beside the mocked header reads it through a near header. The source and the test can then hold different values.
+- **A default that comes from a header read ahead.** `foo.h` holds `#ifndef SIZE` and defines `SIZE` as 8, and a header that the test includes first defines it as 16. With `:use_test_preprocessor:` `:mocks` or `:all`, CMock reads `foo.h` alone, so the mock's copy holds 8. This can happen to a mocked header with an inline function, and to a mocked header that such a one includes. It can also happen where a source beside the mocked header reads it through a near header. The source and the test can then hold different values. A WARNING names the setting where the build can see it.
 - **A `#pragma once` header that is meant to be read once** and can be read twice without an error, as macros that test themselves with `#ifdef` can. One read is of the copy and one of the original.
 - **`__INCLUDE_LEVEL__`,** which is one higher in a copy that is read through a stand-in.
 
@@ -203,4 +221,4 @@ A Partial's own headers resolve such a collision where they can. Each except the
 - **A substituted header colliding with its real content.** The output names a real header this test mocks or Partializes. The notice explains how the real content can arrive through a second `#include` chain, and how to break it.
 - **A collision in a shared directory.** The output names a header whose directory holds other headers this test reaches, none of them substituted and none of them Ceedling's own. The object's own `.d` file decides what the test reaches. A toolchain that writes no `.d` file leaves the directory's listing instead. One notice is logged per such directory, naming only the headers the compiler named. It explains the quote-include rule, isolation's limits, and how to make each declaration arrive once.
 
-Both read the same failure, so one compile can draw both notices.
+Both read the same failure, so one compile can draw both notices. Neither is logged where a copied header read twice explains it.

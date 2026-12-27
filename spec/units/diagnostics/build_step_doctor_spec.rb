@@ -26,7 +26,8 @@ describe BuildStepDoctor do
       duplicate_symbol_specialist: specialist,
       partial_name_specialist:     specialist,
       include_depth_specialist:    specialist,
-      prerequisite_header_specialist: specialist
+      prerequisite_header_specialist: specialist,
+      assembly_header_specialist:  specialist
     )
   end
 

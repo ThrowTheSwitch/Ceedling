@@ -7,6 +7,7 @@
 
 require 'set'
 require 'ceedling/constants'
+require 'ceedling/diagnostics/header_collision_guidance'
 require 'ceedling/diagnostics/interrupted_tool'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
@@ -16,6 +17,7 @@ require 'ceedling/paths/listed_path'
 require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/compilation_retryinator'
 require 'ceedling/test_invoker/header_copy_selection'
+require 'ceedling/test_invoker/lost_settings'
 require 'ceedling/test_invoker/rejection_record'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
@@ -67,8 +69,9 @@ class TestBuildExecutor
   # compiler rejected first, as `{ header => Bypass }`, and `failure` what it said. `rejections`
   # holds that failure and those of every further step. `read_apart` holds the
   # text of each .d file that an attempt with copies wrote of its own, and `reached_further` says
-  # one named a file that the lasting .d file did not.
-  CopyTrial = Struct.new( :attempt, :used, :rejected, :failure, :rejections, :read_apart, :reached_further, keyword_init: true ) do
+  # one named a file that the lasting .d file did not. `lost` holds each LostSettings::Loss of the
+  # compile that worked, and `blamed` the copies that the failure left standing may come from.
+  CopyTrial = Struct.new( :attempt, :used, :rejected, :failure, :rejections, :read_apart, :reached_further, :lost, :blamed, keyword_init: true ) do
     # The steps left to try. Without a step back that is every one, since each look at a .d file
     # may find more to copy.
     def steps
@@ -604,7 +607,10 @@ class TestBuildExecutor
 
   # A failed link goes to the build step doctor before it is raised
   def generate_executable(context:, build_path:, executable:, objects:, flags:, lib_args:, lib_paths:, tool:, testable:)
-    inputs = { tool: tool, objects: objects, executable: executable, flags: flags, lib_args: lib_args, lib_paths: lib_paths, testable: testable }
+    inputs = {
+      tool: tool, objects: objects, executable: executable, flags: flags, lib_args: lib_args, lib_paths: lib_paths, testable: testable,
+      mocked_headers: generated_for_headers( testable )
+    }
 
     @build_step_doctor.attend( step: :link, inputs: inputs ) do
       @generator.generate_executable_file(
@@ -844,7 +850,7 @@ class TestBuildExecutor
         dependencies: dependencies
       }
 
-      compile_failure, rejections =
+      compile_failure, rejections, blamed =
         if source == testable.filepath
           compile_test_file( arg_hash: arg_hash, testable: testable )
         else
@@ -852,7 +858,7 @@ class TestBuildExecutor
         end
 
       if compile_failure
-        diagnose_compile_failure( compile_failure, arg_hash: arg_hash, testable: testable )
+        diagnose_compile_failure( compile_failure, arg_hash: arg_hash, testable: testable, copied: blamed )
         raise compile_failure
       end
 
@@ -885,7 +891,8 @@ class TestBuildExecutor
         dependencies: dependencies
       }
 
-      @generator.generate_object_file_asm( **arg_hash )
+      inputs = arg_hash.slice( :tool, :source, :object, :search_paths, :flags, :defines ).merge( testable: testable )
+      @build_step_doctor.attend( step: :assemble, inputs: inputs ) { @generator.generate_object_file_asm( **arg_hash ) }
 
       # register_gcc_deps_file again to pick up the freshly-written `.d` file's current
       # header set (a no-op call here regardless, since the assembler tool has no
@@ -978,7 +985,8 @@ class TestBuildExecutor
   end
 
   # Compiles a test's own file, and again with copies of the headers that its .d file shows to
-  # bypass a mock. Returns the failure that stands, or nil, and those that a step back got past.
+  # bypass a mock. Returns the failure that stands, or nil, those that a step back got past, and the
+  # copies the first may come from (see copies_blamed).
   #
   # The copies come next whether the first compile failed or not. They may repair a failure, and
   # an object that compiled holds the real inline functions. Where the copies fail, fewer are
@@ -993,7 +1001,7 @@ class TestBuildExecutor
       result = compile_further( trial, result, steps, arg_hash, testable )
     end
     settle_copies( trial, arg_hash, testable ) unless result.failure
-    return result.failure, trial.rejections
+    return result.failure, trial.rejections, trial.blamed
   end
 
   # Compiles a test's own file as it stands, then with copies, then without them in the second
@@ -1037,12 +1045,19 @@ class TestBuildExecutor
       yield Enumerator::Yielder.new { |attempt| list << attempt.tap { tried << [attempt, bypasses_staged( testable )] } }
     end
 
-    result     = run_attempts( attempts, arg_hash, testable, report: :near_copies_by_name )
-    trial.used = copies_used( testable, result, arg_hash )
-    note_rejected_copies( trial, tried, result )
+    result = run_attempts( attempts, arg_hash, testable, report: :near_copies_by_name )
+    note_outcome( trial, tried, result, arg_hash, testable )
     settle_dependencies( result, trial.attempt, arg_hash, testable )
     keep_read_apart( trial, arg_hash, testable ) unless result.failure
     return result
+  end
+
+  # Keeps what the attempts say of the test's header copies, whether one worked or none did
+  def note_outcome(trial, tried, result, arg_hash, testable)
+    trial.used   = copies_used( testable, result, arg_hash )
+    trial.lost   = settings_lost( testable, trial.used, result, arg_hash )
+    trial.blamed = copies_blamed( tried, result )
+    note_rejected_copies( trial, tried, result )
   end
 
   # Compiles by each of `attempts` up to the first that works, or to a compiler that was stopped
@@ -1166,6 +1181,45 @@ class TestBuildExecutor
     end
   end
 
+  # The settings that the compile that worked made and that a mock's copy of a header did not take.
+  # `used` holds the header copies that led it to mocks.
+  def settings_lost(testable, used, result, arg_hash)
+    copies = used.empty? ? {} : preprocessed_copies( testable )
+    return [] if copies.empty?
+
+    written = result.attempt.changes.fetch( :dependencies, arg_hash[:dependencies] )
+    read    = paths_listed( testable.header_isolation.restore_paths( @file_wrapper.read( written ) ) )
+    settled = ->( header, copy ) { @quote_include_isolator.settled_defaults( header: header, copy: copy ) }
+    return LostSettings.new( @file_wrapper, copies, &settled ).among( read )
+  end
+
+  # The mocks' copies of headers that CMock read as preprocessed text, by header. No other can miss a
+  # setting.
+  def preprocessed_copies(testable)
+    copies = mock_copies( testable )
+    mocks  = mocks_of_headers( testable ).select { |details| mock_copy_traits( testable, details.source ).preprocessed }
+    return mocks.to_h { |details| [details.source, copies.fetch( ListedPath.place( details.source ) )] }
+  end
+
+  # Those copies that a failure left standing may come from, as `{ header => searched }` (see
+  # HeaderCopySelection::Bypass). None where a compile without copies first fails in the same words.
+  # `tried` holds each attempt with its copies.
+  def copies_blamed(tried, result)
+    return {} if result.failure.nil?
+
+    failed  = tried.zip( result.failures ).to_h { |(_, headers), failure| [failure, headers] }
+    headers = failed.fetch( result.failure, {} )
+    bare    = failed.select { |_, copied| copied.empty? }.keys
+    return copied_paths( headers, result.failure, bare )
+  end
+
+  # The path by which the search paths find each of `headers`, unless one of the `bare` failures
+  # opens with the error of `failure`
+  def copied_paths(headers, failure, bare)
+    error, *others = [failure, *bare].map { |failed| ToolchainOutput.first_error( failed.shell_result[:output] ) }
+    return others.include?( error ) ? {} : headers.transform_values( &:searched )
+  end
+
   # Keeps each failure with copies in the form that then worked without them, all or some, and the
   # copies of the first. A failure of the other form says nothing of the copies.
   def note_rejected_copies(trial, tried, result)
@@ -1187,10 +1241,10 @@ class TestBuildExecutor
 
   # Records and explains a step back, and says which copies the test compiled with
   def settle_copies(trial, arg_hash, testable)
-    dependencies = arg_hash[:dependencies]
+    source, dependencies = arg_hash.values_at( :source, :dependencies )
     # The last look at the .d file came before the compile without copies
     register_written_dependencies( testable, dependencies ) if trial.without_copies?
-    note_copies_used( testable, trial.used )
+    note_copies_used( testable, source, trial.used, trial.lost )
     return if trial.failure.nil?
 
     @file_wrapper.write( step_record( dependencies ), trial.step_name )
@@ -1214,8 +1268,9 @@ class TestBuildExecutor
     @build_step_doctor.diagnose( outcome: :repaired, **repaired )
   end
 
-  # Says once for each test and header that the test builds with a copy, and why
-  def note_copies_used(testable, headers)
+  # Says once for each test and header that the test builds with a copy, and why, and which settings
+  # that costs it
+  def note_copies_used(testable, source, headers, lost)
     headers.each do |header|
       bypass = bypasses_staged( testable )[header]
       header, mocked = [header, bypass.mocked].map { |path| path.delete_prefix( './' ) }
@@ -1223,6 +1278,16 @@ class TestBuildExecutor
       msg    = "'#{testable.filepath}' builds with a copy of '#{header}', so that its #include \"#{bypass.text}\" reaches " \
                "this test's mock of '#{mocked}' and not the real header#{beside}."
       @loginator.log_once( msg, Verbosity::NORMAL, LogLabels::NOTICE, cause: [:header_copy, testable.filepath, header] )
+    end
+    warn_of_lost_settings( testable, source, lost )
+  end
+
+  # Warns once of each setting that a mock keeps from a test. An entry in :defines serves every test
+  # that mocks the header, so the first to meet it speaks for all.
+  def warn_of_lost_settings(testable, source, losses)
+    losses.each do |loss|
+      msg = HeaderCollisionGuidance.lost_setting( source: source.delete_prefix( './' ), test: testable.filepath, loss: loss )
+      @loginator.log_once( msg, Verbosity::COMPLAIN, LogLabels::AUTO, cause: [:lost_setting, loss.header, loss.macro] )
     end
   end
 
@@ -1232,7 +1297,7 @@ class TestBuildExecutor
   def compile_test_source(arg_hash:, testable:)
     shadowed_header = inline_mocked_sibling_header( testable, arg_hash[:source] )
 
-    failures =
+    outcome =
       if shadowed_header
         compile_isolated_source( arg_hash: arg_hash, testable: testable, header: shadowed_header )
       else
@@ -1240,12 +1305,12 @@ class TestBuildExecutor
       end
 
     register_written_dependencies( testable, arg_hash[:dependencies] )
-    return failures
+    return outcome
   end
 
   # Compiles by `attempt` in each form, then without the test's header copies in each, up to the
-  # first that works. Returns the failure that stands, or nil, and those that a compile without
-  # the copies got past, of which there is one at most.
+  # first that works. Returns the failure that stands, or nil, those that a compile without the
+  # copies got past, of which there is one at most, and the copies the first may come from.
   def compile_source(attempt, arg_hash, testable)
     with, forms = source_forms( attempt, arg_hash, testable )
 
@@ -1257,7 +1322,14 @@ class TestBuildExecutor
       rejection = settle_source_without_copies( result, forms, arg_hash, testable )
     end
     written_apart( forms ).each { |list| @file_wrapper.rm_f( list ) }
-    return result.failure, [rejection].compact
+    return result.failure, [rejection].compact, source_copies_blamed( result, with, testable )
+  end
+
+  # As copies_blamed, for a source, whose attempts `with` the test's copies come first
+  def source_copies_blamed(result, with, testable)
+    return {} if result.failure.nil?
+
+    return copied_paths( bypasses_staged( testable ), result.failure, result.failures.drop( with.size ) )
   end
 
   # `attempt` in each form, and those followed by the same without the test's header copies
@@ -1304,7 +1376,8 @@ class TestBuildExecutor
   def note_source_copies(result, arg_hash, testable)
     return if arg_hash[:source] == testable.runner&.output_filepath
 
-    note_copies_used( testable, copies_used( testable, result, arg_hash ) )
+    used = copies_used( testable, result, arg_hash )
+    note_copies_used( testable, arg_hash[:source], used, settings_lost( testable, used, result, arg_hash ) )
   end
 
   # `attempt` without the test's header copies on its search paths, or nil where there are none.
@@ -1374,8 +1447,8 @@ class TestBuildExecutor
   end
 
   # Asks the doctor about a failure that stands
-  def diagnose_compile_failure(failure, arg_hash:, testable:)
-    @build_step_doctor.diagnose( **compile_case( failure, arg_hash, testable ) )
+  def diagnose_compile_failure(failure, arg_hash:, testable:, copied:)
+    @build_step_doctor.diagnose( **compile_case( failure, arg_hash, testable, copied: copied ) )
   end
 
   # What the doctor needs of a failed compile. It sees the object's own .d file, whose paths are
@@ -1566,6 +1639,16 @@ class TestBuildExecutor
   def mock_copies(testable)
     return mocks_of_headers( testable ).to_h do |details|
       [ListedPath.place( details.source ), File.join( mock_directory( MockWork.new( testable: testable, details: details ) ), File.basename( details.input ) )]
+    end
+  end
+
+  # What CMock wrote for each mocked header that it also copies, as `{ header => [copy, mock's source] }`
+  def generated_for_headers(testable)
+    names  = mocks_of_headers( testable ).to_h { |details| [ListedPath.place( details.source ), details.name] }
+    copies = mock_copies( testable )
+    return @test_substitutions.shadowed_headers( testable ).slice( *names.keys ).to_h do |place, header|
+      copy = copies.fetch( place )
+      [header, [copy, File.join( File.dirname( copy ), names[place] + EXTENSION_CORE_SOURCE )]]
     end
   end
 

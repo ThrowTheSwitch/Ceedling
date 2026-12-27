@@ -1422,6 +1422,107 @@ describe TestBuildExecutor do
           compile( 'test/a_test.c', [nil, *near], [nil, 'copies1/near.h'] )
         end
 
+        # The copies a doctor hears of with a failure that stands
+        def blamed(*outcomes, source: 'test/a_test.c')
+          told = []
+          allow(@build_step_doctor).to receive(:diagnose) { |inputs:, outcome: :failure, **| told << [outcome, inputs[:copied]] }
+          compile( source, *outcomes )
+          return told
+        end
+
+        it "tells the doctor which copies the failure that stands was compiled with" do
+          expect( blamed( [nil, *near], failure( 'a.h:1:1: error: twice' ), failure( 'second' ), failure( 'c.h:1:1: error: bare' ) ) ).to eq( [[:failure, { 'hw1/near.h' => 'near.h' }]] )
+        end
+
+        # That error has nothing to do with the copies
+        it "tells of no copies where a compile without them opens with the same error" do
+          same = failure( "a.h:1:1: error: twice\nand more\n" )
+          expect( blamed( [same, *near], failure( 'a.h:1:1: error: twice' ), failure( 'second' ), failure( 'last' ) ) ).to eq( [[:failure, {}]] )
+        end
+
+        # A header read as a copy and as the original meets the mock the same way as one read once, at
+        # another path
+        it "tells of them where the two errors stand in headers of one name" do
+          outcomes = [[failure( 'copies1/../hw1/a.h:1:1: error: twice' ), *near], failure( 'hw1/a.h:1:1: error: twice' ), failure( 'second' ), failure( 'last' )]
+          expect( blamed( *outcomes ) ).to eq( [[:failure, { 'hw1/near.h' => 'near.h' }]] )
+        end
+
+        # An EDG front end puts both places in one message. The copies led to the mock's copy.
+        it "tells of them where the two errors differ in the place of the earlier declaration alone" do
+          declared = ->( place ) { failure( "\"hw1/near.h\",3  Error[Pe147]: declaration is incompatible with \"int f(int)\" (declared at line 2 of \"#{place}\")\n" ) }
+          outcomes = [[declared.call( 'hw1/gpio.h' ), *near], declared.call( 'mocks/hw1/gpio.h' ), failure( 'second' ), failure( 'last' )]
+          expect( blamed( *outcomes ) ).to eq( [[:failure, { 'hw1/near.h' => 'near.h' }]] )
+        end
+
+        it "tells of no copies where there were none" do
+          expect( blamed( failure( 'first' ), failure( 'second' ) ) ).to eq( [[:failure, {}]] )
+        end
+
+        context "with a mock's copy that holds a default outright" do
+          before(:each) do
+            allow(@quote_include_isolator).to receive(:copies_named) { |isolation, _| isolation.copies.keys }
+            allow(@quote_include_isolator).to receive(:mock_copy_traits).and_return( HeaderLookup::MockCopyTraits.new( true, true, true ) )
+            allow(@quote_include_isolator).to receive(:settled_defaults) { |copy:, **| copy == 'mocks/hw1/gpio.h' ? { 'SIZE' => '16' } : {} }
+            @files['config.h'] = "#define SIZE 64\n"
+            @files['test/a_test.c'] = @files['src/other.c'] = "#include \"config.h\"\n#include \"near.h\"\n"
+            @warned = []
+            allow(@loginator).to receive(:log_once) { |text, verbosity, label, cause:| @warned << [text, verbosity, label, cause] if cause.first == :lost_setting }
+          end
+
+          let(:warning) do
+            ["'test/a_test.c' may use the wrong value of SIZE.\n\n" \
+             "HOW THIS HAPPENS: 'hw1/gpio.h' sets SIZE to `16` by default, and 'config.h' sets it to `64`. 'test/a_test.c' mocks 'hw1/gpio.h', " \
+             "and test preprocessing wrote the default into the mock's version of that header.\n\n" \
+             "Add `SIZE=64` to :defines ↳ :test. If your project has :defines ↳ :preprocess, add it there too. Every file of a test then gets this value, its sources included.\n",
+             Verbosity::COMPLAIN, LogLabels::AUTO, [:lost_setting, 'hw1/gpio.h', 'SIZE']]
+          end
+
+          it "warns of a setting the test file made ahead of it" do
+            compile( 'test/a_test.c', [nil, *near], [nil, 'test/a_test.c', 'config.h', 'copies1/near.h', 'mocks/hw1/gpio.h'] )
+            expect( @warned ).to eq( [warning] )
+          end
+
+          # The compile reads the header's copy, whose directory is gone once the build is done
+          it "names the original of a copied header that made it" do
+            @files['hw1/near.h'] = "#define SIZE 64\n#include \"gpio.h\"\n"
+            @files['test/a_test.c'] = "#include \"near.h\"\n"
+            defaults = { %w[hw1/gpio.h mocks/hw1/gpio.h] => { 'SIZE' => '16' } }
+            allow(@quote_include_isolator).to receive(:settled_defaults) { |header:, copy:| defaults.fetch( [header, copy], {} ) }
+
+            compile( 'test/a_test.c', [nil, *near], [nil, 'test/a_test.c', 'copies1/near.h', 'mocks/hw1/gpio.h'] )
+            expect( @warned ).to eq( [[warning.first.sub( "'config.h'", "'hw1/near.h'" ), *warning.drop( 1 )]] )
+          end
+
+          it "warns of one that another source of the test made" do
+            @testable.header_isolation = isolation_in( 'copies1', 'hw1/near.h' ).tap { |isolation| isolation.reasons = { 'hw1/near.h' => near_bypass } }
+            compile( 'src/other.c', [nil, 'src/other.c', 'config.h', 'copies1/near.h', 'mocks/hw1/gpio.h'] )
+            expect( @warned ).to eq( [[warning.first.sub( "'test/a_test.c' may", "'src/other.c' may" ), *warning.drop( 1 )]] )
+          end
+
+          it "names a source without a leading ./" do
+            @files['./src/other.c'] = @files['src/other.c']
+            @testable.header_isolation = isolation_in( 'copies1', 'hw1/near.h' ).tap { |isolation| isolation.reasons = { 'hw1/near.h' => near_bypass } }
+            compile( './src/other.c', [nil, './src/other.c', 'config.h', 'copies1/near.h', 'mocks/hw1/gpio.h'] )
+            expect( @warned.map( &:first ) ).to match( [start_with( "'src/other.c' may use the wrong value of SIZE." )] )
+          end
+
+          it "says nothing where the compile that worked used no copies, or the setting came later" do
+            compile( 'test/a_test.c', [nil, 'test/a_test.c', 'config.h', 'mocks/hw1/gpio.h'] )
+            @files['test/a_test.c'] = "#include \"near.h\"\n#include \"config.h\"\n"
+            compile( 'test/a_test.c', [nil, *near], [nil, 'test/a_test.c', 'copies1/near.h', 'mocks/hw1/gpio.h', 'config.h'] )
+            expect( @warned ).to be_empty
+          end
+
+          # CMock read the header itself, so its copy keeps the #ifndef
+          it "reads no defaults of a header that was not preprocessed" do
+            allow(@quote_include_isolator).to receive(:mock_copy_traits).and_return( HeaderLookup::MockCopyTraits.new( true, true, false ) )
+            compile( 'test/a_test.c', [nil, *near], [nil, 'test/a_test.c', 'config.h', 'copies1/near.h', 'mocks/hw1/gpio.h'] )
+
+            expect( @warned ).to be_empty
+            expect( @quote_include_isolator ).to_not have_received( :settled_defaults )
+          end
+        end
+
         # A server that was away, or a header added since, would leave a real inline function in use
         { "distcc: failed to connect" => false, "hw1/near.h:2:10: fatal error: net.h: No such file or directory" => false,
           "hw1/near.h:3:8: error: redefinition of 'near'" => true }.each do |output, settled|
@@ -1492,7 +1593,7 @@ describe TestBuildExecutor do
           bypass   = ->( mocked, body ) { HeaderCopySelection::Bypass.new( text: 'x.h', mocked: mocked, searched: 'x.h', leaves_bodies_out: body ) }
           rejected = { 'hw1/near.h' => bypass.call( 'hw1/gpio.h', true ), 'hw2/far.h' => bypass.call( 'hw2/spi.h', false ) }
           trial    = TestBuildExecutor::CopyTrial.new(
-            attempt: CompilationRetryinator::Attempt.new( name: :near_copies ), used: [], rejected: rejected, failure: failure( 'isolated' )
+            attempt: CompilationRetryinator::Attempt.new( name: :near_copies ), used: [], lost: [], rejected: rejected, failure: failure( 'isolated' )
           )
           @testable.header_isolation = isolation_in( 'copies1', 'hw1/near.h' ).tap { |isolation| isolation.reasons = rejected.slice( 'hw1/near.h' ) }
           settle = -> { @executor.send( :settle_copies, trial, { dependencies: 'build/deps', source: 'test/a_test.c' }, @testable ) }
@@ -1607,6 +1708,12 @@ describe TestBuildExecutor do
 
             expect( search( failure( 'c' ), failure( 'd' ), failure( 'e' ), nil ).first.last ).to eq( [*bare, :second, 'deps.isolated_retry.second_form'] )
             expect( @build_step_doctor ).to have_received( :diagnose ).with( explained( 'd' ) )
+          end
+
+          it "tells the doctor of the copies where every compile fails, unless a bare one opens with the same error" do
+            error = "a.h:1:1: error: twice"
+            expect( blamed( failure( error ), failure( 'b' ), failure( 'c' ), failure( 'd' ), source: 'src/other.c' ) ).to eq( [[:failure, { 'hw1/near.h' => 'near.h' }]] )
+            expect( blamed( failure( error ), failure( 'b' ), failure( error ), failure( 'd' ), source: 'src/other.c' ) ).to eq( [[:failure, {}]] )
           end
 
           # One it never read can't have been why, and gives it no real inline function
@@ -1860,6 +1967,16 @@ describe TestBuildExecutor do
         expect(@quote_include_isolator).to_not receive(:write_copies)
 
         compile( 'src/start.asm' )
+      end
+
+      it "assembles under the doctor's attention, and raises a failure" do
+        failed = ShellException.new( shell_result: { output: 'no header' }, name: 'assembler' )
+        allow(@generator).to receive(:generate_object_file_asm).and_raise( failed )
+
+        expect { compile( 'src/start.asm' ) }.to raise_error( failed )
+        expect( @build_step_doctor ).to have_received( :attend ).with(
+          step: :assemble, inputs: hash_including( source: 'src/start.asm', object: 'build/other.o', search_paths: ['test/support'], testable: @state.testables[:a_test] )
+        )
       end
 
       it "writes no header copies for an object that is up to date, or a source that searches none" do
@@ -2572,9 +2689,35 @@ describe TestBuildExecutor do
         step: :link,
         inputs: {
           tool: { name: 'fake linker' }, objects: ['build/foo.o'], executable: 'build/a_test.out',
-          flags: [], lib_args: [], lib_paths: [], testable: @testable
+          flags: [], lib_args: [], lib_paths: [], testable: @testable, mocked_headers: {}
         }
       )
+    end
+
+    # Only then does CMock write such copies
+    it "tells the doctor of each mock's source and the copy beside it under :treat_inlines: :include" do
+      @testable.paths = { build: 'build', mocks: 'mocks' }
+      @testable.mocks = { gpio: TestInvokerTypes::MockDetails.new( name: 'mock_gpio', filepath: 'src/gpio.h', path: 'src', source: 'src/gpio.h', input: 'pre/gpio.h', partial: false ) }
+      told = []
+      allow(@configurator).to receive(:project_use_mocks).and_return( true )
+      allow(@generator).to receive(:generate_executable_file)
+      allow(@build_step_doctor).to receive(:attend) { |inputs:, **| told << inputs[:mocked_headers] }
+
+      [:exclude, :include].each do |inlines|
+        allow(@configurator).to receive(:cmock_treat_inlines).and_return( inlines )
+        @executor.generate_executable( **build_args )
+      end
+      expect( told ).to match( [{}, { 'src/gpio.h' => match( [%r{\Amocks/(?:.*/)?gpio\.h\z}, %r{\Amocks/(?:.*/)?mock_gpio\.c\z}] ) }] )
+    end
+
+    # The doctor looks for a function there, and finds none in a file that isn't
+    it "finds each mock's source beside the copy of its header" do
+      @testable.paths = { build: 'build', mocks: 'mocks' }
+      @testable.mocks = { gpio: TestInvokerTypes::MockDetails.new( name: 'mock_gpio', filepath: 'src/gpio.h', path: 'src', source: 'src/gpio.h', input: 'src/gpio.h', partial: false ) }
+      allow(@configurator).to receive_messages( project_use_mocks: true, cmock_treat_inlines: :include )
+
+      copy, source = @executor.send( :generated_for_headers, @testable ).fetch( 'src/gpio.h' )
+      expect( [File.basename( copy ), source] ).to eq( ['gpio.h', File.join( File.dirname( copy ), 'mock_gpio.c' )] )
     end
 
     it "links once when the linker succeeds" do

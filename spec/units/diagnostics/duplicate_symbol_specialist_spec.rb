@@ -25,7 +25,7 @@ describe DuplicateSymbolSpecialist do
       loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody,
       duplicate_symbol_specialist: described_class.new( configurator: @configurator ), partial_name_specialist: nobody,
       include_depth_specialist: nobody,
-      prerequisite_header_specialist: nobody
+      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
     ).tap( &:setup )
   end
 

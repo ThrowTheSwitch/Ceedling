@@ -31,6 +31,7 @@ require 'ceedling/diagnostics/duplicate_symbol_specialist'
 require 'ceedling/diagnostics/partial_name_specialist'
 require 'ceedling/diagnostics/include_depth_specialist'
 require 'ceedling/diagnostics/prerequisite_header_specialist'
+require 'ceedling/diagnostics/assembly_header_specialist'
 
 PROJECT_BUILD_VENDOR_UNITY_PATH      = 'build/vendor/unity'      unless defined?( PROJECT_BUILD_VENDOR_UNITY_PATH )
 PROJECT_BUILD_VENDOR_CMOCK_PATH      = 'build/vendor/cmock'      unless defined?( PROJECT_BUILD_VENDOR_CMOCK_PATH )
@@ -69,11 +70,12 @@ describe 'BuildStepDoctor (integration)' do
       header_collision_specialist: HeaderCollisionSpecialist.new(
         configurator: configurator, test_substitutions: substitutions, gcc_dependency_parser: GccDependencyParser.new, file_wrapper: file_wrapper
       ),
-      missing_symbol_specialist:   MissingSymbolSpecialist.new( configurator: configurator ),
+      missing_symbol_specialist:   MissingSymbolSpecialist.new( configurator: configurator, file_wrapper: file_wrapper ),
       duplicate_symbol_specialist: DuplicateSymbolSpecialist.new( configurator: configurator ),
       partial_name_specialist:     PartialNameSpecialist.new( configurator: configurator, file_wrapper: file_wrapper ),
       include_depth_specialist:    IncludeDepthSpecialist.new( file_wrapper: file_wrapper ),
-      prerequisite_header_specialist: PrerequisiteHeaderSpecialist.new( configurator: configurator )
+      prerequisite_header_specialist: PrerequisiteHeaderSpecialist.new( configurator: configurator ),
+      assembly_header_specialist:  AssemblyHeaderSpecialist.new( test_substitutions: substitutions, file_wrapper: file_wrapper )
     ).tap( &:setup )
 
     @testable = TestInvokerTypes::Testable.new( name: 'a_test', paths: { build: File.join( @root, 'build' ), mocks: File.join( @root, 'build', 'mocks' ) } )
@@ -211,6 +213,33 @@ describe 'BuildStepDoctor (integration)' do
         expect( @logged ).to eq( [] )
       end
 
+      # The source has a fault of its own, so the originals fail as well
+      it 'explains a header read twice where the build stops' do
+        helper = write( 'src/drivers/helper.h', "#pragma once\nstruct helper { int x; };\n" )
+        write( 'src/drivers/util.h', "#pragma once\n#include \"helper.h\"\n" )
+        write( 'copies/helper.h', "#line 1 \"#{helper}\"\n#{File.read( helper )}" )
+        source = write( 'src/app.c', "#include \"helper.h\"\n#include \"util.h\"\nbroken;\n" )
+
+        output, deps = compile_failing( compiler, source, includes: ['copies', 'src/drivers'] )
+        @doctor.diagnose( step: :compile, output: output, inputs: { testable: @testable, source: source, dependencies: deps, copied: { helper => 'helper.h' } } )
+
+        expect( @logged.size ).to eq( 1 ), "expected one prescription from #{compiler}'s output:\n#{output}"
+        expect( @logged.first ).to start_with( "'#{source}' did not compile. The compiler output appears to report '#{helper}' read twice" )
+      end
+
+      it 'explains an assembly source that finds no header beside a mocked one' do
+        mocked = write( 'src/hal/port.h', "int port(void);\n" )
+        write( 'src/hal/fast_util.h', "#define UTIL 1\n" )
+        source = write( 'src/asm/fast.S', "#include \"fast_util.h\"\n" )
+        @testable.mocks = { port: TestInvokerTypes::MockDetails.new( name: 'port', filepath: mocked, path: File.dirname( mocked ), source: mocked, input: mocked, partial: false ) }
+
+        output, = compile_failing( compiler, source, includes: [] )
+        @doctor.diagnose( step: :assemble, output: output, inputs: { testable: @testable, source: source } )
+
+        expect( @logged.size ).to eq( 1 ), "expected one prescription from #{compiler}'s output:\n#{output}"
+        expect( @logged.first ).to end_with( "Add '#{File.join( @root, 'src/hal' )}/' to :paths ↳ :include.\n" )
+      end
+
       it 'explains a header copy that can\'t reach a file its original reaches, which the build repaired' do
         write( 'src/drivers/limits/local.h', "#define LOCAL 1\n" )
         helper = write( 'src/drivers/helper.h', "#pragma once\n#include \"limits/local.h\"\n" )
@@ -250,6 +279,19 @@ describe 'BuildStepDoctor (integration)' do
 
         expect( @logged.size ).to eq( 1 )
         expect( @logged.first ).to start_with( 'The linker output appears to report missing symbols.' )
+      end
+
+      it 'names an inline function that a mock left out' do
+        header = write( 'src/gpio.h', "extern inline int gpio_init(void) { return 1; }\n" )
+        copy   = write( 'build/mocks/gpio.h', "extern int gpio_init(void);\n" )
+        mock   = write( 'build/mocks/mock_gpio.c', "#include \"mock_gpio.h\"\n" )
+        test   = write( 'build/a_test.c', "#include \"mocks/gpio.h\"\nint main(void) { return gpio_init(); }\n" )
+
+        output, objects = link_failing( compiler, test )
+        @doctor.diagnose( step: :link, output: output, inputs: { testable: @testable, objects: objects, mocked_headers: { header => [copy, mock] } } )
+
+        expect( @logged.size ).to eq( 1 )
+        expect( @logged.first ).to include( "This test mocks '#{header}', and CMock left its inline function gpio_init() out of the mock." )
       end
 
       it 'gives no missing-symbols guidance for a symbol defined twice' do
@@ -353,7 +395,7 @@ describe 'BuildStepDoctor (integration)' do
       @doctor = BuildStepDoctor.new(
         loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody,
         duplicate_symbol_specialist: nobody, partial_name_specialist: PartialNameSpecialist.new( configurator: configurator, file_wrapper: file_wrapper ),
-        include_depth_specialist: nobody, prerequisite_header_specialist: nobody
+        include_depth_specialist: nobody, prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
       ).tap( &:setup )
     end
 

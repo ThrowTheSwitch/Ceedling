@@ -27,7 +27,8 @@ describe PrerequisiteHeaderSpecialist do
     @doctor = BuildStepDoctor.new(
       loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody,
       duplicate_symbol_specialist: nobody, partial_name_specialist: nobody, include_depth_specialist: nobody,
-      prerequisite_header_specialist: described_class.new( configurator: @configurator )
+      prerequisite_header_specialist: described_class.new( configurator: @configurator ),
+      assembly_header_specialist: nobody
     ).tap( &:setup )
 
     @testable = TestInvokerTypes::Testable.new( name: 'test_task', paths: { mocks: MOCKS_DIR } )

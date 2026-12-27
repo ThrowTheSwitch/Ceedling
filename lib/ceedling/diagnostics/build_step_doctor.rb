@@ -24,10 +24,10 @@ require 'ceedling/exceptions'
 # is what lets every compilation thread share one doctor without a lock. Adding a
 # diagnosis after setup would break it.
 class BuildStepDoctor
-  # Build steps a diagnosis may cover. Compilation, linking, and the full expansions of a test
+  # Build steps a diagnosis may cover. Compilation, assembly, linking, and the full expansions of a test
   # file and of a header to be mocked are connected, since none of them has a fallback. The
   # other preprocessor runs fail by design and fall back, so none of them is.
-  STEPS    = [:preprocess, :compile, :link].freeze
+  STEPS    = [:preprocess, :compile, :assemble, :link].freeze
   OUTCOMES = [:failure, :warning, :repaired].freeze
 
   # What a specialist teaches the doctor. `symptoms` is a Regexp, or several, any of
@@ -53,12 +53,12 @@ class BuildStepDoctor
   Case = Struct.new( :step, :outcome, :output, :symptoms, :inputs, keyword_init: true )
 
   constructor :loginator, :header_collision_specialist, :missing_symbol_specialist, :duplicate_symbol_specialist, :partial_name_specialist,
-              :include_depth_specialist, :prerequisite_header_specialist
+              :include_depth_specialist, :prerequisite_header_specialist, :assembly_header_specialist
 
   def setup()
     specialists = [
       @header_collision_specialist, @missing_symbol_specialist, @duplicate_symbol_specialist, @partial_name_specialist,
-      @include_depth_specialist, @prerequisite_header_specialist
+      @include_depth_specialist, @prerequisite_header_specialist, @assembly_header_specialist
     ]
 
     @diagnoses = specialists.flat_map( &:diagnoses ).freeze
