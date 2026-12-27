@@ -9,6 +9,7 @@ require 'spec_helper'
 require 'rake'
 require 'ceedling/constants'
 require 'ceedling/reportinator'
+require 'fuzz'
 
 describe Reportinator do
   before(:each) do
@@ -96,6 +97,36 @@ describe Reportinator do
       end
     end
 
+    context 'at the edges of the rounding' do
+      it 'keeps a value just under one second in milliseconds' do
+        expect( described_class.generate_duration_string( 0.9999 ) ).to eq( '999 milliseconds' )
+      end
+
+      it 'carries the minutes and the hours together' do
+        expect( described_class.generate_duration_string( 7199.999 ) ).to eq( '2 hours' )
+      end
+
+      it 'carries into a day' do
+        expect( described_class.generate_duration_string( 86399.999 ) ).to eq( '1 day' )
+      end
+
+      it 'rounds at a precision of three' do
+        expect( described_class.generate_duration_string( 59.9994, precision: 3 ) ).to eq( '59.999 seconds' )
+        expect( described_class.generate_duration_string( 59.9996, precision: 3 ) ).to eq( '1 minute' )
+        expect( described_class.generate_duration_string( 1.9996, precision: 3 ) ).to eq( '2.0 seconds' )
+      end
+
+      it 'rounds to two places when no precision is given' do
+        expect( described_class.generate_duration_string( 1.567 ) ).to eq( '1.57 seconds' )
+      end
+
+      it 'drops the most that can be left under one second after a larger unit' do
+        expect( described_class.generate_duration_string( 60.999, precision: 3 ) ).to eq( '1 minute' )
+        expect( described_class.generate_duration_string( 3600.999, precision: 3 ) ).to eq( '1 hour' )
+        expect( described_class.generate_duration_string( 86400.999, precision: 3 ) ).to eq( '1 day' )
+      end
+    end
+
     context 'day-range durations' do
       it 'returns singular day for exactly 1 day' do
         expect(described_class.generate_duration_string(86400.0)).to eq('1 day')
@@ -133,6 +164,69 @@ describe Reportinator do
         expect(described_class.generate_duration_string(86400.0, abbreviate: true)).to eq('1 day')
         expect(described_class.generate_duration_string(0.001, abbreviate: true)).to eq('1 millisecond')
         expect(described_class.generate_duration_string(0.5, abbreviate: true)).to eq('500 milliseconds')
+      end
+    end
+  end
+
+  # A seeded group of random durations, most of them near a unit's boundary. Each is a
+  # whole number of ten-thousandths of a second, so its decimal value is exact as a Rational.
+  describe '.generate_duration_string over random durations' do
+    let(:fuzz) { Fuzz.new( seed_var: 'DURATION_FUZZ_SEED', seed: 959, runs_var: 'DURATION_FUZZ_RUNS', runs: 2000 ) }
+    let(:random) { fuzz.random }
+
+    def draw_seconds
+      return Rational( random.rand( 3 * 86_400 * 10_000 ), 10_000 ) if random.rand < 0.25
+
+      boundary = [1, 60, 3600, 86_400].sample( random: random ) * random.rand( 1..61 )
+      boundary += [0, 60, 3600].sample( random: random ) - [0, 1].sample( random: random )
+      return [boundary + Rational( random.rand( -20_000..20_000 ), 10_000 ), 0].max
+    end
+
+    # A plain reading of the rules in exact arithmetic. A second or more rounds to the
+    # precision first. Whole milliseconds then split into days, hours, minutes and seconds.
+    # Under a second is left over only as milliseconds of a duration with nothing larger.
+    def exact_duration(seconds, precision, abbreviate)
+      seconds = seconds.round( precision ) if seconds >= 1
+      rest    = (seconds * 1000).floor
+      count   = ->( number, word ) { "#{number} #{word}#{'s' if number > 1}" }
+
+      return (rest.zero? ? '' : count.call( rest, 'millisecond' )) if rest < 1000
+
+      parts = []
+      [[86_400_000, 'day', 'day'], [3_600_000, 'hour', 'hr'], [60_000, 'minute', 'min']].each do |size, word, short|
+        number, rest = rest.divmod( size )
+        parts << count.call( number, abbreviate ? short : word ) if number > 0
+      end
+
+      if rest >= 1000
+        value = Rational( rest, 1000 ).round( precision )
+        parts << "#{precision.zero? ? value.to_i : value.to_f} #{abbreviate ? 'secs' : 'seconds'}"
+      end
+
+      return parts.join( ' ' )
+    end
+
+    it 'never says 60 seconds, 60 minutes or 24 hours' do
+      full_unit = /\b(60(\.0+)? (seconds|secs)|60 (minutes|mins)|24 (hours|hrs))\b/
+
+      fuzz.each_run do
+        seconds   = draw_seconds
+        precision = random.rand( 0..3 )
+        text      = described_class.generate_duration_string( seconds.to_f, precision: precision, abbreviate: random.rand < 0.5 )
+
+        expect( text ).to_not match( full_unit ), "#{seconds.to_f} at precision #{precision}"
+      end
+    end
+
+    # Precisions of 2 or less only. At 3, the method's Float product can lose a millisecond.
+    it 'says what exact arithmetic says' do
+      fuzz.each_run do
+        seconds    = draw_seconds
+        precision  = random.rand( 0..2 )
+        abbreviate = random.rand < 0.5
+        text       = described_class.generate_duration_string( seconds.to_f, precision: precision, abbreviate: abbreviate )
+
+        expect( text ).to eq( exact_duration( seconds, precision, abbreviate ) ), "#{seconds.to_f} at precision #{precision}"
       end
     end
   end
