@@ -8,6 +8,7 @@
 require 'spec_helper'
 require 'ceedling/preprocess/preprocessinator_reconstructor'
 require 'ceedling/parsing_parcels'
+require 'fuzz'
 
 describe PreprocessinatorReconstructor do
   before(:each) do
@@ -431,6 +432,112 @@ describe PreprocessinatorReconstructor do
 
       expect( @extractor.extract_file_as_array_from_expansion( rejoined, filepath ) ).to eq ['int a = WRAPPED(1, 2);']
       expect( @extractor.extract_file_as_array_from_expansion( apart, filepath, rejoin: false ) ).to eq ['int a = WRAPPED(1,', '2);']
+    end
+
+    # A preprocessor writes one marker in place of a longer run of lines that hold no code, such
+    # as an #ifdef block that is off
+    context 'when a marker skips lines within the file' do
+      let(:filepath) { 'path/f.c' }
+
+      def lines_of(*expansion, **options)
+        return @extractor.extract_file_as_array_from_expansion( StringIO.new( expansion.join( "\n" ) ), filepath, **options )
+      end
+
+      it 'leaves a blank line for each line skipped when not rejoining' do
+        lines = lines_of( '# 3 "path/f.c"', 'int f(void) {', '  int r = 1;', '# 9 "path/f.c"', '  return r;', '}', rejoin: false )
+
+        expect( lines ).to eq ['int f(void) {', '  int r = 1;', '', '', '', '', '  return r;', '}']
+      end
+
+      it 'counts the blank lines already ahead of the marker' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '', '', '# 8 "path/f.c"', '', 'int b;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', '', '', '', '', '', 'int b;']
+      end
+
+      it 'leaves none when rejoining, since a full expansion counts lines in its own way' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 9 "path/f.c"', 'int b;' )
+
+        expect( lines ).to eq ['int a;', 'int b;']
+      end
+
+      it 'leaves none for a marker that names the next line or an earlier one' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 4 "path/f.c"', 'int b;', '# 2 "path/f.c"', 'int c;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', 'int b;', 'int c;']
+      end
+
+      it 'leaves none ahead of the first line of code' do
+        lines = lines_of( '# 1 "path/f.c"', '# 9 "path/f.c"', 'int a;', rejoin: false )
+
+        expect( lines ).to eq ['int a;']
+      end
+
+      it 'leaves one for the line of an #include, and none for the lines of the file it brings in' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 1 "path/g.h" 1', 'int g;', '# 40 "path/g.h"', 'int h;', '# 5 "path/f.c" 2', 'int b;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', '', 'int b;']
+      end
+
+      it 'leaves one for each #include in a row, and for the lines skipped around them' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 1 "path/g.h" 1', '# 5 "path/f.c" 2', '# 1 "path/h.h" 1', '# 9 "path/f.c" 2', 'int b;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', '', '', '', '', '', 'int b;']
+      end
+
+      it 'leaves none on the way back from an included file when rejoining' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 1 "path/g.h" 1', 'int g;', '# 9 "path/f.c" 2', 'int b;' )
+
+        expect( lines ).to eq ['int a;', 'int b;']
+      end
+
+      it 'leaves none for a jump longer than any skipped block, as a #line directive can make' do
+        most = described_class::MOST_LINES_SKIPPED
+        at_most  = lines_of( '# 1 "path/f.c"', 'int a;', "# #{most + 2} \"path/f.c\"", 'int b;', rejoin: false )
+        too_many = lines_of( '# 1 "path/f.c"', 'int a;', "# #{most + 3} \"path/f.c\"", 'int b;', rejoin: false )
+
+        expect( at_most.size ).to eq( most + 2 )
+        expect( too_many ).to eq ['int a;', 'int b;']
+      end
+
+      context 'with random runs of skipped lines' do
+        let(:fuzz)   { Fuzz.new( seed_var: 'SKIPPED_LINES_FUZZ_SEED', seed: 1472, runs_var: 'SKIPPED_LINES_FUZZ_RUNS', runs: 300 ) }
+        let(:random) { fuzz.random }
+
+        it 'keeps every line of code as far below the first as it is in the source' do
+          fuzz.each_run do
+            code, expansion = {}, []
+            at = random.rand( 1..30 )
+            expansion << "# #{at} \"path/f.c\""
+
+            random.rand( 1..12 ).times do
+              code[at] = "#{' ' * random.rand( 3 )}int v#{at};"
+              expansion << code[at]
+              skipped = random.rand( 0..20 )
+              at += 1 + skipped
+
+              # An #include takes the first line of the run. Its own lines and markers count for nothing
+              if skipped.positive? and random.rand( 3 ).zero?
+                expansion << '# 1 "path/g.h" 1'
+                random.rand( 0..3 ).times { expansion << ['int g;', '', "# #{random.rand( 1..90 )} \"path/g.h\""].sample( random: random ) }
+                expansion << "# #{at} \"path/f.c\" 2"
+                next
+              end
+
+              # Blank lines may stand for some of the run, and a marker for the whole of it
+              blanks = random.rand( 0..skipped )
+              expansion.concat( [''] * blanks )
+              expansion << "#{' ' * random.rand( 2 )}# #{at} \"path/f.c\"" if blanks < skipped
+            end
+
+            first = code.keys.first
+            lines = lines_of( *expansion, rejoin: false )
+            found = lines.each_with_index.reject { |line, _| line.empty? }.to_h { |line, index| [first + index, line] }
+
+            expect( found ).to eq code
+          end
+        end
+      end
     end
 
     it "should extract text of original file from staggered system include expansions" do

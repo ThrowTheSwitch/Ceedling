@@ -162,6 +162,30 @@ module GcovPartialsTestCases
     end
   end
 
+  # A preprocessor writes one line marker in place of a longer run of lines that hold no code. Here
+  # the runs are an #ifdef block that is off, a comment and blank lines, and which of them a marker
+  # replaces depends on the compiler. An #include of a header without code leaves only markers too.
+  # Every statement after a run keeps its original line number.
+  def gcov_partials_coverage_skipped_lines
+    @c.with_context do
+      Dir.chdir @proj_name do
+        prep_project_yml_for_coverage
+
+        asset_base = test_asset_path("tests_with_partials_coverage")
+        FileUtils.cp "#{asset_base}/src/skips.h",       'src/'
+        FileUtils.cp "#{asset_base}/src/skips.c",       'src/'
+        FileUtils.cp "#{asset_base}/src/skips_trace.h", 'src/'
+        FileUtils.cp "#{asset_base}/test/test_skips.c", 'test/'
+
+        hits = partials_cobertura_hits_by_line('src/skips.c')
+
+        # The statements, in order, and nothing within a run
+        [5, 14, 23, 33].each { |line| expect(hits[line]).to be > 0 }
+        expect(hits.keys.grep(6..13) + hits.keys.grep(15..22) + hits.keys.grep(24..32)).to be_empty
+      end
+    end
+  end
+
   # Coverage reporting has to tell two same-basename modules apart. A Partial replaces one
   # module, so the other keeps reporting its own coverage. Matching on basename alone drops
   # both, and the module nobody Partialized disappears from the report.

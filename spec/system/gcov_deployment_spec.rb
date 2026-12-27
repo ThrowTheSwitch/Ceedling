@@ -136,6 +136,7 @@ ceedling_system_tests do
       test_case :gcov_partials_coverage_macro_hidden_static
       test_case :gcov_partials_coverage_function_scope_static_promotion
       test_case :gcov_partials_coverage_promoted_type
+      test_case :gcov_partials_coverage_skipped_lines
       test_case :gcov_partials_coverage_same_named_modules
     end
 

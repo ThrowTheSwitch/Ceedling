@@ -11,6 +11,10 @@ class PreprocessinatorCodeFinder
 
   LINE_MARKER_REGEX = /^#\s+(\d+)\s+"[^"]+"[^\n]*\n/ unless const_defined?(:LINE_MARKER_REGEX)
 
+  # What may lie between two tokens. Preprocessor output can hold line markers inside a function, in
+  # place of a run of lines that hold no code, and the code to find holds none.
+  TOKEN_GAP = '\s+(?:#\s+\d+\s+"[^"]+"[^\n]*\n\s*)*' unless const_defined?(:TOKEN_GAP)
+
   # Regex-special-character-immune string
   WHITESPACE_MARKER = '<!@_ws_!@>' unless const_defined?(:WHITESPACE_MARKER)
 
@@ -122,7 +126,7 @@ class PreprocessinatorCodeFinder
     _code = Regexp.escape( _code )
 
     # Replace the whitespace token with regex whitespace-insenstive matcher
-    _code.gsub!(/#{WHITESPACE_MARKER}/, '\s+')
+    _code.gsub!(/#{WHITESPACE_MARKER}/) { TOKEN_GAP }
 
     # Code starting with a word can't start in the middle of one, so `int f(void);` never
     # matches inside `uint f(void);`
