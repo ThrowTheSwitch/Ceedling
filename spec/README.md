@@ -7,7 +7,9 @@ Ceedling's own tests are RSpec specs in four tiers. A spec goes in the lowest ti
 | Unit | `spec/units/` | `rake specs:units` | Nothing outside the Ruby process: no file system, no shell, no child process |
 | Integration | `spec/integration/` | `rake specs:integration` | The real file system, in a temporary directory, and a real shell where the behavior under test needs one |
 | System | `spec/system/` | `rake specs:system` | A real Ceedling installation building real projects with real tools |
-| Contract | `spec/contract/` | `rake specs:contract` | Small projects built by this checkout and checked against the compiler. See [`contract/README.md`](contract/README.md) |
+| Contract | `spec/contract/` | `rake specs:contract` | Small projects built by this checkout, each checked against its recording and against the compiler. See [The contract tier](#the-contract-tier) |
+
+`rake specs:all` runs the four tiers in order.
 
 ## The unit tier
 
@@ -19,10 +21,10 @@ The reasons are speed, and that a unit failure should name the object at fault. 
 
 Ceedling reaches the file system through objects that a spec can replace. Use the first of these that fits.
 
-- **`instance_double('FileWrapper')`**, when the spec is about which file calls are made and in what order. An `instance_double` refuses a method `FileWrapper` does not have, so the spec cannot drift from the real interface.
-- **`InMemoryFileWrapper`** (`spec/support/in_memory_file_wrapper.rb`), when the spec is about what ends up in the files. It keeps files and directories in memory and fails as the disk does, with `ENOENT`, `EISDIR` and the like. `spec/integration/in_memory_file_wrapper_spec.rb` runs the same examples against it and against the real `FileWrapper`, so a difference between them fails there. When an object needs a `FileWrapper` method the fake lacks, add it to the fake and to both of those specs.
+- **`instance_double('FileWrapper')`**, when the spec is about which file calls are made and in what order. An `instance_double` refuses a method `FileWrapper` does not have, so the spec cannot drift from the real interface. The spec must require `ceedling/filesystem/file_wrapper` for that, since RSpec checks nothing against a class that is not loaded.
+- **`InMemoryFileWrapper`** (`spec/support/in_memory_file_wrapper.rb`), when the spec is about what ends up in the files. It keeps files and directories in memory and fails as the disk does, with `ENOENT`, `EISDIR` and the like. `spec/integration/in_memory_file_wrapper_spec.rb` runs the same examples against it and against the real `FileWrapper`, so a difference between them fails there. When an object needs a `FileWrapper` method the fake lacks, add it to the fake, to that spec, and to the fake's own spec, `spec/units/bin/migration/in_memory_file_wrapper_spec.rb`.
 - **A stub on the class the code calls**, such as `allow( File ).to receive( :exist? )`, only for code that calls `File`, `Dir` or `FileUtils` directly and cannot take a `FileWrapper`. Prefer passing a `FileWrapper` in, as the objects in `bin/migration/` do.
-- **Text in a Ruby support file**, in place of a fixture read from disk. `spec/support/unity_output_examples.rb` and `spec/support/sanitizer_reports.rb` hold the output examples the unit specs once read from files.
+- **Text in a Ruby support file**, in place of a fixture read from disk. `spec/support/unity_output_examples.rb` and `spec/support/sanitizer_reports.rb` hold the output examples the unit specs read.
 
 `WorkingDir` resolves the working directory's symlinks, which reads the disk. Before each unit example, `spec/support/working_dir_tracking.rb` sets it to the directory as the process names it, through `WorkingDir.remember`. A unit spec that needs the resolving read calls `WorkingDir.forget` and stubs `Dir.pwd` and `File.realpath`, as `spec/units/filesystem/project_paths_spec.rb` does.
 
@@ -42,9 +44,34 @@ Build each spec's files in a fresh temporary directory, through `FileTreeHelper#
 
 Specs about the file system itself live in `spec/integration/filesystem/`. Those tagged `filesystem: true` also run, through `rspec spec/integration/filesystem --tag filesystem`, on the other file systems in CI. See [`lib/ceedling/filesystem/FILE_TREE.md`](../lib/ceedling/filesystem/FILE_TREE.md).
 
+## The contract tier
+
+The contract tier holds Ceedling to its rules about which file each step of a build uses. Each row in `spec/contract/rows/` is a small project. A run builds it with this checkout's Ceedling and compares what happened with the row's recording. It also asks the compiler which file each `#include` enters, so every difference between Ceedling and the compiler is either declared or a failure.
+
+A new or changed path behavior belongs here, beside its unit specs. A row's ID starts with a code for the area it covers.
+
+| Code | Area |
+|---|---|
+| `RES` | Which file an `#include` resolves to |
+| `MOCK` | How a mock is named and which header it mocks |
+| `PART` | Partials |
+| `LINK` | Which sources link into a test, and which source pairs with a header |
+| `GEN` | What a generated file is called and where it goes |
+| `COL` | Which files the configured paths and globs collect |
+| `ISO` | How header copies keep a real header out where a test mocks it |
+| `DELTA` | What a delta build redoes |
+| `COV` | Coverage plugins |
+| `CLI` | Task names, `--project` and the listing tasks |
+| `ORC` | How a compiler spells paths in `.d` files and line markers |
+
+Two documents go further.
+
+- [`lib/ceedling/CONTRACTS.md`](../lib/ceedling/CONTRACTS.md) defines the contracts, area by area, with the rows that hold each one.
+- [`contract/README.md`](contract/README.md) explains how to run, write and record a row.
+
 ## Splitting a spec across tiers
 
-Most objects need both tiers. The unit spec holds the object's logic and the order of its calls with a double or the fake. The integration spec, usually named after the same object, holds what lands on disk. Each says where the other is in its opening comment. `spec/units/bin/migration/source/text_writer_spec.rb` and `spec/integration/migration_text_writer_spec.rb` are one such pair.
+Most objects need both the unit and the integration tier. The unit spec holds the object's logic and the order of its calls with a double or the fake. The integration spec, usually named after the same object, holds what lands on disk. Each says where the other is in its opening comment. `spec/units/bin/migration/source/text_writer_spec.rb` and `spec/integration/migration_text_writer_spec.rb` are one such pair.
 
 ## Fuzzing
 
