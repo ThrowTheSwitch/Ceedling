@@ -32,6 +32,7 @@ ceedling_system_tests do
     # =========================================================================
     describe "A test at its root beside same-named tests below it" do
     # =========================================================================
+      include_context "requires gcovr"
 
       before do
         in_project do

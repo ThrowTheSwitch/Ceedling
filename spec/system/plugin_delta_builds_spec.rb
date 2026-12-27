@@ -51,6 +51,8 @@ ceedling_system_tests do
   end
 
   describe "Gcov context: cache isolation and tool-change staleness" do
+    include_context "requires gcovr"
+
     before do
       @c.with_context { deploy_gcov_project! }
     end

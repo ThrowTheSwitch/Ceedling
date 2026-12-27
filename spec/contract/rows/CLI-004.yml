@@ -46,6 +46,7 @@ legs:
       - build: test:test/test_foo.c
   gcov:
     plugins: [gcov]
+    requires: [gcov]
     steps:
       - build: gcov:all
 target: ~

@@ -24,6 +24,7 @@ project:
 legs:
   gcov:
     plugins: [gcov]
+    requires: [gcov]
     project:
       :gcov:
         :report_task: true

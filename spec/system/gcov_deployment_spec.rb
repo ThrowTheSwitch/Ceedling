@@ -31,7 +31,9 @@ ceedling_system_tests do
 
     before { @proj_name = unique_proj_name("gcov") }
 
-    describe "Basic operations" do
+    describe "Operations without a report" do
+      include_context "requires gcov"
+
       before do
         @c.with_context do
           @c.ceedling_appcmd_exec("new --local #{@proj_name}")
@@ -39,6 +41,19 @@ ceedling_system_tests do
       end
 
       test_case :project_with_gcov_enabled_test_all_does_not_require_gcovr
+      test_case :project_with_gcov_compile_error
+      test_case :help_tasks_include_gcov
+    end
+
+    describe "Basic operations" do
+      include_context "requires gcovr"
+
+      before do
+        @c.with_context do
+          @c.ceedling_appcmd_exec("new --local #{@proj_name}")
+        end
+      end
+
       test_case :project_with_gcov_success
       test_case :project_with_gcov_fail
       test_case :gcov_console_report_with_system_header
@@ -47,14 +62,12 @@ ceedling_system_tests do
       # test_case :project_with_gcov_fail_because_of_uncovered_files
       # test_case :project_with_gcov_success_because_of_ignore_uncovered_list
       # test_case :project_with_gcov_success_because_of_ignore_uncovered_list_with_globs
-      test_case :project_with_gcov_compile_error
       test_case :project_with_gcov_untested_sources_ignore
       test_case :project_with_gcov_untested_sources_list
       test_case :project_with_gcov_untested_sources_compile_failure
       test_case :project_with_gcov_untested_sources_standalone_task
       test_case :project_with_gcov_untested_sources_compiled_with_matched_defines
       test_case :project_with_gcov_untested_sources_sharing_a_name
-      test_case :help_tasks_include_gcov
       test_case :create_html_report
       test_case :create_html_report_with_gcovr_custom_args
       test_case :create_html_report_100_coverage_excluding_crashing_test_case
@@ -125,6 +138,8 @@ ceedling_system_tests do
     end
 
     describe "Coverage reporting with Partials" do
+      include_context "requires gcovr"
+
       before do
         @c.with_context do
           @c.ceedling_appcmd_exec("new --local #{@proj_name}")
@@ -142,6 +157,7 @@ ceedling_system_tests do
 
     describe "Backtrace with GDB" do
       include_context "requires gdb"
+      include_context "requires gcovr"
 
       before do
         @c.with_context do
@@ -156,6 +172,8 @@ ceedling_system_tests do
 
     describe "Command: `ceedling example temp_sensor`" do
       describe "temp_sensor" do
+        include_context "requires gcovr"
+
         before do
           @c.with_context do
             # Remove any previous temp_sensor directory to prevent stale build
