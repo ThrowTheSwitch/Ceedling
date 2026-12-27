@@ -1,0 +1,34 @@
+id: ISO-017
+title: 'A header with "#pragma once" that two texts reach, with search paths [., src/drivers]'
+modes: [tests]
+tree:
+  src/drivers/foo.h: |
+    #pragma once
+    static inline int foo_twice(int x) { return 2 * x; }
+  # Sits beside foo.h. The test reaches it by path, by name and through util.h.
+  src/drivers/helper.h: |
+    #pragma once
+    #include "foo.h"
+    typedef enum { RED, GREEN } color_t;
+  # Sits beside helper.h and includes it, so every read of helper.h must be the same file
+  src/drivers/util.h: |
+    #pragma once
+    #include "helper.h"
+  test/test_a.c: |
+    #include "unity.h"
+    #include "src/drivers/helper.h"
+    #include "helper.h"
+    #include "util.h"
+    #include "src/drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { TEST_ASSERT_EQUAL(1, GREEN); }
+project:
+  :paths:
+    :include: [., src/drivers]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_a.c "src/drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
