@@ -933,6 +933,7 @@ describe Bullseye do
     let(:test_build_setup) { double('test_build_setup', context_defines: [], flags: []) }
     let(:dependinator)    { double('dependinator', register: nil, register_gcc_deps_file: nil, flush: nil, mark_fresh: nil) }
     let(:generator)       { double('generator', generate_object_file_c: nil) }
+    let(:build_step_doctor) { double('build_step_doctor') }
     let(:test_invoker)    { double('test_invoker') }
 
     def build_process_bullseye(project_config, ivars = {})
@@ -941,7 +942,8 @@ describe Bullseye do
         :file_path_utils => file_path_utils,
         :test_build_setup => test_build_setup,
         :dependinator    => dependinator,
-        :generator       => generator
+        :generator       => generator,
+        :build_step_doctor => build_step_doctor
       )
       build_bullseye(
         project_config,
@@ -1046,51 +1048,35 @@ describe Bullseye do
         bullseye.process_untested_sources(sources: ['src/a.c'])
       end
 
-      it 'logs remediation guidance and re-raises when compilation fails with guidance enabled' do
+      it 'asks the doctor to explain a failed compile, and raises the same failure' do
+        failure = ShellException.new(shell_result: { exit_code: 1, output: 'a.c:1:1: error: boom' }, name: 'covc')
         allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'covc', message: 'compile failed'))
+        allow(generator).to receive(:generate_object_file_c).and_raise(failure)
         bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE })
 
-        expect(loginator).to receive(:log).with(/OPTIONS:/, Verbosity::COMPLAIN, LogLabels::NOTICE)
-
-        expect {
-          bullseye.process_untested_sources(sources: ['src/a.c'])
-        }.to raise_error(ShellException)
+        expect(build_step_doctor).to receive(:diagnose).once.with(
+          step: :compile_untested, output: 'a.c:1:1: error: boom', inputs: { source: 'src/a.c', plugin: :bullseye }
+        )
+        expect(dependinator).to_not receive(:mark_fresh)
+        expect { bullseye.process_untested_sources(sources: ['src/a.c']) }.to raise_error(failure)
       end
 
-      it 'words its guidance in the guidance layout' do
+      it 'asks for an explanation of a compile that failed with no output' do
         allow(dependinator).to receive(:stale?).and_return(true)
         allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'covc', message: 'compile failed'))
         bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE })
 
-        expect(loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-          Compiling untested 'a.c' with coverage failed.
-
-          NOTE: Compilation of an untested source for coverage (:bullseye ↳ :untested_sources ➡️ :compile) may require defines, flags, or platform symbols & headers not present in the test suite build.
-
-          OPTIONS:
-          1. Provide needed compilation essentials using Ceedling features and/or code stand-ins.
-          2. Switch :bullseye ↳ :untested_sources to :list to log untested files without compiling them.
-          3. Switch :bullseye ↳ :untested_sources to :ignore to disable this feature entirely.
-
-          See the Bullseye plugin docs for more explanation and recommendations.
-        NOTICE
-
-        expect {
-          bullseye.process_untested_sources(sources: ['src/a.c'])
-        }.to raise_error(ShellException)
+        expect(build_step_doctor).to receive(:diagnose).once.with(hash_including(output: ''))
+        expect { bullseye.process_untested_sources(sources: ['src/a.c']) }.to raise_error(ShellException)
       end
 
-      it 'stays silent and still re-raises when compilation fails with guidance disabled' do
+      it 'raises the failure without an explanation when guidance: false' do
         allow(dependinator).to receive(:stale?).and_return(true)
         allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'covc', message: 'compile failed'))
         bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE })
 
-        expect(loginator).to_not receive(:log).with(/OPTIONS:/, anything, anything)
-
-        expect {
-          bullseye.process_untested_sources(sources: ['src/a.c'], guidance: false)
-        }.to raise_error(ShellException)
+        expect(build_step_doctor).to_not receive(:diagnose)
+        expect { bullseye.process_untested_sources(sources: ['src/a.c'], guidance: false) }.to raise_error(ShellException)
       end
     end
   end

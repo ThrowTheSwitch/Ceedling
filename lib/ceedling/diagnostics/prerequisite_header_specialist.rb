@@ -75,7 +75,7 @@ class PrerequisiteHeaderSpecialist
     guarded = guarded_header( kase )
     return nil unless generated_mock?( source, kase.inputs[:testable] ) && !same_file?( guarded, source )
 
-    return compile_guidance( guarded, source, prerequisite( kase.symptoms ) )
+    return compile_guidance( guarded, prerequisite( kase.symptoms ) )
   end
 
   # The header holding the #error, with forward slashes. Clang on Windows joins a search
@@ -95,11 +95,11 @@ class PrerequisiteHeaderSpecialist
     )
   end
 
-  def compile_guidance(guarded, source, prerequisite)
+  def compile_guidance(guarded, prerequisite)
     header = reference( prerequisite )
 
     return Reportinator.generate_guidance(
-      lead:    "The compiler output appears to report an #error directive in '#{guarded}' while compiling the generated mock '#{File.basename( source )}'. " \
+      lead:    "The compiler output appears to report an #error directive in '#{guarded}', which the generated mock includes. " \
                "The directive may guard the header against being included before #{header}.",
       causes:  [REFUSAL_CAUSE, "A generated mock includes its header directly, without the test file's #include directives."],
       notes:   ["Macros the prerequisite defines and the header's declarations use may also need listing in :cmock ↳ :strippables."],

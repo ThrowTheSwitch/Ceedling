@@ -8,7 +8,6 @@
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
-require 'ceedling/reportinator'
 require 'gcov_constants'
 require 'gcov_types'
 require 'gcov_reportinator'
@@ -83,6 +82,7 @@ class Gcov < Plugin
     @tool_executor = @ceedling[:tool_executor]
     @plugin_manager = @ceedling[:plugin_manager]
     @dependinator = @ceedling[:dependinator]
+    @build_step_doctor = @ceedling[:build_step_doctor]
 
     # Cloned from the original, unflattened project config (project_config_hash
     # above has none of this -- flattening leaves no nested :gcov key) so the whole
@@ -217,25 +217,13 @@ class Gcov < Plugin
           @dependinator.register_gcc_deps_file( dependencies ) if @file_wrapper.exist?( dependencies )
           @dependinator.mark_fresh( object )
         rescue ShellException => ex
-          # Log actionable guidance then re-raise immediately (omitted when `guidance` is false) --
-          # left un-marked-fresh, so the next run retries this same source.
+          # The object is not marked fresh, so the next build tries this source again
           if guidance
-            notice = Reportinator.generate_guidance(
-              lead:    "Compiling untested '#{filename}' with coverage failed.",
-              notes:   [
-                "Compilation of an untested source for coverage (:gcov ↳ :untested_sources ➡️ :compile) " \
-                "may require defines, flags, or platform symbols & headers not present in the test suite build."
-              ],
-              options: [
-                'Provide needed compilation essentials using Ceedling features and/or code stand-ins.',
-                'Switch :gcov ↳ :untested_sources to :list to log untested files without compiling them.',
-                'Switch :gcov ↳ :untested_sources to :ignore to disable this feature entirely.'
-              ],
-              closing: 'See the Gcov plugin docs for more explanation and recommendations.'
+            @build_step_doctor.diagnose(
+              step: :compile_untested, output: ex.shell_result[:output].to_s, inputs: { source: filepath, plugin: GCOV_SYM }
             )
-            @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
           end
-          raise ex
+          raise
         end
       end
 

@@ -137,7 +137,7 @@ describe HeaderCollisionGuidance do
 
   describe '.header_read_twice' do
     READ_TWICE_TEXT = <<~TEXT.freeze
-      'src/app.c' did not compile. The compiler output appears to report 'src/drivers/helper.h' read twice, as a copy and as the original.
+      The compiler output appears to report 'src/drivers/helper.h' read twice, as a copy and as the original.
 
       HOW THIS HAPPENS: Ceedling compiles this test with copies of the headers that would reach a mocked header's real inline functions. Two files with one text define the same names twice.
 
@@ -145,12 +145,12 @@ describe HeaderCollisionGuidance do
     TEXT
 
     it 'gives the exact text' do
-      expect( described_class.header_read_twice( source: 'src/app.c', header: 'src/drivers/helper.h', searched: 'drivers/helper.h' ) ).to eq( READ_TWICE_TEXT )
+      expect( described_class.header_read_twice( header: 'src/drivers/helper.h', searched: 'drivers/helper.h' ) ).to eq( READ_TWICE_TEXT )
     end
 
     # The guard still makes the file compile
     it 'leaves out the bracketed path of a header that the search paths do not find' do
-      expect( described_class.header_read_twice( source: 'src/app.c', header: 'src/drivers/helper.h', searched: nil ) ).to eq(
+      expect( described_class.header_read_twice( header: 'src/drivers/helper.h', searched: nil ) ).to eq(
         READ_TWICE_TEXT.sub( / In the file that did not compile.*$/, '' )
       )
     end

@@ -32,7 +32,7 @@ describe MissingSymbolSpecialist do
       missing_symbol_specialist: described_class.new( configurator: @configurator, file_wrapper: @file_wrapper ), duplicate_symbol_specialist: nobody,
       partial_name_specialist: nobody,
       include_depth_specialist: nobody,
-      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
+      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody, untested_source_specialist: nobody
     ).tap( &:setup )
   end
 

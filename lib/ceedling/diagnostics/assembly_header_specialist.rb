@@ -35,7 +35,7 @@ class AssemblyHeaderSpecialist
     return nil if name.nil?
 
     dirs = mocked_directories( kase.inputs[:testable] ).select { |path| @file_wrapper.exist?( File.join( path, name ) ) }
-    return dirs.empty? ? nil : prescription( kase.inputs[:source], asker, name, dirs )
+    return dirs.empty? ? nil : prescription( asker, name, dirs )
   end
 
   def mocked_directories(testable)
@@ -44,11 +44,11 @@ class AssemblyHeaderSpecialist
 
   # `asker` is the file with the #include, which the source can bring in. The output doesn't tell which
   # of several headers of one name it means.
-  def prescription(source, asker, name, dirs)
+  def prescription(asker, name, dirs)
     headers = dirs.map { |dir| "'#{File.join( dir, name )}'" }.join( ' or ' )
 
     return Reportinator.generate_guidance(
-      lead:    "'#{source}' did not assemble. The output appears to report that '#{asker.delete_prefix( './' )}' has an #include of '#{name}' " \
+      lead:    "The output appears to report that '#{asker.delete_prefix( './' )}' has an #include of '#{name}' " \
                "that finds no header. If so, it may mean #{headers}.",
       causes:  "An #include finds a header beside the file that names it, or through this test's search paths.",
       options: dirs.map { |dir| "Add '#{dir}/' to :paths ↳ :include." }

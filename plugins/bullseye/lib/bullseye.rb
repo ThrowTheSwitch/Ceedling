@@ -10,7 +10,6 @@ require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/paths/mock_naminator'
-require 'ceedling/reportinator'
 require 'bullseye_constants'
 
 # Integrates Bullseye code coverage into Ceedling test builds. Coverage instrumentation
@@ -287,23 +286,13 @@ class Bullseye < Plugin
           dependinator.register_gcc_deps_file( dependencies ) if @file_wrapper.exist?( dependencies )
           dependinator.mark_fresh( object )
         rescue ShellException => ex
+          # The object is not marked fresh, so the next build tries this source again
           if guidance
-            notice = Reportinator.generate_guidance(
-              lead:    "Compiling untested '#{filename}' with coverage failed.",
-              notes:   [
-                "Compilation of an untested source for coverage (:bullseye ↳ :untested_sources ➡️ :compile) " \
-                "may require defines, flags, or platform symbols & headers not present in the test suite build."
-              ],
-              options: [
-                'Provide needed compilation essentials using Ceedling features and/or code stand-ins.',
-                'Switch :bullseye ↳ :untested_sources to :list to log untested files without compiling them.',
-                'Switch :bullseye ↳ :untested_sources to :ignore to disable this feature entirely.'
-              ],
-              closing: 'See the Bullseye plugin docs for more explanation and recommendations.'
+            @ceedling[:build_step_doctor].diagnose(
+              step: :compile_untested, output: ex.shell_result[:output].to_s, inputs: { source: filepath, plugin: BULLSEYE_SYM }
             )
-            @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
           end
-          raise ex
+          raise
         end
       end
 

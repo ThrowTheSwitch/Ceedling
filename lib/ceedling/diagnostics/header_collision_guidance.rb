@@ -131,9 +131,9 @@ module HeaderCollisionGuidance
 
   # A compile that failed with a test's header copies and without them. `header` is the original of
   # the copy that was read twice, and `searched` as for rejected_copies.
-  def self.header_read_twice(source:, header:, searched:)
+  def self.header_read_twice(header:, searched:)
     return Reportinator.generate_guidance(
-      lead:    "'#{source}' did not compile. The compiler output appears to report '#{header}' read twice, as a copy and as the original.",
+      lead:    "The compiler output appears to report '#{header}' read twice, as a copy and as the original.",
       causes:  "Ceedling compiles this test with copies of the headers that would reach a mocked header's real inline functions. " \
                'Two files with one text define the same names twice.',
       options: copied_header_option( header, searched: searched )
