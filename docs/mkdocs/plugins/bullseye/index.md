@@ -427,15 +427,13 @@ set via `:flags`) shows warnings, except for a function a
 
 ### Partials and the original source
 
-A plain test build using Partials never compiles a module’s original source.
-By necessity, a `bullseye:` build compiles the original of each module a test 
-incorporates as a [Test Partial](../../testing-guide/partials/overview.md) as 
-part of retargeting coverage results from the Partial to the original source.
-The Partial’s `#line` directives map its coverage onto the original’s lines. 
+A `bullseye:` build compiles the original source of every module a test builds as a
+Test Partial, though only the Partial links. See
+[What becomes of the original source](../../testing-guide/partials/overview.md#what-becomes-of-the-original-source).
+
 The original’s compilation registers every function of the module, so a 
 function the Partial leaves out reports at 0% instead of vanishing from the 
-report. When Partials are active, the original’s object never links into the 
-test executable.
+report.
 
 The generated Partial files never appear in reports, since their coverage counts
 against the original. The [console summaries](#console-summaries) list the

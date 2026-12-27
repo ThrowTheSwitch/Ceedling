@@ -36,15 +36,26 @@ your plugin. Ceedling uses this context to distinguish build pipelines. It
 also keeps your build’s delta build state separate from ordinary test builds.
 See [Delta Builds](../../getting-started/builds.md) for how this tracking works.
 
-A plain test build using Partials compiles a [Test Partial](../../testing-guide/partials/overview.md)
-in place of its module’s original source, and never compiles the original. A
-plugin whose reports read that original adds `:partial_originals` to
-`options:`, as in `setup_and_invoke( tests: tests, context: :my_plugin,
-options: [:partial_originals] )`. The gcov and Bullseye plugins do this.
-For these coverage builds, by necessity, the original source is compiled
-as part of retargeting coverage results from Partials to the original
-source. When Partials are active, the original’s object never links into
-a test executable.
+Define the task within a `namespace`. Ceedling recognizes a task that runs tests by
+its namespace, and then copies Unity and CMock into the build directory ahead of it.
+On a clean build directory, a task outside any namespace stops with ``Found no file
+`unity.c` in search paths``.
+
+```ruby
+namespace :my_plugin do
+  desc 'Run every test through my plugin'
+  task all: [:prepare] do
+    @ceedling[:test_invoker].setup_and_invoke( tests: COLLECTION_ALL_TESTS, context: :my_plugin )
+  end
+end
+```
+
+A plugin whose reports read the original source of a Test Partial adds
+`:partial_originals` to `options:`, as in `setup_and_invoke( tests: tests,
+context: :my_plugin, options: [:partial_originals] )`. The build then compiles
+each original, which a plain test build
+[never does](../../testing-guide/partials/overview.md#what-becomes-of-the-original-source).
+The gcov and Bullseye plugins do this.
 
 ## Example Rake plugin layout
 

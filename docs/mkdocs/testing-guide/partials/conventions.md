@@ -27,10 +27,9 @@ extension and no quotation marks:
 
 ### Distinguishing a module by directory
 
-A module name without path information, can ambiguously names multiple files 
-whenever a project holds multiple modules of the same name in different 
-directories. The `_AT` variant of every `_MODULE` macro takes that module's 
-directory as a separate first argument:
+Two modules in different directories can share a name. The `_AT` variant of every
+`_MODULE` and `_CONFIG` macro takes the module's directory as a separate first
+argument and tells them apart:
 
 ```c
 // Two sensors, each with its own Calibration module
@@ -38,33 +37,8 @@ directory as a separate first argument:
 #include TEST_PARTIAL_PRIVATE_MODULE_AT(sensors/light, Calibration)
 ```
 
-The directory is matched against the trailing end of a real file's path, so you
-supply only as much of it as it takes to distinguish the module you mean.
-`sensors/soil` and `soil` both reach `src/sensors/soil/Calibration.c` as long as
-no other module's path also ends that way. When no
-header matches, Ceedling
-[looks for one as your compiler does](directives.md#how-much-path-to-supply).
-
-The directory is written as bare text, like the module name — no quotation marks
-— and it is relative, never absolute. A Partial is generated relative to the
-project root.
-
-The directory must be the macro's own first argument. Writing a path inside the
-module argument of a bare macro instead does not work, for reasons covered in
-[Rules for the directory argument](directives.md#rules-for-the-directory-argument).
-
-Naming a directory is optional. A bare module name using a non-`_AT` macros is
-sufficient when no duplicate modules exist. And, when multiple modules are 
-present, it continues to resolve the way a compiler's own header search does — 
-the first match among the ordered search paths wins.
-
-Naming two same-named modules by directory lets one test file **test** both, and
-**mock** both, as covered under [Naming a module by directory](directives.md#naming-a-module-by-directory).
-
-!!! tip "When Ceedling cannot tell two modules apart"
-    A bare module name matching more than one module is reported with the
-    candidates Ceedling found and the `_AT` macro that resolves it. The message
-    names the modules as you would write them, not the generated files.
+See [Naming a module by directory](directives.md#naming-a-module-by-directory) for
+how much of the directory to write and what a bare name selects.
 
 ## Public / Private Functions
 
@@ -193,16 +167,28 @@ defined. The mock supplies the definition, so the build still links.
 
 ### A module header without an include guard
 
-A Partial stands in for your module header by defining that header's include
-guard. A header guarded only by `#pragma once` has no guard to define. Another
-header your module includes may pull the real header in again, helpers and
-all. A carried copy of a helper would then collide with the real one.
+Give your module headers an include guard. A Partial stands in for your module
+header by defining that header's guard, so that no other header your module
+includes can pull the real header in again.
 
-A Partial therefore carries no helpers from a header without an include guard.
-When it generates the Partial, it logs a notice naming the helpers the
-Partial's code uses. Give the
-header an include guard to have its helpers carried. Selecting a helper with
-`+name` also works when no other header pulls the real header in.
+Open the header with `#ifndef` and `#define` on the next line, and close it with
+`#endif`:
+
+```c
+#ifndef SENSOR_H
+#define SENSOR_H
+// ...
+#endif
+```
+
+Other forms give a Partial no guard to define. `#pragma once` and
+`#if !defined(SENSOR_H)` are two of them. The real header can then arrive through
+another include, helpers and all, and collide with anything copied from it.
+
+A Test Partial therefore carries no helpers from a header without an include
+guard. When it generates the Partial, Ceedling logs a notice naming the helpers
+the Partial's code uses. Selecting a helper with `+name` also works when no other
+header pulls the real header in.
 
 ### Repeated declarations
 
@@ -273,16 +259,11 @@ Some content stays behind, because keeping it could break a build that works.
 
 ### A mocked header without an include guard
 
-A header without an include guard can still arrive through another include,
-helpers and all, as it can for a
-[Test Partial](#a-module-header-without-an-include-guard). A kept copy of a
-helper or a `static` variable would then collide with the real one. A mock of
-such a header keeps only its `extern` declarations and prototypes. When it
-generates the Partial, Ceedling logs a notice naming the helpers and variables
-the mock leaves behind. Give the header an include guard to have them kept.
-`#pragma once` is not an include guard. Ceedling relies on include guards to
-stand a mock in for a header, so a `#pragma once` header is treated as one
-without a guard.
+A mock of a header without an include guard keeps only its `extern` declarations
+and prototypes, for the [reason above](#a-module-header-without-an-include-guard).
+When it generates the Partial, Ceedling logs a notice naming the helpers and
+variables the mock leaves behind. Give the header an include guard to have them
+kept.
 
 ### A module both tested and mocked
 

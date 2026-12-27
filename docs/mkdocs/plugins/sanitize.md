@@ -278,7 +278,7 @@ A sanitizer’s finding is reported where you would look for a test failure.
   and its backtrace advice:
 
   ```
-  ☠️ ERROR: Test executable `test_buffer.out` was stopped by a sanitizer finding.
+  ☠️ ERROR: 'build/sanitize/out/test/test_buffer/_t_/test_buffer.out' was stopped by a sanitizer finding.
   > AddressSanitizer heap-buffer-overflow at test/test_buffer.c:21
   > Boom log: build/artifacts/sanitize/sanitize/test/test_buffer.log
   ```
@@ -310,7 +310,7 @@ These excerpts come from real runs. Build progress lines are left out.
 A halted test, with `:reports` set to `[:text, :json, :sarif]`:
 
 ```
-☠️ ERROR: Test executable `test_nosanitize_heap_buffer_overflow.out` was stopped by a sanitizer finding.
+☠️ ERROR: 'build/sanitize/out/test/test_nosanitize_heap_buffer_overflow/_t_/test_nosanitize_heap_buffer_overflow.out' was stopped by a sanitizer finding.
 > AddressSanitizer heap-buffer-overflow at test/test_nosanitize_heap_buffer_overflow.c:29
 > Boom log: build/artifacts/sanitize/sanitize/test/test_nosanitize_heap_buffer_overflow.log
 

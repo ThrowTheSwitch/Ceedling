@@ -130,8 +130,7 @@ keeping the two in sync for any shared dependency is a manual step.
 
 The self-test gems are the ones the packaged test suites need in order to run.
 The released gem carries Ceedling’s own specs along with the Unity and CMock
-suites, so that external tooling can validate an installation. Those suites
-cannot run with the runtime dependencies alone.
+suites, so that external tooling can validate an installation.
 
 `ceedling.gemspec` lists these gems with `add_development_dependency`. That list
 is the one place tooling can read them by machine. Exact versions come from
@@ -361,11 +360,9 @@ Ceedling’s specs are split into tiers, and a spec goes in the lowest tier that
 can show what it shows.
 
 - **Unit** (`spec/units/`, `rake specs:units`) specs test one object with its
-  collaborators replaced. They never touch the file system or run a command:
-  no reads, writes, directory listings, existence checks or shell calls, and no
-  fixture files read from disk. Replace `FileWrapper` with an
-  `instance_double` or the in-memory `InMemoryFileWrapper` fake, and
-  `SystemWrapper` or `ToolExecutor` with doubles.
+  collaborators replaced. They never touch the file system or run a command. Replace
+  `FileWrapper` with an `instance_double` or the in-memory `InMemoryFileWrapper`
+  fake, and `SystemWrapper` or `ToolExecutor` with doubles.
 - **Integration** (`spec/integration/`, `rake specs:integration`) specs compose
   real objects that do real work in a temporary directory. Behavior only the
   disk shows, objects cooperating on one outcome, and any spec that must run a
@@ -383,19 +380,19 @@ one object specified across both tiers.
 
 ### Running the system tests offline
 
-The system tests reach rubygems.org once per run unless told not to. Before the
-first spec, the harness writes a small `Gemfile` naming this Ceedling and runs
-`bundle install`, which asks rubygems.org for its index even when every gem is
-already installed.
-
-Set `CEEDLING_SYSTEM_TEST_OFFLINE` to any value to run them with no network. The
-harness then runs `bundle install --local`, which uses only installed gems.
+Set `CEEDLING_SYSTEM_TEST_OFFLINE` to run the system tests with no network. Any
+value but an empty one works.
 
 ```shell
  > CEEDLING_SYSTEM_TEST_OFFLINE=1 rake specs:system
 ```
 
-Every gem the tests need must already be installed where Ruby finds it, for
+Without it, the tests reach rubygems.org once per run. Before the first spec, the
+harness runs `bundle install` for a small `Gemfile` that names this Ceedling, and
+Bundler asks rubygems.org for its index even when every gem is already installed.
+With it, the harness runs `bundle install --local`, which uses only installed gems.
+
+Every gem the tests need must then already be installed where Ruby finds it, for
 example by installing the Ceedling gem and its [self-test gems](#the-self-test-gems).
 If one is missing, the install fails with a message naming the setting.
 

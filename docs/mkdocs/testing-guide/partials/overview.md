@@ -2,10 +2,8 @@
 
 ## Slicing and dicing your C code
 
-Ceedling reads your real source and header files, extracts their C contents,
-and generates new C files that comprise a Partial.
-
-Ceedling can create two kinds of Partials:
+A Partial is a set of C files Ceedling generates from your real source and header
+files, so that a test can reach what they keep to themselves. There are two kinds:
 
 1. A **_Test Partial_** for exposing otherwise inaccessible functions and 
    variables to your test case assertions.
@@ -17,30 +15,19 @@ Ceedling can create two kinds of Partials:
     be both tested and mocked in the same test. Attempting to do so would duplicate
     the function and cause a doubly-defined symbol failure during linking.
     
-    We solve this by simply creating two peer test files for the different Partials
-    usage scenarios.
+    Create two peer test files instead, one for each use.
 
-When a test file references a Partial, the generated Partial source is compiled
-and linked in place of the original source C. The original source is never listed
-among the object files that link into the test executable.
+## What becomes of the original source
 
-A plain test build using Partials never compiles the original source. A
-coverage build compiles a Test Partial’s original by necessity, as part of
-retargeting coverage results from the Partial to the original source. See the
-[gcov](../../plugins/gcov/troubleshooting.md#partials-and-the-original-source)
+A Partial takes the place of its module’s original source file in the test
+executable. The original’s object file never links.
+
+A plain test build never compiles the original at all. A coverage build compiles
+the original of each Test Partial, to report the Partial’s coverage against your
+own source file. The Partial’s `#line` directives map its coverage onto the
+original’s lines. The [gcov](../../plugins/gcov/troubleshooting.md#partials-and-the-original-source)
 and [Bullseye](../../plugins/bullseye/index.md#partials-and-the-original-source)
-plugins for what each reads from it. When Partials are active, the original’s
-object never links.
-
-!!! note "Purpose-specific C language handling"
-    Ceedling includes its own custom, purpose-specific lexing for recognizing
-    C language elements. This was the best way to handle all cases across
-    platforms. This custom lexer even handles many compiler extensions 
-    (e.g. Microsoft’s `__declspec` and GCC’s `__attribute__()`).
-    
-    On the upside, this approach provides everything Partials need. On the 
-    downside, until exercised by a great deal of real world code, this custom 
-    C handling will likely have failings and gaps.
+pages tell what each reads from the original.
 
 ## Partials creation step-by-step
 
@@ -64,16 +51,20 @@ When creating a Partial, Ceedling:
        rely on. That includes prototypes of functions defined elsewhere or left
        out, and the header helpers the functions use
        ([details](conventions.md#what-a-partial-carries-from-your-module)).
-1. Structures the test build to leave the original source file out of the test
-   executable linking step. Generated Partials stand in for the original C code 
-   from which the Partials are derived. A plain test build never compiles the 
-   original. A coverage build compiles the original by necessity, as part of 
-   retargeting coverage results to the original source (the next step).
-   The original source module’s object file is never linked in the test 
-   executable.
+1. Links the Partial in place of the [original source](#what-becomes-of-the-original-source).
 1. Maps the functions and carried items in generated Partials back to their
    original filepaths and line numbers (using C’s `#line` directive) for
-   correct test coverage reporting ([details](conventions.md#what-is-carried)).
+   correct compiler messages and test coverage reporting ([details](conventions.md#what-is-carried)).
+
+!!! note "Purpose-specific C language handling"
+    Ceedling includes its own custom, purpose-specific lexing for recognizing
+    C language elements. This was the best way to handle all cases across
+    platforms. This custom lexer even handles many compiler extensions 
+    (e.g. Microsoft’s `__declspec` and GCC’s `__attribute__()`).
+    
+    On the upside, this approach provides everything Partials need. On the 
+    downside, until exercised by a great deal of real world code, this custom 
+    C handling will likely have failings and gaps.
 
 !!! tip "Walk-through example"
     See [Partials Walk-Through Example](example.md) for a complete end-to-end
@@ -94,8 +85,8 @@ just as it does for any other mockable header files. An interface header holds
 only declarations Ceedling has already resolved, with no inline bodies, so CMock
 reads it as generated, without the preprocessing other mocked headers get.
 
-A module that defines types also gets a types header. The
-testable and mockable headers include it.
+A module that defines types also gets a types header, which the testable and
+mockable headers include.
 
 A module your test mocks but doesn't test can also get an extras header. It
 keeps your header’s helpers, `static` variables, and other declarations the
@@ -105,8 +96,7 @@ exists only when it keeps something. The interface header includes it, and
 CMock never reads it.
 
 !!! danger "Do not directly access generated Partials files"
-    You as the test author will never directly interact with generated 
-    Partials C files. Do not modify these generated files or 
-    incorporate them into your tests except with the accompanying macros.
+    Reach generated Partials files only through the
+    [Partials macros](directives.md). Do not modify them or `#include` them by name.
 
 <br/><br/>

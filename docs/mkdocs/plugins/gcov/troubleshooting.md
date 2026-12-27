@@ -8,16 +8,12 @@ Ceedling’s advanced features are primarily contained in
 
 ## Partials and the original source
 
-A plain test build using Partials never compiles a module’s original source.
-By necessity, a gcov build compiles the original of every module a test builds 
-as a [Test Partial](../../testing-guide/partials/overview.md) as part of
-retargeting coverage results from the Partial to the original source. The
-Partial’s `#line` directives map its own coverage onto the original’s lines.
-When Partials are active, the original’s object never links into the test 
-executable.
+A gcov build compiles the original source of every module a test builds as a
+Test Partial, though only the Partial links. See
+[What becomes of the original source](../../testing-guide/partials/overview.md#what-becomes-of-the-original-source).
 
-The generated Partial files themselves stay out of reports. Both
-[ReportGenerator](reportgenerator.md#report-filtering) and
+Coverage counts against the original, and the generated Partial files stay out of
+reports. Both [ReportGenerator](reportgenerator.md#report-filtering) and
 [gcovr](gcovr.md) exclude them by default.
 
 Gcov compiles the original with `-w`, which turns off its compiler warnings.

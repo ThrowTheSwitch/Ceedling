@@ -10,15 +10,72 @@ A release has a section only if it breaks something. Each section lists what cha
 
 ---
 
-# [Unreleased]
+# [1.2.4] — Prerelease
+
+These are rare cases, and most projects see none of them. Each is the result of a fixed bug or of a change to something never promised as stable. The [Changelog](Changelog.md) lists the fixes themselves.
 
 ## The gcov plugin’s `:report_root` must hold every source directory
 
-`gcovr` reports only files beneath its root. A project with sources outside its own directory, such as `../shared/src/**`, had them silently left out of every [gcov](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/gcov/) report, and `gcovr` 8.9 stops such a build outright ([#1476](https://github.com/ThrowTheSwitch/Ceedling/issues/1476)).
+`gcovr` reports only files beneath its root. [`:gcov` ↳ `:gcovr` ↳ `:report_root`](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/gcov/gcovr/#report_root) now defaults to `:auto`, the nearest directory that holds the project and every source directory. A project whose sources all lie within its own directory sees no change ([#1476](https://github.com/ThrowTheSwitch/Ceedling/issues/1476)).
 
-`:gcov` ↳ `:gcovr` ↳ `:report_root` now defaults to `:auto`, the nearest directory holding the project and every source directory. Projects whose sources all lie within their own directory see no change. Projects with sources beside them now get those sources in their reports, and every file name in a report begins with the directory `gcovr` reports from, as in `app/src/main.c` and `shared/src/calc.c`. Update anything that reads report file names by path.
+1. A project with sources beside it, such as `../shared/src/**`, now gets those sources in its reports. File names in a report begin with the directory `gcovr` reports from, as in `app/src/main.c` and `shared/src/calc.c`. Update anything that reads those names.
+1. An explicit `:report_root` that leaves a source directory outside it, such as `"."`, now stops the build. The message names a root that holds every source directory. Set that root, or remove the setting to let Ceedling choose.
 
-A `:report_root` set explicitly, such as `"."`, that leaves a source directory outside it now stops the build before `gcovr` runs. The message names the directories outside it and a root that holds them all. Remove the setting to let Ceedling choose, or set a root that holds every source directory.
+## A test links the source it names, not a same-named one
+
+A test could link a [same-named](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#distinguishing-same-named-files) source from another directory in place of the one it named, or beside it. It now links the one it names. A test that relied on the other source can fail to compile or link, with errors such as `undefined reference` ([#1464](https://github.com/ThrowTheSwitch/Ceedling/issues/1464), [PR #1514](https://github.com/ThrowTheSwitch/Ceedling/pull/1514), [PR #1515](https://github.com/ThrowTheSwitch/Ceedling/pull/1515)).
+
+1. **By `#include`.** A test that opens `test/config.h` now links `test/config.c`, where it could link `src/cfg/config.c`. If the test needs that source too, name both files with [`TEST_SOURCE_FILE()`](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/build-directives/#test_source_file). `TEST_SOURCE_FILE("cfg/config.c")` alone takes the place of `test/config.c`. To leave a source out, use a [`-:` entry](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/build-directives/#test_source_file-subtractive-notation).
+1. **By `TEST_SOURCE_FILE()` with a path.** `TEST_SOURCE_FILE("src/foo.c")` now compiles `src/foo.c`, where it could compile `lib/foo.c`. A `-:` entry with a path likewise removes the file it names if the test links that file. Name the other file if the test needs it.
+1. **By a Partial named with a directory.** `TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart)` no longer also links `lib/drivers/uart.c`. If the test needs that source too, name it with `TEST_SOURCE_FILE()`.
+
+A path that climbs, such as `TEST_SOURCE_FILE("../src/foo.c")`, or an absolute one now compiles exactly the file it names. If a support file has the same name and the same functions, the link stops with `multiple definition`, since every test links every support file. Remove the directive, or take that file out of `:paths` ↳ `:support`.
+
+## Generated files include the right one of two same-named headers
+
+A generated runner, mock or [Partial](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) could `#include` the wrong one of two [same-named](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#distinguishing-same-named-files) headers. It now includes the one that your own file opens. If that header needs a `#define` or a type that your file supplies above the `#include`, the generated file can now fail to compile, since it holds the `#include` alone. Move the `#define` into the header or into [`:defines`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/defines/), or have the header `#include` what it needs ([#1464](https://github.com/ThrowTheSwitch/Ceedling/issues/1464)).
+
+## A mocked header’s inline functions are mocked in more layouts
+
+With [`:cmock`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/cmock/) ↳ `:treat_inlines: :include`, a header beside a mocked one could bring in the real header, and with it the real inline functions. The test now gets the mock in more such layouts, as with a [`:paths` ↳ `:include`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/#paths-include) entry of `.` ([PR #1516](https://github.com/ThrowTheSwitch/Ceedling/pull/1516)).
+
+1. **A test that relied on a real inline function can now fail.** The test calls the mock, which fails without an expectation. Set the mock’s expectations, or include the real header in place of the mock.
+1. **A mocked header can keep its own default for a macro.** With [`:use_test_preprocessor`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/project/#use_test_preprocessor) set to `:mocks` or `:all`, a default such as `#ifndef SIZE` in the mocked header can win over the value that another header set before it. Set the value in `:defines` ↳ `:test`, and in `:defines` ↳ `:preprocess` if your project has it. Where Ceedling can see the other value, it logs a warning with the entry to add.
+
+[Known Issues](KnownIssues.md) lists the few layouts where a test can stop and Ceedling can’t name the cause.
+
+## `:mock_prefix` and `:mock_suffix` can’t both be empty
+
+With `:project` ↳ `:use_mocks` on, Ceedling now stops when [`:cmock` ↳ `:mock_prefix`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/cmock/#mock_prefix) and `:mock_suffix` are both empty. Nothing would then tell a mock from any other header, and nearly every test build already failed. The check runs in every command that loads the project, so a release build of such a project stops too. Set one of the two, or turn `:use_mocks` off ([PR #1509](https://github.com/ThrowTheSwitch/Ceedling/pull/1509)).
+
+## Compile hooks can see a second compile and no last object file
+
+This concerns [`pre_compile_execute` and `post_compile_execute`](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/command-hooks/#pre_compile_execute) hooks and custom plugins ([PR #1515](https://github.com/ThrowTheSwitch/Ceedling/pull/1515), [PR #1516](https://github.com/ThrowTheSwitch/Ceedling/pull/1516)).
+
+1. **One file can compile more than once.** Ceedling tries another way to compile a file when the first fails, in a test with a [Partial](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) or with header copies for `:treat_inlines: :include`. The hooks run for each compile.
+1. **The last object file is gone before a compile.** Ceedling removes a C file’s object file and `.d` file before it compiles that file again, in test and release builds. A hook that compares or copies the last object file no longer finds it, and a failed compile leaves none. A `post_compile_execute` hook should check that the object file exists.
+
+## `compile_commands.json` can lack a Partial’s original source
+
+A plain test build no longer compiles the original source of a [Partial’s](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) module. The [compilation database plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/compile-commands-json-db/) then has no entry for a source that tests reach only through a Partial, and an editor that reads the file can lose its flags. Run a `gcov:` or release build, which adds the entry ([#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429)).
+
+## A file that the Dependencies plugin collects again is listed once
+
+A file that both `:paths` and the [Dependencies plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/dependencies/) collect now has only the path that `:paths` gives it. A test that names the file by a directory above the project no longer finds it, as with `TEST_PARTIAL_ALL_MODULE_AT(app/src, x)` in a project directory named `app`. Name it from the project directory, as in `TEST_PARTIAL_ALL_MODULE_AT(src, x)` ([PR #1513](https://github.com/ThrowTheSwitch/Ceedling/pull/1513)).
+
+## Builds compile the C files under a dependency’s `:source`
+
+The [Dependencies plugin](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/dependencies/) now adds the C files under a dependency’s `:artifacts` ↳ [`:source`](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/dependencies/#source) to test and release builds, as its documentation says. A release compiles every one of them. If your release must leave one out, such as a file with its own `main()`, remove it with a `-:` entry in [`:files` ↳ `:source`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/files/) ([PR #1517](https://github.com/ThrowTheSwitch/Ceedling/pull/1517)).
+
+## Console output that a script may read has changed
+
+The text of Ceedling’s console output is not a stable interface. Update a script that reads any of these lines:
+
+1. `ceedling version` for a released Ceedling ends with a license section ([PR #1475](https://github.com/ThrowTheSwitch/Ceedling/pull/1475)).
+1. `ceedling help` ends with a different documentation link and can add a line on local documentation ([PR #1478](https://github.com/ThrowTheSwitch/Ceedling/pull/1478)).
+1. The module generator’s lines, such as `File src/widget.c created`, no longer print below the `normal` verbosity level ([PR #1503](https://github.com/ThrowTheSwitch/Ceedling/pull/1503)).
+1. CMock’s warnings print with Ceedling’s own label ([PR #1503](https://github.com/ThrowTheSwitch/Ceedling/pull/1503)).
+1. Many of Ceedling’s notices, warnings and advice on failed builds have new words, and most paths in them now stand in single quotes ([PR #1517](https://github.com/ThrowTheSwitch/Ceedling/pull/1517)).
 
 ---
 

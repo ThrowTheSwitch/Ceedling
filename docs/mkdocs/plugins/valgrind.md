@@ -257,14 +257,14 @@ PASSED:  1
 FAILED:  0
 IGNORED: 1
 
-ℹ️ NOTICE: Wrote 1 Valgrind report to build/artifacts/valgrind/
+ℹ️ NOTICE: Wrote 1 Valgrind report to 'build/artifacts/valgrind/'.
 ```
 
 A test that a memory error ends gets a notice naming the first error and its
 report. It replaces Ceedling’s generic crash notice:
 
 ```
-☠️ ERROR: Test executable `test_nosanitize_crash_sigsegv.out` terminated with Valgrind memory errors.
+☠️ ERROR: 'build/valgrind/out/test/test_nosanitize_crash_sigsegv/_t_/test_nosanitize_crash_sigsegv.out' terminated with Valgrind memory errors.
 > Invalid read of size 4 at test_nosanitize_crash_sigsegv.c:32
 > Boom log: build/artifacts/valgrind/test/test_nosanitize_crash_sigsegv.log
 
@@ -279,7 +279,7 @@ PASSED:  1
 FAILED:  1
 IGNORED: 0
 
-ℹ️ NOTICE: Wrote 1 Valgrind report to build/artifacts/valgrind/
+ℹ️ NOTICE: Wrote 1 Valgrind report to 'build/artifacts/valgrind/'.
 
 ❌ BUILD FAILURE SUMMARY
  • [VALGRIND] Unit test failures
@@ -299,7 +299,7 @@ A test whose report is missing logs a warning, since its memory error status
 is unknown:
 
 ```
-⚠️ WARNING: Valgrind wrote no report for test/test_example at build/artifacts/valgrind/test/test_example.log. Memory error status is unknown.
+⚠️ WARNING: test/test_example may have memory errors. Valgrind wrote no report for it at 'build/artifacts/valgrind/test/test_example.log'.
 ```
 
 ## Interpreting results
