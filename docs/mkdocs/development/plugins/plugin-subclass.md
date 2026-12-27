@@ -288,8 +288,9 @@ the gcov plugin does to add `-w`.
 ## `Plugin` hook methods `pre_compile_execute(arg_hash)` and `post_compile_execute(arg_hash)`
 
 These methods are called before and after source file compilation. These are
-called in both test and release builds. This pair of methods is called a number
-of times equal to the number of C files in a test or release build.
+called in both test and release builds. This pair of methods is called for each
+compile in a test or release build. A test build can compile one C file more
+than once, as when it tries the file with and without copies of its headers.
 
 The argument `arg_hash` follows the structure below:
 
