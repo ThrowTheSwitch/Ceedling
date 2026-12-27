@@ -51,6 +51,8 @@ describe 'BuildStepDoctor (integration)' do
     allow( loginator ).to receive( :log )
     @logged = []
     allow( loginator ).to receive( :log ).with( anything, Verbosity::ERRORS, LogLabels::NOTICE ) { |msg, *_| @logged << msg }
+    @warned = []
+    allow( loginator ).to receive( :log ).with( anything, Verbosity::COMPLAIN ) { |msg, *_| @warned << msg }
 
     configurator = double(
       'configurator',
@@ -132,6 +134,26 @@ describe 'BuildStepDoctor (integration)' do
     @doctor.diagnose( step: :compile, output: output, inputs: { testable: @testable, dependencies: deps } )
   end
 
+  # Hands over a compile that fails with header copies, as one the build got past without them.
+  # Returns the output.
+  def diagnose_repaired(compiler, source, copied:, includes:)
+    @testable.filepath = 'test/a_test.c'
+    output, deps = compile_failing( compiler, source, includes: includes )
+    inputs = { testable: @testable, source: source, dependencies: deps, copied: copied, copies_kept: false }
+    @doctor.diagnose( step: :compile, outcome: :repaired, output: output, inputs: inputs )
+    return output
+  end
+
+  # Guidance for a failure that stops the build would mislead where the build goes on
+  it 'answers a repaired step with one diagnosis alone, which answers no other outcome' do
+    diagnoses = @doctor.instance_variable_get( :@diagnoses )
+    outcomes  = diagnoses.to_h { |diagnosis| [diagnosis.name, diagnosis.outcomes] }
+
+    expect( outcomes.size ).to be > 1
+    expect( outcomes.delete( :rejected_header_copies ) ).to eq( [:repaired] )
+    expect( outcomes.values.uniq ).to eq( [[:failure]] )
+  end
+
   %w[gcc clang].each do |compiler|
     context "compiling with #{compiler}" do
       before(:each) do
@@ -164,6 +186,47 @@ describe 'BuildStepDoctor (integration)' do
 
         expect( @logged ).to include( a_string_including( "'gpio.h'", "'#{gpio}'" ) )
         expect( @logged ).not_to include( a_string_including( 'shares the directory' ) )
+      end
+
+      # A copy names its original through #line, so the output gives both arrivals one path
+      it 'explains a header read twice, as a copy and as the original, that the build repaired' do
+        helper = write( 'src/drivers/helper.h', "#pragma once\nstruct helper { int x; };\nenum { HELPER_ONE = 1 };\n" )
+        write( 'src/drivers/util.h', "#pragma once\n#include \"helper.h\"\n" )
+        write( 'copies/helper.h', "#line 1 \"#{helper}\"\n#{File.read( helper )}" )
+        source = write( 'src/app.c', "#include \"helper.h\"\n#include \"util.h\"\n" )
+
+        output = diagnose_repaired( compiler, source, copied: { helper => 'helper.h' }, includes: ['copies', 'src/drivers'] )
+
+        first = output.lines.map( &:strip ).find { |line| line.include?( ': error: ' ) }
+        expect( @warned ).to eq( [
+          "'test/a_test.c' may call real inline functions in place of their mocks. '#{source}' does not compile with the header copies " \
+          "that keep them out of this test, so Ceedling built it without the copies.\n\n" \
+          "HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. Its output appears to report one header read twice, " \
+          "as a copy and as the original. Its first error was: #{first}\n\n" \
+          "Give '#{helper}' an include guard: #ifndef, #define on the next line, and #endif at the end of the file. " \
+          "'#pragma once' does not match a copy with its original. The guard keeps the one read first, and only the copy reaches the mock. " \
+          "In the file that did not compile, #include this header as <helper.h>, ahead of any header that includes it.\n"
+        ] ), "from #{compiler}'s output:\n#{output}"
+        expect( first ).to start_with( "#{helper}:" )
+        expect( @logged ).to eq( [] )
+      end
+
+      it 'explains a header copy that can\'t reach a file its original reaches, which the build repaired' do
+        write( 'src/drivers/limits/local.h', "#define LOCAL 1\n" )
+        helper = write( 'src/drivers/helper.h', "#pragma once\n#include \"limits/local.h\"\n" )
+        write( 'copies/helper.h', "#line 1 \"#{helper}\"\n#{File.read( helper )}" )
+        source = write( 'src/app.c', "#include \"helper.h\"\n" )
+
+        output = diagnose_repaired( compiler, source, copied: { helper => 'helper.h' }, includes: ['copies'] )
+
+        first = output.lines.map( &:strip ).find { |line| line.include?( ' error: ' ) }
+        expect( @warned ).to eq( [
+          "'test/a_test.c' may call real inline functions in place of their mocks. '#{source}' does not compile with the header copies " \
+          "that keep them out of this test, so Ceedling built it without the copies.\n\n" \
+          "HOW THIS HAPPENS: The compiler rejects the copies and accepts the originals. Its first error was: #{first}\n"
+        ] ), "from #{compiler}'s output:\n#{output}"
+        expect( first ).to start_with( "#{helper}:2:" )
+        expect( @logged ).to eq( [] )
       end
 
       it 'explains a forwarding header whose own directory comes first in the search paths' do

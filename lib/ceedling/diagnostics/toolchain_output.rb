@@ -20,9 +20,96 @@ module ToolchainOutput
   # Characters that end an unquoted path
   PATH_STOP = %q{\s"'`(),:;<>\[\]}
 
+  # What a compiler asked for color puts around its words. GCC ends each with a second sequence.
+  COLOR = /\e\[[\d;]*[mK]/
+
+  # The location a line opens with, in each family's format. An echoed source line opens with
+  # space, a gutter, or C text that no location starts with. A path here holds no colon past its
+  # drive letter, which also keeps the scan linear.
+  ERROR_PATH = %q{(?!//\s)(?=\S)(?:[A-Za-z]:)?[^:"|*\n]+}
+  LOCATION   = /
+    \A(?:
+      #{ERROR_PATH}:\d+(?::\d+)?: |              # GCC, Clang
+      "[^"\n]+",\s?(?:line\s)?\d+(?:\s\(col\.\s\d+\))?:? |  # IAR, Arm armcc, TI, Green Hills
+      #{ERROR_PATH}\(\d+(?:,\d+)*\)\s?:          # MSVC
+    )
+  /xi
+
+  # What follows the path in an unquoted location
+  LINE_NUMBER = /(?::\d+(?::\d+)?:|\(\d+(?:,\d+)*\)\s?:)\s*\z/
+
+  # A location and then the word error. Only what follows the location counts, so the word in a
+  # path or in a message means nothing.
+  ERROR_LINE = /#{LOCATION}\s*(?:fatal\s|internal\scompiler\s)?error(?=\s*[\[:\#]|\s+[A-Z]*\d)/i
+
+  # GCC, Clang, MSVC, and then EDG front ends, such as IAR's and Arm's
+  MISSING_FILE = /no such file or directory|file not found|\bC1083\b|(?:could|can)\s?not open (?:source|input)/i
+
+  # Where such an error gives the file's name, the surest first. Clang can add advice with more
+  # quotes in it. MSVC can say the rest in the user's language, with an apostrophe in it.
+  MISSING_NAMES = [/'([^']+)' file not found/, /"([^"]+)"/, /error: (.+?): no such file/i, /.*'([^']+)'/].freeze
+
+  # A line of the #include chain that a compiler prints ahead of a message
+  CHAIN_LINE = /\A(?:In file included|\s+) from /
+
   # Headers the output names, each once, in order of first mention
   def self.headers(output)
     return paths( output, "(?:#{HEADER_EXTENSIONS.join( '|' )})" )
+  end
+
+  # The first line that reports an error, trimmed, or nil. A warning that -Werror turns into an
+  # error is one.
+  def self.first_error(output)
+    return lines_of( output ).find { |line| line.match?( ERROR_LINE ) }&.strip
+  end
+
+  # The file that asked for one the compiler could not find, and that one's name, as the first error
+  # gives them. Nil for any other error. Either can have any name. GCC gives the missing one no quotes.
+  def self.missing_file(output)
+    error = first_error( output )
+    return nil unless error&.match?( MISSING_FILE )
+
+    place   = error[LOCATION]
+    message = error.delete_prefix( place )
+    asker   = place[/\A"([^"]+)"/, 1] || place.sub( LINE_NUMBER, '' )
+    name    = MISSING_NAMES.lazy.filter_map { |pattern| message[pattern, 1] }.first
+    return name && [asker, name]
+  end
+
+  # Whether the first error is one that only a change to the files read can take away. A failure
+  # with no such line may be the machine's. A missing file can be added, and no list of the files
+  # read names it.
+  def self.blames_source?(output)
+    error = first_error( output )
+    return !error.nil? && !error.match?( MISSING_FILE )
+  end
+
+  # The lines that a tool says of itself. They open with no location, with no space, as an echoed
+  # source line does, and with no #include chain, whose paths can hold any word.
+  def self.unplaced_lines(output)
+    return lines_of( output ).grep( /\A\S/ ).grep_v( Regexp.union( LOCATION, CHAIN_LINE ) )
+  end
+
+  # The headers whose #include directives led to the first error, innermost first. GCC prints
+  # that chain from the inside out, and indents each line after the first. Clang prints it from
+  # the outside in.
+  def self.including_headers(output)
+    lines = lines_of( output )
+    error = lines.index { |line| line.match?( ERROR_LINE ) }
+    return [] if error.nil?
+
+    chain = nearest_chain( lines.first( error ) )
+    chain = chain.reverse if chain.last.to_s.start_with?( 'In file' )
+    return headers( chain.join )
+  end
+
+  def self.lines_of(output)
+    return output.to_s.scrub.gsub( COLOR, '' ).lines
+  end
+
+  # The last run of chain lines
+  def self.nearest_chain(lines)
+    return lines.slice_when { |a, b| a.match?( CHAIN_LINE ) != b.match?( CHAIN_LINE ) }.to_a.reverse.find { |run| run.first.match?( CHAIN_LINE ) }.to_a
   end
 
   # Object files the output names, each once, in order of first mention
@@ -36,9 +123,9 @@ module ToolchainOutput
     return [] if output.nil?
 
     ending = /\.#{extension}\z/i
-    tokens = output.scan( /"([^"\n]*)"|((?:[A-Za-z]:)?[^#{PATH_STOP}]+)/ ).map { |quoted, bare| quoted || bare }
+    tokens = lines_of( output ).join.scan( /"([^"\n]*)"|((?:[A-Za-z]:)?[^#{PATH_STOP}]+)/ ).map { |quoted, bare| quoted || bare }
 
     return tokens.select { |token| token.match?( ending ) }.uniq
   end
-  private_class_method :paths
+  private_class_method :lines_of, :paths, :nearest_chain
 end

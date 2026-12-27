@@ -16,6 +16,10 @@ require 'ceedling/exceptions'
 # one failure can draw several. The doctor logs each at ERRORS as a notice. The failure
 # is still raised, so guidance never takes the place of the tool's own error.
 #
+# The `:repaired` outcome is a failed step that the build got past another way. No error
+# is raised for it, but the build's result may not be what the user expects. The doctor
+# logs its guidance at COMPLAIN, as a warning.
+#
 # The doctor gathers its diagnoses once, in setup, and only reads them afterward. That
 # is what lets every compilation thread share one doctor without a lock. Adding a
 # diagnosis after setup would break it.
@@ -24,7 +28,7 @@ class BuildStepDoctor
   # file and of a header to be mocked are connected, since none of them has a fallback. The
   # other preprocessor runs fail by design and fall back, so none of them is.
   STEPS    = [:preprocess, :compile, :link].freeze
-  OUTCOMES = [:failure, :warning].freeze
+  OUTCOMES = [:failure, :warning, :repaired].freeze
 
   # What a specialist teaches the doctor. `symptoms` is a Regexp, or several, any of
   # which marks the case as a candidate. `examination` takes a Case and returns a
@@ -61,16 +65,19 @@ class BuildStepDoctor
     @diagnoses.each { |diagnosis| check_scope( diagnosis.steps, diagnosis.outcomes, diagnosis.name ) }
   end
 
-  # Logs every prescription the case draws, and returns them
+  # Logs every prescription the case draws, and returns them. The output is scrubbed, since a
+  # compiler echoes source lines in the source's own encoding and no Regexp reads a broken one.
   def diagnose(step:, output:, inputs:, outcome: :failure)
     check_scope( [step], [outcome], 'diagnosis request' )
     return [] if output.nil?
+
+    output = output.scrub
 
     return @diagnoses.flat_map do |diagnosis|
       next [] unless diagnosis.steps.include?( step ) && diagnosis.outcomes.include?( outcome )
 
       prescriptions = examine( diagnosis, output: output, step: step, outcome: outcome, inputs: inputs )
-      prescriptions.each { |prescription| @loginator.log( prescription, Verbosity::ERRORS, LogLabels::NOTICE ) }
+      prescriptions.each { |prescription| log( prescription, outcome ) }
     end
   end
 
@@ -99,6 +106,13 @@ class BuildStepDoctor
   rescue StandardError => e
     @loginator.log( "Diagnosis #{diagnosis.name} failed to examine its case: #{e.class}: #{e.message}", Verbosity::DEBUG )
     return []
+  end
+
+  # COMPLAIN gives a message its WARNING label
+  def log(prescription, outcome)
+    return @loginator.log( prescription, Verbosity::COMPLAIN ) if outcome == :repaired
+
+    return @loginator.log( prescription, Verbosity::ERRORS, LogLabels::NOTICE )
   end
 
   def check_scope(steps, outcomes, name)

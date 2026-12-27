@@ -25,11 +25,13 @@ module HeaderCollisionGuidance
     "Change the source's #include so it reaches the header the way the test does."
   ].freeze
 
-  # A guard can't tell a test's copy of a variable, or a mocked function, from the real one. The
-  # words also rule out anything between the #ifndef and its #define, which Ceedling doesn't
-  # read as a guard.
-  INCLUDE_GUARD_OPTION = 'If the real header defines no variables or function bodies, give it its own include guard: ' \
-                         "#ifndef, #define on the next line, and #endif at the end of the file. #pragma once alone isn't enough.".freeze
+  # The words rule out anything between the #ifndef and its #define, which Ceedling doesn't
+  # read as a guard
+  INCLUDE_GUARD = 'include guard: #ifndef, #define on the next line, and #endif at the end of the file.'.freeze
+
+  # A guard can't tell a test's copy of a variable, or a mocked function, from the real one
+  INCLUDE_GUARD_OPTION = "If the real header defines no variables or function bodies, give it its own #{INCLUDE_GUARD} " \
+                         "#pragma once alone isn't enough.".freeze
 
   SHARED_DIRECTORY_CAUSES = [
     'One translation unit may define a type, a tag, or an enum value only once, and every declaration of a name must agree.',
@@ -65,4 +67,34 @@ module HeaderCollisionGuidance
       options: [first, GuidancePhrases.substitute( remedy, mocks: mocks, partials: partials ), *rest]
     )
   end
+
+  # A compile that fails with a test's header copies and that the build repaired by leaving out
+  # all or some of them. `header` is the original of a copy that was read twice, once as each, or
+  # nil for any other error. `searched` is the path by which the search paths find it, or nil where
+  # they don't, and no advice then holds. `source` is the file that did not compile.
+  def self.rejected_copies(test:, source:, copies_kept:, first_error:, header: nil, searched: nil)
+    cause = ['The compiler rejects the copies and accepts the originals.']
+    cause << 'Its output appears to report one header read twice, as a copy and as the original.' if header
+    cause << "Its first error was: #{first_error}" if first_error
+
+    lead = "'#{test}' may call real inline functions in place of their mocks. '#{source}' does not compile with the header copies " \
+           "that keep them out of this test, so Ceedling built it without #{'some of ' if copies_kept}the copies."
+
+    return Reportinator.generate_guidance(
+      lead:    lead,
+      causes:  cause.join( ' ' ),
+      options: (copied_header_option( header, searched: searched ) if searched)
+    )
+  end
+
+  # Both arrivals are one file's text, so its guard loses no variable or function body. The guard
+  # alone would let the original win where it is read first, and the mock would be bypassed with
+  # no warning. A quoted #include can read the original from the file's own directory, and angle
+  # brackets skip that directory.
+  def self.copied_header_option(header, searched:)
+    return "Give '#{header}' an #{INCLUDE_GUARD} '#pragma once' does not match a copy with its original. " \
+           'The guard keeps the one read first, and only the copy reaches the mock. ' \
+           "In the file that did not compile, #include this header as <#{searched}>, ahead of any header that includes it."
+  end
+  private_class_method :copied_header_option
 end

@@ -65,6 +65,42 @@ describe BuildStepDoctor do
     expect( doctor.diagnose( step: :compile, outcome: :warning, output: 'boom', inputs: {} ) ).to eq( ['warning prescription'] )
   end
 
+  # No label goes with it, since COMPLAIN gives a message its WARNING label
+  it 'logs the prescription for a repaired step at COMPLAIN, with no label of its own' do
+    doctor = doctor_with( diagnosis( :mended, outcomes: [:repaired] ) )
+
+    expect( doctor.diagnose( step: :compile, outcome: :repaired, output: 'boom', inputs: {} ) ).to eq( ['mended prescription'] )
+    expect( @loginator ).to have_received( :log ).once.with( 'mended prescription', Verbosity::COMPLAIN )
+  end
+
+  it 'logs the prescription for a warning as a notice, as it does for a failure' do
+    doctor = doctor_with( diagnosis( :warning, outcomes: [:warning] ) )
+
+    doctor.diagnose( step: :compile, outcome: :warning, output: 'boom', inputs: {} )
+
+    expect( @loginator ).to have_received( :log ).once.with( 'warning prescription', Verbosity::ERRORS, LogLabels::NOTICE )
+  end
+
+  it 'examines a repaired step only for a diagnosis that covers one, and its failure only for one that covers that' do
+    doctor = doctor_with( diagnosis( :failing ), diagnosis( :mended, outcomes: [:repaired] ) )
+
+    expect( doctor.diagnose( step: :compile, outcome: :repaired, output: 'boom', inputs: {} ) ).to eq( ['mended prescription'] )
+    expect( doctor.diagnose( step: :compile, output: 'boom', inputs: {} ) ).to eq( ['failing prescription'] )
+  end
+
+  it 'lets the build go on when the examination of a repaired step raises' do
+    doctor = doctor_with( diagnosis( :broken, outcomes: [:repaired] ) { |_case| raise 'examination bug' } )
+
+    expect( doctor.diagnose( step: :compile, outcome: :repaired, output: 'boom', inputs: {} ) ).to eq( [] )
+    expect( @loginator ).to have_received( :log ).once.with( a_string_including( 'broken', 'examination bug' ), Verbosity::DEBUG )
+  end
+
+  it 'examines a case whose output is empty when the symptoms match anything' do
+    doctor = doctor_with( diagnosis( :any, outcomes: [:repaired], symptoms: // ) )
+
+    expect( doctor.diagnose( step: :compile, outcome: :repaired, output: '', inputs: {} ) ).to eq( ['any prescription'] )
+  end
+
   it 'prescribes for every matching diagnosis, across specialists, in registration order' do
     doctor = doctor_with( diagnosis( :one ), diagnosis( :two ), others: [diagnosis( :three )] )
 
@@ -123,6 +159,13 @@ describe BuildStepDoctor do
 
     expect { doctor.diagnose( step: :linking, output: 'boom', inputs: {} ) }.to raise_error( ::ArgumentError, /linking/ )
     expect { doctor.diagnose( step: :link, outcome: :error, output: 'boom', inputs: {} ) }.to raise_error( ::ArgumentError, /error/ )
+  end
+
+  # A compiler echoes source lines as they are, in whatever encoding the source has
+  it 'examines output that holds a byte of another encoding' do
+    doctor = doctor_with( diagnosis( :any ) )
+
+    expect( doctor.diagnose( step: :compile, output: "\xB0 boom", inputs: {} ) ).to eq( ['any prescription'] )
   end
 
   it 'treats missing output as no symptoms' do

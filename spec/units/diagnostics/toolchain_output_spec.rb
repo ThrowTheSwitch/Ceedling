@@ -50,10 +50,192 @@ describe ToolchainOutput do
       expect( described_class.headers( nil ) ).to eq( [] )
     end
 
+    it 'reads a path among color codes' do
+      expect( described_class.headers( "\e[01m\e[Ksrc/a.h:3:8:\e[m\e[K" ) ).to eq( ['src/a.h'] )
+    end
+
     it 'reads a megabyte-long token in linear time' do
       started = Process.clock_gettime( Process::CLOCK_MONOTONIC )
       expect( described_class.headers( 'a' * 1_000_000 ) ).to eq( [] )
       expect( Process.clock_gettime( Process::CLOCK_MONOTONIC ) - started ).to be < 1.0
+    end
+  end
+
+  describe '.blames_source?' do
+    it 'takes an error at a line of the source for one that stays' do
+      expect( described_class.blames_source?( "a.c:1: warning: x\nsrc/a.h:3:8: error: redefinition of 'struct a'\n" ) ).to be true
+    end
+
+    [
+      "src/a.h:3:10: fatal error: extra.h: No such file or directory\n",
+      "src/a.h:3:10: fatal error: 'extra.h' file not found\n",
+      "src\\a.h(3): fatal error C1083: Cannot open include file: 'extra.h'\n",
+      %("src/a.h",3  Fatal error[Pe1696]: cannot open source file "extra.h"\n),
+      "distcc: failed to connect\n", '', nil
+    ].each do |output|
+      it("says no of #{output.inspect}") { expect( described_class.blames_source?( output ) ).to be false }
+    end
+  end
+
+  describe '.missing_file' do
+    { 'GCC' => "src/a.h:3:10: fatal error: sub/b.h: No such file or directory\n",
+      'Clang' => "src/a.h:3:10: fatal error: 'sub/b.h' file not found\n",
+      'MSVC' => "src/a.h(3): fatal error C1083: Cannot open include file: 'sub/b.h': No such file or directory\n",
+      'IAR' => %("src/a.h",3 Error[Pe1696]: cannot open source file "sub/b.h"\n) }.each do |compiler, output|
+      it("reads the name from #{compiler}, and who asked") { expect( described_class.missing_file( output ) ).to eq( ['src/a.h', 'sub/b.h'] ) }
+    end
+
+    it 'is nil for any other error, and for none' do
+      expect( ["src/a.h:3:8: error: bad 'b.h'\n", 'distcc: failed', nil].map { |output| described_class.missing_file( output ) } ).to eq( [nil] * 3 )
+    end
+
+    # A compiler that goes on after an error can miss a file later
+    it 'reads the first error alone, whatever lines surround it' do
+      missing = "src/a.h:3:10: fatal error: b.h: No such file or directory\n"
+
+      expect( described_class.missing_file( "src/w.h:1:2: warning: w\n#{missing}" ) ).to eq( ['src/a.h', 'b.h'] )
+      expect( described_class.missing_file( "src/a.h:2:8: error: redefinition of 'struct a'\n#{missing}" ) ).to be_nil
+    end
+
+    it 'is nil where the error sets the name apart in no way it knows' do
+      expect( described_class.missing_file( "src/a.c(3): fatal error C1083: b.h\n" ) ).to be_nil
+    end
+
+    it 'takes any extension' do
+      expect( described_class.missing_file( "src/a.c:3:10: fatal error: table.inc: No such file or directory\n" ) ).to eq( ['src/a.c', 'table.inc'] )
+    end
+
+    { "my src/a:3:10: fatal error: my table: No such file or directory\n" => ['my src/a', 'my table'],
+      "C:\\Program Files (x86)\\a.h(3,4) : fatal error C1083: Cannot open include file: 'my b.h': No such file or directory\n" => ['C:\\Program Files (x86)\\a.h', 'my b.h'],
+      %("my src/a", line 3: fatal error #1965: cannot open source file "my table"\n) => ['my src/a', 'my table'],
+      # Clang, with advice after the name
+      %(src/a.c:3:10: error: 'foo.h' file not found with <angled> include; use "quotes" instead\n) => ['src/a.c', 'foo.h'],
+      "src/a.c:3:10: fatal error: 'foo.h.' file not found, did you mean 'foo.h'?\n" => ['src/a.c', 'foo.h.'],
+      # Arm armcc, and MSVC in a language with an apostrophe ahead of the name
+      %("src/a.c", line 3: Error:  #5: cannot open source input file "foo.h": No such file or directory\n) => ['src/a.c', 'foo.h'],
+      "src/a.c(3) : fatal error C1083: Impossible d'ouvrir le fichier include : 'foo.h' : No such file or directory\n" => ['src/a.c', 'foo.h'] }.each do |output, read|
+      it("takes a name with a space or without an extension, as in #{output.strip}") { expect( described_class.missing_file( output ) ).to eq( read ) }
+    end
+  end
+
+  describe '.first_error' do
+    # GCC writes a second sequence after each color, and Clang none
+    it 'reads past the colors of a compiler asked for them, and leaves them out' do
+      expect( described_class.first_error( "\e[01m\e[Ksrc/a.h:3:8:\e[m\e[K \e[01;31m\e[Kerror: \e[m\e[Kbad '\e[01m\e[Ka\e[m\e[K'\n" ) ).to eq( "src/a.h:3:8: error: bad 'a'" )
+      expect( described_class.first_error( "\e[1msrc/a.h:3:8: \e[0m\e[0;1;31merror: \e[0m\e[1mbad\e[0m\n" ) ).to eq( 'src/a.h:3:8: error: bad' )
+    end
+
+    # Green Hills
+    it 'knows a location that gives its column in words' do
+      expect( described_class.first_error( %("src/a.h", line 3 (col. 27): error #256: bad\n) ) ).to eq( %("src/a.h", line 3 (col. 27): error #256: bad) )
+    end
+
+    {
+      'GCC'                         => "src/a.h:12:3: error: redefinition of 'struct s'",
+      'GCC without a column'        => 'src/a.h:12: error: expected identifier',
+      'a GCC fatal error'           => 'src/a.c:1:10: fatal error: limits.h: No such file or directory',
+      'a GCC internal error'        => 'src/a.c:1:10: internal compiler error: Segmentation fault',
+      'a warning -Werror promotes'  => "src/a.c:3:7: error: unused variable 'x' [-Werror=unused-variable]",
+      'Clang'                       => "src/a.h:12:8: error: redefinition of 's'",
+      'a Clang fatal error'         => "src/a.c:1:10: fatal error: 'limits.h' file not found",
+      'a Windows path from GCC'     => "C:\\proj\\a.h:12:3: error: redefinition of 'struct s'",
+      'a path with a space'         => "my dir/a.h:12:3: error: redefinition of 'struct s'",
+      'a path with parentheses'     => "C:\\Program Files (x86)\\a.h:12:3: error: redefinition of 'struct s'",
+      'IAR'                         => '"src/a.h",12  Error[Pe101]: "s" has already been declared in the current scope',
+      'an IAR fatal error'          => '"src/a.c",1  Fatal error[Pe1696]: cannot open source file "limits.h"',
+      'Arm armcc'                   => '"src/a.h", line 12: Error:  #101: "s" has already been declared in the current scope',
+      'an Arm armcc fatal error'    => '"src/a.c", line 1: Fatal error:  #5: cannot open source input file "limits.h"',
+      'TI'                          => '"src/a.h", line 12: error #256: invalid redeclaration of type name "s"',
+      'a TI fatal error'            => '"src/a.c", line 1: fatal error #1965: cannot open source file "limits.h"',
+      'Green Hills'                 => '"src/a.h", line 12: error #101: "s" has already been declared in the current scope',
+      'MSVC'                        => "src/a.h(12): error C2011: 's': 'struct' type redefinition",
+      'MSVC with a column'          => "C:\\proj\\a.h(12,8): error C2011: 's': 'struct' type redefinition",
+      'MSVC with a spaced colon'    => "C:\\proj\\a.h(12) : error C2011: 's' : 'struct' type redefinition",
+      'MSVC and parentheses'        => "C:\\Program Files (x86)\\a.h(12): error C2011: 's': 'struct' type redefinition",
+      'an MSVC fatal error'         => "src/a.c(1): fatal error C1083: Cannot open include file: 'limits.h'"
+    }.each do |family, line|
+      it "reads the error line of #{family}" do
+        expect( described_class.first_error( "Building\n#{line}\n    3 | int x;\n" ) ).to eq( line )
+      end
+    end
+
+    {
+      'a GCC warning'                        => 'src/a.c:3:7: warning: unused variable',
+      'a GCC note'                           => "src/a.c:3:7: note: previous definition of 's' was here",
+      'an include chain'                     => "In file included from src/a.h:2,\n                 from src/a.c:1:",
+      'an IAR warning'                       => '"src/a.c",3  Warning[Pe177]: variable "x" was declared but never referenced',
+      'an Arm armcc warning'                 => '"src/a.c", line 3: Warning:  #177-D: variable "x" was declared but never referenced',
+      'an MSVC warning'                      => "src/a.c(3): warning C4101: 'x': unreferenced local variable",
+      'a path that holds the word'           => 'src/error.h:3:7: warning: unused variable',
+      'a path that ends in the word'         => 'src/error:3:7: note: here',
+      'a function that holds the word'       => "src/a.c: In function 'error':",
+      'a name that starts with the word'     => 'src/a.c:3: error_handler is deprecated',
+      'a warning that quotes an error'       => 'src/a.c:3:2: warning: #warning "a.h:1:2: error: bad"',
+      'a warning that quotes a call'         => 'src/a.c:3:2: warning: report(3): error C1 is reserved',
+      'an echoed source line'                => '    3 | #error: unsupported',
+      'an echoed line that quotes an error'  => '    3 | // a.h:1:2: error: bad',
+      'an echoed line without a gutter'      => "  a.h:1:2: error: bad\nprintf(\"a.h:1:2: error: bad\");\n// a.h:1:2: error: bad\n/* a.h:1:2: error: bad */",
+      'the count of errors'                  => '2 errors generated.',
+      'the note that -Werror is on'          => 'cc1: all warnings being treated as errors'
+    }.each do |kind, output|
+      it "reads no error in #{kind}" do
+        expect( described_class.first_error( output ) ).to be_nil
+      end
+    end
+
+    it 'reads the first of several errors, past what comes ahead of it' do
+      output = "In file included from src/a.c:1:\nsrc/a.h:1:1: warning: odd\n    1 | int error: 3;\n" \
+               "src/a.h:2:2: error: first\nsrc/a.h:3:3: error: second\n"
+
+      expect( described_class.first_error( output ) ).to eq( 'src/a.h:2:2: error: first' )
+    end
+
+    it 'trims the line, a Windows newline included' do
+      expect( described_class.first_error( "src/a.h:2:2: error: first  \r\nsrc/a.h:3:3: error: second\r\n" ) ).to eq( 'src/a.h:2:2: error: first' )
+    end
+
+    it 'reads a line that holds a byte of another encoding' do
+      expect( described_class.first_error( "src/a.h:2:2: error: \xB0C\n" ) ).to eq( "src/a.h:2:2: error: \uFFFDC" )
+    end
+
+    it 'reads nothing from empty or missing output' do
+      expect( described_class.first_error( '' ) ).to be_nil
+      expect( described_class.first_error( nil ) ).to be_nil
+    end
+
+    it 'reads a megabyte-long line in linear time' do
+      started = Process.clock_gettime( Process::CLOCK_MONOTONIC )
+      expect( described_class.first_error( 'a(1' * 350_000 ) ).to be_nil
+      expect( Process.clock_gettime( Process::CLOCK_MONOTONIC ) - started ).to be < 1.0
+    end
+  end
+
+  # GCC lists a chain from the inside out, and Clang from the outside in
+  describe '.including_headers' do
+    it 'reads a GCC chain, innermost first' do
+      output = "In file included from src/b.h:2,\n                 from src/a.h:2,\n                 from test.c:3:\nsrc/foo.h:2:19: error: bad\n"
+
+      expect( described_class.including_headers( output ) ).to eq( ['src/b.h', 'src/a.h'] )
+    end
+
+    it 'reads a Clang chain, innermost first' do
+      output = "In file included from test.c:3:\nIn file included from src/a.h:2:\nIn file included from src/b.h:2:\nsrc/foo.h:2:19: error: bad\n"
+
+      expect( described_class.including_headers( output ) ).to eq( ['src/b.h', 'src/a.h'] )
+    end
+
+    it 'reads the chain nearest ahead of the first error alone' do
+      output = "In file included from src/x.h:1,\n                 from test.c:1:\nsrc/y.h:1:1: warning: odd\n" \
+               "In file included from src/a.h:2,\n                 from test.c:3:\nsrc/foo.h: In function 'f':\nsrc/foo.h:2:19: error: bad\n" \
+               "In file included from src/z.h:2,\n                 from test.c:4:\nsrc/foo.h:2:19: error: bad\n"
+
+      expect( described_class.including_headers( output ) ).to eq( ['src/a.h'] )
+    end
+
+    it 'reads nothing where no error or no chain is reported' do
+      expect( described_class.including_headers( "In file included from src/a.h:2:\nsrc/foo.h:2:19: warning: odd\n" ) ).to eq( [] )
+      expect( described_class.including_headers( "src/foo.h:2:19: error: bad\n" ) ).to eq( [] )
+      expect( described_class.including_headers( nil ) ).to eq( [] )
     end
   end
 

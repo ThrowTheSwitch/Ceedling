@@ -9,40 +9,60 @@ require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/toolchain_output'
 require 'ceedling/diagnostics/header_collision_guidance'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/includes/whole_file_include_guard'
 require 'ceedling/paths/listed_path'
 require 'ceedling/paths/matchinator'
 
-# Whether a header's text has the include guard that HeaderCollisionGuidance asks for: an
-# #ifndef and its #define first, and their #endif last. A guard of any other shape is taken
-# for none, which costs no more than one needless option.
-module WholeFileIncludeGuard
+# Explains a compile that failed with copies of a test's headers and worked without them (see
+# HEADER_COLLISIONS.md). A header that is reached both ways is then read as a copy and as the
+# original, which are two files to a compiler.
+module RejectedHeaderCopies
 
-  def self.in?(text)
-    code  = code_lines( text )
-    macro = code.first.to_s[/\A#\s*ifndef\s+(\w+)\z/, 1]
-    return false unless macro && code[1].to_s.match?( /\A#\s*define\s+#{macro}(?!\w)/ )
-
-    return closing_line( code ) == code.size - 1
+  # Its symptoms match any output, since the user is told of every repaired compile
+  def self.diagnosis(file_wrapper)
+    return BuildStepDoctor::Diagnosis.new(
+      name: :rejected_header_copies, steps: [:compile], outcomes: [:repaired], symptoms: //,
+      examination: ->(kase) { prescription( kase, file_wrapper ) }
+    )
   end
 
-  # The lines that hold more than a comment, from the first that is no #pragma. They are read as
-  # bytes, since a header may be in any encoding.
-  def self.code_lines(text)
-    text = text.b.delete_prefix( "\xEF\xBB\xBF".b ).gsub( %r{/\*.*?\*/|//[^\n]*}m, ' ' )
-    return text.lines.map( &:strip ).reject( &:empty? ).drop_while { |line| line.match?( /\A#\s*pragma\b/ ) }
+  def self.prescription(kase, file_wrapper)
+    source, copied = kase.inputs.values_at( :source, :copied )
+    header = read_twice( kase.output, copied, file_wrapper )
+
+    return HeaderCollisionGuidance.rejected_copies(
+      test: kase.inputs[:testable].filepath, source: source, copies_kept: kase.inputs[:copies_kept],
+      first_error: ToolchainOutput.first_error( kase.output ), header: header, searched: copied[header]
+    )
   end
 
-  # The index of the line whose #endif closes the conditional the first line opens, or nil
-  def self.closing_line(code)
-    depth = 0
+  # The copied header a collision comes from, and that an include guard would help, or nil
+  def self.read_twice(output, copied, file_wrapper)
+    return nil unless HeaderCollisionSpecialist::COLLISION_SYMPTOMS.any? { |symptom| output.match?( symptom ) }
 
-    return code.index do |line|
-      depth += 1 if line.match?( /\A#\s*if/ )
-      depth -= 1 if line.match?( /\A#\s*endif\b/ )
-      depth.zero?
-    end
+    originals = copied.keys.to_h { |header| [ListedPath.place( header ), header] }
+    copied    = suspects( output ).filter_map { |header| originals[ListedPath.place( header )] }
+
+    return copied.find { |header| guard_helps?( header, file_wrapper ) }
   end
-  private_class_method :code_lines, :closing_line
+
+  # The headers the output names, likeliest first. The first error can name the mocked header,
+  # where the real text meets the mock's. The header that includes it is then the one read twice.
+  # Output with no #include chain may name that header in a later error alone.
+  def self.suspects(output)
+    first_error = ToolchainOutput.first_error( output )
+    return ToolchainOutput.headers( first_error ) + ToolchainOutput.including_headers( output ) + ToolchainOutput.headers( output )
+  end
+
+  # A header with neither #pragma once nor a guard may be a list that its includers read again
+  # on purpose, which a guard would break
+  def self.guard_helps?(header, file_wrapper)
+    return false unless file_wrapper.exist?( header )
+
+    text = file_wrapper.read( header )
+    return text.b.match?( /^\s*#\s*pragma\s+once\b/ ) && !WholeFileIncludeGuard.in?( text )
+  end
+  private_class_method :prescription, :read_twice, :suspects, :guard_helps?
 end
 
 # Explains compiler errors where one translation unit declares a name twice or two ways.
@@ -76,7 +96,8 @@ class HeaderCollisionSpecialist
   def diagnoses()
     return [
       diagnosis( :substituted_header_collision, method( :examine_substituted_header ) ),
-      diagnosis( :shared_directory_collision, method( :examine_shared_directory ) )
+      diagnosis( :shared_directory_collision, method( :examine_shared_directory ) ),
+      RejectedHeaderCopies.diagnosis( @file_wrapper )
     ]
   end
 
