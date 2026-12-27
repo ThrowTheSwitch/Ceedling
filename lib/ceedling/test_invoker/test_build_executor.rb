@@ -9,7 +9,9 @@ require 'set'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/filesystem/project_paths'
 require 'ceedling/partials/two_forms'
+require 'ceedling/paths/listed_path'
 require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/compilation_retryinator'
 require 'ceedling/test_invoker/test_invoker_types'
@@ -1200,18 +1202,17 @@ class TestBuildExecutor
     mocked_headers = @test_substitutions.shadowed_headers( testable )
     return nil if mocked_headers.empty?
 
-    parsed       = @gcc_dependency_parser.parse( @file_wrapper.read( dependencies_filepath ) )
-    dependencies = parsed.values.flatten.uniq
-    by_directory = dependencies.group_by { |dep| File.dirname( dep ) }
+    dependencies = listed_dependencies( dependencies_filepath )
+    by_directory = dependencies.keys.group_by { |place| File.dirname( place ) }
 
     staged   = testable.header_isolation&.copies.to_h.keys
     isolated = []
 
-    mocked_headers.each_value do |real_path|
-      next unless dependencies.include?( real_path )
+    mocked_headers.each do |place, real_path|
+      next unless dependencies.key?( place )
 
       basename = File.basename( real_path )
-      siblings = (by_directory[File.dirname( real_path )] || []) - [real_path]
+      siblings = dependencies.values_at( *(by_directory[File.dirname( place )] - [place]) )
       # A same-directory file is only a genuine risk if it actually #includes the
       # real header by name -- most real projects keep every header in one shared
       # directory, so "shares a directory" alone would flag nearly everything.
@@ -1236,6 +1237,19 @@ class TestBuildExecutor
     isolation = @quote_include_isolator.isolate( parent: testable.paths[:build], files: isolated.uniq, preserve_location: true )
 
     { search_paths: [isolation.dir] + (testable.search_paths - [testable.header_isolation&.dir]), isolation: isolation }
+  end
+
+  # Every file a .d file lists, as `{ place => path }`. One file can be listed in two spellings,
+  # and the first is kept.
+  def listed_dependencies(filepath)
+    listed = @gcc_dependency_parser.parse( @file_wrapper.read( filepath ) ).values.flatten
+    placed = listed.uniq.map { |path| forward_slashes( path ) }.map { |path| [ListedPath.place( path ), path] }
+    return placed.uniq( &:first ).to_h
+  end
+
+  # Clang writes `\` between directories on Windows. Elsewhere a `\` can be part of a filename.
+  def forward_slashes(path)
+    return ProjectPaths::WINDOWS ? path.tr( '\\', '/' ) : path
   end
 
   # Registers `object`'s antecedents (its source file, plus whatever headers

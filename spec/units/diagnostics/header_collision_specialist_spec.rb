@@ -11,13 +11,14 @@ require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/dependencies/gcc_dependency_parser'
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/header_collision_specialist'
+require 'ceedling/paths/listed_path'
 
 describe HeaderCollisionSpecialist do
   before(:each) do
     @testable = TestInvokerTypes::Testable.new( name: 'a_test', paths: {} )
 
     @test_substitutions = double( 'test_substitutions' )
-    allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( { 'gpio.h' => '/project/library/gpio.h' } )
+    substitutes( '/project/library/gpio.h' )
     allow( @test_substitutions ).to receive( :partialized? ).and_return( false )
     allow( @test_substitutions ).to receive( :generated_dirs ).with( @testable ).and_return( ['build/test/mocks/a_test', 'build/vendor/unity'] )
 
@@ -44,6 +45,12 @@ describe HeaderCollisionSpecialist do
       include_depth_specialist: nobody,
       prerequisite_header_specialist: nobody
     ).tap( &:setup )
+  end
+
+  # The real headers this test mocks or Partializes, by place
+  def substitutes(*paths)
+    headers = paths.to_h { |path| [ListedPath.place( path ), path] }
+    allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( headers )
   end
 
   def prescriptions(output, step: :compile, source: 'test/a_test.c')
@@ -89,6 +96,14 @@ describe HeaderCollisionSpecialist do
         "3. #{GUARD_OPTION}\n"
       )
       expect( notices.first.lines.grep( /\A\s/ ) ).to eq( ["\n", "\n"] )
+    end
+
+    it 'names the one of two same-named substituted headers that the output names' do
+      substitutes( '/project/x/gpio.h', '/project/y/gpio.h' )
+
+      notice = prescriptions( "/project/y/gpio.h:12:8: error: redeclaration of 'struct gpio'\n" ).first
+
+      expect( notice ).to include( "its real content ('/project/y/gpio.h')" )
     end
 
     it 'speaks of a Partial when the test Partializes the header' do
@@ -360,7 +375,7 @@ describe HeaderCollisionSpecialist do
   describe 'a compiler that prints paths in another letter case on Windows' do
     before(:each) do
       stub_const( 'ProjectPaths::WINDOWS', true )
-      allow( @test_substitutions ).to receive( :real_headers ).with( @testable ).and_return( { 'gpio.h' => 'C:/project/library/gpio.h' } )
+      substitutes( 'C:/project/library/gpio.h' )
       allow( @test_substitutions ).to receive( :generated_dirs ).with( @testable ).and_return( ['C:/project/build/test/mocks/a_test'] )
     end
 

@@ -8,8 +8,8 @@
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/toolchain_output'
 require 'ceedling/diagnostics/header_collision_guidance'
-require 'ceedling/filesystem/path_spellings'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/listed_path'
 require 'ceedling/paths/matchinator'
 
 # Whether a header's text has the include guard that HeaderCollisionGuidance asks for: an
@@ -95,8 +95,8 @@ class HeaderCollisionSpecialist
     culprit  = substituted_culprit( testable, ToolchainOutput.headers( kase.output ) )
     return nil if culprit.nil?
 
-    substitute = @test_substitutions.partialized?( testable, culprit.last ) ? 'Partial' : 'mock'
-    return substituted_header_prescription( failed_compile( kase ), *culprit, substitute: substitute )
+    substitute = @test_substitutions.partialized?( testable, culprit ) ? 'Partial' : 'mock'
+    return substituted_header_prescription( failed_compile( kase ), culprit, substitute: substitute )
   end
 
   # The outcome each notice opens with, naming the file the compiler was given
@@ -109,16 +109,16 @@ class HeaderCollisionSpecialist
     return @file_wrapper.exist?( header ) && WholeFileIncludeGuard.in?( @file_wrapper.read( header ) )
   end
 
-  # The substituted header, as `[basename, real path]`, that a mentioned path names
+  # The path of a substituted header that a mentioned path names, or nil
   def substituted_culprit(testable, mentioned)
     places = mentioned.map { |header| place( header ) }
-    return @test_substitutions.real_headers( testable ).find { |_, real_path| places.include?( place( real_path ) ) }
+    return @test_substitutions.real_headers( testable ).find { |place, _| places.include?( place ) }&.last
   end
 
   # A path as compared. A compiler may spell one in another letter case than Ceedling does,
   # which names the same place on Windows.
   def place(path)
-    return PathSpellings.key( ProjectPaths.absolute( path ) )
+    return ListedPath.place( path )
   end
 
   # A named header beside other headers, none of them substituted, may have reached its
@@ -182,7 +182,8 @@ class HeaderCollisionSpecialist
     return ToolchainOutput::HEADER_EXTENSIONS.include?( File.extname( filepath ).delete_prefix( '.' ).downcase )
   end
 
-  def substituted_header_prescription(outcome, basename, real_path, substitute:)
+  def substituted_header_prescription(outcome, real_path, substitute:)
+    basename = File.basename( real_path )
     guidance = HeaderCollisionGuidance.substituted_header( substitute: substitute, guarded: include_guard?( real_path ) )
 
     return "#{outcome} The compiler output appears to report a redeclaration or conflicting types in '#{basename}'. " \

@@ -1420,6 +1420,44 @@ describe TestBuildExecutor do
         call_it()
       end
 
+      # The compiler spells a header by the search path that found it, and Ceedling by its own
+      it "knows the mocked header and its neighbor by any spelling" do
+        allow(@file_wrapper).to receive(:exist?).with( './library/driverlib.h' ).and_return( true )
+        allow(@file_wrapper).to receive(:read).with( './library/driverlib.h' ).and_return( "#include \"gpio.h\"\n" )
+        @testable.mocks[:gpio].source = 'library/gpio.h'
+        allow(@gcc_dependency_parser).to receive(:parse).and_return(
+          { 'a.o' => ['test/a_test.c', './library/../library/gpio.h', './library/driverlib.h', File.expand_path( 'library/driverlib.h' )] }
+        )
+        expect(@quote_include_isolator).to receive(:isolate).with( hash_including( files: ['./library/driverlib.h'] ) ).and_return( isolation_in( 'copies' ) )
+
+        call_it()
+      end
+
+      # Clang writes them there
+      it "reads a `\\` in the dependency list as a separator on Windows" do
+        stub_const( 'ProjectPaths::WINDOWS', true )
+        @testable.mocks[:gpio].source = 'library/gpio.h'
+        allow(@file_wrapper).to receive(:exist?).with( 'library/driverlib.h' ).and_return( true )
+        allow(@file_wrapper).to receive(:read).with( 'library/driverlib.h' ).and_return( "#include \"gpio.h\"\n" )
+        allow(@gcc_dependency_parser).to receive(:parse).and_return( { 'a.o' => ['test\\a_test.c', 'library\\gpio.h', 'library\\driverlib.h'] } )
+        expect(@quote_include_isolator).to receive(:isolate).with( hash_including( files: ['library/driverlib.h'] ) ).and_return( isolation_in( 'copies' ) )
+
+        call_it()
+      end
+
+      it "isolates beside each of two mocked headers of one filename" do
+        @testable.mocks[:other] = @testable.mocks[:gpio].dup.tap { |mock| mock.source = '/project/other/gpio.h' }
+        allow(@file_wrapper).to receive(:exist?).with( '/project/other/near.h' ).and_return( true )
+        allow(@file_wrapper).to receive(:read).with( '/project/other/near.h' ).and_return( "#include \"gpio.h\"\n" )
+        allow(@gcc_dependency_parser).to receive(:parse).and_return(
+          { 'a.o' => ['/project/library/gpio.h', '/project/library/driverlib.h', '/project/other/gpio.h', '/project/other/near.h'] }
+        )
+        expect(@quote_include_isolator).to receive(:isolate)
+          .with( hash_including( files: ['/project/library/driverlib.h', '/project/other/near.h'] ) ).and_return( isolation_in( 'copies' ) )
+
+        call_it()
+      end
+
       it "excludes a mock-Partial's own generated source from consideration entirely" do
         @testable.mocks[:gpio].partial = true
 
