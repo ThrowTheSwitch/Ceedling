@@ -12,7 +12,7 @@
   # fetched and stop a git clone into it.
 
   collector = @ceedling[DEPENDENCIES_SYM].path_collector
-  headers_and_sources = dep.include_directories( collector ) + dep.include_files + dep.source_paths
+  headers_and_sources = (dep.include_directories( collector ) + dep.include_files + dep.source_directories( collector )).uniq
   all_deps = dep.static_libraries + dep.dynamic_libraries + headers_and_sources
 
   # Add a rule for building the actual libraries and executables from dependency list
@@ -74,17 +74,20 @@
   end
 
 
-  # Add source files to our list of things to build during release
-  task PROJECT_RELEASE_BUILD_TARGET => dep.source_paths
+  # Without a release build there is no release task, nor any target, to add to
+  if PROJECT_RELEASE_BUILD
+    # Add source files to our list of things to build during release
+    task PROJECT_RELEASE_BUILD_TARGET => dep.source_directories( collector )
 
-  # Finally, add the static libraries to our RELEASE build dependency list
-  task RELEASE_SYM => dep.static_libraries
+    # Finally, add the static libraries to our RELEASE build dependency list
+    task RELEASE_SYM => dep.static_libraries
 
-  # Add the dynamic libraries to our RELEASE task dependency list so that they will be copied automatically
-  task RELEASE_SYM => dep.dynamic_libraries
+    # Add the dynamic libraries to our RELEASE task dependency list so that they will be copied automatically
+    task RELEASE_SYM => dep.dynamic_libraries
 
-  # A release may ship a dependency's executables, which no test build links
-  task RELEASE_SYM => dep.executables
+    # A release may ship a dependency's executables, which no test build links
+    task RELEASE_SYM => dep.executables
+  end
 
   task :prepare => all_deps
 end

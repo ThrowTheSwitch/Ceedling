@@ -49,10 +49,12 @@ describe 'Dependencies plugin (integration)' do
                                             permitted_classes: [Symbol], aliases: true )[:tools]
   end
 
-  def define_constants(deps)
+  def define_constants(deps, release: true)
     stub_const( 'DEPENDENCIES_DEPS', deps )
     default_tools.each { |name, tool| stub_const( "TOOLS_#{name.to_s.upcase}", tool ) }
-    stub_const( 'PROJECT_RELEASE_BUILD_TARGET', 'build/release/app.out' )
+    stub_const( 'PROJECT_RELEASE_BUILD', release )
+    # Ceedling names a release target only for a project with a release build
+    release ? stub_const( 'PROJECT_RELEASE_BUILD_TARGET', 'build/release/app.out' ) : hide_const( 'PROJECT_RELEASE_BUILD_TARGET' )
     stub_const( 'PATHS_LIBRARIES', [] )
     stub_const( 'LIBRARIES_SYSTEM', [] )
   end
@@ -62,8 +64,8 @@ describe 'Dependencies plugin (integration)' do
   end
 
   # Invokes the plugin's rake tasks, in order, in a fresh Rake application
-  def run_tasks(deps, *tasks)
-    define_constants( deps )
+  def run_tasks(deps, *tasks, release: true)
+    define_constants( deps, release: release )
     objects = configurator_objects( quiet_loginator )
     objects[:configurator] = double( 'configurator', project_config_hash: project_config )
     objects[:dependencies] = Dependencies.new( objects, 'dependencies', DEPENDENCIES_PLUGIN_ROOT )
@@ -229,6 +231,44 @@ describe 'Dependencies plugin (integration)' do
         deps = [dependency( 'tool' ).tap { |dep| dep.delete( :artifacts ) }]
 
         expect { run_tasks( deps, 'dependencies:make' ) }.not_to raise_error
+      end
+    end
+  end
+
+  describe 'a project without a release build' do
+    it 'loads, builds its dependencies, and defines no release task' do
+      in_project do
+        write_build_script( 'deps/local', 'build/liblocal.a' )
+
+        run_tasks( [dependency( 'local' )], 'dependencies:make', release: false ) do
+          expect(Rake::Task.task_defined?( RELEASE_SYM.to_s )).to be false
+          expect(Rake::Task['prepare'].prerequisites).to include( 'deps/local/build/liblocal.a' )
+        end
+
+        expect(File.exist?( 'deps/local/build/liblocal.a' )).to be true
+      end
+    end
+  end
+
+  # Building writes a line for each build, so a second line is a second build
+  describe 'a dependency whose headers are named by a glob' do
+    it 'is built once, and found below the glob in the same run' do
+      in_project do
+        FileUtils.mkdir_p( 'deps/globbed' )
+        File.write( 'deps/globbed/build.rb', <<~RUBY )
+          require 'fileutils'
+          FileUtils.mkdir_p( 'build/include/sub' )
+          File.write( 'build/include/sub/api.h', '' )
+          File.write( 'build/libglobbed.a', '' )
+          File.write( 'builds.txt', "built\n", mode: 'a' )
+        RUBY
+        deps = [dependency( 'globbed', artifacts: { static_libraries: ['libglobbed.a'], includes: ['include/**'] } )]
+
+        run_tasks( deps, 'prepare' )
+        expect(project_config[:collection_paths_include]).to eq( ['deps/globbed/build/include', 'deps/globbed/build/include/sub'] )
+
+        run_tasks( deps, 'prepare' )
+        expect(File.readlines( 'deps/globbed/builds.txt' ).size).to eq( 1 )
       end
     end
   end

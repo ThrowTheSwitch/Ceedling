@@ -25,8 +25,8 @@ class DependencySpec
   # Fetch methods that read from a configured :source
   SOURCED = %i[zip tar_gzip git svn].freeze
 
-  # Include entries that are globs or add/subtract notation rather than plain paths
-  INCLUDE_GLOB = /(?:\A[+-]:)|(?:\*\*)/
+  # Entries that are globs or add/subtract notation rather than plain paths
+  GLOB = /(?:\A[+-]:)|[*?{]/
 
   attr_reader :name, :task_name, :fetch
 
@@ -100,22 +100,38 @@ class DependencySpec
   def static_libraries  = artifacts( :static_libraries )
   def dynamic_libraries = artifacts( :dynamic_libraries )
   def executables       = artifacts( :executables )
-  def include_files     = artifacts( :includes )
-  def source_paths      = artifacts( :source )
+
+  # Include entries that name one place. A glob names none that could exist, so nothing may
+  # wait for it as an output.
+  def include_files
+    return plain( :includes ).map { |include| artifact_at( include ) }
+  end
 
   # Directories to search for this dependency's headers. A header names its directory, a
   # glob expands through `collector` against the disk, and anything else is a directory.
   def include_directories(collector)
     return Array( @artifacts[:includes] ).flat_map do |include|
-      path = artifact_at( include )
-      if include.end_with?( '.h' ) then [File.dirname( path )]
-      elsif include.match?( INCLUDE_GLOB ) then collector.call( path )
-      else [path]
-      end
+      include.end_with?( '.h' ) ? [File.dirname( artifact_at( include ) )] : directories( include, collector )
     end.uniq
   end
 
+  # Directories holding this dependency's C files, a glob expanded as for headers
+  def source_directories(collector)
+    return Array( @artifacts[:source] ).flat_map { |source| directories( source, collector ) }.uniq
+  end
+
   private
+
+  # The directories one entry names. Before a glob's directories exist, `collector` gives the
+  # directory the glob starts from.
+  def directories(entry, collector)
+    path = artifact_at( entry )
+    return entry.match?( GLOB ) ? collector.call( path ) : [path]
+  end
+
+  def plain(kind)
+    return Array( @artifacts[kind] ).reject { |entry| entry.match?( GLOB ) }
+  end
 
   def task_name_for(name)
     task_name = name.to_s.gsub( /\W/, '' )
