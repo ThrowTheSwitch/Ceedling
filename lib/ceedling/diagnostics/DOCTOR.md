@@ -1,6 +1,6 @@
 # The Build Step Doctor
 
-The build step doctor explains a failed build step to the test developer. When a test's compilation or linking fails, the doctor reads the tool's output and the inputs it ran with, recognizes failures with a known cause, and logs guidance beside the tool's own error. The error is still raised, so the guidance only adds to it.
+The build step doctor explains a failed build step to the test developer. When a test's compilation or linking fails, the doctor reads the tool's output and the inputs it ran with, recognizes failures with a known cause, and logs guidance beside the tool's own error. The error is still raised, so the guidance only adds to it. The doctor also explains a compile that failed and that the build then got past, where the test's result may not be what its developer expects.
 
 ## Why it exists
 
@@ -17,37 +17,39 @@ The doctor holds that pattern once. Each kind of guidance is a small diagnosis w
 
 `BuildStepDoctor` (`build_step_doctor.rb`) is the engine. It knows nothing about Ceedling. Specialists hold the knowledge, and the doctor gathers their diagnoses once, in `setup`.
 
-- **`Diagnosis`** is a struct a specialist builds. It has a `name`, the `steps` it covers (`:preprocess`, `:compile`, `:link`), the `outcomes` it covers (`:failure` by default, or `:warning`), its `symptoms`, and its `examination`.
+- **`Diagnosis`** is a struct a specialist builds. It has a `name`, the `steps` it covers (`:preprocess`, `:compile`, `:link`), the `outcomes` it covers (`:failure` by default, `:warning`, or `:repaired` for a failed step that the build got past another way), its `symptoms`, and its `examination`.
 - **Symptoms** are a Regexp, or an Array of them with one per toolchain family. Any match makes the case a candidate.
 - **The examination** is a callable that takes a `Case` and returns a prescription (a String), several (an Array), or nil when the case turns out not to be its own.
 - **`Case`** holds the `step`, the `outcome`, the tool's `output`, the `symptoms` MatchData, and the step's `inputs` Hash.
-- **`BuildStepDoctor#diagnose(step:, output:, inputs:, outcome: :failure)`** runs every diagnosis whose steps, outcomes, and symptoms fit, in the order the specialists were composed. It logs each prescription at `Verbosity::ERRORS` with `LogLabels::NOTICE`, and returns them.
+- **`BuildStepDoctor#diagnose(step:, output:, inputs:, outcome: :failure)`** runs every diagnosis whose steps, outcomes, and symptoms fit, in the order the specialists were composed. It logs each prescription at `Verbosity::ERRORS` with `LogLabels::NOTICE`, and returns them. For `:repaired` it logs at `Verbosity::COMPLAIN`, which gives the message its WARNING label. The output is scrubbed first, since a compiler echoes source lines in their own encoding.
 - **`BuildStepDoctor#attend(step:, inputs:) { … }`** runs a step's block. A `ShellException` the block raises goes to `diagnose` with the tool's output, and is then raised again.
 
 An examination that raises is a bug in guidance, never a reason to hide a build's real failure. The doctor logs the error at DEBUG and runs the remaining diagnoses. A step or outcome the doctor doesn't know raises `ArgumentError`, at `setup` or at `diagnose`, so a typo can't silently disable a diagnosis.
 
-`ToolchainOutput` (`toolchain_output.rb`) reads the header and object paths an output mentions. A path is any token ending in a wanted extension, quoted or not, so one reader serves every location format below. A stray match is harmless, because each specialist compares paths against files it already knows.
+`ToolchainOutput` (`toolchain_output.rb`) reads the header and object paths an output mentions. A path is any token ending in a wanted extension, quoted or not, so one reader serves every location format below. A stray match is harmless, because each specialist compares paths against files it already knows. `first_error` returns the first line that opens with a file and line number and then reports an error. It reads past the color codes that a compiler can print. `missing_file` returns the file that line says is missing, and the one that asked for it. `including_headers` returns the headers of the `#include` chain ahead of that line, innermost first.
 
 ### Specialists
 
 | Specialist | Step | Diagnoses |
 |---|---|---|
-| `HeaderCollisionSpecialist` | compilation | `:substituted_header_collision`: a header the test mocks or Partializes collides with its own real content. `:shared_directory_collision`: a header collides in a directory it shares with other headers, none of them substituted (see `test_invoker/HEADER_COLLISIONS.md`). |
+| `HeaderCollisionSpecialist` | compilation | `:substituted_header_collision`: a header the test mocks or Partializes collides with its own real content. `:shared_directory_collision`: a header collides in a directory it shares with other headers, none of them substituted. `:rejected_header_copies`: a compile that failed with header copies and that the build repaired without all or some of them. It covers any error. Where a copied header with `#pragma once` and no include guard appears to be read as a copy and as its original, the guidance names it and gives the include guard and `#include` order that let the mock answer (see `test_invoker/HEADER_COLLISIONS.md`). |
 | `MissingSymbolSpecialist` | linking | `:missing_symbols`: a symbol no linked object defines. |
 | `DuplicateSymbolSpecialist` | linking | `:duplicate_symbols`: a symbol more than one linked object defines. The guidance names a mock linked beside the source it stands in for. |
 | `IncludeDepthSpecialist` | preprocessing, compilation | `:include_nested_too_deeply`: `#include` directives nested past the compiler's limit. The guidance names a header that includes its own filename and reaches itself first. It tells an angled `#include`, which the search path order decides, from a quoted one, which reaches its own directory first whatever that order. |
 | `PartialNameSpecialist` | compilation | `:partial_local_var` and `:partial_type`: a name that `PARTIAL_LOCAL_VAR()`, or `PARTIAL_TYPE()` or `PARTIAL_LOCAL_TYPE()`, builds and nothing declares, in the test file of a build with Partials. The guidance lists the names the test's generated Partial headers provide. |
 | `PrerequisiteHeaderSpecialist` | preprocessing, compilation | `:prerequisite_header_preprocess`: an `#error` in a header being preprocessed to be mocked, which may guard it against inclusion before a prerequisite header. The guidance names the prerequisite the message names, and both settings that resolve it: a `-include` preprocessor flag and `:cmock` ↳ `:includes_h_pre_orig_header`. `:prerequisite_header_compile`: the same `#error` in the compilation of a generated mock, whose guidance names `:includes_h_pre_orig_header` alone. |
 
-`TestSubstitutions` (`test_invoker/test_substitutions.rb`) answers two questions both sibling-header isolation and the collision diagnoses ask: which real headers a test substitutes, and which directories hold Ceedling's own generated content.
+`TestSubstitutions` (`test_invoker/test_substitutions.rb`) answers what both header copies and the collision diagnoses ask: which real headers a test substitutes, and which directories hold Ceedling's own generated content.
 
 ### Where the doctor is connected
 
 The doctor sees a failure just before it is raised, at four places:
 
-- **`TestBuildExecutor#compile_test_component`**, for a C compilation, with `tool`, `source`, `object`, `search_paths`, `flags`, `defines`, `testable`, and `dependencies`. `dependencies` is the first attempt's `.d` file, whose paths are the real headers, even when an isolated retry produced the failure. This site calls `diagnose` itself, after any isolated retry has failed too.
+- **`TestBuildExecutor#compile_test_component`**, for a C compilation, with `tool`, `source`, `object`, `search_paths`, `flags`, `defines`, `testable`, and `dependencies`. `dependencies` is the object's own `.d` file, whose paths are the real headers, even when an attempt with header copies produced the failure. This site calls `diagnose` itself, after every attempt has failed.
 - **`TestBuildExecutor#generate_executable`**, for a link, with `tool`, `objects`, `executable`, `flags`, `lib_args`, `lib_paths`, and `testable`. The link runs under `attend`.
 - **`PreprocessinatorFileAssembler`'s full expansions of a test file and of a header to be mocked**, with `tool`, `source`, `search_paths`, `flags`, `defines`, and `role`. `role` is `:mock` for a header to be mocked and `:test` for a test file. Both run under `attend`. Neither has a fallback, so a failure there ends the build.
+
+It sees a repaired compile at one more. `TestBuildExecutor#explain_rejected_copies` calls `diagnose` with `outcome: :repaired` once a file has compiled without all or some of the test's header copies, where one of them kept a real inline function out. The output is that of the compile that failed with them. The `inputs` are those of a C compilation and two more. `copied` maps each original header whose copy the build gave up to the path by which the search paths find it, or to nil where they don't. `copies_kept` is true where the test went on with some of them.
 
 Compilation and linking failures are where guidance helps a test developer most. Ceedling runs the preprocessor many times per test. Most of those runs are expected to fail at times and fall back by design, so they aren't connected. A misplaced prescription there would only add noise. The full expansions of a test file and of a header to be mocked are the exception, since their failure stops the build. Assembly and release builds aren't connected either. The engine accepts a `:warning` outcome, so connecting more needs only a call site.
 
