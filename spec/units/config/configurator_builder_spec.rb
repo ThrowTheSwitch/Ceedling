@@ -386,7 +386,10 @@ describe ConfiguratorBuilder do
         end
 
         expect(result[:collection_all_source].to_a).to eq( ['src/a.c'] )
-        expect(@loginator).to have_received(:log).with(/overlap/, Verbosity::COMPLAIN)
+        expect(@loginator).to have_received(:log).with(
+          "The search for source files also found test files, such as 'src/test_a.c'. Ceedling keeps every test file out of its source files.",
+          Verbosity::COMPLAIN
+        )
       end
 
       # Windows names one file in any letter case

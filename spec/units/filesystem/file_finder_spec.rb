@@ -609,6 +609,58 @@ describe FileFinder do
       expect(found).to eq('build/test/partials/test/test_foo/_t_/ceedling_partial_widget_impl.c')
     end
 
+    context 'when several of a test\'s Partials match one name' do
+      before(:each) do
+        allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_foo.c', 'test/test_bar.c'] )
+        # A module is named by its Partial's path less the prefix, the suffix and the extension
+        allow(@file_path_utils).to receive(:module_from_partial_filename) do |path|
+          path[/\A(?:.+\/)?ceedling_partial_\w+_impl\.c\z/]&.sub( 'ceedling_partial_', '' )&.delete_suffix( '_impl.c' )
+        end
+      end
+
+      def find_config(*partials)
+        list_below( partials.map { |partial| "build/test/partials/test/test_foo/_t_/#{partial}" } )
+        @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_foo/_t_/ceedling_partial_config_impl.o', complain: :error, context: TEST_SYM )
+      end
+
+      # The macro in the advice needs a directory, so a module without one can't be its example
+      it 'names the test, each module in order, and a macro that picks one' do
+        message = <<~MESSAGE
+          'test/test_foo.c' can't be built. More than one Partial module matches 'config'.
+
+          MODULES THAT MATCH:
+          • 'config'
+          • 'drivers/spi/config'
+          • 'drivers/uart/config'
+
+          Name the one you mean with more of its path, as in TEST_PARTIAL_ALL_MODULE_AT(drivers/spi, config).
+        MESSAGE
+
+        expect { find_config( 'drivers/uart/ceedling_partial_config_impl.c', 'ceedling_partial_config_impl.c', 'drivers/spi/ceedling_partial_config_impl.c' ) }
+          .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+      end
+
+      it 'opens with the name that matched when no test file is known' do
+        allow(@configurator).to receive(:collection_all_tests).and_return( [] )
+
+        expect { find_config( 'drivers/uart/ceedling_partial_config_impl.c', 'drivers/spi/ceedling_partial_config_impl.c' ) }
+          .to raise_error( CeedlingException, /\AMore than one Partial module matches 'config'\.$/ )
+      end
+
+      it 'gives no macro when no module has a directory' do
+        message = <<~MESSAGE
+          'test/test_foo.c' can't be built. More than one Partial module matches 'config'.
+
+          MODULE THAT MATCHES: 'config'
+
+          Name the one you mean with more of its path.
+        MESSAGE
+
+        expect { find_config( 'ceedling_partial_config_impl.c', 'ceedling_partial_config_impl.c' ) }
+          .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+      end
+    end
+
     # A test's mock lies in a folder named like a test nested below it, which exists
     it 'finds a test\'s mock in a folder named like a nested test' do
       allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_c.c', 'test/test_c/test_x.c'] )

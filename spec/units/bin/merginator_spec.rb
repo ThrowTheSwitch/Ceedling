@@ -190,10 +190,19 @@ describe Merginator do
       expect( config ).to eq expected
 
       # Warnings
-      expect( warnings[0] ).to match( /configuration has String.+Mixin has Array/i )
-      expect( warnings[1] ).to match( /configuration has String.+Mixin has Symbol/i )
-      expect( warnings[2] ).to match( /configuration has Symbol.+Mixin has String/i )
-      expect( warnings[3] ).to match( /configuration has Hash.+Mixin has Array/i )
+      expect( warnings[0] ).to match( /\AAt :a.+:b.+:c, the project configuration has `"c"` and the mixin has a list\.\z/ )
+      expect( warnings[1] ).to match( /configuration has `"d"` and the mixin has `:d`\./ )
+      expect( warnings[2] ).to match( /configuration has `:e` and the mixin has `"e"`\./ )
+      expect( warnings[3] ).to match( /configuration has a group of settings and the mixin has a list\./ )
+    end
+
+    it "should say that a key with nothing after it has no value" do
+      warnings = []
+
+      expect( @merginator.merge( config: { :a => nil, :b => 1 }, mixin: { :a => { :c => 1 }, :b => nil }, warnings: warnings ) ).to eq false
+
+      expect( warnings[0] ).to match( /configuration has no value and the mixin has a group of settings\./ )
+      expect( warnings[1] ).to match( /configuration has `1` and the mixin has no value\./ )
     end
   end
 

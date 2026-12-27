@@ -173,7 +173,7 @@ describe 'BuildStepDoctor (integration)' do
         diagnose_compile( *compile_failing( compiler, source, includes: ['include'] ) )
 
         expect( @logged.size ).to eq( 1 )
-        expect( @logged.first ).to include( "involving 'b.h' and 'a.h'.", "the directory '#{File.join( @root, 'include' )}'" )
+        expect( @logged.first ).to include( "involving 'b.h' and 'a.h'.", "the directory '#{File.join( @root, 'include' )}/'" )
         expect( @logged.first ).not_to include( 'c.h' )
       end
 

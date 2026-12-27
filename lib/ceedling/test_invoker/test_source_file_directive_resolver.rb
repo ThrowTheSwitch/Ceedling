@@ -63,8 +63,7 @@ class TestSourceFileDirectiveResolver
     removed.delete( nil )
 
     removed.each do |removed_path, raw|
-      msg = "TEST_SOURCE_FILE(\"#{raw}\") removed '#{removed_path}' from " \
-            "#{test_filepath}'s compile/link list."
+      msg = "TEST_SOURCE_FILE(\"#{raw}\") in '#{test_filepath}' leaves '#{removed_path}' out of this test's build."
       @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
     end
 

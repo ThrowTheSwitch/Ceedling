@@ -509,8 +509,14 @@ class ConfiguratorBuilder
     kept      = files.to_a.reject { |file| test_keys.include?( Matchinator::KEY.call( file ) ) }
     return files if kept.length == files.to_a.length
 
-    @loginator.log( 'Test file paths and source file paths overlap -- test files have been filtered out of the source file collection', Verbosity::COMPLAIN ) if warn
+    warn_of_overlap( files.to_a - kept ) if warn
     return @file_wrapper.instantiate_file_list_literal( kept ).resolve()
+  end
+
+  # One test file stands for all of them, since an overlap can hold a whole test directory
+  def warn_of_overlap(tests)
+    msg = "The search for source files also found test files, such as '#{tests.first}'. Ceedling keeps every test file out of its source files."
+    @loginator.log( msg, Verbosity::COMPLAIN )
   end
 
 end

@@ -157,7 +157,7 @@ class PartializerHelper
     # Every function is located with one read of each file searched
     code_blocks = funcs.map( &:code_block )
     if raw_filepath.nil?
-      msg = "Using fallback C function location search for #{filepath}"
+      msg = "Using fallback C function location search for '#{filepath}'"
       @loginator.log( msg, Verbosity::OBNOXIOUS, LogLabels::WARNING )
 
       lines = @utils.locate_functions_in_source( code_blocks: code_blocks, filepath: filepath )
@@ -171,7 +171,7 @@ class PartializerHelper
 
     funcs.each do |func|
       if func.line_num.nil?
-        msg = "Could not locate function #{func.name}() in #{filepath} ➡️ Any test coverage reporting will be incomplete."
+        msg = "Coverage reports for '#{filepath}' may be incomplete. Ceedling could not find `#{func.name}()` in it."
         @loginator.log( msg, Verbosity::COMPLAIN )
       end
     end

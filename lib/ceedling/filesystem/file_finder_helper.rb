@@ -13,6 +13,9 @@ require 'ceedling/reportinator'
 
 class FileFinderHelper
 
+  CHOOSE_ANOTHER = 'To choose another, give more of its path where you name it, as in an #include, TEST_SOURCE_FILE() ' \
+                   'or a Partials macro that ends in _AT().'.freeze
+
   constructor :loginator
 
   def setup
@@ -90,7 +93,7 @@ class FileFinderHelper
     return Reportinator.generate_guidance(
       lead:     "This build may use the wrong file for '#{filename}'. Ceedling chose '#{found}', the first match in the order of the search paths.",
       notes:    others.map { |other| "'#{other}'" },
-      options:  "To choose another, name it with more of its path wherever '#{filename}' appears.",
+      options:  CHOOSE_ANOTHER,
       headings: { notes: ['OTHER FILES THAT MATCH', 'ANOTHER FILE THAT MATCHES'] }
     )
   end

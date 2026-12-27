@@ -77,7 +77,7 @@ class CliHandler
       list_rake_tasks( app_cfg:app_cfg, config:config, rakefile_path:rakefile_path )
     else
       # If no project configuration is available then note why we aren't displaying more
-      msg = "Run help commands in a directory with a project file to list additional options\n\n"
+      msg = "Run help commands in a directory with a project file to list additional options.\n\n"
       @loginator.console( msg, LogLabels::NOTICE )
     end
 

@@ -608,8 +608,8 @@ module GcovCommonTestCases
         expect(@c.last_exit_status).not_to eq(0) # Fail-fast: compile failure fails the build
         expect(output).to include("'src/broken_uncovered_file.c' did not compile for coverage.")
         # Avoid unicode character matching in log matching, since some shells may not support them.
-        expect(output).to match(/Set :gcov.+:untested_sources to :list/)
-        expect(output).to match(/Set :gcov.+:untested_sources to :ignore/)
+        expect(output).to match(/Set :gcov.+:untested_sources to `:list`/)
+        expect(output).to match(/Set :gcov.+:untested_sources to `:ignore`/)
       end
     end
   end

@@ -184,7 +184,7 @@ class Dependencies < Plugin
   # building after a fetch, leaves it alone. Cleaning the dependency allows a fresh fetch.
   def fetch_dependency(spec)
     if spec.fetch_method.nil?
-      log( "No fetch method for dependency '#{spec.name}'", Verbosity::COMPLAIN )
+      log( "Dependency '#{spec.name}' was not fetched. Its entry under :dependencies names no :fetch ↳ :method.", Verbosity::COMPLAIN )
       return
     end
 

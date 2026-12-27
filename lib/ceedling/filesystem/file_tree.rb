@@ -150,7 +150,7 @@ module FileTree
       return if File.directory?( path )
 
       with_retries( path ) do
-        heal( "Replaced a file where the directory '#{path}' belongs" ) { remove_file( path ) } if File.exist?( path ) || File.symlink?( path )
+        heal( "Replaced a file where the directory '#{path.chomp( '/' )}/' belongs." ) { remove_file( path ) } if File.exist?( path ) || File.symlink?( path )
         FileUtils.mkdir_p( path )
       end
     end
@@ -159,7 +159,7 @@ module FileTree
     def publish_file(source, destination)
       with_retries( destination ) do
         if File.directory?( destination )
-          heal( "Replaced a directory where the file '#{destination}' belongs" ) { remove_directory( destination ) }
+          heal( "Replaced a directory where the file '#{destination}' belongs." ) { remove_directory( destination ) }
         elsif identical?( source, destination )
           next @result.unchanged += 1
         end

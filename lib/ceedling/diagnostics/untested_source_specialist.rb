@@ -21,8 +21,8 @@ class UntestedSourceSpecialist
   # Each %<setting>s is the plugin's own :untested_sources
   OPTIONS = [
     'Give the source what it needs to compile, with :defines, :flags, :paths, or stand-in code.',
-    'Set %<setting>s to :list to log untested sources without compiling them.',
-    'Set %<setting>s to :ignore to leave them out entirely.'
+    'Set %<setting>s to `:list` to log untested sources without compiling them.',
+    'Set %<setting>s to `:ignore` to leave them out entirely.'
   ].freeze
 
   # `inputs[:plugin]` is the plugin's section in the project file, such as :gcov

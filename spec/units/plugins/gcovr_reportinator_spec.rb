@@ -747,7 +747,7 @@ describe GcovrReportinator do
       end
 
       it 'says where gcovr reports from when it climbs' do
-        expect(loginator).to receive(:log).with(/:report_root ➡️ `:auto` chose '\.\.'.*relative to '\.\.'/, Verbosity::COMPLAIN, LogLabels::NOTICE)
+        expect(loginator).to receive(:log).with(/:report_root ➡️ `:auto` chose '\.\.\/'.*relative to '\.\.\/'/, Verbosity::COMPLAIN, LogLabels::NOTICE)
         resolve.(:auto, ['../shared/src'])
       end
 

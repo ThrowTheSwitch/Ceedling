@@ -120,7 +120,7 @@ describe 'Partial module resolution (integration)' do
 
       expect( notices.length ).to eq(1)
       expect( notices.first ).to include('include/drivers/uart/config.h')
-      expect( notices.first ).to include("name it with more of its path wherever 'config.h' appears")
+      expect( notices.first ).to include("give more of its path where you name it")
     end
 
     it 'chooses by collection order rather than by any property of the file' do

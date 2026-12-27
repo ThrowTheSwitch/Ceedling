@@ -68,7 +68,7 @@ class Merginator
           # If mergeable values at key paths in common are not the same type, register this
           valid = false
           key_path_str = @reportinator.generate_config_walk( current_path )
-          warning = "Incompatible merge at key path #{key_path_str} ==> Project configuration has #{config_value.class} while Mixin has #{mixin_value.class}"
+          warning = "At #{key_path_str}, the project configuration has #{describe( config_value )} and the mixin has #{describe( mixin_value )}."
  
           # Do not use `<<` as it is locally scoped
           mismatches.push( warning )
@@ -77,6 +77,14 @@ class Merginator
     end
         
     return valid
+  end
+
+  # A value as a configuration file's author sees it. Only a simple one is short enough to show.
+  def describe(value)
+    return 'a list' if value.is_a?( Array )
+    return 'a group of settings' if value.is_a?( Hash )
+    return 'no value' if value.nil?
+    return "`#{value.inspect}`"
   end
 
 end

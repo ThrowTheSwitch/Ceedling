@@ -195,7 +195,7 @@ describe FileFinderHelper do
       expect(@loginator).to receive(:log).once.with(
         "This build may use the wrong file for 'drivers/foo.h'. Ceedling chose 'a/drivers/foo.h', the first match in the order of the search paths.\n\n" \
         "ANOTHER FILE THAT MATCHES: 'b/drivers/foo.h'\n\n" \
-        "To choose another, name it with more of its path wherever 'drivers/foo.h' appears.\n",
+        "To choose another, give more of its path where you name it, as in an #include, TEST_SOURCE_FILE() or a Partials macro that ends in _AT().\n",
         Verbosity::COMPLAIN, LogLabels::NOTICE
       )
 

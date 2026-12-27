@@ -396,7 +396,7 @@ describe Bullseye do
     it 'logs a complaint and returns nil percentages for malformed CSV' do
       bullseye = build_totals_bullseye("\"unterminated\n")
 
-      expect(loginator).to receive(:log).with(/Could not parse Bullseye coverage totals/, Verbosity::COMPLAIN)
+      expect(loginator).to receive(:log).with(/coverage totals are missing/, Verbosity::COMPLAIN)
       expect(bullseye.send(:collect_coverage_totals)).to eq({ functions: nil, branches: nil })
     end
   end
@@ -775,7 +775,7 @@ describe Bullseye do
     it 'reports a source carrying no coverage data when covfn words the warning without its code' do
       bullseye = build_covfn_bullseye(['src/a.c'], "banner\nline\nwarning: report is empty\n")
 
-      expect(loginator).to receive(:log).with(/src\/a\.c contains no coverage data/, Verbosity::COMPLAIN)
+      expect(loginator).to receive(:log).with(/'src\/a\.c' has no coverage data\./, Verbosity::COMPLAIN)
 
       bullseye.send(:report_per_function_coverage_results)
     end
@@ -783,7 +783,7 @@ describe Bullseye do
     it 'reports a source carrying no coverage data rather than printing the raw warning' do
       bullseye = build_covfn_bullseye(['src/a.c'], "banner\nline\nwarning cov814: report is empty\n")
 
-      expect(loginator).to receive(:log).with(/src\/a\.c contains no coverage data/, Verbosity::COMPLAIN)
+      expect(loginator).to receive(:log).with(/'src\/a\.c' has no coverage data\./, Verbosity::COMPLAIN)
 
       bullseye.send(:report_per_function_coverage_results)
     end

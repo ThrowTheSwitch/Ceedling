@@ -432,9 +432,9 @@ describe Generator do
     it 'notes a test filename Windows recognizes as an installer' do
       generate( test_filepath: 'test/test_SetUp_parser.c' )
       expect(loginator).to have_received(:log).with(
-        'Test filename `test_SetUp_parser.c` includes a keyword Windows recognizes as an installer (install, setup, update, patch) ' \
-        'when built as a test executable. As a defensive measure, Ceedling generated a manifest beside the test executable to run without ' \
-        'administrator privileges. Your toolchain may already embed a manifest that does the same.',
+        "Ceedling wrote a manifest beside the test executable for 'test/test_SetUp_parser.c', so that it runs without administrator " \
+        'privileges. Windows takes an executable for an installer when its name holds install, setup, update or patch. ' \
+        'Your toolchain may already embed such a manifest.',
         Verbosity::COMPLAIN
       )
     end

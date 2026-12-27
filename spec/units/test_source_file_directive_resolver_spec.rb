@@ -217,7 +217,7 @@ describe TestSourceFileDirectiveResolver do
     end
 
     it "removes only the file an entry names when the test links that and the other" do
-      expect(@loginator).to receive(:log).with( /removed 'src\/uart\.c'/, Verbosity::COMPLAIN, LogLabels::NOTICE )
+      expect(@loginator).to receive(:log).with( /in 'test\/TestFoo\.c' leaves 'src\/uart\.c' out/, Verbosity::COMPLAIN, LogLabels::NOTICE )
 
       result = @resolver.remove_subtracted(
         ['lib/uart.c', 'src/uart.c'], subtractive: { '-:src/uart.c' => ['src/uart.c', 'lib/uart.c'] }, test_filepath: 'test/TestFoo.c'
@@ -227,7 +227,7 @@ describe TestSourceFileDirectiveResolver do
     end
 
     it "removes the other file when the test doesn't link the one an entry names" do
-      expect(@loginator).to receive(:log).with( /removed 'lib\/uart\.c'/, Verbosity::COMPLAIN, LogLabels::NOTICE )
+      expect(@loginator).to receive(:log).with( /in 'test\/TestFoo\.c' leaves 'lib\/uart\.c' out/, Verbosity::COMPLAIN, LogLabels::NOTICE )
 
       result = @resolver.remove_subtracted(
         ['src/foo.c', 'lib/uart.c'], subtractive: { '-:src/uart.c' => ['src/uart.c', 'lib/uart.c'] }, test_filepath: 'test/TestFoo.c'

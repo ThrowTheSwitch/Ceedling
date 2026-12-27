@@ -203,7 +203,7 @@ class Cppcheck < Plugin
   def tally_findings(filepath)
     unless @file_wrapper.exist?( filepath )
       @loginator.log(
-        "Cppcheck wrote no XML report at #{filepath}. Findings could not be counted.",
+        "Cppcheck's findings could not be counted. It wrote no XML report at '#{filepath}'.",
         Verbosity::COMPLAIN,
         LogLabels::WARNING
       )

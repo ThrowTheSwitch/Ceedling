@@ -300,7 +300,7 @@ class ReportGeneratorReportinator < GcovReportinator
   # with a complaint log if no .gcov files were produced by the gcov step.
   def run_reportgenerator(opts, rg_opts)
     unless @file_wrapper.directory_listing(File.join(GCOV_BUILD_OUTPUT_PATH, "**", "*#{EXTENSION_GCOV}")).length > 0
-      @loginator.log( "No matching .gcno coverage files found", Verbosity::COMPLAIN )
+      @loginator.log( "No ReportGenerator reports were written. Found no #{EXTENSION_GCOV} files in '#{GCOV_BUILD_OUTPUT_PATH}/'.", Verbosity::COMPLAIN )
       return nil
     end
 
@@ -401,7 +401,7 @@ class ReportGeneratorReportinator < GcovReportinator
 
       if @tool_executor.failed?( shell_result )
         @loginator.log(
-          "gcov could not process #{gcno_filepath} (exit #{shell_result[:status]&.exitstatus})",
+          "Coverage reports may be incomplete. `gcov` could not process '#{gcno_filepath}' (exit #{shell_result[:status]&.exitstatus}).",
           Verbosity::COMPLAIN
         )
       end

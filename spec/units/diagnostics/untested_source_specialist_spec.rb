@@ -35,8 +35,8 @@ describe UntestedSourceSpecialist do
 
       OPTIONS:
       1. Give the source what it needs to compile, with :defines, :flags, :paths, or stand-in code.
-      2. Set :#{key} ↳ :untested_sources to :list to log untested sources without compiling them.
-      3. Set :#{key} ↳ :untested_sources to :ignore to leave them out entirely.
+      2. Set :#{key} ↳ :untested_sources to `:list` to log untested sources without compiling them.
+      3. Set :#{key} ↳ :untested_sources to `:ignore` to leave them out entirely.
 
       See the docs for the #{plugin} plugin.
     TEXT
@@ -52,6 +52,11 @@ describe UntestedSourceSpecialist do
     text = prescriptions( { source: 'src/uart.c', plugin: :gcov } ).first
 
     expect( @loginator ).to have_received( :log ).once.with( text, Verbosity::ERRORS, LogLabels::NOTICE )
+  end
+
+  # The doctor's debug note of a diagnosis that raises holds only its name
+  it 'teaches one diagnosis, by a name of its own' do
+    expect( described_class.new.diagnoses.map( &:name ) ).to eq( [:untested_source] )
   end
 
   it 'applies whatever the compiler said, nothing included' do

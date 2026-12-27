@@ -170,7 +170,7 @@ class ConfiguratorSetup
     config[:project][:use_backtrace] = :simple
 
     walk = @reportinator.generate_config_walk( [:project, :use_backtrace] )
-    msg = "#{walk} is ':gdb' but #{gdb_attach_failure( result )}. Falling back to ':simple' for this run."
+    msg = "#{walk} is `:gdb`, but #{gdb_attach_failure( result )}. Ceedling uses `:simple` for this run."
     @loginator.log( msg, Verbosity::ERRORS, LogLabels::WARNING )
   end
 
@@ -394,7 +394,7 @@ class ConfiguratorSetup
 
   def gdb_attach_failure(result)
     reason = "`gdb` could not attach to a probe process"
-    return reason + " -- this is a macOS `gdb` codesigning / trust problem" if result[:output].to_s.match?( /Unable to find Mach task port/ )
+    return reason + " (a macOS `gdb` codesigning or trust problem)" if result[:output].to_s.match?( /Unable to find Mach task port/ )
     return reason
   end
 
@@ -496,7 +496,7 @@ class ConfiguratorSetup
     return unless flags[:release].is_a?( Hash ) and flags[:release][:preprocess]
 
     walk = @reportinator.generate_config_walk( [:flags, :release, :preprocess] )
-    @loginator.log( "Preprocessing configured at #{walk} is only supported in the :test context", Verbosity::ERRORS, LogLabels::WARNING )
+    @loginator.log( "#{walk} has no effect. Ceedling preprocesses files only for test builds.", Verbosity::ERRORS, LogLabels::WARNING )
   end
 
   def validate_option(config, key, options, section: :project)

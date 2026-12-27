@@ -92,7 +92,7 @@ module ValgrindCommonTestCases
 
         expect(@c.last_exit_status).to eq(1) # Crash + Valgrind build failure
         # The crash notice names the first memory error in place of the generic notice
-        expect(output).to match(/test_nosanitize_crash_sigsegv\.out` terminated with Valgrind memory errors\.\n> Invalid read of size \d+ at test_nosanitize_crash_sigsegv\.c:\d+\n> Boom log: /)
+        expect(output).to match(/test_nosanitize_crash_sigsegv\.out' terminated with Valgrind memory errors\.\n> Invalid read of size \d+ at test_nosanitize_crash_sigsegv\.c:\d+\n> Boom log: /)
         expect(output).not_to match(/seems to have crashed/)
         # Aggregate build failure registered by Valgrind plugin
         expect(output).to match(/Valgrind detected.*memory error.*across/i)
@@ -122,7 +122,7 @@ module ValgrindCommonTestCases
 
         expect(@c.last_exit_status).to eq(1) # Crash causes failure even without Valgrind build failure
         # The crash notice names the first memory error in place of the generic notice
-        expect(output).to match(/test_nosanitize_crash_sigsegv\.out` terminated with Valgrind memory errors\.\n> Invalid read of size \d+ at test_nosanitize_crash_sigsegv\.c:\d+\n> Boom log: /)
+        expect(output).to match(/test_nosanitize_crash_sigsegv\.out' terminated with Valgrind memory errors\.\n> Invalid read of size \d+ at test_nosanitize_crash_sigsegv\.c:\d+\n> Boom log: /)
         expect(output).not_to match(/seems to have crashed/)
         # No aggregate Valgrind build failure registered
         expect(output).not_to match(/Valgrind detected.*memory error.*across/i)

@@ -63,7 +63,7 @@ class Preprocessinator
     result = run_preprocessor( @configurator.tools_test_file_directives_only_preprocessor, filepath, raw, **tool_args )
 
     if @tool_executor.failed?( result )
-      return log_failure( "Failed to generate directive-only preprocessor output (fallback methods will be used) for #{filepath}", Verbosity::COMPLAIN )
+      return log_failure( "The preprocessor failed on '#{filepath}' with -fdirectives-only. Ceedling uses fallback preprocessing for it.", Verbosity::COMPLAIN )
     end
 
     strip_and_compact( filepath, test, raw )
@@ -79,7 +79,8 @@ class Preprocessinator
     result = run_preprocessor( @configurator.tools_test_file_full_preprocessor, filepath, output, **tool_args )
 
     if @tool_executor.failed?( result )
-      return log_failure( "Failed to generate fallback preprocessor expansion (text-scan #includes will be used) for #{filepath}", Verbosity::COMPLAIN )
+      msg = "'#{filepath}' may build with the wrong headers. The preprocessor could not expand it, so Ceedling takes its #includes from its text."
+      return log_failure( msg, Verbosity::COMPLAIN )
     end
 
     return output
@@ -355,7 +356,9 @@ class Preprocessinator
 
     if @tool_executor.failed?( result )
       [raw, code].each { |path| @file_wrapper.rm_f( path ) }
-      return log_failure( "Failed to generate full expansion for Partial reconciliation (macro-supplied decorators will be missed) for #{filepath}", Verbosity::COMPLAIN )
+      msg = "The Partial of '#{filepath}' may be wrong. The preprocessor could not expand that file, so Ceedling misses any " \
+            '`static` or `inline` that a macro supplies.'
+      return log_failure( msg, Verbosity::COMPLAIN )
     end
 
     contents = @file_assembler.collect_own_lines( source_filepath: filepath, preprocessed_filepath: raw )

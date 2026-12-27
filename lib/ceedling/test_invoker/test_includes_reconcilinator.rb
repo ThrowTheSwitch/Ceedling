@@ -81,8 +81,8 @@ class TestIncludesReconcilinator
   end
 
   def warn_of_text_scan(testable)
-    msg = "No #includes of #{testable.filepath} survived reconciliation, though its text names some. Using the text-scanned " \
-          "#includes as a best effort. Rerun with --verbosity=obnoxious to see why preprocessing found none."
+    msg = "'#{testable.filepath}' may build with the wrong headers. Preprocessing found none of the #includes its text names, " \
+          "so Ceedling takes them from its text as a best effort. Rerun with --verbosity=obnoxious to see why."
     @loginator.log( msg, Verbosity::COMPLAIN )
   end
 

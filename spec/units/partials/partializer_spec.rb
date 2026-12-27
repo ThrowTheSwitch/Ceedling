@@ -1457,6 +1457,13 @@ describe Partializer do
       expect( plan_with( extras ) ).to equal( extras )
     end
 
+    # The list has a line for "none", which would say nothing of use
+    it "lists nothing when the mock keeps nothing" do
+      expect(@loginator).not_to receive(:log_list)
+
+      plan_with( Partials::InterfaceExtras.new( items: [] ) )
+    end
+
     it "explains what an unguarded header's mock leaves behind" do
       extras = Partials::InterfaceExtras.new( withheld: [
         CExtractorTypes::CFunctionDefinition.new( name: 'twice' ),

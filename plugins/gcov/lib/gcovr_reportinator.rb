@@ -534,8 +534,8 @@ class GcovrReportinator < GcovReportinator
       root = ProjectPaths.relative( ancestor )
       if root != '.'
         @loginator.log(
-          ":gcov ↳ :gcovr ↳ :report_root ➡️ `:auto` chose '#{root}', since source directories lie outside the " \
-          "project. File names in coverage reports are relative to '#{root}'.",
+          ":gcov ↳ :gcovr ↳ :report_root ➡️ `:auto` chose '#{root}/', since source directories lie outside the " \
+          "project. File names in coverage reports are relative to '#{root}/'.",
           Verbosity::COMPLAIN, LogLabels::NOTICE
         )
       end

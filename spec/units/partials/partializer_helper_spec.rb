@@ -9,6 +9,7 @@
 require 'set'
 require 'spec_helper'
 require 'timeout'
+require 'ceedling/partials/partializer_config'
 require 'ceedling/partials/partializer_helper'
 require 'ceedling/partials/partializer_utils'
 require 'ceedling/partials/partials'
@@ -332,6 +333,29 @@ describe PartializerHelper do
       locate( [func] )
 
       expect(func.line_num).to be_nil
+    end
+
+    it "warns of each function that isn't found, naming it and its file" do
+      funcs = ['foo', 'bar', 'baz'].map { |name| OpenStruct.new(code_block: "void #{name}(void) {}", line_num: nil, name: name) }
+      allow(@partializer_utils).to receive(:locate_functions_via_preprocessed).and_return([nil, 7, nil])
+
+      logged = []
+      allow(@loginator).to receive(:log) { |*args| logged << args }
+
+      locate( funcs )
+
+      expect(logged).to eq(
+        ['foo', 'baz'].map do |name|
+          ["Coverage reports for '/path/to/module.c' may be incomplete. Ceedling could not find `#{name}()` in it.", Verbosity::COMPLAIN]
+        end
+      )
+    end
+
+    it "notes at high verbosity that it searches the source for want of a raw copy" do
+      expect(@loginator).to receive(:log)
+        .with("Using fallback C function location search for '/path/to/module.c'", Verbosity::OBNOXIOUS, LogLabels::WARNING).once
+
+      locate( [], raw_filepath: nil )
     end
 
     it "calls format_line_number_list with funcs and passes result to loginator" do

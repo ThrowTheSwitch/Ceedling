@@ -542,7 +542,7 @@ describe ConfiguratorSetup do
 
       it "warns that release preprocessing flags are unsupported" do
         expect(validate( ":flags:\n  :release:\n    :preprocess: [-E]\n" )).to be true
-        expect(@loginator).to have_received(:log).with(/only supported in the :test context/, Verbosity::ERRORS, LogLabels::WARNING)
+        expect(@loginator).to have_received(:log).with(/has no effect\. Ceedling preprocesses files only for test builds/, Verbosity::ERRORS, LogLabels::WARNING)
       end
 
       it "rejects a matcher hash outside :test" do

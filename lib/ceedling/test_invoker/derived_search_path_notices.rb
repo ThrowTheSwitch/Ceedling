@@ -26,7 +26,8 @@ class DerivedSearchPathNotices
   def added(testable, root, text, header)
     return unless first?( location( root ) )
 
-    msg = "Added search path '#{root}' for #{testable.filepath} after every configured search path, so \"#{text}\" reaches #{header}."
+    msg = "Added search path '#{root.to_s.chomp( '/' )}/' for '#{testable.filepath}' after every configured search path, " \
+          "so \"#{text}\" reaches '#{header}'."
     @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
   end
 

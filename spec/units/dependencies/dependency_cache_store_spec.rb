@@ -141,7 +141,7 @@ describe DependencyCacheStore do
       stub_file( 'build/cache/.test.dep_cache.json', payload )
 
       expect(@loginator).to receive(:log).with(
-        "Dependency cache 'build/cache/.test.dep_cache.json' comes from an earlier version of Ceedling -- rebuilding everything once. " \
+        "The dependency cache 'build/cache/.test.dep_cache.json' comes from an earlier version of Ceedling, so this build rebuilds everything once. " \
         'Run `ceedling clobber` to remove any build output this version no longer uses.',
         Verbosity::COMPLAIN
       )
@@ -207,8 +207,8 @@ describe DependencyCacheStore do
       stub_file( 'build/cache/.test.dep_cache.json', payload )
 
       expect(@loginator).to receive(:log).with(
-        'Dependency cache build/cache/.test.dep_cache.json comes from an earlier Ceedling build layout -- rebuilding ' \
-        'everything once. Run `ceedling clobber` to remove any orphaned build output left in the old layout.',
+        "The dependency cache 'build/cache/.test.dep_cache.json' comes from an earlier Ceedling build layout, so this build " \
+        'rebuilds everything once. Run `ceedling clobber` to remove any orphaned build output left in the old layout.',
         Verbosity::COMPLAIN
       )
 
@@ -221,7 +221,7 @@ describe DependencyCacheStore do
       )
       stub_file( 'cache.json', payload )
 
-      expect(@loginator).to receive(:log).with( /cache\.json has an incompatible or missing schema_version/, Verbosity::COMPLAIN )
+      expect(@loginator).to receive(:log).with( /'cache\.json' has an incompatible or missing schema_version/, Verbosity::COMPLAIN )
 
       @store.load('cache.json')
     end
@@ -255,7 +255,7 @@ describe DependencyCacheStore do
       result = @store.load('cache.json')
 
       expect( result['entries'].keys ).to eq( ['good.o'] )
-      expect( @loginator ).to have_received(:log).with( /'bad\.o' in cache\.json is malformed/, Verbosity::COMPLAIN )
+      expect( @loginator ).to have_received(:log).with( /'cache\.json' holds a malformed entry for 'bad\.o'/, Verbosity::COMPLAIN )
     end
 
     it 'drops an entry with a self_hash of the wrong length' do

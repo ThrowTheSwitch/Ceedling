@@ -58,7 +58,7 @@ describe IncludeDepthSpecialist do
 
       expect( notice ).to start_with( 'The compiler output appears to report #include directives nested too deeply' )
       expect( notice ).to include( "'#{FORWARDING}' includes <timers.h>, and the search paths find that name in the header's own directory first " \
-                                   "('vendor/esp32/include/freertos'), so it includes itself. '#{KERNEL}' is later in the search paths." )
+                                   "('vendor/esp32/include/freertos/'), so it includes itself. '#{KERNEL}' is later in the search paths." )
     end
   end
 
@@ -155,7 +155,7 @@ describe IncludeDepthSpecialist do
     expect( prescriptions( GCC_NESTING ).first ).to eq(
       "#{DEPTH_LEAD}\n" \
       "'#{FORWARDING}' includes <timers.h>, and the search paths find that name in the header's own directory first " \
-      "('vendor/esp32/include/freertos'), so it includes itself. '#{KERNEL}' is later in the search paths.\n\n#{DEPTH_GUIDANCE}"
+      "('vendor/esp32/include/freertos/'), so it includes itself. '#{KERNEL}' is later in the search paths.\n\n#{DEPTH_GUIDANCE}"
     )
   end
 

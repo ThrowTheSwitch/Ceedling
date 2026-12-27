@@ -278,7 +278,7 @@ class HeaderCollisionSpecialist
     company  = reached ? "other headers this test's compilation reaches" : 'other headers'
 
     return "The compiler output appears to report a redeclaration or conflicting types involving #{listing}. " \
-           "If so, the cause may lie in how headers reach this compilation. #{subject} the directory '#{dir}' with #{company}.\n" \
+           "If so, the cause may lie in how headers reach this compilation. #{subject} the directory '#{dir}/' with #{company}.\n" \
            "\n" + HeaderCollisionGuidance.shared_directory( mocks: @configurator.project_use_mocks, partials: @configurator.project_use_partials )
   end
 end

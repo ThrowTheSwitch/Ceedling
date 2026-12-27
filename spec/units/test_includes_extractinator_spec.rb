@@ -636,8 +636,8 @@ describe TestIncludesExtractinator do
 
       expect(@test_context_extractor).to_not receive(:ingest_includes)
       expect(@loginator).to receive(:log).with(
-        "No #includes of test/TestFoo.c survived reconciliation, though its text names some. Using the text-scanned " \
-        "#includes as a best effort. Rerun with --verbosity=obnoxious to see why preprocessing found none.",
+        "'test/TestFoo.c' may build with the wrong headers. Preprocessing found none of the #includes its text names, " \
+        "so Ceedling takes them from its text as a best effort. Rerun with --verbosity=obnoxious to see why.",
         Verbosity::COMPLAIN
       )
 

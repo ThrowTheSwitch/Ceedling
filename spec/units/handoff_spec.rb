@@ -62,7 +62,7 @@ describe Handoff do
       target   = installation_with_version( File.join( root, 'app' ), '1.2.0' )
 
       expect(described_class.handing_off_message( launcher: launcher, target: target )).to eq(
-        "Ceedling launcher 1.2.2 at #{launcher.root}/ is handing off to Ceedling 1.2.0 at #{target.root}/, which runs in its own process."
+        "Ceedling launcher 1.2.2 at '#{launcher.root}/' is handing off to Ceedling 1.2.0 at '#{target.root}/', which runs in its own process."
       )
     end
 
@@ -71,7 +71,7 @@ describe Handoff do
       launcher = installation_with_version( File.join( root, 'gem' ), '1.2.3' )
 
       expect(described_class.received_message( {launcher: launcher.root, target: own.root}, own: own )).to eq(
-        "Ceedling 1.2.2 at #{own.root}/ is now running, launched from Ceedling 1.2.3 at #{launcher.root}/."
+        "Ceedling 1.2.2 at '#{own.root}/' is now running, launched from Ceedling 1.2.3 at '#{launcher.root}/'."
       )
     end
   end

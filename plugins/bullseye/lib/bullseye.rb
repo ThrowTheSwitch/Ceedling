@@ -221,7 +221,7 @@ class Bullseye < Plugin
         return
       end
 
-      header = "Untested source files not in the coverage report (:untested_sources is :list):"
+      header = "Untested source files not in the coverage report (:bullseye ↳ :untested_sources is `:list`):"
       @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when BULLSEYE_UNTESTED_SOURCES_COMPILE
@@ -485,7 +485,7 @@ class Bullseye < Plugin
         totals[:branches]  = extract_coverage_percentage( row[6] )
       end
     rescue CSV::MalformedCSVError
-      @loginator.log( 'Could not parse Bullseye coverage totals from covsrc.', Verbosity::COMPLAIN )
+      @loginator.log( "Bullseye's coverage totals are missing. Ceedling could not read them in the output of `covsrc`.", Verbosity::COMPLAIN )
     end
 
     return totals
@@ -589,7 +589,7 @@ class Bullseye < Plugin
       coverage_results = shell_results[:output].dup
       coverage_results.sub!(/.*\n.*\n/,'') # Remove the Bullseye tool banner
       if (coverage_results =~ /warning(?: cov814)?: report is empty/)
-        coverage_results = "#{source} contains no coverage data"
+        coverage_results = "'#{source}' has no coverage data."
         @loginator.log(coverage_results, Verbosity::COMPLAIN)
       else
         coverage_results += "\n"

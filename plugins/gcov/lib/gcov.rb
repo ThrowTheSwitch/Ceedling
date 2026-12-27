@@ -142,7 +142,7 @@ class Gcov < Plugin
       end
 
       # Full filepaths (not basenames)
-      header = "Untested source files not in the coverage report (:untested_sources is :list):"
+      header = "Untested source files not in the coverage report (:gcov ↳ :untested_sources is `:list`):"
       @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when GCOV_UNTESTED_SOURCES_COMPILE
