@@ -94,15 +94,14 @@ module TestInvokerTypes
                                                 # then the executable has already been marked fresh (if it
                                                 # was rebuilt), so a fresh staleness query would always
                                                 # answer false regardless of what actually happened.
-    :header_isolation,                         # QuoteIncludeIsolator::Isolation — set by stage 15's own
-                                                # sibling-header isolation (TestBuildExecutor#isolate_sibling_headers)
-                                                # when this test's own file compile finds a real header sharing a
-                                                # directory with one CMock copies by name. Scoped to this one
-                                                # test's whole build rather than any single object, so every
-                                                # object compiled afterward sees the same corrected search paths
-                                                # and maps its copies back to their originals; nil until (if ever)
-                                                # that happens, and read once more at the end of stage 15 to know
-                                                # what to clean up.
+    :header_isolation,                         # QuoteIncludeIsolator::Isolation — the header copies stage 15
+                                                # gives this test when its own file's compile reads a header that
+                                                # would bypass a mock (TestBuildExecutor#stage_header_copies).
+                                                # Scoped to this one test's whole build rather than any single
+                                                # object, so every object compiled afterward sees the same search
+                                                # paths and maps its copies back to their originals. Nil for no
+                                                # copies, and read once more at the end of stage 15 to know what
+                                                # to clean up.
     keyword_init: true
   ) do
     def initialize(**kwargs)

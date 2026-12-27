@@ -12,9 +12,9 @@ current:
     tests:
     - task: test:all
       outcome:
-        status: fail
-        stage: Executing
-        error: 'test_helper.c:8:test_x:FAIL: Expected 100 Was 6'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -51,8 +51,8 @@ current:
           - Running test_helper.out...
         tests:
           tested: 2
-          passed: 0
-          failed: 2
+          passed: 2
+          failed: 0
           ignored: 0
       resolved:
         test/test_helper.c "x/mock_foo.h": src/x/foo.h
@@ -157,7 +157,8 @@ current:
           test/test_helper:
             dir: build/test/out/test/test_helper/_t_/<tmp>
             copies:
-              src/y/y_helper.h: build/test/out/test/test_helper/_t_/<tmp>/y_helper.h
+              src/x/x_helper.h: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
+              src/y/y_helper.h: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
         generated:
           mocks:
           - src/x/foo.h
@@ -181,18 +182,16 @@ current:
             path: build/vendor/unity/src/unity.h
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
-          - raw: src/x/x_helper.h
-            path: src/x/x_helper.h
-          - raw: src/x/foo.h
-            path: src/x/foo.h
-          - raw: src/y/y_helper.h
-            path: src/y/y_helper.h
-          - raw: src/y/foo.h
-            path: src/y/foo.h
-          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
-            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+          - raw: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
           - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
             path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          - raw: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
             path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
@@ -240,16 +239,14 @@ current:
             path: build/vendor/cmock/src/cmock_internals.h
           - raw: src/x/x_helper.h
             path: src/x/x_helper.h
-          - raw: src/x/foo.h
-            path: src/x/foo.h
-          - raw: src/y/y_helper.h
-            path: src/y/y_helper.h
-          - raw: src/y/foo.h
-            path: src/y/foo.h
-          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
-            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
             path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          - raw: src/y/y_helper.h
+            path: src/y/y_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
             path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
@@ -300,9 +297,9 @@ current:
     tests:
     - task: test:all
       outcome:
-        status: fail
-        stage: Executing
-        error: 'test_helper.c:8:test_x:FAIL: Expected 100 Was 6'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -339,8 +336,8 @@ current:
           - Running test_helper.out...
         tests:
           tested: 2
-          passed: 0
-          failed: 2
+          passed: 2
+          failed: 0
           ignored: 0
       resolved:
         test/test_helper.c "x/mock_foo.h": src/x/foo.h
@@ -445,7 +442,8 @@ current:
           test/test_helper:
             dir: build/test/out/test/test_helper/_t_/<tmp>
             copies:
-              src/y/y_helper.h: build/test/out/test/test_helper/_t_/<tmp>/y_helper.h
+              src/x/x_helper.h: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
+              src/y/y_helper.h: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
         generated:
           mocks:
           - src/x/foo.h
@@ -469,18 +467,16 @@ current:
             path: build/vendor/unity/src/unity.h
           - raw: build/vendor/unity/src/unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
-          - raw: src/x/x_helper.h
-            path: src/x/x_helper.h
-          - raw: src/x/foo.h
-            path: src/x/foo.h
-          - raw: src/y/y_helper.h
-            path: src/y/y_helper.h
-          - raw: src/y/foo.h
-            path: src/y/foo.h
-          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
-            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+          - raw: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
           - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
             path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          - raw: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
             path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
@@ -528,6 +524,46 @@ current:
             path: build/vendor/cmock/src/cmock_internals.h
           - raw: src/x/x_helper.h
             path: src/x/x_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          - raw: src/y/y_helper.h
+            path: src/y/y_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          test/test_helper build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_helper build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_helper:
+          - raw: test/test_helper.c
+            path: test/test_helper.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/x/x_helper.h
+            path: src/x/x_helper.h
           - raw: src/x/foo.h
             path: src/x/foo.h
           - raw: src/y/y_helper.h
@@ -536,8 +572,251 @@ current:
             path: src/y/foo.h
           - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
             path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+        mocks_read:
+          test/test_helper:
+            build/test/mocks/test/test_helper/_t_/x/mock_foo.h: stand-in
+            build/test/mocks/test/test_helper/_t_/y/mock_foo.h: stand-in
+  windows:
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_helper.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_helper.c for include path build directive macros...
+          - Parsing test_helper.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_helper.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_helper.c...'
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_helper::foo.h...
+          - Generating mock for test/test_helper::foo.h...
+          Preprocessing Test Files:
+          - Preprocessing test file test_helper.c...
+          - Parsing test_helper.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_helper.c...
+          Test Runners:
+          - Generating runner for test_helper.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_helper.c...
+          - Compiling test_helper.c...
+          - Compiling test/test_helper::mock_foo.c...
+          - Compiling test/test_helper::mock_foo.c...
+          - Compiling test/test_helper::test_helper_runner.c...
+          - Compiling test/test_helper::unity.c...
+          - Compiling test/test_helper::cmock.c...
+          Building Test Executables:
+          - Linking test_helper.exe...
+          Executing:
+          - Running test_helper.exe...
+        tests:
+          tested: 2
+          passed: 2
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_helper.c "x/mock_foo.h": src/x/foo.h
+        test/test_helper.c "x/x_helper.h": src/x/x_helper.h
+        test/test_helper.c "x/x_helper.h" source: []
+        test/test_helper.c "y/mock_foo.h": src/y/foo.h
+        test/test_helper.c "y/y_helper.h": src/y/y_helper.h
+        test/test_helper.c "y/y_helper.h" source: []
+      search_paths:
+        tests:
+          test/test_helper:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_helper/_t_
+            - build/test/mocks/test/test_helper/_t_/x
+            - build/test/mocks/test/test_helper/_t_/y
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_helper/_t_/x
+            - build/test/mocks/test/test_helper/_t_
+            - build/test/mocks/test/test_helper/_t_/y
+            final:
+            - build/test/out/test/test_helper/_t_/<tmp>
+            - build/test/mocks/test/test_helper/_t_
+            - build/test/mocks/test/test_helper/_t_/x
+            - build/test/mocks/test/test_helper/_t_/y
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+        compile:
+          test/test_helper test/test_helper.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
+          - build/test/mocks/test/test_helper/_t_
+          - build/test/mocks/test/test_helper/_t_/x
+          - build/test/mocks/test/test_helper/_t_/y
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_helper build/test/mocks/test/test_helper/_t_/x/mock_foo.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
+          - build/test/mocks/test/test_helper/_t_
+          - build/test/mocks/test/test_helper/_t_/x
+          - build/test/mocks/test/test_helper/_t_/y
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_helper build/test/mocks/test/test_helper/_t_/y/mock_foo.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
+          - build/test/mocks/test/test_helper/_t_
+          - build/test/mocks/test/test_helper/_t_/x
+          - build/test/mocks/test/test_helper/_t_/y
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_helper build/test/runners/test/test_helper_runner.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
+          - build/test/mocks/test/test_helper/_t_
+          - build/test/mocks/test/test_helper/_t_/x
+          - build/test/mocks/test/test_helper/_t_/y
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_helper build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_helper build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_helper/_t_/test_helper.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_helper/_t_/x/mock_foo.c
+        - build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+        - build/test/mocks/test/test_helper/_t_/y/mock_foo.c
+        - build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+        standins: []
+        copies:
+        - build/test/mocks/test/test_helper/_t_/x/foo.h
+        - build/test/mocks/test/test_helper/_t_/y/foo.h
+        partials: []
+        runners:
+        - build/test/runners/test/test_helper_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_helper/_t_/directives_only/raw/test/test_helper.c
+        - build/test/preprocess/files/test/test_helper/_t_/directives_only/test/test_helper.c
+        - build/test/preprocess/files/test/test_helper/_t_/full_expansion/test/test_helper.c
+        - build/test/preprocess/files/test/test_helper/_t_/test/test_helper.c
+        objects:
+          test/test_helper build/test/mocks/test/test_helper/_t_/x/mock_foo.c: build/test/out/test/test_helper/_t_/x/mock_foo.o
+          test/test_helper build/test/mocks/test/test_helper/_t_/y/mock_foo.c: build/test/out/test/test_helper/_t_/y/mock_foo.o
+          test/test_helper build/test/runners/test/test_helper_runner.c: build/test/out/test/test_helper/_t_/test_helper_runner.o
+          test/test_helper build/vendor/cmock/src/cmock.c: build/test/out/test/test_helper/_t_/cmock.o
+          test/test_helper build/vendor/unity/src/unity.c: build/test/out/test/test_helper/_t_/unity.o
+          test/test_helper test/test_helper.c: build/test/out/test/test_helper/_t_/test/test_helper.o
+        mock_headers:
+          x/mock_foo.h: src/x/foo.h
+          y/mock_foo.h: src/y/foo.h
+        isolation:
+          test/test_helper:
+            dir: build/test/out/test/test_helper/_t_/<tmp>
+            copies:
+              src/x/x_helper.h: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
+              src/y/y_helper.h: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+        generated:
+          mocks:
+          - src/x/foo.h
+          - src/y/foo.h
+          runners:
+          - build/test/runners/test/test_helper_runner.c
+      link_set:
+        build/test/out/test/test_helper/_t_/test_helper.exe:
+        - test/test_helper.c
+        - build/test/mocks/test/test_helper/_t_/x/mock_foo.c
+        - build/test/mocks/test/test_helper/_t_/y/mock_foo.c
+        - build/test/runners/test/test_helper_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_helper test/test_helper.c:
+          - raw: test/test_helper.c
+            path: test/test_helper.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/x/x_helper.h
           - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
             path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          - raw: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/y/y_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          test/test_helper build/test/mocks/test/test_helper/_t_/x/mock_foo.c:
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.c
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          test/test_helper build/test/mocks/test/test_helper/_t_/y/mock_foo.c:
+          - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.c
+            path: build/test/mocks/test/test_helper/_t_/y/mock_foo.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          test/test_helper build/test/runners/test/test_helper_runner.c:
+          - raw: build/test/runners/test/test_helper_runner.c
+            path: build/test/runners/test/test_helper_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/x/x_helper.h
+            path: src/x/x_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/foo.h
+          - raw: src/y/y_helper.h
+            path: src/y/y_helper.h
+          - raw: build/test/mocks/test/test_helper/_t_/y/foo.h
+            path: build/test/mocks/test/test_helper/_t_/y/foo.h
+          - raw: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/x/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
             path: build/test/mocks/test/test_helper/_t_/y/mock_foo.h
           - raw: build/test/mocks/test/test_helper/_t_/y/foo.h

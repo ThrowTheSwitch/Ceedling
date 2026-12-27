@@ -7,6 +7,7 @@
 
 require 'set'
 require 'ceedling/constants'
+require 'ceedling/diagnostics/interrupted_tool'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
@@ -14,6 +15,8 @@ require 'ceedling/partials/two_forms'
 require 'ceedling/paths/listed_path'
 require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/compilation_retryinator'
+require 'ceedling/test_invoker/header_copy_selection'
+require 'ceedling/test_invoker/rejection_record'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 
@@ -50,6 +53,39 @@ class TestBuildExecutor
 
   # The compile of a source as it stands, which most sources need alone
   ORIGINAL_ATTEMPT = CompilationRetryinator::Attempt.new( name: :original ).freeze
+
+  # The same compile once header copies have failed
+  NO_COPIES_ATTEMPT = CompilationRetryinator::Attempt.new( name: :no_copies ).freeze
+
+  # Which headers a test's compiles get copies of, most first (see header_copies_by_step). A file
+  # can compile without a copy that stops it, or where the copy is found by fewer paths, so a failed
+  # step is followed by the next.
+  COPY_STEPS = [:every_copy, :near_copies, :near_copies_by_name].freeze
+
+  # How a test's own compile stands: the attempt it reached, before its forms (see each_form), and
+  # the headers whose copies that attempt used. After a step back, `rejected` holds the copies the
+  # compiler rejected first, as `{ header => Bypass }`, and `failure` what it said. `rejections`
+  # holds that failure and those of every further step. `read_apart` holds the
+  # text of each .d file that an attempt with copies wrote of its own, and `reached_further` says
+  # one named a file that the lasting .d file did not.
+  CopyTrial = Struct.new( :attempt, :used, :rejected, :failure, :rejections, :read_apart, :reached_further, keyword_init: true ) do
+    # The steps left to try. Without a step back that is every one, since each look at a .d file
+    # may find more to copy.
+    def steps
+      return COPY_STEPS if failure.nil?
+
+      return COPY_STEPS.drop_while { |step| step != attempt.name }
+    end
+
+    def without_copies?
+      return attempt.name == :no_copies
+    end
+
+    # The step a next build starts from
+    def step_name
+      return attempt.name.to_s
+    end
+  end
 
   # Before stage 4: sets aside each copy of a header in a test's mock root, and the mock beside
   # it, under names no search finds. Under :treat_inlines :include, CMock and an FFF fake write a
@@ -286,16 +322,16 @@ class TestBuildExecutor
   #
   # Compiles in two sequential batches -- every test's own file first, in a batch
   # fully completed before any other object starts. compile_test_component's own
-  # sibling-header isolation (run only against a test's own file) may correct that
+  # header copies (made only while compiling a test's own file) may change that
   # testable's search paths; every other object in the same test needs to compile
-  # against the corrected paths, never the original ones, and a real barrier
+  # against the changed paths, never the original ones, and a real barrier
   # between the two groups is the only way parallel compilation can guarantee that.
   #
-  # BARRIER INVARIANT (see also apply_sibling_isolation's own note): each pair below
+  # BARRIER INVARIANT (see also stage_header_copies's own note): each pair below
   # runs through @batchinator.exec -- real worker threads via Parallel.map -- and
   # `compile_pass.call( test_file_pairs )` fully drains (Parallel.map blocks until
   # every thread in that call is done) before `compile_pass.call( other_pairs )`
-  # even starts. That's what makes apply_sibling_isolation's unguarded writes to
+  # even starts. That's what makes stage_header_copies's unguarded writes to
   # testable.search_paths/header_isolation safe: the only thread that ever
   # writes them is the one compiling that test's own file, in the first batch, and
   # every thread reading them afterward starts only once that write has already
@@ -340,9 +376,9 @@ class TestBuildExecutor
     log_skip_summary( task: "compilation", count: skipped, noun: "objects" )
   end
 
-  # Any isolated sibling-header copy staged for a testable during either compile batch
+  # Any header copy staged for a testable during either compile batch
   # was scoped to this one build and is never a tracked dependency in its own right (see
-  # isolate_sibling_headers). Nothing past the compile stage still needs it, whether the
+  # stage_header_copies). Nothing past the compile stage still needs it, whether the
   # stage finished or failed.
   def release_header_isolations(state)
     state.testables.each_value do |testable|
@@ -746,15 +782,14 @@ class TestBuildExecutor
   # whether a real compile actually happened, so the caller can report how
   # many objects across the whole build needed nothing done.
   #
-  # A test file's own C compile (only) gets one extra check: isolate_sibling_headers
-  # inspects its freshly-written .d file for a real header sharing a directory with
-  # one this test mocks under inline handling, and compiles again with corrected search
-  # paths if it finds one (compile_test_file). A failure still standing afterward, with
-  # nothing to isolate or a retry that failed too, goes to the build step doctor before
+  # A test file's own C compile (only) gets one extra check. Its freshly-written .d file shows
+  # each header that would bypass a mock, and the file is compiled again with copies of those
+  # (compile_test_file). A failure still standing afterward goes to the build step doctor before
   # it is raised.
   #
-  # Any other source sharing a directory with a header mocked under inline shadowing
-  # compiles from an isolated copy instead (compile_isolated_source).
+  # Any other source compiles with the copies its test's own compile settled on, and again
+  # without them where it must. One sharing a directory with a header mocked under inline
+  # shadowing compiles from an isolated copy of its own (compile_isolated_source).
   def compile_test_component(context:, test:, source:, object:, state:)
     testable     = state.testables[test.to_sym]
     defines      = testable.compile_defines
@@ -769,6 +804,7 @@ class TestBuildExecutor
         partial_original: partials_source_object?( source, testable.partials.configs )
       )
       stale = register_and_check_object_staleness( object: object, source: source, dependencies: dependencies, flags: flags, defines: defines, search_paths: search_paths, tool: tool, isolation: testable.header_isolation )
+      stale ||= rejection_record( testable, dependencies, search_paths ).outdated?
 
       unless stale
         # A skipped compile still needs this test's search paths corrected the same
@@ -780,7 +816,7 @@ class TestBuildExecutor
         # (from whichever run last actually compiled this file) is what a skip has
         # to go on -- there's no fresh one to write this run.
         if source == testable.filepath && @file_wrapper.exist_with_retry?( dependencies )
-          apply_sibling_isolation( testable: testable, dependencies_filepath: dependencies )
+          stage_header_copies( testable, settled_copies( testable, dependencies ) )
         end
 
         return log_compile_skip( test: test, source: source )
@@ -793,6 +829,7 @@ class TestBuildExecutor
       @file_wrapper.mkdir( File.dirname( object ) )
       @file_wrapper.mkdir( File.dirname( dependencies ) )
       remove_last_compile( object, dependencies )
+      write_header_copies( testable, search_paths )
 
       arg_hash = {
         tool:         tool,
@@ -807,7 +844,7 @@ class TestBuildExecutor
         dependencies: dependencies
       }
 
-      compile_failure =
+      compile_failure, rejections =
         if source == testable.filepath
           compile_test_file( arg_hash: arg_hash, testable: testable )
         else
@@ -820,13 +857,15 @@ class TestBuildExecutor
       end
 
     elsif @configurator.test_build_use_assembly
+      # A mock answers C calls alone, so assembly reads every header as it stands
+      search_paths -= [testable.header_isolation&.dir]
       flags = testable.assembler_flags
       tool, flags, defines = resolve_compile_tool(
         context: context, operation: OPERATION_ASSEMBLE_SYM, tool: @configurator.tools_test_assembler,
         flags: flags, defines: defines, module_name: test, source: source, object: object,
         partial_original: partials_source_object?( source, testable.partials.configs )
       )
-      stale = register_and_check_object_staleness( object: object, source: source, dependencies: dependencies, flags: flags, defines: defines, search_paths: search_paths, tool: tool, isolation: testable.header_isolation )
+      stale = register_and_check_object_staleness( object: object, source: source, dependencies: dependencies, flags: flags, defines: defines, search_paths: search_paths, tool: tool )
 
       return log_compile_skip( test: test, source: source ) unless stale
 
@@ -856,9 +895,30 @@ class TestBuildExecutor
       return false
     end
 
-    @dependinator.mark_fresh( object )
+    record_built( object, rejections.to_a, rejection_record( testable, dependencies, search_paths ) )
 
     true
+  end
+
+  # Records an object as up to date, unless something other than the source had the compiler reject
+  # its header copies. That may pass with no file on record changed, so the next build tries again.
+  # The same words a second time stand, since a missing header may be missing for good.
+  def record_built(object, rejections, record)
+    outputs = rejections.map { |failure| failure.shell_result[:output] }.reject { |output| ToolchainOutput.blames_source?( output ) }
+    record.remove if outputs.empty?
+    return @dependinator.mark_fresh( object ) if outputs.empty? or record.repeated?( outputs )
+
+    @dependinator.invalidate( object )
+  end
+
+  # The record of an object's last such rejection. A header its compiler missed could come to a
+  # search path, or beside a file that the .d file lists. The copies' own directory is new each build.
+  def rejection_record(testable, dependencies, search_paths)
+    lasting = search_paths - [testable.header_isolation&.dir]
+    return RejectionRecord.new( "#{dependencies}.rejection", @file_wrapper ) do
+      listed = @file_wrapper.exist?( dependencies ) ? listed_dependencies( dependencies ).values : []
+      lasting + listed.map { |path| File.dirname( path ) }
+    end
   end
 
   # The mocked header `source` would reach directly in place of its mock, or nil.
@@ -890,7 +950,13 @@ class TestBuildExecutor
   # got to, so an old object kept beside that list could look fresh to the next build, whatever
   # had changed in a header the list lacks.
   def remove_last_compile(object, dependencies)
-    [object, dependencies, isolated_dependencies( dependencies )].each { |file| @file_wrapper.rm_f( file ) }
+    [object, dependencies, *spare_dependencies( dependencies ), step_record( dependencies )].each { |file| @file_wrapper.rm_f( file ) }
+  end
+
+  # The .d files a compile with isolated headers can write, one for each form (see each_form)
+  def spare_dependencies(dependencies)
+    first = isolated_dependencies( dependencies )
+    return [first, Partials::TwoForms.second_dependencies( first )]
   end
 
   # The .d file of a compile with isolated headers
@@ -898,79 +964,358 @@ class TestBuildExecutor
     return "#{dependencies}.isolated_retry"
   end
 
-  # Compiles a test's own file, and again with isolated headers when its .d file calls for
-  # them. Returns the failure that stands, or nil.
+  # Holds the step a test's compile settled on after a step back. With it, a build with nothing to
+  # compile makes the same copies again, and finds each object of the test up to date.
+  def step_record(dependencies)
+    return "#{dependencies}.isolation"
+  end
+
+  # The copies the last compile of a test settled on
+  def settled_copies(testable, dependencies)
+    record = step_record( dependencies )
+    step   = @file_wrapper.exist?( record ) ? @file_wrapper.read( record ).strip.to_sym : COPY_STEPS.first
+    return COPY_STEPS.include?( step ) ? header_copies_by_step( testable, dependencies )[step] : nil
+  end
+
+  # Compiles a test's own file, and again with copies of the headers that its .d file shows to
+  # bypass a mock. Returns the failure that stands, or nil, and those that a step back got past.
   #
-  # A first compile that failed may be repaired, so the isolated one is its next attempt. One
-  # that passed left an object holding the real inline functions, so the isolated one is a
-  # compile of its own that must pass too.
+  # The copies come next whether the first compile failed or not. They may repair a failure, and
+  # an object that compiled holds the real inline functions. Where the copies fail, fewer are
+  # tried, and then none.
   #
-  # The second form of the test's generated Partial headers (see each_form) can reach further
-  # headers to isolate, so each compile that used it is followed by another look.
+  # A copy, and the second form of the test's generated Partial headers (see each_form), can reach
+  # further headers to copy, so a compile that reached any is followed by another look.
   def compile_test_file(arg_hash:, testable:)
-    tried    = ORIGINAL_ATTEMPT
-    attempts = test_file_attempts( arg_hash, testable ) { |isolated| tried = isolated }
-
-    # A failure with the isolated headers is the one left to fix
-    result = @compilation_retryinator.compile( arg_hash, attempts, report: :isolated_headers )
-    settle_dependencies( result, tried, arg_hash, testable )
-    return result.failure || compile_with_isolated_headers( result, arg_hash: arg_hash, testable: testable )
+    trial  = CopyTrial.new( attempt: ORIGINAL_ATTEMPT, rejections: [], read_apart: [] )
+    result = compile_first( trial, arg_hash, testable )
+    until ( steps = further_steps( trial, result, arg_hash, testable ) ).empty?
+      result = compile_further( trial, result, steps, arg_hash, testable )
+    end
+    settle_copies( trial, arg_hash, testable ) unless result.failure
+    return result.failure, trial.rejections
   end
 
-  # Compiles a test file again where the compile that gave `last` as its result reached headers
-  # still to isolate, and so on until one reaches no more. Returns the failure that stands, or nil.
-  # The first form failed already where the second compiled, so only the second is tried, and the
-  # first form's failure is the one that stands.
-  def compile_with_isolated_headers(last, arg_hash:, testable:)
-    # The first form gets one look, before its headers are isolated
-    return nil if last.attempt.name == :isolated_headers
+  # Compiles a test's own file as it stands, then with copies, then without them in the second
+  # form of the Partial headers
+  def compile_first(trial, arg_hash, testable)
+    original, second = each_form( ORIGINAL_ATTEMPT, arg_hash, testable )
 
-    isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
-    return nil if isolated.nil?
-
-    forms  = each_form( isolated, arg_hash, testable )
-    forms  = [forms.last] if Partials::TwoForms.second?( last.attempt )
-    result = @compilation_retryinator.compile( arg_hash, forms )
-    settle_dependencies( result, isolated, arg_hash, testable )
-    failure = result.failure || compile_with_isolated_headers( result, arg_hash: arg_hash, testable: testable )
-    return failure && ( last.failures.last || failure )
-  end
-
-  # Each way to compile a test's own file, worked out as the list is read. Yields the attempt
-  # with isolated headers, once a failed first compile has shown there are some.
-  def test_file_attempts(arg_hash, testable)
-    return Enumerator.new do |list|
-      original, second = each_form( ORIGINAL_ATTEMPT, arg_hash, testable )
+    return try_attempts( trial, arg_hash, testable ) do |list|
       list << original
-      isolated = isolated_headers_attempt( arg_hash: arg_hash, testable: testable )
-      yield isolated if isolated
-      (isolated ? each_form( isolated, arg_hash, testable ) : [second].compact).each { |attempt| list << attempt }
+      add_copies( list, trial, copies_to_try( trial, arg_hash, testable ), arg_hash, testable ) { |forms| forms }
+      list << each_form( trial.attempt, arg_hash, testable ).last if second
     end
   end
 
-  # Compiles any other source of a test. Returns its failure, or nil. Its search paths are
+  # Compiles a test's own file with the copies of `steps`, which its `last` compile called for.
+  # Where they all fail, that last compile is repeated without copies, since its object is gone. A
+  # first form that failed before isn't tried again.
+  def compile_further(trial, last, steps, arg_hash, testable)
+    second = Partials::TwoForms.second?( last.attempt )
+
+    return try_attempts( trial, arg_hash, testable ) do |list|
+      add_copies( list, trial, steps, arg_hash, testable ) { |forms| second ? forms.last( 1 ) : forms }
+      forms = each_form( trial.attempt, arg_hash, testable )
+      list << ( second ? forms.last : forms.first )
+    end
+  end
+
+  # The steps left to try after a compile that worked, where it reached headers still to copy
+  def further_steps(trial, result, arg_hash, testable)
+    return [] if result.failure or trial.without_copies?
+    return [] unless trial.attempt.name == :original or trial.reached_further or Partials::TwoForms.second?( result.attempt )
+
+    return copies_to_try( trial, arg_hash, testable )
+  end
+
+  # Runs the attempts the block lists, up to the first that works. A failure with the copies near
+  # a mocked header stands before any other, as the one left to fix.
+  def try_attempts(trial, arg_hash, testable)
+    tried    = []
+    attempts = Enumerator.new do |list|
+      yield Enumerator::Yielder.new { |attempt| list << attempt.tap { tried << [attempt, bypasses_staged( testable )] } }
+    end
+
+    result     = run_attempts( attempts, arg_hash, testable, report: :near_copies_by_name )
+    trial.used = copies_used( testable, result, arg_hash )
+    note_rejected_copies( trial, tried, result )
+    settle_dependencies( result, trial.attempt, arg_hash, testable )
+    keep_read_apart( trial, arg_hash, testable ) unless result.failure
+    return result
+  end
+
+  # Compiles by each of `attempts` up to the first that works, or to a compiler that was stopped
+  # amid a test's header copies. That says nothing of the copies, and a compile without them could
+  # work, so the build would settle on it.
+  def run_attempts(attempts, arg_hash, testable, report: nil)
+    stopped = ->( failure ) { !testable.header_isolation.nil? && InterruptedTool.by?( failure ) }
+    return @compilation_retryinator.compile( arg_hash, attempts, report: report, final: stopped )
+  end
+
+  # Adds an attempt for each of `steps`, in each form the block picks. Once all have failed, the
+  # copies are gone and `trial` stands at an attempt without them.
+  def add_copies(list, trial, steps, arg_hash, testable)
+    return if steps.empty?
+
+    steps.each do |step, headers|
+      remove_copies_attempt( trial, arg_hash, testable )
+      trial.attempt = copies_attempt( step, headers, arg_hash, testable )
+      yield( each_form( trial.attempt, arg_hash, testable ) ).each { |attempt| list << attempt }
+    end
+
+    remove_copies_attempt( trial, arg_hash, testable )
+    discard_header_copies( testable )
+    trial.attempt = NO_COPIES_ATTEMPT
+  end
+
+  # The headers to copy at each step left, as `[step, headers]`. Empty when the .d file calls for
+  # no copy beyond those the test has. Two steps that copy the same are one.
+  #
+  # The .d file is looked for again after it is registered. One slow enough to miss its
+  # registration still names the headers to copy.
+  def copies_to_try(trial, arg_hash, testable)
+    register_written_dependencies( testable, arg_hash[:dependencies] )
+    return [] unless @file_wrapper.exist_with_retry?( arg_hash[:dependencies] )
+
+    steps = steps_that_copy( trial.steps, header_copies_by_step( testable, arg_hash[:dependencies] ) )
+    return [] if steps.empty? or ( steps.first.last.keys - staged_headers( testable ) ).empty?
+
+    return steps
+  end
+
+  # Each of `steps` with its headers, where it has any. Of equal steps the last stays, so its
+  # failure is reported under that name.
+  def steps_that_copy(steps, copies)
+    filled = steps.map { |step| [step, copies.fetch( step, {} )] }.reject { |_, headers| headers.empty? }
+    return filled.reverse.uniq( &:last ).reverse
+  end
+
+  # The attempt that compiles a test file with copies of `headers`.
+  #
+  # It writes a .d file of its own. The original's, with real headers and real paths, is the
+  # lasting record of this object's antecedents, and takes from this one what it lacks.
+  def copies_attempt(step, headers, arg_hash, testable)
+    stage_header_copies( testable, headers )
+    search_paths = tailor_search_paths( search_paths: testable.search_paths, filepath: arg_hash[:source] )
+    write_header_copies( testable, search_paths )
+
+    return CompilationRetryinator::Attempt.new(
+      name: step, changes: { search_paths: search_paths, dependencies: isolated_dependencies( arg_hash[:dependencies] ) }
+    )
+  end
+
+  # Removes what an earlier attempt left. An object the real headers gave holds their inline
+  # functions, and can't stay where the next attempt fails.
+  def remove_copies_attempt(trial, arg_hash, testable)
+    note_read_apart( trial, arg_hash, testable )
+    [arg_hash[:object], *spare_dependencies( arg_hash[:dependencies] )].each { |file| @file_wrapper.rm_f( file ) }
+  end
+
+  # Notes what the attempts with the copies a test has now have read, by the originals' names
+  def note_read_apart(trial, arg_hash, testable)
+    return if testable.header_isolation.nil?
+
+    written = spare_dependencies( arg_hash[:dependencies] ).select { |spare| @file_wrapper.exist?( spare ) }
+    trial.read_apart.concat( written.map { |spare| testable.header_isolation.restore_paths( @file_wrapper.read( spare ) ) } )
+  end
+
+  # Adds to the lasting .d file what the attempts with copies read beyond it, if anything. A change
+  # to one of those headers may let a rejected copy compile, or alter an object that holds one. What
+  # the file says first stays first, in the paths the real headers were read by.
+  def keep_read_apart(trial, arg_hash, testable)
+    trial.reached_further = false
+    note_read_apart( trial, arg_hash, testable )
+    lasting = arg_hash[:dependencies]
+    return if trial.read_apart.empty? or !@file_wrapper.exist?( lasting )
+
+    known   = @file_wrapper.read( lasting )
+    further = trial.read_apart.join
+    return unless lists_more?( further, known )
+
+    trial.reached_further = true
+    @file_wrapper.write( lasting, known + further, 'wb' )
+  end
+
+  # Whether one .d file's text lists a file that another's does not
+  def lists_more?(text, known)
+    return ( places_listed( text ).keys - places_listed( known ).keys ).any?
+  end
+
+  # The headers whose copies led the compile that worked to a mock, from the .d file of its own
+  def copies_used(testable, result, arg_hash)
+    return [] if result.failure or testable.header_isolation.nil?
+
+    written = result.attempt.changes.fetch( :dependencies, arg_hash[:dependencies] )
+    named   = @quote_include_isolator.copies_named( testable.header_isolation, written )
+    return named.empty? ? [] : copies_answered( testable, named, listed_dependencies( written ).keys )
+  end
+
+  # Those of `headers` whose #include reached the mock's copy of its header. Where a compile read
+  # the real one first, by another way, its include guard left the mock's copy empty. `read` holds
+  # the place of each file in the order the compile came to it.
+  def copies_answered(testable, headers, read)
+    copies = mock_copies( testable )
+    return headers.select do |header|
+      bypass     = bypasses_staged( testable ).fetch( header )
+      next if bypass.text.nil?
+
+      real       = ListedPath.place( bypass.mocked )
+      copy, real = [ListedPath.place( copies.fetch( real ) ), real].map { |place| read.index( place ) }
+      copy and ( real.nil? or copy < real )
+    end
+  end
+
+  # Keeps each failure with copies in the form that then worked without them, all or some, and the
+  # copies of the first. A failure of the other form says nothing of the copies.
+  def note_rejected_copies(trial, tried, result)
+    return if result.failure
+
+    found = rejections_among( tried.zip( result.failures ), Partials::TwoForms.second?( result.attempt ) )
+    trial.rejected, trial.failure = found.first unless trial.failure
+    trial.rejections.concat( found.map( &:last ) )
+  end
+
+  # The copies and the failure of each attempt that failed with copies, in the second form or not.
+  # `tried` holds each attempt with its copies, and then its failure.
+  def rejections_among(tried, second)
+    failed = tried.select do |(attempt, headers), failure|
+      !failure.nil? and !headers.empty? and Partials::TwoForms.second?( attempt ) == second
+    end
+    return failed.map { |(_, headers), failure| [headers, failure] }
+  end
+
+  # Records and explains a step back, and says which copies the test compiled with
+  def settle_copies(trial, arg_hash, testable)
+    dependencies = arg_hash[:dependencies]
+    # The last look at the .d file came before the compile without copies
+    register_written_dependencies( testable, dependencies ) if trial.without_copies?
+    note_copies_used( testable, trial.used )
+    return if trial.failure.nil?
+
+    @file_wrapper.write( step_record( dependencies ), trial.step_name )
+    explain_rejected_copies( trial.failure, copies_given_up( trial, testable ), arg_hash, testable, copies_kept: staged_headers( testable ).any? )
+  end
+
+  # Those of the copies rejected first that the test no longer has, or can no longer find by a path
+  # that it needs. The compile that worked read what it needs, so a copy among those is no loss.
+  def copies_given_up(trial, testable)
+    kept = bypasses_staged( testable )
+    return trial.rejected.except( *trial.used ).reject { |header, bypass| kept[header] == bypass }
+  end
+
+  # Has the doctor explain a file that compiles only without header copies. The build goes on, but
+  # its test may call the real inline functions the copies keep out. Where they keep none out,
+  # nothing is lost. `rejected` holds the copies given up, as `{ header => Bypass }`.
+  def explain_rejected_copies(failure, rejected, arg_hash, testable, copies_kept: false)
+    return if rejected.each_value.none?( &:leaves_bodies_out )
+
+    repaired = compile_case( failure, arg_hash, testable, copied: rejected.transform_values( &:searched ), copies_kept: copies_kept )
+    @build_step_doctor.diagnose( outcome: :repaired, **repaired )
+  end
+
+  # Says once for each test and header that the test builds with a copy, and why
+  def note_copies_used(testable, headers)
+    headers.each do |header|
+      bypass = bypasses_staged( testable )[header]
+      header, mocked = [header, bypass.mocked].map { |path| path.delete_prefix( './' ) }
+      beside = File.dirname( bypass.text ) == '.' ? ' beside it' : ''
+      msg    = "'#{testable.filepath}' builds with a copy of '#{header}', so that its #include \"#{bypass.text}\" reaches " \
+               "this test's mock of '#{mocked}' and not the real header#{beside}."
+      @loginator.log_once( msg, Verbosity::NORMAL, LogLabels::NOTICE, cause: [:header_copy, testable.filepath, header] )
+    end
+  end
+
+  # Compiles any other source of a test. Returns what compile_source does. Its search paths are
   # already whatever the test file's own compile settled on (see stage_build_objects's
   # two-pass split).
   def compile_test_source(arg_hash:, testable:)
     shadowed_header = inline_mocked_sibling_header( testable, arg_hash[:source] )
 
-    failure =
+    failures =
       if shadowed_header
         compile_isolated_source( arg_hash: arg_hash, testable: testable, header: shadowed_header )
       else
-        compile_each_form( ORIGINAL_ATTEMPT, arg_hash, testable )
+        compile_source( ORIGINAL_ATTEMPT, arg_hash, testable )
       end
 
     register_written_dependencies( testable, arg_hash[:dependencies] )
-    return failure
+    return failures
   end
 
-  # Compiles by `attempt` in each form, up to the first that works. Returns the failure that
-  # stands, or nil.
-  def compile_each_form(attempt, arg_hash, testable)
-    result = @compilation_retryinator.compile( arg_hash, each_form( attempt, arg_hash, testable ) )
-    settle_dependencies( result, attempt, arg_hash, testable )
-    return result.failure
+  # Compiles by `attempt` in each form, then without the test's header copies in each, up to the
+  # first that works. Returns the failure that stands, or nil, and those that a compile without
+  # the copies got past, of which there is one at most.
+  def compile_source(attempt, arg_hash, testable)
+    with, forms = source_forms( attempt, arg_hash, testable )
+
+    result = run_attempts( forms, arg_hash, testable )
+    if result.failure or with.include?( result.attempt )
+      note_source_copies( result, arg_hash, testable )
+      settle_dependencies( result, attempt, arg_hash, testable )
+    else
+      rejection = settle_source_without_copies( result, forms, arg_hash, testable )
+    end
+    written_apart( forms ).each { |list| @file_wrapper.rm_f( list ) }
+    return result.failure, [rejection].compact
+  end
+
+  # `attempt` in each form, and those followed by the same without the test's header copies
+  def source_forms(attempt, arg_hash, testable)
+    with = each_form( attempt, arg_hash, testable )
+    bare = without_copies( attempt, arg_hash, testable )
+    return with, ( bare ? with + each_form( bare, arg_hash, testable ) : with )
+  end
+
+  # Keeps on record what every attempt read, and explains why a source compiled without copies.
+  # `forms` holds each form with the copies, then each without them, in the same order. Returns
+  # the failure with the copies.
+  def settle_source_without_copies(result, forms, arg_hash, testable)
+    failures = result.failures
+    attempt, rejection = forms.zip( failures )[failures.length - forms.length / 2]
+    explain_rejected_copies( rejection, copies_read_by( attempt, result, arg_hash, testable ), arg_hash, testable )
+    written_apart( forms.first( failures.length + 1 ) ).each { |list| add_dependencies( list, arg_hash[:dependencies], testable ) }
+    return rejection
+  end
+
+  # Those of a test's header copies that `attempt` read, as `{ header => Bypass }`, by the .d file
+  # it wrote. Where that names none, as after a missing file, those whose originals the compile
+  # that worked, `result`, read in their stead.
+  def copies_read_by(attempt, result, arg_hash, testable)
+    staged = bypasses_staged( testable )
+    named  = @quote_include_isolator.copies_named( testable.header_isolation, attempt.changes.fetch( :dependencies, arg_hash[:dependencies] ) )
+    return named.empty? ? those_listed( staged, result.attempt.changes.fetch( :dependencies, arg_hash[:dependencies] ) ) : staged.slice( *named )
+  end
+
+  # Those of `staged` whose originals a .d file lists, or all where there is none
+  def those_listed(staged, dependencies)
+    return staged unless @file_wrapper.exist_with_retry?( dependencies )
+
+    listed = listed_dependencies( dependencies )
+    return staged.select { |header, _| listed.key?( @quote_include_isolator.place_of( header ) ) }
+  end
+
+  # The .d files `attempts` write apart from the lasting one, in order
+  def written_apart(attempts)
+    return attempts.filter_map { |attempt| attempt.changes[:dependencies] }
+  end
+
+  # Says which copies a source compiled with. A runner calls no function of a mocked header.
+  def note_source_copies(result, arg_hash, testable)
+    return if arg_hash[:source] == testable.runner&.output_filepath
+
+    note_copies_used( testable, copies_used( testable, result, arg_hash ) )
+  end
+
+  # `attempt` without the test's header copies on its search paths, or nil where there are none.
+  # It writes a .d file of its own, so that the headers of the copies stay on record.
+  def without_copies(attempt, arg_hash, testable)
+    paths = arg_hash.merge( attempt.changes )[:search_paths]
+    dir   = testable.header_isolation&.dir
+    return nil unless paths.include?( dir )
+
+    changes = { search_paths: paths - [dir], dependencies: isolated_dependencies( arg_hash[:dependencies] ) }
+    return CompilationRetryinator::Attempt.new( name: :no_copies, changes: attempt.changes.merge( changes ) )
   end
 
   # `attempt`, and in a test with Partials, the same with the second form of their headers (see
@@ -1028,42 +1373,19 @@ class TestBuildExecutor
     @dependinator.register_gcc_deps_file( dependencies )
   end
 
-  # The attempt that compiles a test file with its isolated headers, or nil when the test file's
-  # .d file shows none to isolate beyond those isolated already.
-  #
-  # This attempt's own .d file is never registered. The original's, with real headers and
-  # real paths, stays the lasting record of this object's antecedents. The isolated copy is
-  # always freshly derived from those same tracked files, so it never goes stale on its own.
-  #
-  # An object the real headers gave holds their inline functions, so it goes first. It can't stay
-  # where this attempt fails.
-  #
-  # The .d file is looked for again after it is registered. One slow enough to miss its
-  # registration still names the headers to isolate.
-  def isolated_headers_attempt(arg_hash:, testable:)
-    register_written_dependencies( testable, arg_hash[:dependencies] )
-    return nil unless @file_wrapper.exist_with_retry?( arg_hash[:dependencies] )
-
-    isolation = apply_sibling_isolation( testable: testable, dependencies_filepath: arg_hash[:dependencies] )
-    return nil if isolation.nil?
-
-    @file_wrapper.rm_f( arg_hash[:object] )
-    search_paths = tailor_search_paths( search_paths: isolation[:search_paths], filepath: arg_hash[:source] )
-    return CompilationRetryinator::Attempt.new(
-      name:    :isolated_headers,
-      changes: { search_paths: search_paths, dependencies: isolated_dependencies( arg_hash[:dependencies] ) }
-    )
-  end
-
-  # The doctor sees the object's own .d file, whose paths are the real headers, whichever
-  # attempt produced the failure
+  # Asks the doctor about a failure that stands
   def diagnose_compile_failure(failure, arg_hash:, testable:)
-    inputs = arg_hash.slice( :tool, :source, :object, :search_paths, :flags, :defines, :dependencies )
-
-    @build_step_doctor.diagnose( step: :compile, output: failure.shell_result[:output], inputs: inputs.merge( testable: testable ) )
+    @build_step_doctor.diagnose( **compile_case( failure, arg_hash, testable ) )
   end
 
-  # Compiles a source from a copy staged alone, returning any compile failure.
+  # What the doctor needs of a failed compile. It sees the object's own .d file, whose paths are
+  # the real headers, whichever attempt failed. `more` holds the inputs one outcome alone has.
+  def compile_case(failure, arg_hash, testable, **more)
+    inputs = arg_hash.slice( :tool, :source, :object, :search_paths, :flags, :defines, :dependencies )
+    return { step: :compile, output: failure.shell_result[:output], inputs: inputs.merge( testable: testable, **more ) }
+  end
+
+  # Compiles a source from a copy staged alone. Returns what compile_source does.
   #
   # With no real header beside the copy, its quoted #include of `header` reaches CMock's
   # inline-stripped copy on the search path. A #line directive keeps every report naming
@@ -1086,7 +1408,7 @@ class TestBuildExecutor
             search_paths:   arg_hash[:search_paths] + [File.dirname( source )]
           }
         )
-        compile_each_form( attempt, arg_hash, testable )
+        compile_source( attempt, arg_hash, testable )
       ensure
         @quote_include_isolator.restore_dependencies( isolation, arg_hash[:dependencies] )
       end
@@ -1142,109 +1464,129 @@ class TestBuildExecutor
     return arg_hash[:tool]
   end
 
-  # Checks `dependencies_filepath` (this test's own most recent `.d` file, whether
-  # freshly written by a real compile just now or left over from whichever run
-  # last actually compiled it) for a sibling-header risk, and mutates `testable`
-  # in place to apply whatever it finds -- the one path both a real compile and a
-  # skipped one share, so search_paths reads the same way regardless of which one
-  # happened this run. An isolation made earlier in the same compile is replaced.
-  # Returns whatever isolate_sibling_headers itself returned.
-  # BARRIER INVARIANT (see also stage_build_objects's own note): the writes below to
-  # testable.search_paths/header_isolation are completely unguarded -- no mutex --
-  # which is only safe because this method is only ever called while compiling a
-  # test's own file, and stage_build_objects's two-pass split guarantees every other
+  # Gives a test copies of `headers`, in place of any it has, and puts them first on its search
+  # paths. Both a real compile and a skipped one come here, so the test's other objects read the
+  # same search paths whichever happened. `headers` is one step of header_copies_by_step, or nil.
+  #
+  # BARRIER INVARIANT (see also stage_build_objects's own note): the writes to
+  # testable.search_paths/header_isolation here and in discard_header_copies are completely
+  # unguarded -- no mutex -- which is only safe because both are only ever called while compiling
+  # a test's own file, and stage_build_objects's two-pass split guarantees every other
   # object belonging to that same test compiles in a later, separate batch that starts
   # only after this one has fully finished. That ordering, not anything visible at
-  # these two lines, is the entire safety argument -- do not call this from, or read
+  # these lines, is the entire safety argument -- do not call either from, or read
   # these fields during, a batch that could run concurrently with a test's own-file
   # compile.
-  def apply_sibling_isolation(testable:, dependencies_filepath:)
-    isolation = isolate_sibling_headers( testable: testable, dependencies_filepath: dependencies_filepath )
-    return nil if isolation.nil?
-
-    @quote_include_isolator.release( testable.header_isolation.dir ) if testable.header_isolation
-    testable.search_paths     = isolation[:search_paths]
-    testable.header_isolation = isolation[:isolation]
-
-    isolation
-  end
-
-  # A mock or Partial substitutes a header only by way of search-path order -- a
-  # module reaching the same real header a second way, unmocked, can slip past the
-  # substitution entirely, silently, because C's own quote-include rule checks a
-  # file's own directory before ever consulting a search path. A test file's own
-  # freshly-compiled `.d` file already reveals every real header reachable from
-  # it, mocked/Partialized or not, which is enough to know where that risk exists
-  # even though it says nothing about whether any given occurrence actually won.
-  #
-  # Isolation can only redirect a quoted #include to a file of the same name earlier on the
-  # search path. CMock writes one for each header it mocks under `:treat_inlines: :include`,
-  # and nothing else does, so only those headers are considered (see
-  # TestSubstitutions#shadowed_headers).
-  #
-  # For each such header, any other file sharing its real directory in that dependency
-  # list, that itself actually #includes the real header by name, is staged, alone, into
-  # an isolated directory -- with nothing else there for its own #include of the real
-  # header to find, that #include is forced through the search paths that list CMock's
-  # copy first. Actually #including the real header is the deciding signal, not mere
-  # co-residency: most real projects keep every header in one shared directory as a
-  # matter of ordinary convention, so "shares a directory" alone would flag nearly every
-  # file in the project. Only one level deep: a directory elsewhere in the same
-  # dependency list that shares no header with any of those mocks is shaped the same way,
-  # but nothing designates which of its occupants should win, so nothing there is acted
-  # on. Should the compilation fail with a collision there, the build step doctor's
-  # shared-directory diagnosis explains it.
-  #
-  # Returns nil when nothing needs isolating that isn't isolated already; otherwise a hash of the search paths to
-  # compile with (isolation directory listed first) and the isolation itself, for the
-  # caller to track and eventually clean up.
-  def isolate_sibling_headers(testable:, dependencies_filepath:)
-    mocked_headers = @test_substitutions.shadowed_headers( testable )
-    return nil if mocked_headers.empty?
-
-    dependencies = listed_dependencies( dependencies_filepath )
-    by_directory = dependencies.keys.group_by { |place| File.dirname( place ) }
-
-    staged   = testable.header_isolation&.copies.to_h.keys
-    isolated = []
-
-    mocked_headers.each do |place, real_path|
-      next unless dependencies.key?( place )
-
-      basename = File.basename( real_path )
-      siblings = dependencies.values_at( *(by_directory[File.dirname( place )] - [place]) )
-      # A same-directory file is only a genuine risk if it actually #includes the
-      # real header by name -- most real projects keep every header in one shared
-      # directory, so "shares a directory" alone would flag nearly everything.
-      siblings = siblings.select { |sibling| @quote_include_isolator.includes_by_name?( sibling, basename ) }
-      next if siblings.empty?
-
-      siblings.each do |sibling|
-        isolated << sibling
-        next if staged.include?( sibling )
-
-        msg = "Isolated '#{sibling}' into its own directory for this test's build because it shares a " \
-              "directory with '#{real_path}' and C conventions could bypass mock substitution leading to " \
-              "false negative test failures or even test fixture crashes."
-        @loginator.log( msg, Verbosity::NORMAL, LogLabels::NOTICE )
-      end
-    end
-
-    return nil if (isolated - staged).empty?
+  def stage_header_copies(testable, headers)
+    discard_header_copies( testable )
+    return if headers.to_h.empty?
 
     # Each copy names its original through #line, so diagnostics, __FILE__, debug info and
     # coverage data report the original
-    isolation = @quote_include_isolator.isolate( parent: testable.paths[:build], files: isolated.uniq, preserve_location: true )
+    kinds     = %i[near astray].to_h { |kind| [kind, headers.select { |_, bypass| bypass[kind] }.keys] }
+    isolation = @quote_include_isolator.isolate_headers(
+      parent: testable.paths[:build], headers: headers.keys, reach: header_reach( testable ),
+      unsearched: headers.reject { |_, bypass| bypass.searched }.keys, **kinds
+    )
+    isolation.reasons = headers
 
-    { search_paths: [isolation.dir] + (testable.search_paths - [testable.header_isolation&.dir]), isolation: isolation }
+    testable.search_paths     = [isolation.dir] + testable.search_paths
+    testable.header_isolation = isolation
   end
 
-  # Every file a .d file lists, as `{ place => path }`. One file can be listed in two spellings,
-  # and the first is kept.
+  # Puts a test's header copies on the disk for a compile that searches them. Objects of one test
+  # compile side by side, and the first writes for all.
+  def write_header_copies(testable, search_paths)
+    isolation = testable.header_isolation
+    return if isolation.nil? or !search_paths.include?( isolation.dir )
+
+    @quote_include_isolator.write_copies( isolation )
+  end
+
+  # Takes a test's header copies off its search paths and off the disk
+  def discard_header_copies(testable)
+    isolation = testable.header_isolation
+    return if isolation.nil?
+
+    @quote_include_isolator.release( isolation.dir )
+    testable.search_paths     = testable.search_paths - [isolation.dir]
+    testable.header_isolation = nil
+  end
+
+  # The originals of the copies a test has now
+  def staged_headers(testable)
+    return testable.header_isolation&.copies.to_h.keys
+  end
+
+  # What each of those copies is for, as `{ header => Bypass }`
+  def bypasses_staged(testable)
+    return testable.header_isolation&.reasons.to_h
+  end
+
+  # The headers to copy so that a test's mocks answer, by step, each as `{ header => Bypass }` (see
+  # HeaderCopySelection).
+  #
+  # CMock writes a copy of each header it mocks under `:treat_inlines: :include`, and nothing else
+  # does, so only those headers count (see TestSubstitutions#shadowed_headers), and only where the
+  # .d file lists them.
+  def header_copies_by_step(testable, dependencies_filepath)
+    mocked = @test_substitutions.shadowed_headers( testable )
+    return {} if mocked.empty?
+
+    paths = paths_listed( @file_wrapper.read( dependencies_filepath ) )
+    return {} if ( by_place( paths ).keys & mocked.keys ).empty?
+
+    selection = HeaderCopySelection.new(
+      isolator: @quote_include_isolator, reach: header_reach( testable ), paths: paths, mocked: mocked, test_file: testable.filepath
+    ) { |real| mock_copy_traits( testable, real ) }
+    return selection.by_step
+  end
+
+  # How the mock's copy of a mocked header compares with the header
+  def mock_copy_traits(testable, real)
+    place   = ListedPath.place( real )
+    details = mocks_of_headers( testable ).find { |mock| ListedPath.place( mock.source ) == place }
+    return @quote_include_isolator.mock_copy_traits( header: details.source, input: details.input, copy: mock_copies( testable ).fetch( place ) )
+  end
+
+  # The mocks of a test that CMock made from a project's header
+  def mocks_of_headers(testable)
+    return ( testable.mocks || {} ).each_value.reject { |details| details.partial or details.source.nil? }
+  end
+
+  # What the #includes of a test's build reach without its header copies
+  def header_reach(testable)
+    return @quote_include_isolator.header_reach(
+      search_paths: testable.search_paths - [testable.header_isolation&.dir],
+      mock_copies:  mock_copies( testable )
+    ) { |place| mock_copy_traits( testable, place ).differs? }
+  end
+
+  # Where each mock of a test writes its copy of the header it mocks, by that header's place
+  def mock_copies(testable)
+    return mocks_of_headers( testable ).to_h do |details|
+      [ListedPath.place( details.source ), File.join( mock_directory( MockWork.new( testable: testable, details: details ) ), File.basename( details.input ) )]
+    end
+  end
+
+  # Every file a .d file lists, as `{ place => path }`
   def listed_dependencies(filepath)
-    listed = @gcc_dependency_parser.parse( @file_wrapper.read( filepath ) ).values.flatten
-    placed = listed.uniq.map { |path| forward_slashes( path ) }.map { |path| [ListedPath.place( path ), path] }
-    return placed.uniq( &:first ).to_h
+    return places_listed( @file_wrapper.read( filepath ) )
+  end
+
+  # The same for a .d file's text
+  def places_listed(text)
+    return by_place( paths_listed( text ) )
+  end
+
+  # Each path a .d file's text lists, as spelled there
+  def paths_listed(text)
+    return @gcc_dependency_parser.parse( text ).values.flatten.uniq.map { |path| forward_slashes( path ) }
+  end
+
+  # One file can be listed in two spellings, and the first is kept
+  def by_place(paths)
+    return paths.map { |path| [@quote_include_isolator.place_of( path ), path] }.uniq( &:first ).to_h
   end
 
   # Clang writes `\` between directories on Windows. Elsewhere a `\` can be part of a filename.

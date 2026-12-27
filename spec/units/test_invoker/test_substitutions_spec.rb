@@ -30,9 +30,9 @@ describe TestSubstitutions do
     double( 'PartialConfig', header: double( 'HeaderFile', filepath: header_filepath ) )
   end
 
-  # The absolute paths here are places already
+  # A place takes a drive on Windows, and lower case
   def placed(*paths)
-    paths.to_h { |path| [path, path] }
+    paths.to_h { |path| [ListedPath.place( path ), path] }
   end
 
   describe '#real_headers' do
@@ -45,7 +45,7 @@ describe TestSubstitutions do
     it 'finds a header by its place, whatever its path\'s spelling' do
       @testable.mocks = { gpio: mock( './library/../library/gpio.h' ) }
 
-      expect( @substitutions.real_headers( @testable ) ).to eq( File.expand_path( 'library/gpio.h' ) => './library/../library/gpio.h' )
+      expect( @substitutions.real_headers( @testable ) ).to eq( ListedPath.place( 'library/gpio.h' ) => './library/../library/gpio.h' )
     end
 
     it 'maps each mocked header\'s place to its real path' do

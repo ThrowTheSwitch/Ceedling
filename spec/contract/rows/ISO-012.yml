@@ -47,10 +47,3 @@ divergences:
   - at: resolved test/test_a.c "mock_y.h"
     kind: convention
     note: A mock include names the mocked header, which the compiler never sees
-target:
-  tests:
-    - {}
-    - outcome:
-        stages:
-          Building Objects:
-            - Skipping compilation for 6 objects (nothing changed)...
