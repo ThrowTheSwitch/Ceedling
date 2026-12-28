@@ -36,6 +36,16 @@ describe 'Launcher hand-off' do
   # inside another product goes by that product's name.
   LAUNCHER_NAME = BuildInfo.product_name( REPO_ROOT )
 
+  # What `version` reports for the launcher. A product that packages Ceedling gives its own
+  # version in the build record, which can differ from lib/version.rb. Hand-off messages
+  # use lib/version.rb, so they keep LAUNCHER_VERSION. A record that cannot be read
+  # counts as none, as it does for `version`.
+  LAUNCHER_BUILD = begin
+    BuildInfo.find( REPO_ROOT )&.product_builds&.first&.last
+  rescue BuildInfo::Error
+    nil
+  end || LAUNCHER_VERSION
+
   # Registered as the copy's launcher starts, so it reports on every exit, failures
   # included. It prints to stderr, so `dumpconfig --stdout` output stays pure YAML.
   MARKER = <<~RUBY
@@ -101,7 +111,7 @@ describe 'Launcher hand-off' do
       stdout, _, status = ceedling( 'version' )
 
       expect(status.exitstatus).to eq( 0 )
-      expect(stdout).to include( "#{LAUNCHER_NAME} Launcher => #{LAUNCHER_VERSION}" )
+      expect(stdout).to include( "#{LAUNCHER_NAME} Launcher => #{LAUNCHER_BUILD}" )
       expect(stdout).to include( "Ceedling App => #{@copy_version}" )
     end
 
