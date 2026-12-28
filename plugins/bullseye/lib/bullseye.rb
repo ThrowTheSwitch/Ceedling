@@ -221,7 +221,7 @@ class Bullseye < Plugin
         return
       end
 
-      header = "Untested source files not in the coverage report (:bullseye ↳ :untested_sources is `:list`):"
+      header = "Untested source files not in the coverage report (:bullseye ↳ :untested_sources ⇒ `:list`):"
       @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when BULLSEYE_UNTESTED_SOURCES_COMPILE
@@ -407,7 +407,7 @@ class Bullseye < Plugin
     return if options.include?( value )
 
     list = options.map{ |opt| "':#{opt}'" }.join(', ')
-    msg = "Plugin configuration :bullseye ↳ #{label} ➡️ `#{value.inspect}` is not a recognized option {#{list}}."
+    msg = "Plugin configuration :bullseye ↳ #{label} ⇒ `#{value.inspect}` is not a recognized option {#{list}}."
     raise CeedlingException.new(msg)
   end
 

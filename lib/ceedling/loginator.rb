@@ -43,6 +43,8 @@ class Loginator
 
       # Config sub-entry notation
       /↳/ => '>>',
+      # Setting and its value
+      /⇒/ => '=>',
       # Bulleted lists
       /•/ => '*',
       # Triangle

@@ -142,7 +142,7 @@ class Gcov < Plugin
       end
 
       # Full filepaths (not basenames)
-      header = "Untested source files not in the coverage report (:gcov ↳ :untested_sources is `:list`):"
+      header = "Untested source files not in the coverage report (:gcov ↳ :untested_sources ⇒ `:list`):"
       @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when GCOV_UNTESTED_SOURCES_COMPILE
@@ -424,7 +424,7 @@ class Gcov < Plugin
     value = config[:gcov_untested_sources]
     if not GCOV_UNTESTED_SOURCES_OPTIONS.include?( value )
       options = GCOV_UNTESTED_SOURCES_OPTIONS.map{ |opt| "':#{opt}'" }.join(', ')
-      msg = "Plugin configuration :gcov ↳ :untested_sources ➡️ `#{value.inspect}` is not a recognized option {#{options}}."
+      msg = "Plugin configuration :gcov ↳ :untested_sources ⇒ `#{value.inspect}` is not a recognized option {#{options}}."
       raise CeedlingException.new(msg)
     end
   end
@@ -444,7 +444,7 @@ class Gcov < Plugin
     config.each do |reportinator|
       if not GCOV_UTILITY_NAMES.map(&:upcase).include?( reportinator.upcase )
         options = GCOV_UTILITY_NAMES.map{ |utility| "'#{utility}'" }.join(', ')
-        msg = "Plugin configuration :gcov ↳ :utilities ➡️ `#{reportinator}` is not a recognized option {#{options}}."
+        msg = "Plugin configuration :gcov ↳ :utilities ⇒ `#{reportinator}` is not a recognized option {#{options}}."
         raise CeedlingException.new(msg)
       end
     end

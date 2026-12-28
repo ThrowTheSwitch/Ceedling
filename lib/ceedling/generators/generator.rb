@@ -484,7 +484,7 @@ class Generator
       @gdb_fallback_noted = true
     end
 
-    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ➡️ :gdb falls back to :simple", Verbosity::NORMAL )
+    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ⇒ :gdb falls back to :simple", Verbosity::NORMAL )
   end
 
   # The main run's explanation serves without backtraces; each :simple rerun has its own

@@ -18,7 +18,8 @@ It names every specific it has:
 - the line, when it is known
 - function and symbol names
 - an `#include` exactly as written, delimiters and all
-- each setting by its key path, as in `:paths` ↳ `:include`, and a tool argument with ➡️, as in `:tools` ↳ `:test_linker` ↳ `:arguments` ➡️ `` `${1}` ``
+- each setting by its key path, as in `:paths` ↳ `:include`
+- a setting's value after ⇒, as in `:tools` ↳ `:test_linker` ↳ `:arguments` ⇒ `` `${1}` ``
 - a configured entry as written
 - the test it applies to
 
@@ -63,13 +64,13 @@ One fix is a lone option, which reads as a plain sentence:
 
 ```ruby
 message = Reportinator.generate_guidance(
-  lead:    ':tools ↳ :test_compiler ↳ :executable ➡️ `gcc-14` does not exist in system search paths.',
+  lead:    ':tools ↳ :test_compiler ↳ :executable ⇒ `gcc-14` does not exist in system search paths.',
   options: 'Put the directory that holds gcc-14 on your PATH.'
 )
 ```
 
 ```
-:tools ↳ :test_compiler ↳ :executable ➡️ `gcc-14` does not exist in system search paths.
+:tools ↳ :test_compiler ↳ :executable ⇒ `gcc-14` does not exist in system search paths.
 
 Put the directory that holds gcc-14 on your PATH.
 ```

@@ -747,7 +747,7 @@ describe GcovrReportinator do
       end
 
       it 'says where gcovr reports from when it climbs' do
-        expect(loginator).to receive(:log).with(/:report_root ➡️ `:auto` chose '\.\.\/'.*relative to '\.\.\/'/, Verbosity::COMPLAIN, LogLabels::NOTICE)
+        expect(loginator).to receive(:log).with(/:report_root ⇒ `:auto` chose '\.\.\/'.*relative to '\.\.\/'/, Verbosity::COMPLAIN, LogLabels::NOTICE)
         resolve.(:auto, ['../shared/src'])
       end
 
@@ -779,7 +779,7 @@ describe GcovrReportinator do
       it 'stops the build when a source lies outside it, naming the source and a root that holds it' do
         expect {
           resolve.('.', ['src', '../shared/src'])
-        }.to raise_error(CeedlingException, /:report_root ➡️ '\.' leaves source directories outside it.*SOURCE DIRECTORIES OUTSIDE IT.*'\.\.\/shared\/src'.*:report_root to '\.\.', which holds every source directory/m)
+        }.to raise_error(CeedlingException, /:report_root ⇒ '\.' leaves source directories outside it.*SOURCE DIRECTORIES OUTSIDE IT.*'\.\.\/shared\/src'.*:report_root to '\.\.', which holds every source directory/m)
       end
 
       it 'does not list sources the root holds' do

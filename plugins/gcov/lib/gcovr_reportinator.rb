@@ -534,7 +534,7 @@ class GcovrReportinator < GcovReportinator
       root = ProjectPaths.relative( ancestor )
       if root != '.'
         @loginator.log(
-          ":gcov ↳ :gcovr ↳ :report_root ➡️ `:auto` chose '#{root}/', since source directories lie outside the " \
+          ":gcov ↳ :gcovr ↳ :report_root ⇒ `:auto` chose '#{root}/', since source directories lie outside the " \
           "project. File names in coverage reports are relative to '#{root}/'.",
           Verbosity::COMPLAIN, LogLabels::NOTICE
         )
@@ -557,7 +557,7 @@ class GcovrReportinator < GcovReportinator
     options << 'Remove :gcov ↳ :gcovr ↳ :report_root so Ceedling chooses a root that holds every source directory.'
 
     return Reportinator.generate_guidance(
-      lead:     ":gcov ↳ :gcovr ↳ :report_root ➡️ '#{root}' leaves source directories outside it, and gcovr reports only files beneath its root.",
+      lead:     ":gcov ↳ :gcovr ↳ :report_root ⇒ '#{root}' leaves source directories outside it, and gcovr reports only files beneath its root.",
       causes:   'gcovr 8.9 and later stop on a source outside the root. Earlier versions leave it out of coverage reports.',
       notes:    outside.map { |path| "'#{path}'" },
       options:  options,

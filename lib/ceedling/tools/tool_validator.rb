@@ -108,7 +108,7 @@ class ToolValidator
     return true if executable_found?( executable, name, extension )
 
     location = ToolValidator.explicit_path?( executable ) ? 'on disk' : 'in system search paths'
-    return fail_validation( "#{name} ↳ :executable ➡️ `#{executable}` does not exist #{location}", boom )
+    return fail_validation( "#{name} ↳ :executable ⇒ `#{executable}` does not exist #{location}", boom )
   end
 
   # Whether the executable is built only when the tool runs, from an argument or a Ruby
@@ -134,7 +134,7 @@ class ToolValidator
   def executable_found?(executable, name, extension)
     return executable_exists?( executable, extension ) unless @skip_executable_checks
 
-    @loginator.log( "#{name} ↳ :executable ➡️ `#{executable}` not searched for (--skip-tool-checks)", Verbosity::DEBUG )
+    @loginator.log( "#{name} ↳ :executable ⇒ `#{executable}` not searched for (--skip-tool-checks)", Verbosity::DEBUG )
     return true
   end
 
@@ -166,7 +166,7 @@ class ToolValidator
 
     return true if recognized_redirect?( redirect )
 
-    return fail_validation( "#{name} ↳ :stderr_redirect ➡️ :#{redirect} is not a recognized option {#{redirect_options()}}", boom )
+    return fail_validation( "#{name} ↳ :stderr_redirect ⇒ :#{redirect} is not a recognized option {#{redirect_options()}}", boom )
   end
 
   # Options match case-insensitively, so :auto and :AUTO both name StdErrRedirect::AUTO

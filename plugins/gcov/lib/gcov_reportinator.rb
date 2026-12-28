@@ -137,18 +137,18 @@ class GcovReportinator
         args << "#{flag} #{value} " if value.is_a?(Integer)
       when :integer_percent
         unless value.is_a?(Integer)
-          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ➡️ '#{value}' must be an integer")
+          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ⇒ '#{value}' must be an integer")
         end
         unless (1..100).cover?(value)
-          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ➡️ '#{value}' must be an integer percentage 1 – 100")
+          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ⇒ '#{value}' must be an integer percentage 1 – 100")
         end
         args << "#{flag} #{value} "
       when :inline_integer_percent
         unless value.is_a?(Integer)
-          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ➡️ '#{value}' must be an integer")
+          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ⇒ '#{value}' must be an integer")
         end
         unless (1..100).cover?(value)
-          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ➡️ '#{value}' must be an integer percentage 1 – 100")
+          raise CeedlingException.new("#{component_prefix} ↳ :#{option} ⇒ '#{value}' must be an integer percentage 1 – 100")
         end
         args << "\"#{flag}#{value}\" "
       end

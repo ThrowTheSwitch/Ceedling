@@ -13,7 +13,7 @@ module Migration
   module Glyphs
     LEADING = /\A(\s*)[^\p{ASCII}\s•↳][\u{FE0F}]?\s+/
 
-    INLINE = { '➡️' => '->', ' ⏩️' => ':', '⏩️' => '->', '✅' => 'ok', '❌' => 'failed', '⚠️' => '!' }.freeze
+    INLINE = { '⇒' => '=>', '➡️' => '->', ' ⏩️' => ':', '⏩️' => '->', '✅' => 'ok', '❌' => 'failed', '⚠️' => '!' }.freeze
 
     # `line` without a leading glyph, and with inline glyphs as words
     def self.plain(line)

@@ -147,7 +147,7 @@ class Cppcheck < Plugin
     return if unrecognized.empty?
 
     list = CPPCHECK_SEVERITIES.map { |severity| "'#{severity}'" }.join(', ')
-    msg = "Plugin configuration :cppcheck ↳ :fail_build_severities ➡️ " \
+    msg = "Plugin configuration :cppcheck ↳ :fail_build_severities ⇒ " \
           "#{unrecognized.map(&:inspect).join(', ')} not recognized. Valid severities are {#{list}}."
     raise CeedlingException.new(msg)
   end
