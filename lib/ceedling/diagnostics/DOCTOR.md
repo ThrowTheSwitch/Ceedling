@@ -2,6 +2,64 @@
 
 The build step doctor explains a failed build step to the test developer. When a test's compilation, assembly or linking fails, the doctor reads the tool's output and the inputs it ran with, recognizes failures with a known cause, and logs guidance beside the tool's own error. The error is still raised, so the guidance only adds to it. The doctor also explains a compile that failed and that the build then got past, where the test's result may not be what its developer expects.
 
+## Example
+
+A test file's `#include` directives tell Ceedling which source files to compile and link into its test executable. For each header a test includes, Ceedling looks for a source file of the same name. A test whose directives leave out a source file it needs can compile cleanly and still fail to link.
+
+This test calls `uart_init()`. The function is declared in `uart_driver.h` and defined in `uart.c`:
+
+```c
+// test/test_uart_driver.c
+#include "unity.h"
+#include "uart_driver.h"   // Ceedling looks for uart_driver.c, and the project has none
+
+void test_init(void) {
+  TEST_ASSERT_EQUAL(1, uart_init());
+}
+```
+
+Nothing in the test file leads Ceedling to `uart.c`, so the executable is linked without it. The linker reports only that `uart_init` is undefined. The doctor recognizes that error and logs the `NOTICE` below ahead of it, with the likely causes and what to do about them. Here the fix is option 4, adding `TEST_SOURCE_FILE("uart.c")` to the test file.
+
+The console output is from a real build, shortened to keep the example brief. Each line in square brackets stands for real lines removed here, and Ceedling logs them all in full.
+
+```shell
+ > ceedling test:all
+
+[… earlier build steps]
+
+👟 Building Test Executables
+----------------------------
+Linking test_uart_driver.out...
+ℹ️ NOTICE: The test executable for 'test/test_uart_driver.c' did not link. The linker output appears to report missing symbols.
+
+POSSIBLE CAUSES:
+• This test lacks #include statements corresponding to needed source files (see notes below).
+• Project file paths omit source files corresponding to #include statements in this test.
+[… 1 more cause]
+
+NOTES:
+• A test file directs the build of a test executable with #include statements.
+• By convention, Ceedling assumes header filenames correspond to source filenames.
+[… 1 more note]
+
+OPTIONS:
+1. Doublecheck this test's #include statements.
+[… 2 more options]
+4. If no header file corresponds to the needed source file, use the TEST_SOURCE_FILE() build directive macro in this test to inject a source file into the build.
+[… 1 more option]
+
+See the docs on conventions, paths, preprocessing, compilation symbols, and build directive macros.
+🧨 EXCEPTION: 'Default Test Linker' (gcc) terminated with exit code [1] and output ⏩️
+ld: Undefined symbols:
+  _uart_init, referenced from:
+      _test_init in test_uart_driver.o
+[… 1 more line from the linker]
+```
+
+Only the layout of the guidance is fixed. A specialist supplies the text of each section, leaves out a section it has no use for, and can rename a heading. The example's `POSSIBLE CAUSES:` replaces the default `HOW THIS HAPPENS:`. [The mechanism](#the-mechanism) describes how a specialist comes to write guidance, and [Adding a diagnosis](#adding-a-diagnosis) lists each part it can set.
+
+The layout doesn't belong to the doctor. `Reportinator.generate_guidance` builds it, and any code in Ceedling or a plugin can call that method to explain a problem it finds itself, with no doctor or specialist involved. The caller then logs or raises the text. [Writing log messages](../../../docs/mkdocs/development/log-messages.md#layout) says when to use it.
+
 ## Why it exists
 
 Some toolchain errors have causes that only Ceedling's conventions explain. A redeclaration error can mean a mocked header's real content reached the compilation a second way. A missing symbol most often means a test's `#include` directives left out a source it needs. A duplicate symbol can mean a mock was linked beside the source it stands in for. An `#include` nested too deeply most often means a header that includes its own filename found itself first. An `#error` in a mocked header can mean the header refuses to be included without a prerequisite header, which the test file's own `#include` directives never reach. The raw error names none of this. A developer reading only the compiler's words may spend a long time finding a cause Ceedling could have pointed to.

@@ -356,7 +356,7 @@ local Ceedling repo, list those task like this:
 
 ### Test tiers
 
-Ceedling’s specs are split into tiers, and a spec goes in the lowest tier that
+Ceedling’s specs are split into three tiers, and a spec goes in the lowest tier that
 can show what it shows.
 
 - **Unit** (`spec/units/`, `rake specs:units`) specs test one object with its
@@ -369,14 +369,18 @@ can show what it shows.
   real command belong here.
 - **System** (`spec/system/`, `rake specs:system`) specs build real projects
   with a deployed Ceedling and real tools.
-- **Contract** (`spec/contract/`, `rake specs:contract`) rows build small
-  projects with the checkout’s own Ceedling and check what it did with each
-  file against what the compiler does. Each row runs Ceedling whole, so the
-  rows count as system coverage.
+
+**Contract specs** (`spec/contract/`, `rake specs:contract`) are system specs with
+a directory and a task of their own. Like the others, each one runs Ceedling whole on
+a real project, and it counts as system coverage. It asks a narrower question: which
+file did each step of the build use, and does the compiler agree? Each one, called
+a row, is a small project in a YAML file that runs with the checkout’s own Ceedling.
+
+`rake specs:system` leaves the contract specs out. `rake specs:all` runs everything.
 
 [`spec/README.md`][spec-readme] in the repository gives the rules in full, the
 mechanisms for keeping a unit spec off the disk and the shell, and examples of
-one object specified across both tiers.
+one object specified across the unit and integration tiers.
 
 ### Running the system tests offline
 
@@ -398,6 +402,7 @@ If one is missing, the install fails with a message naming the setting.
 
 [RSpec]: https://rspec.info
 [spec-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/README.md
+[contract-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/contract/README.md
 
 ## Troubleshooting system tests
 
@@ -405,6 +410,10 @@ System test failures are diagnosed from retained artifacts rather than from spec
 output alone. Each system spec deploys a real Ceedling installation into a
 temporary directory and runs real builds there. The RSpec failure reports which
 expectation failed. It does not report what the build under test actually did.
+
+This section covers the specs in `spec/system/`. A failing contract spec keeps its
+evidence elsewhere, as [`spec/contract/README.md`][contract-readme] explains under
+“What a run leaves behind”.
 
 Nothing is retained by default. A normal run deletes every temporary directory as
 it finishes, so a failure leaves no evidence behind.

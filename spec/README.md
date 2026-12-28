@@ -1,15 +1,16 @@
 # Ceedling's specs
 
-Ceedling's own tests are RSpec specs in four tiers. A spec goes in the lowest tier that can show what it shows. This file says what each tier may touch and how to keep a spec in its tier. It is written for anyone adding or moving a spec, people and coding agents alike.
+Ceedling's own tests are RSpec specs in the three classic tiers: unit, integration, and system. Contract specs are a specialized set of system specs, kept in a directory of their own. A spec goes in the lowest tier that can show what it shows. This file says what each tier may touch and how to keep a spec in its tier. It is written for anyone adding or moving a spec, people and coding agents alike.
 
 | Tier | Directory | Run with | May touch |
 |---|---|---|---|
 | Unit | `spec/units/` | `rake specs:units` | Nothing outside the Ruby process: no file system, no shell, no child process |
 | Integration | `spec/integration/` | `rake specs:integration` | The real file system, in a temporary directory, and a real shell where the behavior under test needs one |
-| System | `spec/system/` | `rake specs:system` | A real Ceedling installation building real projects with real tools |
-| Contract | `spec/contract/` | `rake specs:contract` | Small projects built by this checkout, each checked against its recording and against the compiler. See [The contract tier](#the-contract-tier) |
+| System | `spec/system/`, `spec/contract/` | `rake specs:system`, `rake specs:contract` | Everything: Ceedling runs whole and builds real projects with real tools |
 
-`rake specs:all` runs the four tiers in order.
+**Contract specs are system specs.** Each one runs Ceedling whole on a real project, as any system spec does. They ask one narrow question, which file each step of a build uses, so they have a directory and a task of their own: `spec/contract/` and `rake specs:contract`. [The system tier](#the-system-tier) compares the two kinds, and [The contract tier](#the-contract-tier) describes the contract specs.
+
+`rake specs:all` runs the unit, integration, contract, and system specs, in that order.
 
 ## The unit tier
 
@@ -44,11 +45,43 @@ Build each spec's files in a fresh temporary directory, through `FileTreeHelper#
 
 Specs about the file system itself live in `spec/integration/filesystem/`. Those tagged `filesystem: true` also run, through `rspec spec/integration/filesystem --tag filesystem`, on the other file systems in CI. See [`lib/ceedling/filesystem/FILE_TREE.md`](../lib/ceedling/filesystem/FILE_TREE.md).
 
+## The system tier
+
+A system spec runs the `ceedling` command on a real project with real tools and checks what a user would see: the exit code, the console output, the test results, and the files a build leaves behind. Only this tier shows that all of Ceedling works together. It is also the slowest tier, so a behavior belongs here when no lower tier can show it. Here go:
+
+- A feature from end to end, such as a delta build, a plugin's reports, or recovery from an interrupted build.
+- Installing and upgrading Ceedling, as a gem or as a copy vendored in a project.
+- The command line and what Ceedling prints.
+- Behavior that depends on a real compiler, coverage tool, or debugger.
+
+System specs come in two kinds. Both run Ceedling whole, and the coverage of both counts as system coverage.
+
+| | Feature specs, in `spec/system/` | Contract specs, in `spec/contract/` |
+|---|---|---|
+| Ask | Does this feature work for a user? | Which file did each step of the build use, and does the compiler agree? |
+| Run Ceedling | As a user installs it: through Bundler, or vendored in a project | Directly, from this checkout's `bin/ceedling` |
+| Are written as | Ruby examples | Small projects in YAML files, each checked against its recording |
+| Run with | `rake specs:system` | `rake specs:contract` |
+
+Write a contract spec when the question is which file Ceedling picks, or where it puts one. Write a feature spec for anything else that needs a whole build.
+
+### Writing a feature spec
+
+A run has Bundler install this checkout as a gem, once, in a temporary directory that its specs share. Start from the shared context `"a fresh ceedling gem project"` (`spec/support/system/spec_system_helper.rb`), which gives each example a new project. `in_project` runs a block inside that project, and `copy_fixture` copies files into it from `assets/fixtures/`.
+
+A spec that needs a tool the machine may lack includes that tool's context, such as `"requires gcov"` or `"requires valgrind"`. Its examples are then pending where the tool is missing. [Troubleshooting system tests](../docs/mkdocs/development/workflow.md#troubleshooting-system-tests) explains how to keep the projects and logs of failed examples.
+
+Contract specs need none of this. A harness of their own builds the project and compares the results, as the next section explains.
+
 ## The contract tier
 
-The contract tier holds Ceedling to its rules about which file each step of a build uses. Each row in `spec/contract/rows/` is a small project. A run builds it with this checkout's Ceedling and compares what happened with the row's recording. It also asks the compiler which file each `#include` enters, so every difference between Ceedling and the compiler is either declared or a failure.
+The contract tier is the part of the system tier that holds Ceedling to its rules about which file each step of a build uses. Its specs are called rows. Each row in `spec/contract/rows/` is a small project. A run builds it with this checkout's Ceedling and compares what happened with the row's recording. It also asks the compiler which file each `#include` enters, so every difference between Ceedling and the compiler is either declared or a failure.
 
-A new or changed path behavior belongs here, beside its unit specs. A row's ID starts with a code for the area it covers.
+Rows build on the unit and integration tiers and replace nothing in them. The objects that choose files have their own specs there, and those name the object at fault when a choice is wrong. A row shows that the objects together choose rightly in a whole build. So a new or changed path behavior needs both.
+
+The harness has specs too, in `spec/contract/harness/`, and `rake specs:contract` runs them along with the rows. They test spec code and not Ceedling, so they stay beside the rows.
+
+A row's ID starts with a code for the area it covers.
 
 | Code | Area |
 |---|---|

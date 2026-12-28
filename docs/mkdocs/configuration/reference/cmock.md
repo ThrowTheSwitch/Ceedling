@@ -67,7 +67,12 @@ Put quotation marks around a suffix that looks like a number or a YAML word, as 
 ## `:mock_name_include_folder`
 
 Names each mock’s functions and include guard by the folder its `#include`
-names. This lets one test file mock two headers sharing a filename. Include each
+names. This lets one test file mock two headers sharing a filename.
+
+NOTE: This setting is automatically managed by Ceedling and does not generally
+require user attention.
+
+Include each
 mock through its own folder:
 
 ```c

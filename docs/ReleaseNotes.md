@@ -13,13 +13,11 @@ These release notes are complemented by three other documents:
 ## 🏗️ Fixes and the first phase of a refactoring
 
 1. **1.2.4 holds a number of fixes and changes that have impacts in rare project layouts, breaking changes included.** See the [Changelog](Changelog.md) for the fixes, [Breaking Changes](BreakingChanges.md) for what a project may need to update, and [Known Issues](KnownIssues.md) for the problems that remain.
-1. **1.2.4 is the first phase of a large refactoring.** Its goal is a better internal architecture. The next minor release continues the work, and addresses more functional gaps and bugs.
+1. **1.2.4 contains the initial phase of a significant refactoring.** Its goal is a better internal architecture. The next minor release continues the work and addresses more functional gaps and bugs.
 
 ## 📣 Shout-outs and Special Thank-You’s
 
-### Also, thanks for your contributions!
-
-basil-k-aji-dev
+Thank you, basil-k-aji-dev, for your PR contribution.
 
 ---
 

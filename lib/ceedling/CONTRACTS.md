@@ -2,7 +2,7 @@
 
 A contract is a rule about files that Ceedling keeps for every project. It says which header an `#include` names, which header a mock replaces, which sources a test links, or where a build file goes. This document states every contract, grouped by area.
 
-Each contract is held by one or more rows of the contract tier. A row is a small project that a spec builds with this checkout's Ceedling. The ID at the end of a statement, an area code and a number, names the file in [`spec/contract/rows/`](../../spec/contract/rows/) that holds it. [`spec/contract/README.md`](../../spec/contract/README.md) explains how to write, run and record a row.
+Each contract is held by one or more rows of the contract tier, which is part of Ceedling's system specs. A row is a small project that a spec builds with this checkout's Ceedling. The ID at the end of a statement, an area code and a number, names the file in [`spec/contract/rows/`](../../spec/contract/rows/) that holds it. [`spec/contract/README.md`](../../spec/contract/README.md) explains how to write, run and record a row.
 
 This document is for maintainers. It opens with what a contract is and how to read one. One section for each area follows.
 

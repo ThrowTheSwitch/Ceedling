@@ -1,5 +1,7 @@
 # Contract rows
 
+Contract rows are system specs that ask one question. Each one runs Ceedling whole on a real project, as the specs in `spec/system/` do. [`spec/README.md`](../README.md#the-system-tier) compares the two kinds.
+
 The contract tier shows which file Ceedling uses at each step of a build, and whether the compiler agrees. A project can hold many headers and sources with the same name. Ceedling and the compiler each pick one, by rules of their own. When the two picks differ, a test can mock, compile or link the wrong file and still pass.
 
 A row holds one such project and records three things about it.
@@ -526,7 +528,7 @@ CI uploads the directory as an artifact on every run of the contract tier, one f
 
 ## Coverage
 
-Each contract row runs `bin/ceedling` whole, so the rows count in the system tier of Ceedling's own coverage and in the combined total. SimpleCov reports three tiers beside that total.
+Each contract row runs `bin/ceedling` whole, so the rows count in the system tier of Ceedling's own coverage and in the combined total. SimpleCov reports the three tiers beside that total.
 
 - **Units** test one piece of the code with doubles.
 - **Integration** runs pieces of the code against the real file system, shell or toolchain.

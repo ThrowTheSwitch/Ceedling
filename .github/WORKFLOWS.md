@@ -64,7 +64,7 @@ Posting takes two workflows because of fork permissions. A pull request from a f
 
 All test jobs run with `fail-fast: false`, so one failing leg never hides another.
 
-The Linux, Windows, and macOS suites run their two slowest steps, the contract rows and the system specs, in several worker processes at once. See [`tools/parallel_specs`](#toolsparallel_specs).
+The Linux, Windows, and macOS suites run their two slowest steps in several worker processes at once. Both steps are system tests: the contract rows and the specs in `spec/system/`. See [`tools/parallel_specs`](#toolsparallel_specs).
 
 ### Classify Changes
 
