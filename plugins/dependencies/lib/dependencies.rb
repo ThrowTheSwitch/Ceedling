@@ -8,8 +8,10 @@
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/working_dir'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/path_list'
 require 'dependency_spec'
 require 'dependency_commands'
 require 'dependency_environment'
@@ -33,11 +35,13 @@ class Dependencies < Plugin
   def setup()
     @specs  = DependencySpec.build_all( DEPENDENCIES_DEPS )
     @lookup = {}
+    # The directories this plugin has added to each search collection
+    @added  = Hash.new { |added, collection| added[collection] = [] }
 
     # A dependency is found by its name, its task name, or any artifact it produces
     @specs.each do |spec|
       keys = [spec.name, spec.task_name] + spec.static_libraries + spec.dynamic_libraries + spec.executables +
-             spec.include_directories( path_collector ) + spec.include_files + spec.source_paths
+             spec.include_directories( path_collector ) + spec.include_files + spec.source_directories( path_collector )
       keys.each { |key| @lookup[key] = spec }
       environment_for( spec )
     end
@@ -73,11 +77,13 @@ class Dependencies < Plugin
       fetch_dependency( spec )
       build_dependency( spec )
     end
+    add_headers_and_sources()
   end
 
   def fetch_if_required(key)
     spec = spec_for( key )
     environment_for( spec ).apply { fetch_dependency( spec ) }
+    add_headers_and_sources()
   end
 
   # A fetched dependency's every working path goes, so a later fetch gets a fresh copy.
@@ -108,7 +114,7 @@ class Dependencies < Plugin
     end
 
     log( "Deploying dependency #{spec.name}..." )
-    destination = spec.deploy_path( File.dirname( PROJECT_RELEASE_BUILD_TARGET ) )
+    destination = deploy_destination( spec )
     @ceedling[:file_wrapper].mkdir( destination )
 
     # The deploy task builds missing artifacts first, so one still missing was never made
@@ -136,20 +142,20 @@ class Dependencies < Plugin
   end
 
   # Adds each dependency's include directories, headers, and sources to the collections
-  # test and release builds search
+  # test and release builds search. Globs and source files are found on the disk, where a
+  # fetch or a build may only now have put them, so each one calls this again.
   def add_headers_and_sources()
-    cfg = @ceedling[:configurator].project_config_hash
+    cfg     = @ceedling[:configurator].project_config_hash
+    headers = @specs.flat_map( &:include_files )
+    # Each dependency's include directories beside its source directories
+    found   = @specs.map { |spec| [spec.include_directories( path_collector ), spec.source_directories( path_collector )] }
 
-    @specs.each do |spec|
-      add_include_directories( cfg, spec.include_directories( path_collector ) )
+    add_search_directories( cfg, found )
+    add_missing( cfg[:collection_all_headers], headers )
+    add_missing( ((cfg[:files] ||= {})[:include] ||= []), headers )
 
-      spec.include_files.each do |header|
-        cfg[:collection_all_headers] << header
-        ((cfg[:files] ||= {})[:include] ||= []) << header
-      end
-
-      spec.source_paths.each { |source| add_source_path( cfg, source ) }
-    end
+    sources = source_files( cfg, found.flat_map( &:last ) )
+    SOURCE_COLLECTIONS.each { |collection| add_missing( cfg[collection], sources ) }
   end
 
   ### Private ###
@@ -184,7 +190,7 @@ class Dependencies < Plugin
   # building after a fetch, leaves it alone. Cleaning the dependency allows a fresh fetch.
   def fetch_dependency(spec)
     if spec.fetch_method.nil?
-      log( "No fetch method for dependency '#{spec.name}'", Verbosity::COMPLAIN )
+      log( "Dependency '#{spec.name}' was not fetched. Its entry under :dependencies names no :fetch ↳ :method.", Verbosity::COMPLAIN )
       return
     end
 
@@ -324,17 +330,52 @@ class Dependencies < Plugin
   INCLUDE_COLLECTIONS = %i[collection_paths_include collection_paths_source_and_include collection_paths_test_support_source_include
                            collection_paths_test_support_source_include_vendor collection_paths_release_toolchain_include].freeze
 
-  def add_include_directories(cfg, directories)
-    directories.each { |directory| INCLUDE_COLLECTIONS.each { |key| cfg[key] << directory } }
+  # Every source, those a release compiles, and those a test's build finds its sources among
+  SOURCE_COLLECTIONS = %i[collection_all_source collection_release_build_input collection_existing_test_build_input].freeze
+
+  # Source directories join every search collection but the first, which compilers search
+  def add_search_directories(cfg, found)
+    INCLUDE_COLLECTIONS.each_with_index do |collection, index|
+      replace_added( cfg, collection, found.flat_map { |includes, sources| index.zero? ? includes : includes + sources } )
+    end
   end
 
-  # A source path joins the search collections, and its C files join the source collection
-  def add_source_path(cfg, source)
-    INCLUDE_COLLECTIONS.drop( 1 ).each { |key| cfg[key] << source }
+  # Search order follows the configured order of dependencies, however late a directory
+  # appears, so a build that fetches compiles with the same command lines as the next one
+  def replace_added(cfg, collection, directories)
+    own = cfg[collection].to_a - @added[collection]
+    @added[collection] = missing_from( own, directories )
+    cfg[collection].replace( own + @added[collection] )
+  end
 
-    EXTENSION_SOURCE.glob_patterns( source ).each do |glob|
-      cfg[:collection_all_source].concat( @ceedling[:file_wrapper].directory_listing( glob ) )
-    end
+  # The dependencies' C files, less those the project keeps out of its builds and its tests
+  def source_files(cfg, directories)
+    globs   = directories.flat_map { |directory| EXTENSION_SOURCE.glob_patterns( directory ) }
+    files   = globs.flat_map { |glob| @ceedling[:file_wrapper].directory_listing( glob ) }
+    removed = cfg[:files_source].reject { |revision| FilePathUtils.add_path?( revision ) }
+
+    return missing_from( cfg[:collection_all_tests], @ceedling[:file_path_collection_utils].revise_filelist( files, removed ) )
+  end
+
+  def add_missing(collection, paths)
+    missing_from( collection, paths ).each { |path| collection << path }
+  end
+
+  # The paths whose place `collection` does not hold, once each. A file compiled under two
+  # spellings would link twice.
+  def missing_from(collection, paths)
+    return (PathList.new( paths ) - collection).to_a
+  end
+
+  # The configured deploy path, or the release build's own directory where there is one
+  def deploy_destination(spec)
+    destination = spec.deploy_path( PROJECT_RELEASE_BUILD ? File.dirname( PROJECT_RELEASE_BUILD_TARGET ) : nil )
+    return destination unless destination.nil?
+
+    raise CeedlingException.new(
+      "Dependency `#{spec.name}` was not deployed. It names no :paths ↳ :deploy, and this project has no release build to copy its files beside. " \
+      "Add a :deploy path to the dependency, or enable :project ↳ :release_build."
+    )
   end
 
   # The tools a fetch method runs. Unknown methods are already refused by DependencySpec.

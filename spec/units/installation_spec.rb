@@ -189,15 +189,15 @@ describe Installation do
     it 'names the version and root' do
       write_version( root, VERSION_1_1 )
 
-      expect(described_class.new( root ).describe).to eq( "Ceedling 1.1.10 at #{File.expand_path( root )}/" )
+      expect(described_class.new( root ).describe).to eq( "Ceedling 1.1.10 at '#{File.expand_path( root )}/'" )
     end
 
     it 'leaves out a version it cannot read' do
-      expect(described_class.new( root ).describe).to eq( "Ceedling at #{File.expand_path( root )}/" )
+      expect(described_class.new( root ).describe).to eq( "Ceedling at '#{File.expand_path( root )}/'" )
     end
 
     it 'takes a different leading noun' do
-      expect(described_class.new( root ).describe( 'Ceedling launcher' )).to eq( "Ceedling launcher at #{File.expand_path( root )}/" )
+      expect(described_class.new( root ).describe( 'Ceedling launcher' )).to eq( "Ceedling launcher at '#{File.expand_path( root )}/'" )
     end
   end
 end

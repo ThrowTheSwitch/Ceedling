@@ -47,7 +47,7 @@ module ToolQuoting
   end
 
   def self.finding(name, field, text, windows)
-    location    = "#{name} ↳ :#{field} ➡️ `#{text}`"
+    location    = "#{name} ↳ :#{field} ⇒ `#{text}`"
     quote       = ShellQuoting.unclosed( text, windows: windows )
     typographic = ShellQuoting.typographic( text )
 

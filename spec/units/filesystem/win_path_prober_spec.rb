@@ -59,7 +59,7 @@ describe WinPathProber do
         expect(shown.length).to eq( 1 )
         message, verbosity = shown.first
         expect(verbosity).to eq( Verbosity::COMPLAIN )
-        expect(message).to include( ':project ↳ :win_path_limit is :long_paths' )
+        expect(message).to include( ':project ↳ :win_path_limit is `:long_paths`' )
         expect(message).to include( "Ruby #{RUBY_VERSION} cannot list directories past 260 characters" )
         expect(message).to match( /`clean`, and `clobber`/ )
       end

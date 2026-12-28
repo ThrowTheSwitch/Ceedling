@@ -136,10 +136,10 @@ describe 'Launcher hand-off' do
 
       expect(status.exitstatus).to eq( 0 ), stdout + stderr
       expect_copy_ran( stderr )
-      expect(stdout).to include( "Ceedling launcher #{LAUNCHER_VERSION} at #{REPO_ROOT}/ is handing off to Ceedling #{@copy_version} at #{File.realpath( @copy )}/" ).or(
-        include( "Ceedling launcher #{LAUNCHER_VERSION} at #{REPO_ROOT}/ is handing off to Ceedling #{@copy_version} at #{@copy}/" )
+      expect(stdout).to include( "Ceedling launcher #{LAUNCHER_VERSION} at '#{REPO_ROOT}/' is handing off to Ceedling #{@copy_version} at '#{File.realpath( @copy )}/'" ).or(
+        include( "Ceedling launcher #{LAUNCHER_VERSION} at '#{REPO_ROOT}/' is handing off to Ceedling #{@copy_version} at '#{@copy}/'" )
       )
-      expect(stdout).to match( /Ceedling #{Regexp.escape( @copy_version )} at .+ is now running, launched from Ceedling #{Regexp.escape( LAUNCHER_VERSION )} at #{Regexp.escape( REPO_ROOT )}\// )
+      expect(stdout).to match( /Ceedling #{Regexp.escape( @copy_version )} at .+ is now running, launched from Ceedling #{Regexp.escape( LAUNCHER_VERSION )} at '#{Regexp.escape( REPO_ROOT )}\/'/ )
     end
 
     ['environment', 'help', '-T'].each do |command|
@@ -215,7 +215,7 @@ describe 'Launcher hand-off' do
         expect(status.exitstatus).to eq( 0 ), stdout + stderr
         expect(stderr).to_not include( 'LAUNCHER FILES LOADED' )
         expect(stdout).to include( "Ceedling #{@copy_version} at" )
-        expect(stdout).to include( "Exporting the documentation of Ceedling launcher #{LAUNCHER_VERSION} at #{REPO_ROOT}/ instead." )
+        expect(stdout).to include( "Exporting the documentation of Ceedling launcher #{LAUNCHER_VERSION} at '#{REPO_ROOT}/' instead." )
       end
     end
   end
@@ -267,7 +267,7 @@ describe 'Launcher hand-off' do
 
       expect(status.exitstatus).to eq( 0 ), stdout + stderr
       expect_copy_ran( stderr )
-      expect(stdout).to include( "Ceedling launcher #{LAUNCHER_VERSION} at #{REPO_ROOT}/ loaded Ceedling #{@copy_version}" )
+      expect(stdout).to include( "Ceedling launcher #{LAUNCHER_VERSION} at '#{REPO_ROOT}/' loaded Ceedling #{@copy_version}" )
       expect(stdout).to include( "Restarting in Ceedling #{@copy_version}'s own process." )
       expect(stdout).to include( 'Project configuration processed.' )
     end
@@ -279,7 +279,7 @@ describe 'Launcher hand-off' do
 
       expect(status.exitstatus).to eq( 0 ), stdout + stderr
       expect(stderr).to_not include( 'LAUNCHER FILES LOADED' )
-      expect(stdout).to include( "Ceedling #{LAUNCHER_VERSION} at #{REPO_ROOT}/ is now running, launched from Ceedling at #{File.expand_path( '/elsewhere' )}/." )
+      expect(stdout).to include( "Ceedling #{LAUNCHER_VERSION} at '#{REPO_ROOT}/' is now running, launched from Ceedling at '#{File.expand_path( '/elsewhere' )}/'." )
       expect(stdout).to include( "loaded Ceedling #{@copy_version}" )
       expect(stdout).to include( "Continuing in the launcher's process" )
     end

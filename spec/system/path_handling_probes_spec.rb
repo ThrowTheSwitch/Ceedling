@@ -73,7 +73,7 @@ ceedling_system_tests do
         output = @c.ceedling_build_exec( "gcov:all" )
 
         expect(@c.last_exit_status).to eq(0), output
-        expect(output).to match( /:report_root\s*\S*\s*\S*:auto\S* chose '\.\.'/ )
+        expect(output).to match( /:report_root\s*\S*\s*\S*:auto\S* chose '\.\.\/'/ )
         expect(covered_lines_by_file).to include( 'shared/src/calc.c' => be > 0 ), output
       end
     end

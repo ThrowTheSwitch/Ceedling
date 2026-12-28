@@ -180,8 +180,8 @@ class GeneratorTestResultsBacktrace
                 "#{NEWLINE_TOKEN}(#{log_path})"
             else
               @loginator.log(
-                "`gdb` produced no usable diagnostics for crashed test case `#{test_case[:test]}` " \
-                "-- see #{log_path}",
+                "`gdb` produced no usable diagnostics for crashed test case `#{test_case[:test]}`. " \
+                "See '#{log_path}'.",
                 Verbosity::COMPLAIN
               )
 

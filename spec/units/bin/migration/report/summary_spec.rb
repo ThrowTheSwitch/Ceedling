@@ -216,8 +216,8 @@ describe Migration::ReportLog do
     log = described_class.new( loginator: loginator )
     log.line( '  ✏️  Changes:  2' )
     log.line( 'Line 3  RENAMED  :a ↳ :b ➡️ :c' )
-    log.list( ['re-parse ✅'], 'Action required (1):' )
-    expect( loginator.text ).to eq( "  Changes:  2\nLine 3  RENAMED  :a ↳ :b -> :c\nAction required (1):\n • re-parse ok" )
+    log.list( ['re-parse ✅', 'set :a ↳ :b ⇒ TRUE'], 'Action required (1):' )
+    expect( loginator.text ).to eq( "  Changes:  2\nLine 3  RENAMED  :a ↳ :b -> :c\nAction required (1):\n • re-parse ok\n • set :a ↳ :b => TRUE" )
     expect( log.entries.first.text ).to eq( '  ✏️  Changes:  2' )
   end
 

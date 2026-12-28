@@ -139,7 +139,7 @@ ceedling_system_tests do
           # A second, distinct NOTICE -- from extract_sources's own override, not the
           # header-ambiguity NOTICE above -- names the winning TEST_SOURCE_FILE() entry
           # and the #include it overrode.
-          expect(output).to match(/TEST_SOURCE_FILE\(\).*beta[\/\\]dup\.c/)
+          expect(output).to include("'src/beta/dup.c', which TEST_SOURCE_FILE() names in 'test/test_dup_override.c', takes the place of")
           expect(output).to match(/dup\.h/)
         end
       end

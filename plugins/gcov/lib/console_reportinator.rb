@@ -203,7 +203,7 @@ class ConsoleReportinator < GcovReportinator
         "gcov error (#{shell_results[:status]&.exitstatus}) while processing #{filename}... #{results}"
       end
       @loginator.lazy( Verbosity::COMPLAIN ) do
-        "gcov was unable to process coverage for #{filename}"
+        "Found no coverage results for '#{source}' in #{test}. `gcov` could not process it."
       end
       return nil
     end
@@ -212,7 +212,7 @@ class ConsoleReportinator < GcovReportinator
     # In this case, versions of gcov may not produce an error, only blank results.
     if results.empty?
       @loginator.lazy( Verbosity::COMPLAIN, LogLabels::NOTICE ) do
-        "No functions called or code paths exercised by test for #{filename}"
+        "Found no coverage results for '#{source}' in #{test}. The test runs none of its code."
       end
       return nil
     end
@@ -287,14 +287,14 @@ class ConsoleReportinator < GcovReportinator
         # output -- without this, a Partial's unparseable coverage silently produces no
         # report and no log at all, unlike the equivalent non-Partial case just below.
         @loginator.lazy( Verbosity::COMPLAIN ) do
-          "Found no coverage results for #{test}::#{File.basename(source)}"
+          "Found no coverage results for '#{source}' in #{test}."
         end
       end
 
     # Otherwise, found no coverage results
     else
       @loginator.lazy( Verbosity::COMPLAIN ) do
-        "Found no coverage results for #{test}::#{File.basename(source)}"
+        "Found no coverage results for '#{source}' in #{test}."
       end
     end
   end

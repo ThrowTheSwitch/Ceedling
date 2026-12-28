@@ -306,14 +306,14 @@ describe Loginator do
   describe '#sanitize' do
     # Guidance such as the build step doctor's prescriptions writes bullets and
     # configuration paths with these characters, relying on this swap
-    it 'swaps bullets and sub-entry arrows for plain characters when decorators are off' do
-      text = "NOTE:\n• One\n• :project ↳ :defines\n"
+    it 'swaps bullets, sub-entry arrows, and value arrows for plain characters when decorators are off' do
+      text = "NOTE:\n• One\n• :cmock ↳ :treat_inlines ⇒ :include\n"
 
-      expect( @loginator.sanitize( text.dup, false ) ).to eq( "NOTE:\n* One\n* :project >> :defines\n" )
+      expect( @loginator.sanitize( text.dup, false ) ).to eq( "NOTE:\n* One\n* :cmock >> :treat_inlines => :include\n" )
     end
 
     it 'leaves them in place when decorators are on' do
-      text = "• :project ↳ :defines\n"
+      text = "• :cmock ↳ :treat_inlines ⇒ :include\n"
 
       expect( @loginator.sanitize( text.dup, true ) ).to eq( text )
     end

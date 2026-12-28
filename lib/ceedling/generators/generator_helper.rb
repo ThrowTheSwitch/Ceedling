@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/diagnostics/step_outcome'
 require 'ceedling/reportinator'
 
 
@@ -39,7 +40,7 @@ class GeneratorHelper
 
   def log_test_results_crash(executable, shell_result, backtrace, gdb_unavailable: false)
     notice = Reportinator.generate_guidance(
-      lead:     crash_lead( File.basename( executable ), shell_result[:output] ),
+      lead:     crash_lead( executable, shell_result[:output] ),
       causes:   CRASH_CAUSES,
       closing:  backtrace_advice( backtrace, gdb_unavailable ),
       headings: { causes: 'POSSIBLE CAUSES' }
@@ -50,7 +51,7 @@ class GeneratorHelper
 
   # A plugin's explanation names the cause, so no generic guidance follows it
   def log_explained_crash(executable, explanation)
-    notice  = "Test executable `#{File.basename( executable )}` #{explanation[:heading] || 'crashed'}.\n"
+    notice  = "#{what_happened( executable, "#{explanation[:heading] || 'crashed'}." )}\n"
     notice += ([explanation[:cause]] + explanation[:details]).map { |line| "> #{line}\n" }.join
 
     @loginator.log( notice, Verbosity::ERRORS, LogLabels::CRASH )
@@ -96,9 +97,14 @@ class GeneratorHelper
     return true
   end
 
+  # The sentence naming the executable, or one without its path where that isn't known
+  def what_happened(executable, outcome)
+    return StepOutcome.of( executable, outcome ) || "The test executable #{outcome}"
+  end
+
   # The crash and what the executable's output shows of it
-  def crash_lead(runner, output)
-    lead = "Test executable `#{runner}` seems to have crashed, likely terminating early due to a bad code reference."
+  def crash_lead(executable, output)
+    lead = what_happened( executable, 'seems to have crashed, likely terminating early due to a bad code reference.' )
     return [lead, crash_output_notice( output )].reject( &:empty? ).join( ' ' )
   end
 

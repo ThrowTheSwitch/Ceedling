@@ -726,6 +726,9 @@ build_step_doctor:
     - include_depth_specialist
     - prerequisite_header_specialist
     - assembly_header_specialist
+    - untested_source_specialist
+
+untested_source_specialist:
 
 assembly_header_specialist:
   compose:

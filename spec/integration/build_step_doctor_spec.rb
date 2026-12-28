@@ -32,6 +32,7 @@ require 'ceedling/diagnostics/partial_name_specialist'
 require 'ceedling/diagnostics/include_depth_specialist'
 require 'ceedling/diagnostics/prerequisite_header_specialist'
 require 'ceedling/diagnostics/assembly_header_specialist'
+require 'ceedling/diagnostics/untested_source_specialist'
 
 PROJECT_BUILD_VENDOR_UNITY_PATH      = 'build/vendor/unity'      unless defined?( PROJECT_BUILD_VENDOR_UNITY_PATH )
 PROJECT_BUILD_VENDOR_CMOCK_PATH      = 'build/vendor/cmock'      unless defined?( PROJECT_BUILD_VENDOR_CMOCK_PATH )
@@ -75,7 +76,8 @@ describe 'BuildStepDoctor (integration)' do
       partial_name_specialist:     PartialNameSpecialist.new( configurator: configurator, file_wrapper: file_wrapper ),
       include_depth_specialist:    IncludeDepthSpecialist.new( file_wrapper: file_wrapper ),
       prerequisite_header_specialist: PrerequisiteHeaderSpecialist.new( configurator: configurator ),
-      assembly_header_specialist:  AssemblyHeaderSpecialist.new( test_substitutions: substitutions, file_wrapper: file_wrapper )
+      assembly_header_specialist:  AssemblyHeaderSpecialist.new( test_substitutions: substitutions, file_wrapper: file_wrapper ),
+      untested_source_specialist:  UntestedSourceSpecialist.new
     ).tap( &:setup )
 
     @testable = TestInvokerTypes::Testable.new( name: 'a_test', paths: { build: File.join( @root, 'build' ), mocks: File.join( @root, 'build', 'mocks' ) } )
@@ -171,7 +173,7 @@ describe 'BuildStepDoctor (integration)' do
         diagnose_compile( *compile_failing( compiler, source, includes: ['include'] ) )
 
         expect( @logged.size ).to eq( 1 )
-        expect( @logged.first ).to include( "involving 'b.h' and 'a.h'.", "the directory '#{File.join( @root, 'include' )}'" )
+        expect( @logged.first ).to include( "involving 'b.h' and 'a.h'.", "the directory '#{File.join( @root, 'include' )}/'" )
         expect( @logged.first ).not_to include( 'c.h' )
       end
 
@@ -360,7 +362,7 @@ describe 'BuildStepDoctor (integration)' do
         @doctor.diagnose( step: :compile, output: output, inputs: { source: source, testable: @testable } )
 
         expect( @logged.size ).to eq( 1 ), "expected one prescription from #{compiler}'s output:\n#{output}"
-        expect( @logged.first ).to include( "an #error directive in '#{guarded}' while compiling the generated mock 'mock_task.c'" )
+        expect( @logged.first ).to include( "/mock_task.c' did not compile. ", "an #error directive in '#{guarded}', which the generated mock includes" )
         expect( @logged.first ).to end_with( "Add 'FreeRTOS.h' to :cmock ↳ :includes_h_pre_orig_header, so the generated mock includes it before the header.\n" )
       end
 
@@ -397,7 +399,7 @@ describe 'BuildStepDoctor (integration)' do
       @doctor = BuildStepDoctor.new(
         loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody,
         duplicate_symbol_specialist: nobody, partial_name_specialist: PartialNameSpecialist.new( configurator: configurator, file_wrapper: file_wrapper ),
-        include_depth_specialist: nobody, prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
+        include_depth_specialist: nobody, prerequisite_header_specialist: nobody, assembly_header_specialist: nobody, untested_source_specialist: nobody
       ).tap( &:setup )
     end
 

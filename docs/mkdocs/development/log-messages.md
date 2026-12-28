@@ -6,7 +6,7 @@ Ceedling's log messages speak to developers who know C but not Ceedling's inner 
 
 Ceedling's users are capable software developers, and they understand C. Most have only a loose grasp of how Ceedling, CMock and test runners work. Esoteric issues in preprocessing, C macros and header shadowing are likely beyond many of them as well.
 
-So a message gives enough to diagnose the C problem or to find the topic in the docs, and no more. It never explains how Ceedling works inside, and it never prints a Ruby class name.
+A message therefore gives enough to diagnose the C problem or to find the topic in the docs, and no more. It never explains how Ceedling works inside, and it never prints a Ruby class name.
 
 ## What every message says
 
@@ -18,7 +18,8 @@ It names every specific it has:
 - the line, when it is known
 - function and symbol names
 - an `#include` exactly as written, delimiters and all
-- each setting by its key path, as in `:paths` ↳ `:include`, and a tool argument with ➡️, as in `:tools` ↳ `:test_linker` ↳ `:arguments` ➡️ `` `${1}` ``
+- each setting by its key path, as in `:paths` ↳ `:include`
+- a setting's value after ⇒, as in `:tools` ↳ `:test_linker` ↳ `:arguments` ⇒ `` `${1}` ``
 - a configured entry as written
 - the test it applies to
 
@@ -63,13 +64,13 @@ One fix is a lone option, which reads as a plain sentence:
 
 ```ruby
 message = Reportinator.generate_guidance(
-  lead:    ':tools ↳ :test_compiler ↳ :executable ➡️ `gcc-14` does not exist in system search paths.',
+  lead:    ':tools ↳ :test_compiler ↳ :executable ⇒ `gcc-14` does not exist in system search paths.',
   options: 'Put the directory that holds gcc-14 on your PATH.'
 )
 ```
 
 ```
-:tools ↳ :test_compiler ↳ :executable ➡️ `gcc-14` does not exist in system search paths.
+:tools ↳ :test_compiler ↳ :executable ⇒ `gcc-14` does not exist in system search paths.
 
 Put the directory that holds gcc-14 on your PATH.
 ```
@@ -114,7 +115,9 @@ See the Ceedling docs on search paths.
 Wherever Ceedling can help a user resolve a problem, it should. The help comes from one of two places.
 
 - **Problems Ceedling finds itself.** A configuration check, a scan of a file's text or Ceedling's own logic each knows its cause directly. The code that finds the problem builds the message with `Reportinator.generate_guidance()`, and raises or logs it.
-- **Toolchain failures.** A failed compilation, link or preprocessor run reports only in the toolchain's own words. The Build Step Doctor reads that output and its specialists add guidance on known causes. Since a specialist infers its cause, its lead hedges: "The compiler output appears to report… If so, …". `lib/ceedling/diagnostics/DOCTOR.md` explains how to add a diagnosis.
+- **Toolchain failures.** A failed compilation, link or preprocessor run reports only in the toolchain's own words. The Build Step Doctor reads that output and its specialists add guidance on known causes. The Doctor writes the first sentence itself, such as "'src/uart.c' did not compile.", so a specialist starts at what the output shows. Since a specialist infers its cause, its lead hedges: "The compiler output appears to report… If so, …". `lib/ceedling/diagnostics/DOCTOR.md` explains how to add a diagnosis.
+
+A message must still read well when the code that builds it doesn't know the file. Leave out the sentence or the words that would name it, and never print an empty name. The Doctor leaves out its first sentence in that case.
 
 ## Pointing to the docs
 
@@ -147,7 +150,7 @@ At `Verbosity::COMPLAIN` the label `WARNING:` is automatic, so pass a label only
 
 Log through `@loginator`, never with `puts` or `$stdout`. The loginator prints messages in order, follows the user's verbosity and copies each message to the log file.
 
-Direct printing has another problem on Windows. Ruby starts a program there by pointing its own `$stdout` and `$stderr` at the program for a moment. A line another thread prints in that moment lands in the program's captured output. The line is missing from the console, and Ceedling can read it as a test's results.
+Direct printing can also corrupt a test's results on Windows. Ruby starts a program there by pointing its own `$stdout` and `$stderr` at the program for a moment. A line another thread prints in that moment lands in the program's captured output and is missing from the console.
 
 Output that must bypass the loginator goes through `ConsoleWriter`, which prints safely while programs start. The TeamCity plugin uses it, since TeamCity needs each message at once and at any verbosity.
 
@@ -159,7 +162,7 @@ ConsoleWriter.write( $stdout, "##teamcity[testStarted name='test_add']\n" )
 
 ## Repeats
 
-A warning or notice that several tests can repeat logs once per cause in a command. `log_once` does this. The first message of a cause logs at the given verbosity, and each repeat logs at `Verbosity::OBNOXIOUS` under the same label. So a notice at `Verbosity::COMPLAIN` shows once at the `warnings` and `normal` levels, and every time at `obnoxious` and `debug`. The log file gets them all.
+Use `log_once` for a warning or notice that several tests can repeat. It shows the first message of a cause at the given verbosity, and each repeat in the same command at `Verbosity::OBNOXIOUS` under the same label. The log file gets them all.
 
 ```ruby
 @loginator.log_once( message, Verbosity::COMPLAIN, LogLabels::NOTICE, cause: [:source_tie, entry, files] )

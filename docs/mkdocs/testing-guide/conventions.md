@@ -37,58 +37,40 @@ Ceedling distinguishes files by their full relative path, not just their
 filename. A project may have, for example, both `src/drivers/uart.c` and
 `src/sensors/uart.c` without one hiding or colliding with the other.
 
-Distinguishing files is mostly an issue in test builds. Ceedling finds a
-header named by an `#include` the way your compiler does. It joins each of the
-test’s search paths, in order, with the path the `#include` names, and the
-first file that exists wins. A search path therefore reaches headers in the
-directories below it, as in `#include "drivers/uart.h"` with `src/` as a search
-path. Search paths are ordered per your project configuration (`:paths`) plus
-any use of [`TEST_INCLUDE_PATH()`](build-directives.md#test_include_path)
-directives in a test file. When more than one search path holds the header,
-Ceedling uses the first but logs an informational notice naming the others, so
-the choice is not silent.
+In a test file, write enough of a file’s path to select the one you mean:
 
-The source file for an `#include`d header resolves by its trailing path against
-the file collection, which is ordered by the same `:paths` configuration.
+| To name a | Write | Path starts at |
+|---|---|---|
+| Header | `#include "drivers/uart.h"` | A [search path](#test-build-search-paths) |
+| Mock | `#include "drivers/mock_uart.h"` | A search path, as its header’s does |
+| Source file | [`TEST_SOURCE_FILE("drivers/uart.c")`](build-directives.md#test_source_file-usage) | A `:paths` ↳ `:source` directory |
+| Partial’s module | [`TEST_PARTIAL_PUBLIC_MODULE_AT(drivers, uart)`](partials/directives.md#naming-a-module-by-directory) | Any directory of the module’s path |
 
-A [`TEST_SOURCE_FILE()`](build-directives.md#test_source_file) path starts at one of
-your [`:paths` ↳ `:source`](../configuration/reference/paths.md#paths-source)
-directories. With `src/**` in that list, `TEST_SOURCE_FILE("drivers/uart.c")` compiles
-`src/drivers/uart.c`. If two of the directories hold a file at the path, Ceedling
-uses the first and logs a notice naming both.
+**Headers follow the search paths.** Ceedling finds a header the way your
+compiler does. It joins each of the test’s search paths, in order, with the path
+the `#include` names, and the first file that exists wins. A search path
+therefore reaches headers in the directories below it, as `src/` does for
+`#include "drivers/uart.h"`.
 
-If Ceedling uses the wrong match for lack of path information, your test build 
-fails downstream with an ordinary compilation error indirectly revealing the
-issue. Add enough path at the point of reference to select the file you actually 
-meant.
+**Source files follow the `:source` list.** The source file linked for an
+`#include`d header is one whose path ends as the `#include` does. With
+`#include "drivers/uart.h"`, that is `src/drivers/uart.c`. The order of
+[`:paths` ↳ `:source`](../configuration/reference/paths.md#paths-source) decides
+between several.
 
-* Use paths in `#include` directives in your test files to distinguish header 
-  files of the same name. A mock is distinguished by the same path as the
-  header it is generated from, below one of your search paths. Examples:
-  `#include "foo/bar/file.h"` and/or `#include "foo/bar/mock_file.h"`.
-* Use the [`TEST_SOURCE_FILE()` build directive macro][build-directive-macros]
-  to provide a path to distinguish source files of the same name to be 
-  compiled and linked with a test executable. Example:
-  `TEST_SOURCE_FILE("drivers/uart.c")` for `src/drivers/uart.c`.
+**A filename alone can select the wrong file.** When several files match,
+Ceedling uses the first and logs a notice that names the others. The two lists
+above can differ in order, so `#include "uart.h"` can pair the header of one
+directory with the source file of another. Such a test may fail to build, or it
+may build and test the wrong code. Write more path where a notice names the
+wrong file. A `TEST_SOURCE_FILE()` that names a `uart.c` also
+[settles which source file is linked](build-directives.md#test_source_file-the-headersource-convention).
 
 !!! tip "Mocking two same-named headers in one test file"
     Include each mock through its folder, as in `#include "drivers/uart/mock_config.h"`
-    and `#include "drivers/spi/mock_config.h"`. With
-    [`:cmock` ↳ `:mock_name_include_folder`](../configuration/reference/cmock.md#mock_name_include_folder),
-    enabled by default, each mock is named by that folder, and the two do not collide.
-
-`TEST_SOURCE_FILE()` also takes precedence over the header/source correspondence
-convention above. If a test both `#include`s a header and separately names a
-same-named source via `TEST_SOURCE_FILE()`, the directive’s own path wins outright
-— its source is the one compiled, and the header/source convention does not also
-compile whatever it would otherwise have found on its own for that same name. This
-holds even when the header’s own `#include` was already unambiguous; a
-`TEST_SOURCE_FILE()` entry sharing that basename is always authoritative. (The
-header itself is still validated/resolved as usual — only which *source* file gets
-compiled for a shared basename is affected.) Like the search-path resolution
-above, this override is logged with an informational notice naming the winning
-`TEST_SOURCE_FILE()` entry and the `#include` it overrode, so the substitution
-is not silent either.
+    and `#include "drivers/spi/mock_config.h"`. Each mock is then
+    [named by that folder](../configuration/reference/cmock.md#mock_name_include_folder),
+    and the two do not collide.
 
 ### Test files (CLI test tasks)
 
@@ -102,7 +84,6 @@ Unlike the cases above, a same-named test file given at the command line is
 name. Ceedling will complain about colliding task names and provide a list
 of matching candidates to help you provide path to disambiguate test files.
 
-[build-directive-macros]: build-directives.md
 [ceedling-test]: ../getting-started/command-line.md
 [test-source-file-subtractive]: build-directives.md#test_source_file-subtractive-notation
 
@@ -129,15 +110,6 @@ Ceedling provides two mechanisms for configuring search paths:
 1. The [`TEST_INCLUDE_PATH(...)`](build-directives.md#test_include_path) build directive 
    macro. This is only available within test files.
 
-A header whose own directory no search path lists needs no search path of its
-own, as is usual for one that
-[`:files` ↳ `:include`](../configuration/reference/files.md#files-include) adds.
-When a test’s `#include` names such a header, Ceedling adds the directory that
-`#include` implies to the test’s search paths. A bare name for a header outside
-the working directory is the exception, as
-[`:files` ↳ `:include`](../configuration/reference/files.md#files-include)
-explains.
-
 In testing contexts, you have three options for assembling the core of 
 the search path list used by Ceedling for test builds:
 
@@ -152,51 +124,39 @@ the search path list used by Ceedling for test builds:
    for large and/or complex projects in trimming down 
    problematically long compiler command lines.
 
-As for the complete search path list for test builds created by Ceedling,
-it is assembled from a variety of sources. In order:
+Ceedling assembles the complete search path list for a test build from several
+sources, in this order:
 
-1. Mock generation build path (if mocking is enabled)
+1. Directories of the test’s own generated mocks and
+   [Partials](partials/index.md) (if those features are enabled)
 1. Paths provided via `TEST_INCLUDE_PATH(...)` build directive macro
 1. Any paths within `:paths` ↳ `:test` list containing header files
 1. `:paths` ↳ `:support` list from your project configuration
 1. `:paths` ↳ `:include` list from your project configuration
 1. `:paths` ↳ `:libraries` list from your project configuration
 1. Internal path for Unity’s unit test framework C code
-1. Internal paths for CMock’s C code (if respective feature enabled)
+1. Internal paths for CMock’s and CException’s C code (if respective feature
+   enabled)
 1. `:paths` ↳ `:test_toolchain_include` list from your project 
    configuration
 1. Directories the test’s `#include`s imply for headers whose own directories
-   no search path lists, such as headers `:files` ↳ `:include` adds
+   no search path lists
 
-The paths lists above are documented in detail in the discussion of 
-project configuration.
+The order puts test code first. Everything ahead of (5) lets test-specific
+symbols and function signatures be found before those of your source code under
+test. Everything after (5) supports your source code, so your own headers are
+found before these.
 
 _**Notes:**_
 
-* The order of your `:paths` entries directly translates to the ordering
-  of search paths.
-* The logic of the ordering above is essentially that:
-    * Everything above (5) should have precedence to allow test-specific 
-     symbols, function signatures, etc. to be found before that of your 
-     source code under test. This is the necessary pattern for effective 
-     testing and test builds.
-    * Everything below (5) is supporting symbols and function signatures
-     for your source code. Your source code should be processed before
-     these for effective builds generally.
-* (3) is a balancing act. It is entirely possible that test developers
-  will choose to create common files of symbols and supporting code 
-  necessary for unit tests and choose to organize it alongside their 
-  test files. A test build must be able to find these references. At the
-  same time it is highly unlikely every test directory path in a project
-  is necessary for a test build — particularly in large and sophisticated
-  projects. To reduce overall search path length and problematic command
-  lines, this convention tailors the search path. This is low risk
-  tailoring but could cause gotchas in edge cases or when Ceedling is 
-  combined with other tools. Any other such tailoring is avoided as it
-  could too easily cause maddening build problems.
-* Remember that the ordering of search paths is impacted by the merge 
-  order of any Mixins. Paths specified with Mixins will be added to 
-  path lists in your project configuration in the order of merging.
+* Within each list, search paths follow the order of your `:paths` entries.
+  Mixins add their entries in the order of merging.
+* (3) leaves out test directories without headers to keep compiler command lines
+  short. This lets you keep common headers for your tests beside your test files.
+* (10) spares you a search path for a header that
+  [`:files` ↳ `:include`](../configuration/reference/files.md#files-include) adds.
+  A bare name for a header outside the working directory is the exception, as
+  that section explains.
 
 ## Release build search paths
 
@@ -272,25 +232,11 @@ of its own. Whether yours does depends on your toolchain.
 To see whether an executable embeds a manifest, search it for the text
 `requestedExecutionLevel`. A match means Windows uses the embedded manifest.
 
-Before 1.2.0, Ceedling wrote no manifest. With a toolchain that embeds none,
-test files with these words in their names could not be run on Windows without
-administrator privileges.
-
 ### Test names & build output
 
 Ceedling names each test by its path from your project’s root, without its
 file extension. `test/unit/test_calc.c` is named `test/unit/test_calc`. Every
 test gets its own build output, even when test files share a filename.
-
-A test’s name is its path, so one test’s build directory could lie inside another’s.
-`test/test_calc.c` and `test/test_calc/test_io.c` would build into
-`build/test/out/test/test_calc/` and a folder within it, and the two tests’ objects
-and mocks would mix. Each build directory that holds files of every test, such as
-`build/test/out/` or `build/test/mocks/`, therefore gives each test a directory of
-its own: the test’s name followed by `_t_`. The marker closes every test’s name, so
-no test’s directory can hold another’s. Ceedling renames a folder of your own called
-`_t_` in these paths, as the last paragraph below explains, so the marker always ends
-a name. `test/test_calc` builds to `build/test/out/test/test_calc/_t_/`.
 
 The name places a test’s output beneath each build directory:
 
@@ -300,6 +246,10 @@ The name places a test’s output beneath each build directory:
 * Logs from plugins and backtraces, such as
   `build/artifacts/valgrind/test/unit/test_calc.log` or
   `build/logs/test/test/unit/test_calc/<test case>.gdb.log`
+
+The `_t_` directory ends every test’s name in a build path. It keeps the output
+of `test/test_calc.c` apart from that of `test/test_calc/test_io.c`, whose name
+lies below the first one’s.
 
 Within a test’s directory, each object sits at its source’s own path from your
 project’s root, so same-named sources never share a path. `src/drivers/uart.c`
@@ -354,11 +304,8 @@ The `#include` list directs Ceedling in two ways:
    compile & link that generated code into into the test executable 
    as well.
 
-A mock is generated into the directory mirroring the header it came from, so two
-same-named headers in different directories produce two mocks in different
-directories. A single test file can mock both when it includes each mock through
-its folder (e.g. `#include "folder/mock_foo.h"`), since each mock is then named 
-by that folder.
+A test can mock two same-named headers. See
+[Distinguishing same-named files](#distinguishing-same-named-files).
 
 Sometimes the source file you need to add to your test executable has
 no corresponding header file — e.g. `file_abc.h` contains symbols 
@@ -367,12 +314,9 @@ directive macro `TEST_SOURCE_FILE(...)` to tell Ceedling to compile
 and link the desired source file into the test executable (see 
 [macro documentation](build-directives.md)).
 
-Conversely, sometimes you may need to remove from a test executable 
-build a source file that corresponds to an `#include` directive in your
-test file. A `TEST_SOURCE_FILE()` entry prefixed with a `-:` decorator 
-removes a named file from a test‘s compile/link list. See 
-[`TEST_SOURCE_FILE()` Subtractive Notation][test-source-file-subtractive]
-for the full discussion.
+Conversely, a `TEST_SOURCE_FILE()` entry that begins with `-:`
+[removes a source file][test-source-file-subtractive] that corresponds to an
+`#include` directive in your test file.
 
 That was a lot of information and many clauses in a very few 
 sentences; the commented example test file code that follows in a 
@@ -529,12 +473,13 @@ The sections that follow flesh out the details of the bulleted list above.
 
 #### Preprocessing gotchas
 
-##### `TEST_INCLUDE_PATH()` incompatibe with `#ifdef`
+<a id="test_include_path-incompatibe-with-ifdef"></a>
+
+##### `TEST_INCLUDE_PATH()` incompatible with `#ifdef`
 
 !!! note
-    The build directive macro `TEST_INCLUDE_PATH()`, available as of Ceedling 
-    1.0.0, is incompatible with enclosing conditional compilation C preprocessing 
-    statements.
+    The build directive macro `TEST_INCLUDE_PATH()` is incompatible with
+    enclosing conditional compilation C preprocessing statements.
 
 Wrapping `TEST_INCLUDE_PATH()` in conditional compilation statements 
 (e.g. `#ifdef`) will not behave as you expect. This macro is used as a marker
@@ -554,7 +499,9 @@ plain text looking for this macro at the beginning of a test build.
 **_Notes:_**
 
 * `TEST_SOURCE_FILE()` _can_ be placed within conditional compilation
-  C preprocessing statements.
+  C preprocessing statements when `:use_test_preprocessor` is `:tests` or `:all`.
+  Otherwise, and with [fallback preprocessing][fallback-preprocessing], Ceedling
+  can use the entry whatever the conditional says.
 * `TEST_INCLUDE_PATH()` & `TEST_SOURCE_FILE()` can be “hidden” from Ceedling’s
   text scanning with traditional C comments.
 

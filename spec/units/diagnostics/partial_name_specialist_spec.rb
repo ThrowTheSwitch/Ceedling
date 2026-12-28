@@ -26,7 +26,7 @@ describe PartialNameSpecialist do
       loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody, duplicate_symbol_specialist: nobody,
       partial_name_specialist: described_class.new( configurator: @configurator, file_wrapper: @file_wrapper ),
       include_depth_specialist: nobody,
-      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
+      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody, untested_source_specialist: nobody
     ).tap( &:setup )
 
     @testable = TestInvokerTypes::Testable.new( name: 'test_ticker', filepath: 'test/test_ticker.c', paths: { partials: 'build/test/partials/test_ticker' } )
@@ -92,7 +92,7 @@ describe PartialNameSpecialist do
   it 'opens tentatively and explains the macro, the C rules and the corrections, left-justified' do
     notice = prescriptions( GCC_LOCAL ).first
 
-    expect( notice ).to start_with( "The compiler output appears to report a name that PARTIAL_LOCAL_VAR() builds and nothing declares. If so," )
+    expect( notice ).to start_with( "'test/test_ticker.c' did not compile. The compiler output appears to report a name that PARTIAL_LOCAL_VAR() builds and nothing declares. If so," )
     expect( notice ).to include(
       "\n\nHOW THIS HAPPENS:\n• PARTIAL_LOCAL_VAR(function, variable) pastes its arguments into one name, partial_<function>_<variable>, as the test compiles.\n",
       "\n\nOPTIONS:\n1. Check each argument against the function and its static variable in the module's source.\n"
@@ -129,7 +129,7 @@ describe PartialNameSpecialist do
   end
 
 
-  LOCAL_VAR_LEAD = "The compiler output appears to report a name that PARTIAL_LOCAL_VAR() builds and nothing declares. " \
+  LOCAL_VAR_LEAD = "'test/test_ticker.c' did not compile. The compiler output appears to report a name that PARTIAL_LOCAL_VAR() builds and nothing declares. " \
                    "If so, the macro's arguments may not match a static variable inside one of the module's functions.\n\n"
 
   LOCAL_VAR_TEXT = <<~TEXT
@@ -146,7 +146,7 @@ describe PartialNameSpecialist do
     3. Include the module with a TEST_PARTIAL_*_MODULE() macro.
   TEXT
 
-  TYPE_LEAD = "The compiler output appears to report a type that PARTIAL_TYPE() or PARTIAL_LOCAL_TYPE() names and nothing declares. " \
+  TYPE_LEAD = "'test/test_ticker.c' did not compile. The compiler output appears to report a type that PARTIAL_TYPE() or PARTIAL_LOCAL_TYPE() names and nothing declares. " \
               "If so, the macro's arguments may not match a variable declared together with its type.\n\n"
 
   TYPE_TEXT = <<~TEXT

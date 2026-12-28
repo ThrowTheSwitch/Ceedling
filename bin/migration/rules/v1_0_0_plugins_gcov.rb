@@ -136,7 +136,7 @@ module Migration
 
         def automatic(plan)
           plan.notice( [:plugins], 'Coverage reports are now made after every gcov: build', reason: '`ceedling utils:gcov` is gone',
-                       action: 'Remove `utils:gcov` from scripts, or set :gcov ↳ :report_task: TRUE and run `report:gcov` instead.' )
+                       action: 'Remove `utils:gcov` from scripts, or set :gcov ↳ :report_task ⇒ TRUE and run `report:gcov` instead.' )
         end
       end
 

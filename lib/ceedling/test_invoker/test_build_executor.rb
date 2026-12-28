@@ -1468,7 +1468,7 @@ class TestBuildExecutor
   def compile_isolated_source(arg_hash:, testable:, header:)
     source = arg_hash[:source]
 
-    msg = "Compiling an isolated copy of '#{source}' for this test because it shares a directory with " \
+    msg = "Compiling an isolated copy of '#{source}' for '#{testable.filepath}', because it shares a directory with the " \
           "mocked header '#{header}', whose inline functions it would otherwise call instead of the mock."
     @loginator.log( msg, Verbosity::NORMAL, LogLabels::NOTICE )
 

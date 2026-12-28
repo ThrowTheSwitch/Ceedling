@@ -40,9 +40,7 @@ module RejectedHeaderCopies
 
   def self.failure_prescription(kase, file_wrapper, test_substitutions)
     header = culprit( kase, file_wrapper, test_substitutions )
-    return header && HeaderCollisionGuidance.header_read_twice(
-      source: kase.inputs[:source], header: header, searched: kase.inputs[:copied][header]
-    )
+    return header && HeaderCollisionGuidance.header_read_twice( header: header, searched: kase.inputs[:copied][header] )
   end
 
   def self.prescription(kase, file_wrapper, test_substitutions)
@@ -179,12 +177,7 @@ class HeaderCollisionSpecialist
     return nil if culprit.nil?
 
     substitute = @test_substitutions.partialized?( testable, culprit ) ? 'Partial' : 'mock'
-    return substituted_header_prescription( failed_compile( kase ), culprit, substitute: substitute )
-  end
-
-  # The outcome each notice opens with, naming the file the compiler was given
-  def failed_compile(kase)
-    return "'#{kase.inputs[:source]}' did not compile."
+    return substituted_header_prescription( culprit, substitute: substitute )
   end
 
   # A header that can't be read is taken to have no guard
@@ -216,7 +209,7 @@ class HeaderCollisionSpecialist
     return named_by_directory( kase.output ).filter_map do |dir, headers|
       next if within?( dir, excluded ) || !neighbors?( dir, headers, reached )
 
-      shared_directory_prescription( failed_compile( kase ), headers, reached: !reached.nil? )
+      shared_directory_prescription( headers, reached: !reached.nil? )
     end
   end
 
@@ -265,11 +258,11 @@ class HeaderCollisionSpecialist
     return ToolchainOutput::HEADER_EXTENSIONS.include?( File.extname( filepath ).delete_prefix( '.' ).downcase )
   end
 
-  def substituted_header_prescription(outcome, real_path, substitute:)
+  def substituted_header_prescription(real_path, substitute:)
     basename = File.basename( real_path )
     guidance = HeaderCollisionGuidance.substituted_header( substitute: substitute, guarded: include_guard?( real_path ) )
 
-    return "#{outcome} The compiler output appears to report a redeclaration or conflicting types in '#{basename}'. " \
+    return "The compiler output appears to report a redeclaration or conflicting types in '#{basename}'. " \
            "If so, this test's #{substitute} of '#{basename}' may be colliding with its real content ('#{real_path}'), " \
            "which can reach this compilation through a second #include chain that bypasses the #{substitute}.\n" \
            "\n" + guidance
@@ -277,15 +270,15 @@ class HeaderCollisionSpecialist
 
   # The directory is spelled as the output spelled it, and the features the project has on word the
   # remedies
-  def shared_directory_prescription(outcome, headers, reached:)
+  def shared_directory_prescription(headers, reached:)
     dir      = File.dirname( headers.first )
     names    = headers.map { |header| "'#{File.basename( header )}'" }
     listing  = names.size == 1 ? names.first : "#{names[0..-2].join( ', ' )} and #{names.last}"
     subject  = names.size == 1 ? 'This header shares' : 'Each of these headers shares'
     company  = reached ? "other headers this test's compilation reaches" : 'other headers'
 
-    return "#{outcome} The compiler output appears to report a redeclaration or conflicting types involving #{listing}. " \
-           "If so, the cause may lie in how headers reach this compilation. #{subject} the directory '#{dir}' with #{company}.\n" \
+    return "The compiler output appears to report a redeclaration or conflicting types involving #{listing}. " \
+           "If so, the cause may lie in how headers reach this compilation. #{subject} the directory '#{dir}/' with #{company}.\n" \
            "\n" + HeaderCollisionGuidance.shared_directory( mocks: @configurator.project_use_mocks, partials: @configurator.project_use_partials )
   end
 end

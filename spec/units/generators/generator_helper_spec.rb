@@ -149,7 +149,7 @@ describe GeneratorHelper do
 
     it 'explains a crash with no output in the guidance layout' do
       expect(notice( :none )).to eq( <<~NOTICE )
-        Test executable `test_a.out` seems to have crashed, likely terminating early due to a bad code reference. It produced no output, including no final test result counts.
+        'build/test_a.out' seems to have crashed, likely terminating early due to a bad code reference. It produced no output, including no final test result counts.
 
         POSSIBLE CAUSES:
         • Bad memory access
@@ -165,7 +165,7 @@ describe GeneratorHelper do
       shell_result[:output] = "starting\n"
 
       expect(notice( :gdb )).to start_with(
-        "Test executable `test_a.out` seems to have crashed, likely terminating early due to a bad code reference. " \
+        "'build/test_a.out' seems to have crashed, likely terminating early due to a bad code reference. " \
         "It produced some output but no final test result counts.\n\nPOSSIBLE CAUSES:\n"
       )
     end
@@ -174,7 +174,7 @@ describe GeneratorHelper do
       shell_result[:output] = VALID_STATS_OUTPUT
 
       expect(notice( :gdb )).to eq( <<~NOTICE )
-        Test executable `test_a.out` seems to have crashed, likely terminating early due to a bad code reference.
+        'build/test_a.out' seems to have crashed, likely terminating early due to a bad code reference.
 
         POSSIBLE CAUSES:
         • Bad memory access
@@ -210,6 +210,20 @@ describe GeneratorHelper do
   end
 
 
+  describe 'a crash whose executable is not known' do
+    it 'reads as a sentence without its path' do
+      logged = []
+      allow(@loginator).to receive(:log) { |message, *_| logged << message }
+
+      @helper.log_test_results_crash( nil, { output: '' }, :gdb )
+      @helper.log_explained_crash( '', { heading: nil, cause: 'Bad thing', details: [] } )
+
+      expect(logged.first).to start_with( 'The test executable seems to have crashed, likely terminating early' )
+      expect(logged.last).to eq( "The test executable crashed.\n> Bad thing\n" )
+    end
+  end
+
+
   describe '#log_explained_crash' do
     def notice(explanation)
       logged = nil
@@ -220,11 +234,11 @@ describe GeneratorHelper do
 
     it 'states the cause and its details on their own lines' do
       explanation = { heading: 'was stopped by a sanitizer finding', cause: 'ASan heap-buffer-overflow at a.c:8', details: ['Boom log: x.log'] }
-      expect(notice( explanation )).to eq( "Test executable `test_a.out` was stopped by a sanitizer finding.\n> ASan heap-buffer-overflow at a.c:8\n> Boom log: x.log\n" )
+      expect(notice( explanation )).to eq( "'build/test_a.out' was stopped by a sanitizer finding.\n> ASan heap-buffer-overflow at a.c:8\n> Boom log: x.log\n" )
     end
 
     it 'says the executable crashed when the plugin gives no heading' do
-      expect(notice( { heading: nil, cause: 'Bad thing', details: [] } )).to eq( "Test executable `test_a.out` crashed.\n> Bad thing\n" )
+      expect(notice( { heading: nil, cause: 'Bad thing', details: [] } )).to eq( "'build/test_a.out' crashed.\n> Bad thing\n" )
     end
 
     it 'logs as a crash error' do

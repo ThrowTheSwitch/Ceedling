@@ -120,7 +120,7 @@ class IncludeDepthSpecialist
     end
 
     explanation = "'#{header}' includes <#{name}>, and the search paths find that name in the header's own directory first " \
-                  "('#{File.dirname( found.first )}'), so it includes itself."
+                  "('#{File.dirname( found.first )}/'), so it includes itself."
     return intended ? "#{explanation} '#{intended}' is later in the search paths." : explanation
   end
 

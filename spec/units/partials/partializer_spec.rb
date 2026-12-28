@@ -656,6 +656,16 @@ describe Partializer do
       expect(configs['mod'].source.filepath).to eq('mod.c')
     end
 
+    it "records the test file in every Partial's configuration" do
+      configs = %w[a b].to_h { |name| [name, PartializerConfig::Config.new( module: name )] }
+      allow(@file_finder).to receive(:find_header_file).and_return( 'x.h' )
+      allow(@file_finder).to receive(:find_source_file).and_return( 'x.c' )
+
+      @partializer.populate_filepaths( configs, test_filepath: 'test/test_a.c' )
+
+      expect( configs.values.map( &:test_filepath ) ).to eq( ['test/test_a.c', 'test/test_a.c'] )
+    end
+
     it "handles multiple modules independently" do
       configs = {
         'a' => make_config(tests: make_tests(present: true),  mocks: make_mocks(present: false)),
@@ -1004,7 +1014,7 @@ describe Partializer do
     # A Partial whose files were preprocessed accurately, as stages 6 and 7 record them
     def carry_config(name, raw: {})
       PartializerConfig::Config.new(
-        module: name,
+        module: name, test_filepath: "test/test_#{name}.c",
         header: Partials::ConfigFileInfo.new( filepath: "src/#{name}.h", assembled_filepath: "build/#{name}.h", raw_directives_only_filepath: raw[:header] ),
         source: Partials::ConfigFileInfo.new( filepath: "src/#{name}.c", assembled_filepath: "build/#{name}.c", raw_directives_only_filepath: raw[:source] )
       )
@@ -1083,7 +1093,13 @@ describe Partializer do
       plan = plan_for( skipped: [['clamp', :helper_conflict]] )
 
       expect(@loginator).to receive(:log).with(
-        "Partial test_engine::engine \u23e9\ufe0f Not carrying helper `clamp()`: fallback preprocessing found more than one definition. Add `+clamp` if a selected function needs it",
+        <<~NOTICE,
+          'test/test_engine.c' may not build. Its Partial of 'engine' leaves out the helper `clamp()`, since fallback preprocessing found more than one definition.
+
+          If a function under test calls it, add `+clamp` to the directive that names the module.
+
+          See the docs on Partials conventions.
+        NOTICE
         Verbosity::COMPLAIN,
         LogLabels::NOTICE
       )
@@ -1102,17 +1118,17 @@ describe Partializer do
       carry_with( plan )
 
       expect(@loginator).to have_received(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-        Partial test_engine::engine ⏩️ Not carrying helpers `clamp()`, `counter()` from src/engine.h.
+        'test/test_engine.c' may not build. Its Partial of 'engine' leaves out the helpers `clamp()`, `counter()` from 'src/engine.h'.
 
         HOW THIS HAPPENS:
         • Selected functions call these helpers.
-        • src/engine.h has no include guard.
+        • 'src/engine.h' has no include guard.
         • A Partial stands in for a header everywhere it's included by defining the header's include guard. Ceedling relies on include guards for this.
         • Without one, a carried copy could collide with the real one.
 
         OPTIONS:
-        1. Give src/engine.h an include guard so the Partial can stand in for it.
-        2. Select the helpers with `+name` (for example `+clamp`). This works only when no other header this module includes pulls in src/engine.h.
+        1. Give 'src/engine.h' an include guard so the Partial can stand in for it.
+        2. Select the helpers with `+name` (for example `+clamp`). This works only when no other header this module includes pulls in 'src/engine.h'.
 
         See the docs on Partials conventions.
       NOTICE
@@ -1128,17 +1144,17 @@ describe Partializer do
       carry_with( plan, pragma_once: true )
 
       expect(@loginator).to have_received(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-        Partial test_engine::engine ⏩️ Not carrying helpers `clamp()`, `counter()` from src/engine.h.
+        'test/test_engine.c' may not build. Its Partial of 'engine' leaves out the helpers `clamp()`, `counter()` from 'src/engine.h'.
 
         HOW THIS HAPPENS:
         • Selected functions call these helpers.
-        • src/engine.h uses `#pragma once`, which is not an include guard.
+        • 'src/engine.h' uses `#pragma once`, which is not an include guard.
         • A Partial stands in for a header everywhere it's included by defining the header's include guard. Ceedling relies on include guards for this.
         • Without one, a carried copy could collide with the real one.
 
         OPTIONS:
-        1. Replace `#pragma once` in src/engine.h with an include guard so the Partial can stand in for it.
-        2. Select the helpers with `+name` (for example `+clamp`). This works only when no other header this module includes pulls in src/engine.h.
+        1. Replace `#pragma once` in 'src/engine.h' with an include guard so the Partial can stand in for it.
+        2. Select the helpers with `+name` (for example `+clamp`). This works only when no other header this module includes pulls in 'src/engine.h'.
 
         See the docs on Partials conventions.
       NOTICE
@@ -1148,7 +1164,7 @@ describe Partializer do
       plan = plan_for( skipped: [['clamp', :unguarded_helper]] )
 
       expect(@loginator).to receive(:log).with(
-        a_string_including( 'Not carrying helper `clamp()` from src/engine.h.', 'call this helper', 'Select the helper with' ),
+        a_string_including( "leaves out the helper `clamp()` from 'src/engine.h'.", 'call this helper', 'Select the helper with' ),
         Verbosity::COMPLAIN,
         LogLabels::NOTICE
       )
@@ -1161,7 +1177,11 @@ describe Partializer do
       plan = plan_for( skipped: [['board_tick', :prototype_conflict]] )
 
       expect(@loginator).to receive(:log).with(
-        "Partial test_engine::engine \u23e9\ufe0f Not carrying `board_tick()`: fallback preprocessing found conflicting declarations",
+        <<~NOTICE,
+          'test/test_engine.c' may not build. Its Partial of 'engine' leaves out the prototype of `board_tick()`, since fallback preprocessing found conflicting ones.
+
+          See the docs on Partials conventions.
+        NOTICE
         Verbosity::COMPLAIN,
         LogLabels::NOTICE
       )
@@ -1407,7 +1427,7 @@ describe Partializer do
 
   context "#plan_interface_extras" do
     before(:each) do
-      @config = OpenStruct.new( module: 'sensor', fallback?: false, header: OpenStruct.new( filepath: 'src/sensor.h' ) )
+      @config = OpenStruct.new( module: 'sensor', test_filepath: 'test/test_sensor.c', fallback?: false, header: OpenStruct.new( filepath: 'src/sensor.h' ) )
       allow(@file_wrapper).to receive(:read).with( 'src/sensor.h' ).and_return( "int sensor_read(void);\n" )
       allow(@preprocessinator_reconstructor).to receive(:pragma_once?).with( "int sensor_read(void);\n" ).and_return( false )
     end
@@ -1437,6 +1457,13 @@ describe Partializer do
       expect( plan_with( extras ) ).to equal( extras )
     end
 
+    # The list has a line for "none", which would say nothing of use
+    it "lists nothing when the mock keeps nothing" do
+      expect(@loginator).not_to receive(:log_list)
+
+      plan_with( Partials::InterfaceExtras.new( items: [] ) )
+    end
+
     it "explains what an unguarded header's mock leaves behind" do
       extras = Partials::InterfaceExtras.new( withheld: [
         CExtractorTypes::CFunctionDefinition.new( name: 'twice' ),
@@ -1444,15 +1471,15 @@ describe Partializer do
       ] )
 
       expect(@loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-        Partial test_sensor::sensor ⏩️ Its mock leaves helper `twice()` and variable `table` from src/sensor.h behind.
+        'test/test_sensor.c' may not build. Its mock of 'sensor' leaves out helper `twice()` and variable `table` from 'src/sensor.h'.
 
         HOW THIS HAPPENS:
-        • src/sensor.h has no include guard.
+        • 'src/sensor.h' has no include guard.
         • A mock stands in for a header everywhere it's included by defining the header's include guard. Ceedling relies on include guards for this.
         • Without one, a kept copy could collide with the real one, so the mock leaves them out.
         • Code that uses these compiles only where another #include brings in the real header.
 
-        Give src/sensor.h an include guard so the mock keeps them.
+        Give 'src/sensor.h' an include guard so the mock keeps them.
 
         See the docs on Partials conventions.
       NOTICE
@@ -1469,15 +1496,15 @@ describe Partializer do
       ] )
 
       expect(@loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-        Partial test_sensor::sensor ⏩️ Its mock leaves helper `twice()` and variable `table` from src/sensor.h behind.
+        'test/test_sensor.c' may not build. Its mock of 'sensor' leaves out helper `twice()` and variable `table` from 'src/sensor.h'.
 
         HOW THIS HAPPENS:
-        • src/sensor.h uses `#pragma once`, which is not an include guard.
+        • 'src/sensor.h' uses `#pragma once`, which is not an include guard.
         • A mock stands in for a header everywhere it's included by defining the header's include guard. Ceedling relies on include guards for this.
         • Without one, a kept copy could collide with the real one, so the mock leaves them out.
         • Code that uses these compiles only where another #include brings in the real header.
 
-        Replace `#pragma once` in src/sensor.h with an include guard so the mock keeps them.
+        Replace `#pragma once` in 'src/sensor.h' with an include guard so the mock keeps them.
 
         See the docs on Partials conventions.
       NOTICE
@@ -1489,7 +1516,7 @@ describe Partializer do
       extras = Partials::InterfaceExtras.new( withheld: [CExtractorTypes::CFunctionDefinition.new( name: 'twice' )] )
 
       expect(@loginator).to receive(:log) do |notice, *|
-        expect( notice ).to include( 'Its mock leaves helper `twice()` from src/sensor.h behind.' )
+        expect( notice ).to include( "Its mock of 'sensor' leaves out helper `twice()` from 'src/sensor.h'." )
         expect( notice ).to include( 'Code that uses it compiles' )
         expect( notice ).to include( 'so the mock keeps it.' )
       end
@@ -1504,7 +1531,7 @@ describe Partializer do
       ] )
 
       expect(@loginator).to receive(:log) do |notice, *|
-        expect( notice ).to include( 'Its mock leaves helpers `twice()`, `half()` and variables `a`, `b` from src/sensor.h behind.' )
+        expect( notice ).to include( "leaves out helpers `twice()`, `half()` and variables `a`, `b` from 'src/sensor.h'." )
       end
 
       plan_with( extras )
@@ -1523,7 +1550,7 @@ describe Partializer do
 
   context "#explain_tested_mock" do
     before(:each) do
-      @config   = OpenStruct.new( module: 'port', fallback?: false, header: OpenStruct.new( filepath: 'src/port.h', includes: [] ),
+      @config   = OpenStruct.new( module: 'port', test_filepath: 'test/test_engine.c', fallback?: false, header: OpenStruct.new( filepath: 'src/port.h', includes: [] ),
                                   source: OpenStruct.new( includes: [UserInclude.new( 'port.h' )] ) )
       @engine   = OpenStruct.new( module: 'engine', header: OpenStruct.new( includes: [] ),
                                   source: OpenStruct.new( includes: [UserInclude.new( 'engine.h' ), UserInclude.new( 'port.h' )],
@@ -1540,23 +1567,23 @@ describe Partializer do
 
     def explain(partials)
       @partializer.explain_tested_mock(
-        test: 'test_engine', c_module: :module, interface: :interface, header_guarded: true, config: @config, partials: partials
+        c_module: :module, interface: :interface, header_guarded: true, config: @config, partials: partials
       )
     end
 
     # A module tested and mocked in one test keeps its header's content in its own implementation
     it "explains what other Partials including a tested and mocked module's header go without" do
       expect(@loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-        Partial test_engine::port ⏩️ Other Partials in this test include src/port.h's mock, which leaves helper `port_twice()` and variable `port_k` out.
+        'test/test_engine.c' may not build. Other Partials in it include 'src/port.h', whose mock leaves out helper `port_twice()` and variable `port_k`.
 
         HOW THIS HAPPENS:
         • A module both tested and mocked in one test keeps its header's helpers and static variables in its own implementation.
-        • Every other Partial that includes src/port.h gets the mock's interface in its place, which declares only the mocked functions.
+        • Every other Partial that includes 'src/port.h' gets the mock's interface in its place, which declares only the mocked functions.
         • Code in those Partials that uses them fails to compile or link.
 
         OPTIONS:
-        1. Test port in a test file of its own, and only mock it in this one.
-        2. Move what the other Partials use into a header that src/port.h includes, which the mock keeps.
+        1. Test 'port' in a test file of its own, and only mock it in this one.
+        2. Move what the other Partials use into a header that 'src/port.h' includes, which the mock keeps.
 
         See the docs on Partials conventions.
       NOTICE
@@ -1569,7 +1596,7 @@ describe Partializer do
       allow(@file_wrapper).to receive(:read).with('pp/engine.c').and_return( 'int g(void) { return port_twice(port_k) + port_scaled(); }' )
 
       expect(@loginator).to receive(:log) do |notice, *|
-        expect( notice ).to include( 'which leaves helper `port_twice()`, variable `port_k` and prototype `port_scaled()` out.' )
+        expect( notice ).to include( 'leaves out helper `port_twice()`, variable `port_k` and prototype `port_scaled()`.' )
       end
 
       explain( { 'engine' => @engine, 'port' => @config } )
@@ -1580,7 +1607,7 @@ describe Partializer do
       allow(@file_wrapper).to receive(:read).with('pp/engine.c').and_return( 'int engine_get(void) { return port_twice(port_read()); }' )
 
       expect(@loginator).to receive(:log) do |notice, *|
-        expect( notice ).to include( 'which leaves helper `port_twice()` out.' )
+        expect( notice ).to include( 'leaves out helper `port_twice()`.' )
         expect( notice ).to include( 'Code in those Partials that uses it fails to compile or link.' )
       end
 
@@ -1601,7 +1628,7 @@ describe Partializer do
       allow(@file_wrapper).to receive(:read).with('pp/engine.h').and_return( 'static inline int e(void) { return port_k; }' )
 
       expect(@loginator).to receive(:log) do |notice, *|
-        expect( notice ).to include( 'which leaves variable `port_k` out.' )
+        expect( notice ).to include( 'leaves out variable `port_k`.' )
       end
 
       explain( { 'engine' => @engine, 'port' => @config } )
@@ -1614,7 +1641,7 @@ describe Partializer do
       allow(@file_wrapper).to receive(:read).with('pp/engine.expanded.c').and_return( 'int engine_get(void) { return port_twice(1); }' )
 
       expect(@loginator).to receive(:log) do |notice, *|
-        expect( notice ).to include( 'which leaves helper `port_twice()` out.' )
+        expect( notice ).to include( 'leaves out helper `port_twice()`.' )
       end
 
       explain( { 'engine' => @engine, 'port' => @config } )
@@ -3387,7 +3414,7 @@ describe Partializer do
 
       allow(@c_extractor).to receive(:from_file).and_return(source_contents)
       expect(@partializer_helper).to receive(:validate_function_names_readable)
-        .with(source_contents, @name, 'module1').and_raise(CeedlingException, 'unreadable')
+        .with(source_contents, config).and_raise(CeedlingException, 'unreadable')
       expect(@partializer_helper).not_to receive(:associate_function_line_numbers)
       expect(@partializer_helper).not_to receive(:promote_function_scope_statics)
 
@@ -3788,6 +3815,24 @@ describe Partializer do
   end
 
   context "#extract_implementation_functions" do
+    it "gives notice of a directive that removes every function it selects" do
+      selected  = [double( 'func', name: 'get' )]
+      functions = make_pf( type: Partials::PUBLIC, subtractions: ['get'] )
+      config    = PartializerConfig::Config.new( module: 'mod', test_filepath: 'test/test_mod.c', tests: functions )
+      allow(@partializer_helper).to receive(:filter_and_transform_funcs).and_return( selected )
+      allow(@partializer_helper).to receive(:subtract_funcs).and_return( [] )
+
+      expect(@loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
+        'test/test_mod.c' may not build. Its Partial of 'mod' has no function left to test, since the test removes each one by name.
+
+        Take out a `-name` that the test gives for 'mod'.
+
+        See the docs on Partials conventions.
+      NOTICE
+
+      @partializer.extract_implementation_functions( test: 'test_mod', partial: 'mod', definitions: [], config: config )
+    end
+
     it "returns nil when config tests type is nil" do
       defs = []
       pf   = make_pf
@@ -3940,6 +3985,24 @@ describe Partializer do
   ###
 
   context "#extract_interface_functions" do
+    it "gives notice of a directive that removes every function it selects" do
+      selected  = [double( 'func', name: 'get' )]
+      functions = make_pf( type: Partials::PUBLIC, subtractions: ['get'] )
+      config    = PartializerConfig::Config.new( module: 'mod', test_filepath: 'test/test_mod.c', mocks: functions )
+      allow(@partializer_helper).to receive(:filter_and_transform_funcs).and_return( selected )
+      allow(@partializer_helper).to receive(:subtract_funcs).and_return( [] )
+
+      expect(@loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
+        'test/test_mod.c' may not build. Its Partial of 'mod' has no function left to mock, since the test removes each one by name.
+
+        Take out a `-name` that the test gives for 'mod'.
+
+        See the docs on Partials conventions.
+      NOTICE
+
+      @partializer.extract_interface_functions( test: 'test_mod', partial: 'mod', definitions: [], declarations: [], config: config )
+    end
+
     it "returns nil when config mocks type is nil" do
       defs  = []
       decls = []

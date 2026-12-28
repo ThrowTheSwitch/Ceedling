@@ -93,13 +93,13 @@ class DependencyCacheStore
     parsed['entries'].each do |target, entry|
       if !valid_entry?( entry )
         @loginator.log(
-          "Dependency cache entry for '#{target}' in #{store_path} is malformed -- dropping just that entry.",
+          "The dependency cache '#{store_path}' holds a malformed entry for '#{target}'. Ceedling drops that entry.",
           Verbosity::COMPLAIN
         )
         pruned << target
       elsif !@file_wrapper.exist?( target )
         @loginator.log(
-          "Dependency cache entry for '#{target}' in #{store_path} no longer exists on disk -- pruning it.",
+          "The dependency cache '#{store_path}' holds an entry for '#{target}', which no longer exists. Ceedling drops that entry.",
           Verbosity::OBNOXIOUS, LogLabels::AUTO
         )
         pruned << target
@@ -147,7 +147,7 @@ class DependencyCacheStore
 
   def degrade(store_path, schema_version, reason)
     @loginator.log(
-      "Dependency cache #{store_path} #{reason} -- treating it as absent (full rebuild for tracked targets).",
+      "The dependency cache '#{store_path}' #{reason}. Ceedling rebuilds everything it tracks.",
       Verbosity::COMPLAIN
     )
     empty_store( schema_version )
@@ -160,10 +160,10 @@ class DependencyCacheStore
   # An earlier build layout leaves its output where this build no longer looks. Any earlier
   # version can also have built a file this one doesn't.
   def upgrade(store_path, version, schema_version)
-    message = "Dependency cache '#{store_path}' comes from an earlier version of Ceedling -- rebuilding everything once. " \
+    message = "The dependency cache '#{store_path}' comes from an earlier version of Ceedling, so this build rebuilds everything once. " \
               'Run `ceedling clobber` to remove any build output this version no longer uses.'
     if version < CURRENT_LAYOUT_VERSION
-      message = "Dependency cache #{store_path} comes from an earlier Ceedling build layout -- rebuilding everything once. " \
+      message = "The dependency cache '#{store_path}' comes from an earlier Ceedling build layout, so this build rebuilds everything once. " \
                 'Run `ceedling clobber` to remove any orphaned build output left in the old layout.'
     end
 

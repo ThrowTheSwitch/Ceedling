@@ -1169,7 +1169,7 @@ describe TestBuildPlanner do
       expect(@file_finder).to_not receive(:find_build_input_file)
         .with( filepath: 'foo.h', complain: :ignore, context: :test, test: 'a_test' )
       expect(@loginator).to receive(:log).with(
-        a_string_matching(/src\/beta\/foo\.c/).and(a_string_matching(/foo\.h/)).and(a_string_matching(/test\/TestFoo\.c/)),
+        "'src/beta/foo.c', which TEST_SOURCE_FILE() names in 'test/TestFoo.c', takes the place of the source that otherwise goes with 'foo.h'.",
         Verbosity::COMPLAIN,
         LogLabels::NOTICE
       )

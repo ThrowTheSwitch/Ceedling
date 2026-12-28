@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'ceedling/exceptions'
+require 'ceedling/diagnostics/step_outcome'
 require 'ceedling/partials/partials'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/generators/generator_test_runner' # From lib/ not vendor/unity/auto
@@ -126,7 +127,7 @@ class TestContextExtractor
       input.rewind()
 
       # Scan for Partials configuration directive macros
-      partials_config = _extract_partials_config( input.read.clean_encoding )
+      partials_config = _extract_partials_config( filepath, input.read.clean_encoding )
       collect_partials_configuration( filepath, partials_config ) if !partials_config.empty?
     end  
 
@@ -438,8 +439,12 @@ class TestContextExtractor
     return includes
   end
 
-  def _extract_partials_config(content)
-    @partializer_config.extract_configs(content)
+  # A mistake in a Partial macro stops the build. The macro's own error knows only the text it
+  # read, so the test file that holds it is named here.
+  def _extract_partials_config(filepath, content)
+    return @partializer_config.extract_configs(content)
+  rescue CeedlingException => ex
+    raise CeedlingException.new( StepOutcome.ahead_of( ex.message, StepOutcome.of( filepath, "can't be built." ) ) )
   end
 
   ##

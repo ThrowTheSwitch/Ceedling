@@ -509,8 +509,6 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
-      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
@@ -1125,8 +1123,6 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
-      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY
@@ -1741,8 +1737,6 @@ current:
         markers: {}
         mocks_read: {}
       listing:
-      - 'NOTICE: Mixin values from mixins/report.yml will replace configuration values for incompatible merges...'
-      - 'WARNING: Incompatible merge at key path :plugins >> :display_raw_test_results ==> Project configuration has TrueClass while Mixin has FalseClass'
       - Summaries may be out of date with project sources.
       - "--------------------"
       - OVERALL TEST SUMMARY

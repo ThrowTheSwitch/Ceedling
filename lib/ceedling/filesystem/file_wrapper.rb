@@ -502,9 +502,9 @@ class FileWrapper
     prefix         = @verbosinator.should_output?(Verbosity::DEBUG) ? "#{origin} ⏩️ " : ''
     subject, bound = length_terms( limit )
 
-    return @loginator.log( "#{prefix}#{subject} (#{length}) is approaching #{bound}: #{path}", Verbosity::COMPLAIN ) if length < limit
+    return @loginator.log( "#{prefix}#{subject} (#{length}) is approaching #{bound}: '#{path}'", Verbosity::COMPLAIN ) if length < limit
 
-    message = "#{prefix}#{subject} (#{length}) reaches or exceeds #{bound}: #{path}"
+    message = "#{prefix}#{subject} (#{length}) reaches or exceeds #{bound}: '#{path}'"
     message += "\nIf this host has long paths enabled, see :project ↳ :win_path_limit." if pointer_wanted?( limit )
     @loginator.log( message, Verbosity::ERRORS )
   end

@@ -92,16 +92,17 @@ RSpec::Core::RakeTask.new('specs:integration') do |t|
   t.rspec_opts = rspec_opts_for( 'integration' )
 end
 
-# Contract rows build small projects with this checkout's own Ceedling and check each
-# against its recording and the compiler (spec/contract/README.md). Each row runs
-# bin/ceedling whole, so the rows count as system coverage.
-desc "Run contract rows only"
+# Contract rows are system specs with a task of their own. Each builds a small project
+# with this checkout's own Ceedling and is checked against its recording and the compiler
+# (spec/contract/README.md). Each runs bin/ceedling whole, so the rows count as system
+# coverage.
+desc "Run contract rows only (system specs of which files a build uses)"
 RSpec::Core::RakeTask.new('specs:contract') do |t|
   t.pattern    = 'spec/contract/**/*_spec.rb'
   t.rspec_opts = rspec_opts_for( 'contract' )
 end
 
-desc "Run system specs only"
+desc "Run system specs only, without the contract rows"
 RSpec::Core::RakeTask.new('specs:system') do |t|
   t.pattern    = 'spec/system/**/*_spec.rb'
   t.rspec_opts = rspec_opts_for( 'system' )

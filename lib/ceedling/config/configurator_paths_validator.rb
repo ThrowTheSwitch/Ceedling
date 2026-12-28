@@ -114,7 +114,7 @@ class ConfiguratorPathsValidator
     path = FilePathUtils::no_aggregation_decorators( entry )
 
     if @file_wrapper.exist?( path ) and !@file_wrapper.directory?( path )
-      log_complaint( "#{walk} => '#{path}' is a filepath and will be ignored (FYI :paths is directory-oriented while :files is file-oriented)" )
+      log_complaint( "#{walk} => '#{path}' is a file, so Ceedling ignores it. List files under :files." )
       return true
     end
 
@@ -138,7 +138,7 @@ class ConfiguratorPathsValidator
   # root, where nothing exists before a first build, it passes without a word.
   def subtracts_nothing(entry, walk, build_root, kind)
     unless build_root and Matchinator.contains?( build_root, FilePathUtils.no_decorators( entry ) )
-      log_complaint( "#{walk} => '#{entry.strip}' leaves out nothing; no #{kind} matches it" )
+      log_complaint( "#{walk} => '#{entry.strip}' leaves out nothing. No #{kind} matches it." )
     end
 
     return true
@@ -156,7 +156,7 @@ class ConfiguratorPathsValidator
     path = FilePathUtils::no_aggregation_decorators( entry )
 
     if @file_wrapper.exist?( path ) and @file_wrapper.directory?( path )
-      log_complaint( "#{walk} => '#{path}' is a directory path and will be ignored (FYI :files is file-oriented while :paths is directory-oriented)" )
+      log_complaint( "#{walk} => '#{path.chomp( '/' )}/' is a directory, so Ceedling ignores it. List directories under :paths." )
       return true
     end
 

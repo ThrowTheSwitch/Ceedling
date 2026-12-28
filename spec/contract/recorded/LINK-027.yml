@@ -116,9 +116,9 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''uart.c'' but chose ''lib/uart.c'' by search-path priority. Other candidates: src/uart.c. Add more path to ''uart.c'' at its point of reference to select a different file.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' leaves ''lib/uart.c'' out of this test''s build.'
       - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' will stop the build in a future release, because its path starts at the project root and not at a :paths >> :source directory. To keep every such path, add ''.'' to the end of :paths >> :source, so that other directories still come first. Ceedling logs this once per command at the `warnings` and `normal` verbosity levels.'
-      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") removed ''lib/uart.c'' from test/test_uart.c''s compile/link list.'
+      - 'NOTICE: This build may use the wrong file for ''uart.c''. Ceedling chose ''lib/uart.c'', the first match in the order of the search paths.'
   macos:
     none:
     - task: test:all
@@ -232,9 +232,9 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''uart.c'' but chose ''lib/uart.c'' by search-path priority. Other candidates: src/uart.c. Add more path to ''uart.c'' at its point of reference to select a different file.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' leaves ''lib/uart.c'' out of this test''s build.'
       - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' will stop the build in a future release, because its path starts at the project root and not at a :paths >> :source directory. To keep every such path, add ''.'' to the end of :paths >> :source, so that other directories still come first. Ceedling logs this once per command at the `warnings` and `normal` verbosity levels.'
-      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") removed ''lib/uart.c'' from test/test_uart.c''s compile/link list.'
+      - 'NOTICE: This build may use the wrong file for ''uart.c''. Ceedling chose ''lib/uart.c'', the first match in the order of the search paths.'
   windows:
     none:
     - task: test:all
@@ -348,6 +348,6 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''uart.c'' but chose ''lib/uart.c'' by search-path priority. Other candidates: src/uart.c. Add more path to ''uart.c'' at its point of reference to select a different file.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' leaves ''lib/uart.c'' out of this test''s build.'
       - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") in ''test/test_uart.c'' will stop the build in a future release, because its path starts at the project root and not at a :paths >> :source directory. To keep every such path, add ''.'' to the end of :paths >> :source, so that other directories still come first. Ceedling logs this once per command at the `warnings` and `normal` verbosity levels.'
-      - 'NOTICE: TEST_SOURCE_FILE("-:src/uart.c") removed ''lib/uart.c'' from test/test_uart.c''s compile/link list.'
+      - 'NOTICE: This build may use the wrong file for ''uart.c''. Ceedling chose ''lib/uart.c'', the first match in the order of the search paths.'

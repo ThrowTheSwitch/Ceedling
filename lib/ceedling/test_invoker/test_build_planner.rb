@@ -290,8 +290,8 @@ class TestBuildPlanner
 
       stem = File.basename(_basename).ext('')
       if directive_by_stem.key?( stem )
-        msg = "TEST_SOURCE_FILE() '#{directive_by_stem[stem]}' overrides the source " \
-              "otherwise implicitly matched to '#{include.filepath}' in #{test_filepath}."
+        msg = "'#{directive_by_stem[stem]}', which TEST_SOURCE_FILE() names in '#{test_filepath}', takes the place of " \
+              "the source that otherwise goes with '#{include.filepath}'."
         @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
         next
       end

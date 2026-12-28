@@ -236,7 +236,7 @@ Sample Ceedling run output with backtrace `:none`:
 👟 Executing
 ------------
 Running TestUsartModel.out...
-☠️ ERROR: Test executable `TestUsartModel.out` seems to have crashed
+☠️ ERROR: 'build/test/out/test/TestUsartModel/_t_/TestUsartModel.out' seems to have crashed, likely terminating early due to a bad code reference. It produced some output but no final test result counts.
 
 -------------------
 FAILED TEST SUMMARY
@@ -277,7 +277,7 @@ Sample Ceedling run output with backtrace `:simple`:
 👟 Executing
 ------------
 Running TestUsartModel.out...
-☠️ ERROR: Test executable `TestUsartModel.out` seems to have crashed
+☠️ ERROR: 'build/test/out/test/TestUsartModel/_t_/TestUsartModel.out' seems to have crashed, likely terminating early due to a bad code reference. It produced some output but no final test result counts.
 
 -------------------
 FAILED TEST SUMMARY
@@ -331,7 +331,7 @@ Sample Ceedling run output with backtrace `:gdb`:
 👟 Executing
 ------------
 Running TestUsartModel.out...
-☠️ ERROR: Test executable `TestUsartModel.out` seems to have crashed
+☠️ ERROR: 'build/test/out/test/TestUsartModel/_t_/TestUsartModel.out' seems to have crashed, likely terminating early due to a bad code reference. It produced some output but no final test result counts.
 
 -------------------
 FAILED TEST SUMMARY

@@ -256,7 +256,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''drivers/foo.h''. Ceedling chose ''a/drivers/foo.h'', the first match in the order of the search paths.'
       - 'WARNING: No header files found in project.'
     none:
     - task: test:all
@@ -373,7 +373,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''drivers/foo.h''. Ceedling chose ''a/drivers/foo.h'', the first match in the order of the search paths.'
       - 'WARNING: No header files found in project.'
     tests:
     - task: test:all
@@ -765,7 +765,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''drivers/foo.h''. Ceedling chose ''a/drivers/foo.h'', the first match in the order of the search paths.'
       - 'WARNING: No header files found in project.'
     none:
     - task: test:all
@@ -882,7 +882,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''drivers/foo.h''. Ceedling chose ''a/drivers/foo.h'', the first match in the order of the search paths.'
       - 'WARNING: No header files found in project.'
     tests:
     - task: test:all
@@ -1274,7 +1274,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''drivers/foo.h''. Ceedling chose ''a/drivers/foo.h'', the first match in the order of the search paths.'
       - 'WARNING: No header files found in project.'
     none:
     - task: test:all
@@ -1391,7 +1391,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''drivers/foo.h'' but chose ''a/drivers/foo.h'' by search-path priority. Other candidates: b/drivers/foo.h. Add more path to ''drivers/foo.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''drivers/foo.h''. Ceedling chose ''a/drivers/foo.h'', the first match in the order of the search paths.'
       - 'WARNING: No header files found in project.'
     tests:
     - task: test:all

@@ -414,8 +414,8 @@ ceedling_system_tests do
       File.write( 'test/test_oengine.c', PARTIALS_CARRY_ONCE_PORT_TEST )
 
       output = build_passing( 1 )
-      expect( output ).to include( 'Its mock leaves helper `oport_twice()` from src/oport.h behind.' )
-      expect( output ).to include( 'src/oport.h uses `#pragma once`, which is not an include guard.' )
+      expect( output ).to include( "Its mock of 'oport' leaves out helper `oport_twice()` from 'src/oport.h'." )
+      expect( output ).to include( "'src/oport.h' uses `#pragma once`, which is not an include guard." )
     end
   end
 
@@ -551,7 +551,7 @@ ceedling_system_tests do
 
         output = @c.ceedling_build_exec( "test:all" )
         # It names only what engine uses
-        expect( output ).to include( "Other Partials in this test include src/port.h's mock, which leaves helper `port_twice()` and variable `port_k` out." )
+        expect( output ).to include( "Other Partials in it include 'src/port.h', whose mock leaves out helper `port_twice()` and variable `port_k`." )
       end
     end
   end
@@ -564,8 +564,8 @@ ceedling_system_tests do
       File.write( 'test/test_once.c', PARTIALS_CARRY_ONCE_TEST )
 
       output = build_passing( 1 )
-      expect(output).to include( 'Not carrying helper `clamp()` from src/once.h.' )
-      expect(output).to include( 'src/once.h uses `#pragma once`, which is not an include guard.' )
+      expect(output).to include( "leaves out the helper `clamp()` from 'src/once.h'." )
+      expect(output).to include( "'src/once.h' uses `#pragma once`, which is not an include guard." )
     end
   end
 end

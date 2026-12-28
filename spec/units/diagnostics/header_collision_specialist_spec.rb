@@ -43,7 +43,7 @@ describe HeaderCollisionSpecialist do
       loginator: @loginator, header_collision_specialist: specialist,
       missing_symbol_specialist: nobody, duplicate_symbol_specialist: nobody, partial_name_specialist: nobody,
       include_depth_specialist: nobody,
-      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody
+      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody, untested_source_specialist: nobody
     ).tap( &:setup )
   end
 
@@ -234,7 +234,7 @@ describe HeaderCollisionSpecialist do
       expect( notices.first ).to start_with(
         "'test/a_test.c' did not compile. The compiler output appears to report a redeclaration or conflicting types involving 'ifx_core.h' and 'tle9974.h'. " \
         "If so, the cause may lie in how headers reach this compilation. Each of these headers shares the directory " \
-        "'/project/include' with other headers this test's compilation reaches.\n\n"
+        "'/project/include/' with other headers this test's compilation reaches.\n\n"
       )
       expect( notices.first ).not_to include( 'ifx_mem.h' )
     end
@@ -280,8 +280,8 @@ describe HeaderCollisionSpecialist do
       notices = prescriptions( "/project/include/a.h:1:1: error: redefinition of 'x'\n/project/ip/c.h:2:2: note: previous definition is here\n" )
 
       expect( notices.size ).to eq( 2 )
-      expect( notices[0] ).to include( "involving 'a.h'.", "This header shares the directory '/project/include'" )
-      expect( notices[1] ).to include( "involving 'c.h'.", "'/project/ip'" )
+      expect( notices[0] ).to include( "involving 'a.h'.", "This header shares the directory '/project/include/'" )
+      expect( notices[1] ).to include( "involving 'c.h'.", "'/project/ip/'" )
     end
 
     it 'prescribes nothing when the named header has no neighbor this test reaches' do
@@ -319,7 +319,7 @@ describe HeaderCollisionSpecialist do
 
       notices = prescriptions( "build/vendor/unity2/a.h:1:1: error: redefinition of 'x'\n" )
 
-      expect( notices ).to match( [include( "This header shares the directory 'build/vendor/unity2'" )] )
+      expect( notices ).to match( [include( "This header shares the directory 'build/vendor/unity2/'" )] )
     end
 
     it 'prescribes nothing for output with no collision wording' do
@@ -339,7 +339,7 @@ describe HeaderCollisionSpecialist do
         notices = prescriptions( "/project/include/ifx_core.h:20:16: error: redefinition of 'ifx_t'\n" )
 
         expect( notices.size ).to eq( 1 )
-        expect( notices.first ).to include( "This header shares the directory '/project/include' with other headers.\n" )
+        expect( notices.first ).to include( "This header shares the directory '/project/include/' with other headers.\n" )
       end
 
       it 'prescribes nothing when the listing holds no other header' do
@@ -356,7 +356,7 @@ describe HeaderCollisionSpecialist do
 
       expect( notices.size ).to eq( 2 )
       expect( notices[0] ).to include( "'/project/library/gpio.h'" )
-      expect( notices[1] ).to include( "'/project/include'" )
+      expect( notices[1] ).to include( "'/project/include/'" )
     end
   end
 
@@ -401,7 +401,7 @@ describe HeaderCollisionSpecialist do
 
       notices = prescriptions( "c:/project/include/ifx_core.h:20:16: error: conflicting types for 'ifx_t'\n" )
 
-      expect( notices ).to match( [include( "This header shares the directory 'c:/project/include' with other headers this test's compilation reaches.\n" )] )
+      expect( notices ).to match( [include( "This header shares the directory 'c:/project/include/' with other headers this test's compilation reaches.\n" )] )
     end
 
     it 'draws nothing for Ceedling\'s own mock directory' do
@@ -433,7 +433,7 @@ describe HeaderCollisionSpecialist do
         "C:/project/include/ifx_core.h:11:16: note: previous definition is here\n"
       )
 
-      expect( notices ).to match( [include( "involving 'ifx_core.h'.", "This header shares the directory 'c:/project/include'" )] )
+      expect( notices ).to match( [include( "involving 'ifx_core.h'.", "This header shares the directory 'c:/project/include/'" )] )
     end
   end
 
@@ -730,7 +730,7 @@ describe HeaderCollisionSpecialist do
       expect( failed( output ) ).to match( [include( 'read twice' )] )
 
       substitutes( '/project/library/gpio.h' )
-      expect( failed( output, copied: {} ) ).to match( [include( "the directory 'src/drivers'" )] )
+      expect( failed( output, copied: {} ) ).to match( [include( "the directory 'src/drivers/'" )] )
       expect( failed( output ) ).to match( [include( 'read twice' )] )
     end
 

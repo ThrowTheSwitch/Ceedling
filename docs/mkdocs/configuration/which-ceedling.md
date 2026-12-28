@@ -96,11 +96,11 @@ Both sides log a notice, naming each installation and its version where
 it can be read:
 
 ```
-NOTICE: Ceedling launcher 1.2.2 at /var/lib/gems/3.3.0/gems/ceedling-1.2.2/ is handing off to Ceedling 1.2.0 at /home/me/project/vendor/ceedling/, which runs in its own process.
+NOTICE: Ceedling launcher 1.2.2 at '/var/lib/gems/3.3.0/gems/ceedling-1.2.2/' is handing off to Ceedling 1.2.0 at '/home/me/project/vendor/ceedling/', which runs in its own process.
 ```
 
 ```
-NOTICE: Ceedling 1.2.3 at /home/me/project/vendor/ceedling/ is now running, launched from Ceedling 1.2.2 at /var/lib/gems/3.3.0/gems/ceedling-1.2.2/.
+NOTICE: Ceedling 1.2.3 at '/home/me/project/vendor/ceedling/' is now running, launched from Ceedling 1.2.2 at '/var/lib/gems/3.3.0/gems/ceedling-1.2.2/'.
 ```
 
 The second notice comes only from Ceedling 1.2.2 or later. Commands that

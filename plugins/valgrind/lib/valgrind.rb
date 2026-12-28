@@ -270,7 +270,7 @@ class Valgrind < Plugin
     unless report_written?( path )
       # A silent skip here reads exactly like a clean result. It is not one. The
       # memory error status of this test is unknown.
-      msg = "Valgrind wrote no report for #{test_name} at #{path}. Memory error status is unknown."
+      msg = "#{test_name} may have memory errors. Valgrind wrote no report for it at '#{path}'."
       @loginator.log( msg, Verbosity::COMPLAIN )
       return nil
     end
@@ -289,7 +289,7 @@ class Valgrind < Plugin
   def log_results
     @mutex.synchronize do
       if @reports_read > 0
-        msg = "\nWrote #{pluralize(@reports_read, 'Valgrind report')} to #{VALGRIND_ARTIFACTS_PATH}/"
+        msg = "\nWrote #{pluralize(@reports_read, 'Valgrind report')} to '#{VALGRIND_ARTIFACTS_PATH}/'."
         @loginator.log( msg, Verbosity::NORMAL, LogLabels::NOTICE )
       end
     end

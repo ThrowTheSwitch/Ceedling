@@ -130,8 +130,7 @@ keeping the two in sync for any shared dependency is a manual step.
 
 The self-test gems are the ones the packaged test suites need in order to run.
 The released gem carries Ceedling’s own specs along with the Unity and CMock
-suites, so that external tooling can validate an installation. Those suites
-cannot run with the runtime dependencies alone.
+suites, so that external tooling can validate an installation.
 
 `ceedling.gemspec` lists these gems with `add_development_dependency`. That list
 is the one place tooling can read them by machine. Exact versions come from
@@ -357,50 +356,53 @@ local Ceedling repo, list those task like this:
 
 ### Test tiers
 
-Ceedling’s specs are split into tiers, and a spec goes in the lowest tier that
+Ceedling’s specs are split into three tiers, and a spec goes in the lowest tier that
 can show what it shows.
 
 - **Unit** (`spec/units/`, `rake specs:units`) specs test one object with its
-  collaborators replaced. They never touch the file system or run a command:
-  no reads, writes, directory listings, existence checks or shell calls, and no
-  fixture files read from disk. Replace `FileWrapper` with an
-  `instance_double` or the in-memory `InMemoryFileWrapper` fake, and
-  `SystemWrapper` or `ToolExecutor` with doubles.
+  collaborators replaced. They never touch the file system or run a command. Replace
+  `FileWrapper` with an `instance_double` or the in-memory `InMemoryFileWrapper`
+  fake, and `SystemWrapper` or `ToolExecutor` with doubles.
 - **Integration** (`spec/integration/`, `rake specs:integration`) specs compose
   real objects that do real work in a temporary directory. Behavior only the
   disk shows, objects cooperating on one outcome, and any spec that must run a
   real command belong here.
 - **System** (`spec/system/`, `rake specs:system`) specs build real projects
   with a deployed Ceedling and real tools.
-- **Contract** (`spec/contract/`, `rake specs:contract`) rows build small
-  projects with the checkout’s own Ceedling and check what it did with each
-  file against what the compiler does. Each row runs Ceedling whole, so the
-  rows count as system coverage.
+
+**Contract specs** (`spec/contract/`, `rake specs:contract`) are system specs with
+a directory and a task of their own. Like the others, each one runs Ceedling whole on
+a real project, and it counts as system coverage. It asks a narrower question: which
+file did each step of the build use, and does the compiler agree? Each one, called
+a row, is a small project in a YAML file that runs with the checkout’s own Ceedling.
+
+`rake specs:system` leaves the contract specs out. `rake specs:all` runs everything.
 
 [`spec/README.md`][spec-readme] in the repository gives the rules in full, the
 mechanisms for keeping a unit spec off the disk and the shell, and examples of
-one object specified across both tiers.
+one object specified across the unit and integration tiers.
 
 ### Running the system tests offline
 
-The system tests reach rubygems.org once per run unless told not to. Before the
-first spec, the harness writes a small `Gemfile` naming this Ceedling and runs
-`bundle install`, which asks rubygems.org for its index even when every gem is
-already installed.
-
-Set `CEEDLING_SYSTEM_TEST_OFFLINE` to any value to run them with no network. The
-harness then runs `bundle install --local`, which uses only installed gems.
+Set `CEEDLING_SYSTEM_TEST_OFFLINE` to run the system tests with no network. Any
+value but an empty one works.
 
 ```shell
  > CEEDLING_SYSTEM_TEST_OFFLINE=1 rake specs:system
 ```
 
-Every gem the tests need must already be installed where Ruby finds it, for
+Without it, the tests reach rubygems.org once per run. Before the first spec, the
+harness runs `bundle install` for a small `Gemfile` that names this Ceedling, and
+Bundler asks rubygems.org for its index even when every gem is already installed.
+With it, the harness runs `bundle install --local`, which uses only installed gems.
+
+Every gem the tests need must then already be installed where Ruby finds it, for
 example by installing the Ceedling gem and its [self-test gems](#the-self-test-gems).
 If one is missing, the install fails with a message naming the setting.
 
 [RSpec]: https://rspec.info
 [spec-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/README.md
+[contract-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/contract/README.md
 
 ## Troubleshooting system tests
 
@@ -408,6 +410,10 @@ System test failures are diagnosed from retained artifacts rather than from spec
 output alone. Each system spec deploys a real Ceedling installation into a
 temporary directory and runs real builds there. The RSpec failure reports which
 expectation failed. It does not report what the build under test actually did.
+
+This section covers the specs in `spec/system/`. A failing contract spec keeps its
+evidence elsewhere, as [`spec/contract/README.md`][contract-readme] explains under
+“What a run leaves behind”.
 
 Nothing is retained by default. A normal run deletes every temporary directory as
 it finishes, so a failure leaves no evidence behind.

@@ -47,7 +47,7 @@ class Partializer
 
   # Explains helpers a Partial leaves behind because the module header can't be stood in for
   UNGUARDED_HELPERS_NOTICE = {
-    lead:    'Partial %<partial>s ⏩️ Not carrying %<noun>s %<helpers>s from %<header>s.',
+    lead:    "%<test>s may not build. Its Partial of '%<module>s' leaves out the %<noun>s %<helpers>s from '%<header>s'.",
     causes:  [
       'Selected functions call %<these>s.',
       '%<unguarded>s',
@@ -56,13 +56,13 @@ class Partializer
     ],
     options: [
       '%<fix>s so the Partial can stand in for it.',
-      'Select the %<noun>s with `+name` (for example `+%<first>s`). This works only when no other header this module includes pulls in %<header>s.'
+      'Select the %<noun>s with `+name` (for example `+%<first>s`). This works only when no other header this module includes pulls in \'%<header>s\'.'
     ]
   }.freeze unless const_defined?(:UNGUARDED_HELPERS_NOTICE, false)
 
   # Explains what a mock-only Partial leaves behind because its module header can't be stood in for
   UNGUARDED_EXTRAS_NOTICE = {
-    lead:    'Partial %<partial>s ⏩️ Its mock leaves %<items>s from %<header>s behind.',
+    lead:    "%<test>s may not build. Its mock of '%<module>s' leaves out %<items>s from '%<header>s'.",
     causes:  [
       '%<unguarded>s',
       "A mock stands in for a header everywhere it's included by defining the header's include guard. Ceedling relies on include guards for this.",
@@ -74,17 +74,35 @@ class Partializer
 
   # Explains what other Partials go without from a module a test both tests and mocks
   TESTED_MOCK_NOTICE = {
-    lead:    "Partial %<partial>s ⏩️ Other Partials in this test include %<header>s's mock, which leaves %<items>s out.",
+    lead:    "%<test>s may not build. Other Partials in it include '%<header>s', whose mock leaves out %<items>s.",
     causes:  [
       "A module both tested and mocked in one test keeps its header's helpers and static variables in its own implementation.",
-      "Every other Partial that includes %<header>s gets the mock's interface in its place, which declares only the mocked functions.",
+      "Every other Partial that includes '%<header>s' gets the mock's interface in its place, which declares only the mocked functions.",
       'Code in those Partials that uses %<them>s fails to compile or link.'
     ],
     options: [
-      'Test %<module>s in a test file of its own, and only mock it in this one.',
-      'Move what the other Partials use into a header that %<header>s includes, which the mock keeps.'
+      "Test '%<module>s' in a test file of its own, and only mock it in this one.",
+      "Move what the other Partials use into a header that '%<header>s' includes, which the mock keeps."
     ]
   }.freeze unless const_defined?(:TESTED_MOCK_NOTICE, false)
+
+  # What a Partial leaves out because fallback preprocessing can't tell which text of it counts.
+  # The first is a helper's definition, and the second a prototype.
+  NOT_CARRIED_NOTICES = {
+    helper_conflict:    {
+      lead:    "%<test>s may not build. Its Partial of '%<module>s' leaves out the helper `%<name>s()`, since fallback preprocessing found more than one definition.",
+      options: 'If a function under test calls it, add `+%<name>s` to the directive that names the module.'
+    },
+    prototype_conflict: {
+      lead: "%<test>s may not build. Its Partial of '%<module>s' leaves out the prototype of `%<name>s()`, since fallback preprocessing found conflicting ones."
+    }
+  }.freeze unless const_defined?(:NOT_CARRIED_NOTICES, false)
+
+  # A directive that takes away every function it selects. %<use>s is what the Partial was made for.
+  NOTHING_SELECTED_NOTICE = {
+    lead:    "%<test>s may not build. Its Partial of '%<module>s' has no function left to %<use>s, since the test removes each one by name.",
+    options: "Take out a `-name` that the test gives for '%<module>s'."
+  }.freeze unless const_defined?(:NOTHING_SELECTED_NOTICE, false)
 
   include Partials
 
@@ -144,7 +162,7 @@ class Partializer
     _locate_carried( plan, { header: config.header.filepath, source: config.source.filepath } )
     plan.incomplete.merge( _incomplete_variables( c_module, config ) )
 
-    _log_plan( test, config.module, plan, config.header.filepath )
+    _log_plan( test, config, plan )
     return plan
   end
 
@@ -162,7 +180,7 @@ class Partializer
       c_module: c_module, interface: interface, fallback: config.fallback?, header_guarded: header_guarded
     )
 
-    _log_extras( "#{test}::#{config.module}", extras, config.header.filepath )
+    _log_extras( test, config, extras )
     return extras
   end
 
@@ -170,12 +188,12 @@ class Partializer
   # implementation carries what its own code uses, but its interface keeps no extras, so another
   # Partial including its header gets only the mocked functions. Names only what the code of
   # the other Partials including the header uses, and says nothing when that's nothing.
-  def explain_tested_mock(test:, c_module:, interface:, header_guarded:, config:, partials:)
+  def explain_tested_mock(c_module:, interface:, header_guarded:, config:, partials:)
     items = _extras_others_use( c_module, interface, header_guarded, config, partials )
     return if items.empty?
 
     values = {
-      partial: "#{test}::#{config.module}", header: config.header.filepath, module: config.module,
+      test: _test_subject( config.test_filepath ), header: config.header.filepath, module: config.module,
       items: _withheld_phrase( items ), them: items.size > 1 ? 'them' : 'it'
     }
     notice = _partials_notice( TESTED_MOCK_NOTICE, **values )
@@ -227,6 +245,8 @@ class Partializer
   # `defines` are the test's, which a directive's text can hold by chance.
   def populate_filepaths(configs, collection: nil, search: nil, test_filepath: nil, defines: [])
     configs.each do |_module, config|
+      config.test_filepath = test_filepath
+
       # Every partial involves processing header files
       config.header.filepath = @file_finder.find_header_file(_module, :ignore, collection: collection)
 
@@ -643,11 +663,7 @@ class Partializer
     # Subtractions: remove named functions from list
     result = @helper.subtract_funcs(funcs: funcs, names: pf.subtractions)
     if !funcs.empty? && result.empty?
-      @loginator.log(
-        "Partial #{test}::#{partial} ⏩️ Subtractions left no testable functions",
-        Verbosity::COMPLAIN,
-        LogLabels::NOTICE
-      )
+      _log_nothing_selected( config, 'test' )
     end
 
     # Remove any functions explicitly claimed by the mock side
@@ -706,11 +722,7 @@ class Partializer
     # Subtractions: remove named functions from list
     result = @helper.subtract_funcs(funcs: funcs, names: pf.subtractions)
     if !funcs.empty? && result.empty?
-      @loginator.log(
-        "Partial #{test}::#{partial} ⏩️ Subtractions left no mockable signatures",
-        Verbosity::COMPLAIN,
-        LogLabels::NOTICE
-      )
+      _log_nothing_selected( config, 'mock' )
     end
 
     # Remove any functions explicitly claimed by the test side
@@ -726,7 +738,7 @@ class Partializer
   # Extracts one of a module's files, a header or a source, ready to merge with the other.
   def _extract_file_contents(name, config, c_file, file_type)
     c_module = @c_extractor.from_file( c_file.assembled_filepath )
-    @helper.validate_function_names_readable( c_module, name, config.module )
+    @helper.validate_function_names_readable( c_module, config )
 
     _log_module_contents(name, config.module, file_type, c_module)
 
@@ -880,12 +892,12 @@ class Partializer
     end
   end
 
-  def _log_plan(test, partial, plan, header_filepath)
-    _log_carried( test, partial, plan )
-    plan.skipped.each { |skipped| _log_not_carried( test, partial, skipped ) }
+  def _log_plan(test, config, plan)
+    _log_carried( test, config.module, plan )
+    plan.skipped.each { |skipped| _log_not_carried( config, skipped ) }
 
     unguarded = plan.skipped.select { |skipped| skipped.kind == :unguarded_helper }.map( &:item )
-    _log_unguarded_helpers( test, partial, unguarded, header_filepath ) unless unguarded.empty?
+    _log_unguarded_helpers( config, unguarded ) unless unguarded.empty?
   end
 
   # Lists what a Partial carries and why, so a user can trace what its implementation holds
@@ -898,33 +910,31 @@ class Partializer
   end
 
   # A skipped name is one a selected function may need, so each gets a notice saying why
-  def _log_not_carried(test, partial, skipped)
-    msg = _not_carried_message( skipped.kind, skipped.item )
-    @loginator.log( "Partial #{test}::#{partial} ⏩️ #{msg}", Verbosity::COMPLAIN, LogLabels::NOTICE ) if msg
+  def _log_not_carried(config, skipped)
+    template = NOT_CARRIED_NOTICES[skipped.kind]
+    _log_partials_notice( template, config, name: skipped.item ) if template
   end
 
-  def _not_carried_message(kind, name)
-    case kind
-    when :helper_conflict
-      return "Not carrying helper `#{name}()`: fallback preprocessing found more than one definition. " \
-             "Add `+#{name}` if a selected function needs it"
-    when :prototype_conflict
-      return "Not carrying `#{name}()`: fallback preprocessing found conflicting declarations"
-    end
-
-    return nil
+  def _log_nothing_selected(config, use)
+    _log_partials_notice( NOTHING_SELECTED_NOTICE, config, use: use )
   end
 
   # A header without an include guard can't be stood in for, so its helpers stay behind. The
   # notice follows the linker failure guidance: what happened, why, then numbered options.
-  def _log_unguarded_helpers(test, partial, names, header)
+  def _log_unguarded_helpers(config, names)
     many   = names.size > 1
+    header = config.header.filepath
     values = {
-      partial: "#{test}::#{partial}", header: header, first: names.first, helpers: names.map { |n| "`#{n}()`" }.join( ', ' ),
+      header: header, first: names.first, helpers: names.map { |n| "`#{n}()`" }.join( ', ' ),
       noun: many ? 'helpers' : 'helper', these: many ? 'these helpers' : 'this helper'
     }
 
-    notice = _partials_notice( UNGUARDED_HELPERS_NOTICE, **values, **_guard_values( header ) )
+    _log_partials_notice( UNGUARDED_HELPERS_NOTICE, config, **values, **_guard_values( header ) )
+  end
+
+  # Logs a notice that a test may not build with its Partial of a module, naming both
+  def _log_partials_notice(template, config, **values)
+    notice = _partials_notice( template, test: _test_subject( config.test_filepath ), module: config.module, **values )
     @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
   end
 
@@ -940,28 +950,28 @@ class Partializer
   # Why a header can't be stood in for, and what fixes that. It has no include guard, or
   # `#pragma once` guards it, which no generated file can define the way it defines a guard.
   def _guard_values(header)
-    return { unguarded: "#{header} has no include guard.", fix: "Give #{header} an include guard" } unless _pragma_once?( header )
+    return { unguarded: "'#{header}' has no include guard.", fix: "Give '#{header}' an include guard" } unless _pragma_once?( header )
 
     return {
-      unguarded: "#{header} uses `#pragma once`, which is not an include guard.",
-      fix:       "Replace `#pragma once` in #{header} with an include guard"
+      unguarded: "'#{header}' uses `#pragma once`, which is not an include guard.",
+      fix:       "Replace `#pragma once` in '#{header}' with an include guard"
     }
   end
 
   # Lists what a mock-only Partial keeps, and explains what an unguarded header's mock leaves behind
-  def _log_extras(partial, extras, header)
+  def _log_extras(test, config, extras)
     entries = extras.items.map { |item| _extras_entry( item ) }
-    @loginator.log_list( entries, "Kept in the mock of Partial #{partial}:", Verbosity::DEBUG ) unless entries.empty?
+    @loginator.log_list( entries, "Kept in the mock of Partial #{test}::#{config.module}:", Verbosity::DEBUG ) unless entries.empty?
     return if extras.withheld.empty?
 
     many   = extras.withheld.size > 1
+    header = config.header.filepath
     values = {
-      partial: partial, header: header, items: _withheld_phrase( extras.withheld ),
+      header: header, items: _withheld_phrase( extras.withheld ),
       these: many ? 'these' : 'it', them: many ? 'them' : 'it'
     }
 
-    notice = _partials_notice( UNGUARDED_EXTRAS_NOTICE, **values, **_guard_values( header ) )
-    @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
+    _log_partials_notice( UNGUARDED_EXTRAS_NOTICE, config, **values, **_guard_values( header ) )
   end
 
   # The header is read again only when something stays behind, to say what guards it

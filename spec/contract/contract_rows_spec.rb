@@ -139,7 +139,7 @@ describe 'Contract rows' do
               target = row.target[variant.key]
               skip( "no target for #{variant.key}" ) if target.nil?
 
-              pending( 'the redesign has not yet made this row meet its target' )
+              pending( 'Ceedling does not yet meet this target' )
               Contract::Check.target!( target, Contract::Recorder.section( result ), "#{row.id} #{variant.key} target" )
             end
           end

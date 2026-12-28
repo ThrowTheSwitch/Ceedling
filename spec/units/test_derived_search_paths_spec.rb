@@ -72,7 +72,7 @@ describe TestDerivedSearchPaths do
 
     it "says which search path it added, for which test, and why" do
       expect(@loginator).to receive(:log).with(
-        "Added search path 'src/path/to' for test/test_it.c after every configured search path, so \"sensor.h\" reaches src/path/to/sensor.h.",
+        "Added search path 'src/path/to/' for 'test/test_it.c' after every configured search path, so \"sensor.h\" reaches 'src/path/to/sensor.h'.",
         Verbosity::COMPLAIN, LogLabels::NOTICE
       )
 
@@ -80,7 +80,7 @@ describe TestDerivedSearchPaths do
     end
 
     it "names each directory once a build, however many tests need it" do
-      expect(@loginator).to receive(:log).with( /Added search path 'src\/path\/to'/, Verbosity::COMPLAIN, LogLabels::NOTICE ).twice
+      expect(@loginator).to receive(:log).with( /Added search path 'src\/path\/to\/'/, Verbosity::COMPLAIN, LogLabels::NOTICE ).twice
 
       2.times { derive( paths: ['.'], includes: [mock( 'mock_sensor.h' )] ) }
       @derived.forget_notices

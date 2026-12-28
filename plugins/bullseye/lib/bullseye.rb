@@ -8,9 +8,9 @@
 require 'csv'
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
+require 'ceedling/reportinator'
 require 'ceedling/exceptions'
 require 'ceedling/paths/mock_naminator'
-require 'ceedling/reportinator'
 require 'bullseye_constants'
 
 # Integrates Bullseye code coverage into Ceedling test builds. Coverage instrumentation
@@ -221,7 +221,7 @@ class Bullseye < Plugin
         return
       end
 
-      header = "Untested source files not in the coverage report (:untested_sources is :list):"
+      header = "Untested source files not in the coverage report (:bullseye ↳ :untested_sources ⇒ `:list`):"
       @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when BULLSEYE_UNTESTED_SOURCES_COMPILE
@@ -287,23 +287,13 @@ class Bullseye < Plugin
           dependinator.register_gcc_deps_file( dependencies ) if @file_wrapper.exist?( dependencies )
           dependinator.mark_fresh( object )
         rescue ShellException => ex
+          # The object is not marked fresh, so the next build tries this source again
           if guidance
-            notice = Reportinator.generate_guidance(
-              lead:    "Compiling untested '#{filename}' with coverage failed.",
-              notes:   [
-                "Compilation of an untested source for coverage (:bullseye ↳ :untested_sources ➡️ :compile) " \
-                "may require defines, flags, or platform symbols & headers not present in the test suite build."
-              ],
-              options: [
-                'Provide needed compilation essentials using Ceedling features and/or code stand-ins.',
-                'Switch :bullseye ↳ :untested_sources to :list to log untested files without compiling them.',
-                'Switch :bullseye ↳ :untested_sources to :ignore to disable this feature entirely.'
-              ],
-              closing: 'See the Bullseye plugin docs for more explanation and recommendations.'
+            @ceedling[:build_step_doctor].diagnose(
+              step: :compile_untested, output: ex.shell_result[:output].to_s, inputs: { source: filepath, plugin: BULLSEYE_SYM }
             )
-            @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
           end
-          raise ex
+          raise
         end
       end
 
@@ -345,7 +335,7 @@ class Bullseye < Plugin
 
       @loginator.log( "Bullseye HTML coverage report: #{BULLSEYE_HTML_ARTIFACTS_PATH}" )
     rescue => ex
-      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, license_guidance( ex.message ) )
+      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, report_failure_guidance( 'HTML', ex.message ) )
     end
   end
 
@@ -370,7 +360,7 @@ class Bullseye < Plugin
 
       @loginator.log( "Bullseye #{format} XML coverage report: #{BULLSEYE_XML_ARTIFACT_PATH}" )
     rescue => ex
-      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, license_guidance( ex.message ) )
+      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, report_failure_guidance( 'XML', ex.message ) )
     end
   end
 
@@ -417,16 +407,18 @@ class Bullseye < Plugin
     return if options.include?( value )
 
     list = options.map{ |opt| "':#{opt}'" }.join(', ')
-    msg = "Plugin configuration :bullseye ↳ #{label} ➡️ `#{value.inspect}` is not a recognized option {#{list}}."
+    msg = "Plugin configuration :bullseye ↳ #{label} ⇒ `#{value.inspect}` is not a recognized option {#{list}}."
     raise CeedlingException.new(msg)
   end
 
   # An unlicensed or expired Bullseye installation surfaces only as an opaque failure
   # from the tool itself. Naming the license diagnostic turns that into a next step.
-  def license_guidance(message)
-    return "#{message}\n" \
-           "NOTE: Bullseye tools also fail this way when no valid license is available.\n" \
-           "Run `ceedling bullseye:license` to report Bullseye license status.\n\n"
+  def report_failure_guidance(report, message)
+    return Reportinator.generate_guidance(
+      lead:    ["Bullseye's #{report} coverage report was not generated.", message],
+      notes:   'Bullseye tools also fail this way when no valid license is available.',
+      options: 'Run `ceedling bullseye:license` to see the status of your Bullseye license.'
+    )
   end
 
   # All project sources minus every source any test references
@@ -493,7 +485,7 @@ class Bullseye < Plugin
         totals[:branches]  = extract_coverage_percentage( row[6] )
       end
     rescue CSV::MalformedCSVError
-      @loginator.log( 'Could not parse Bullseye coverage totals from covsrc.', Verbosity::COMPLAIN )
+      @loginator.log( "Bullseye's coverage totals are missing. Ceedling could not read them in the output of `covsrc`.", Verbosity::COMPLAIN )
     end
 
     return totals
@@ -597,7 +589,7 @@ class Bullseye < Plugin
       coverage_results = shell_results[:output].dup
       coverage_results.sub!(/.*\n.*\n/,'') # Remove the Bullseye tool banner
       if (coverage_results =~ /warning(?: cov814)?: report is empty/)
-        coverage_results = "#{source} contains no coverage data"
+        coverage_results = "'#{source}' has no coverage data."
         @loginator.log(coverage_results, Verbosity::COMPLAIN)
       else
         coverage_results += "\n"

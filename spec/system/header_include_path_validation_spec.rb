@@ -122,7 +122,7 @@ ceedling_system_tests do
 
           output = @c.ceedling_build_exec("test:test_include_outranks_test_include_path.c")
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to_not match(/Multiple files matched/)
+          expect(output).to_not match(/may use the wrong file/)
           expect(output).to match(/TESTED:\s+1/)
           expect(output).to match(/PASSED:\s+1/)
         end

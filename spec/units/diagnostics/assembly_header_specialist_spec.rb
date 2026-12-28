@@ -21,7 +21,8 @@ describe AssemblyHeaderSpecialist do
     @doctor = BuildStepDoctor.new(
       loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody, duplicate_symbol_specialist: nobody,
       partial_name_specialist: nobody, include_depth_specialist: nobody, prerequisite_header_specialist: nobody,
-      assembly_header_specialist: described_class.new( test_substitutions: substitutions, file_wrapper: @file_wrapper )
+      assembly_header_specialist: described_class.new( test_substitutions: substitutions, file_wrapper: @file_wrapper ),
+      untested_source_specialist: nobody
     ).tap( &:setup )
   end
 
@@ -59,7 +60,7 @@ describe AssemblyHeaderSpecialist do
     kase        = BuildStepDoctor::Case.new(
       output: "src/asm/fast.S:1:10: fatal error: util.h: No such file or directory\n", inputs: { testable: testable, source: 'src/asm/fast.S' }
     )
-    expect( examination.call( kase ) ).to eq( guidance )
+    expect( examination.call( kase ) ).to eq( guidance.delete_prefix( "'src/asm/fast.S' did not assemble. " ) )
   end
 
   it 'names a header that asks for the missing one' do

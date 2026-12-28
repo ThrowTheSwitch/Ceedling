@@ -50,7 +50,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''bar.c'' but chose ''src/baz/bar.c'' by search-path priority. Other candidates: src/foo/bar.c. Add more path to ''bar.c'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''bar.c''. Ceedling chose ''src/baz/bar.c'', the first match in the order of the search paths.'
   macos:
     none:
     - task: release:compile:bar.c
@@ -97,7 +97,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''bar.c'' but chose ''src/baz/bar.c'' by search-path priority. Other candidates: src/foo/bar.c. Add more path to ''bar.c'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''bar.c''. Ceedling chose ''src/baz/bar.c'', the first match in the order of the search paths.'
   windows:
     none:
     - task: release:compile:bar.c
@@ -144,4 +144,4 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''bar.c'' but chose ''src/baz/bar.c'' by search-path priority. Other candidates: src/foo/bar.c. Add more path to ''bar.c'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''bar.c''. Ceedling chose ''src/baz/bar.c'', the first match in the order of the search paths.'

@@ -8,6 +8,19 @@ These release notes are complemented by three other documents:
 
 ---
 
+# 1.2.4 — Prerelease
+
+## 🏗️ Fixes and the first phase of a refactoring
+
+1. **1.2.4 holds a number of fixes and changes that have impacts in rare project layouts, breaking changes included.** See the [Changelog](Changelog.md) for the fixes, [Breaking Changes](BreakingChanges.md) for what a project may need to update, and [Known Issues](KnownIssues.md) for the problems that remain.
+1. **1.2.4 contains the initial phase of a significant refactoring.** Its goal is a better internal architecture. The next minor release continues the work and addresses more functional gaps and bugs.
+
+## 📣 Shout-outs and Special Thank-You’s
+
+Thank you, basil-k-aji-dev, for your PR contribution.
+
+---
+
 # 1.2.2 — October 31, 2026
 
 ## ⚠️ Breaking changes in a patch release
@@ -388,7 +401,7 @@ The following is not a complete project configuration. But, for those already fa
 ### Sponsors
 
 - [ThingamaByte, LLC](https://thingamabyte.com) — For continuing to nurture these projects and community with so much of their time.
-- [Infineon Technologies AG](https://www.infineon.com/) — For sponsoring the long-awaited [Partials][partials-doc] features.
+- [Infineon Technologies AG](https://www.infineon.com/) — For sponsoring the long-awaited [Partials][partials-docs] features.
 
 ### Major Code/Doc Contributors
 

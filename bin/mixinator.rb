@@ -225,7 +225,9 @@ class Mixinator
 
       warnings = []
       if !@merginator.merge( config:config, mixin:_mixin, warnings:warnings )
-        msg = "Mixin values from #{filepath} will replace configuration values for incompatible merges..."
+        # An inline mixin is YAML text and has no file to name
+        name = (source == 'command line (inline)') ? "inline mixin `#{filepath}`" : "mixin '#{filepath}'"
+        msg  = "Values from the #{name} replace project configuration values they can't merge with."
         @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
         warnings.each { |msg| @loginator.log( msg, Verbosity::COMPLAIN ) }
       end

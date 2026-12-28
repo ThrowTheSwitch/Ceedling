@@ -38,10 +38,10 @@ of the header it mocks, and [`:mock_suffix`](#mock_suffix), in that order. An
 With these settings, `#include "mock_foo_sim.h"` mocks `foo.h`, and
 `#include "mock_foo.h"` is an ordinary header.
 
-The prefix or the suffix can be empty, but not both, since Ceedling could not
-tell a mock from any other header. With `:project` ↳ `:use_mocks` enabled, it
-stops with an error. Write an empty prefix as `""`. A blank value means the
-default, `Mock`.
+The prefix or the suffix can be empty, but not both. Ceedling could not tell a
+mock from any other header, so it stops with an error wherever
+[`:project` ↳ `:use_mocks`](project.md#use_mocks) is on. Write an empty prefix as
+`""`. A blank value means the default, `Mock`.
 
 **Default**: `Mock`
 
@@ -66,22 +66,60 @@ Put quotation marks around a suffix that looks like a number or a YAML word, as 
 
 ## `:mock_name_include_folder`
 
-Names each mock’s include guard and `Init()`, `Verify()`, and `Destroy()`
-functions by the folder its `#include` names. A mock included as
-`drivers/uart/mock_config.h` (`#include "drivers/uart/mock_config.h"`) gets 
-functions such as `drivers_uart_mock_config_Init()`. A mock included without
-a folder keeps its plain name.
+Names each mock’s functions and include guard by the folder its `#include`
+names. This lets one test file mock two headers sharing a filename.
 
-The folder is the header’s directory below one of the test’s search paths. With
-`src/` as a search path, `drivers/uart/mock_config.h` mocks
-`src/drivers/uart/config.h`.
+NOTE: This setting is automatically managed by Ceedling and does not generally
+require user attention.
 
-This is what lets one test file mock two headers sharing a filename, such as
-`drivers/uart/config.h` and `drivers/spi/config.h`. Include each mock through
-its own folder. Ceedling copies this setting into the test runner
-configuration, so runners always call the names the mocks define.
+Include each
+mock through its own folder:
+
+```c
+#include "drivers/uart/mock_config.h"  // Mocks src/drivers/uart/config.h
+#include "drivers/spi/mock_config.h"   // Mocks src/drivers/spi/config.h
+```
+
+The folder starts at one of the test’s search paths, here `src/`. The first mock
+gets functions such as `drivers_uart_mock_config_Init()`, and its `Verify()` and
+`Destroy()` are named alike. A mock included without a folder keeps its plain
+name. Ceedling copies this setting into the test runner configuration, so runners
+always call the names the mocks define.
 
 **Default**: TRUE
+
+## `:treat_inlines`
+
+Mocks a header’s inline functions along with its other functions when set to
+`:include`. With `:exclude`, a mock leaves them out, and a test calls the real
+ones.
+
+```yaml
+:cmock:
+  :treat_inlines: :include
+```
+
+A mocked inline function must not meet its real definition in the same test.
+Another header beside the mocked one, such as `helper.h` with `#include "foo.h"`,
+would bring it in. Ceedling compiles the test with copies of such headers that
+reach the mock instead, and it logs a notice that names each copied header.
+
+- **Give your headers an include guard.** `#pragma once` does not match a copy
+  with its original, so the compiler can read both. Use `#ifndef`, `#define` on
+  the next line, and `#endif` at the end of the file. A Partial needs
+  [the same guard](../../testing-guide/partials/conventions.md#a-module-header-without-an-include-guard).
+- **Heed a warning that a test may call real inline functions.** Some files
+  compile only without the copies. Ceedling then builds them that way, and the
+  warning says what to change.
+- **Set macros with a default under [`:defines`](defines.md).** With mock
+  preprocessing, a mocked header can keep its own default, as in `#ifndef SIZE`,
+  where another header set the value before it. Where Ceedling can see the other
+  value, it logs a warning with the entry to add.
+
+[Partials](../../testing-guide/partials/index.md) handle the inline functions of
+the modules they mock without this setting.
+
+**Default**: `:exclude`
 
 ## `:verbosity`
 

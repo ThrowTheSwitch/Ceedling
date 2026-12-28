@@ -365,6 +365,10 @@ def cppcheck_available?
   tool_available?('cppcheck --version 2>&1')
 end
 
+def gcov_available?
+  tool_available?('gcov --version 2>&1')
+end
+
 def bullseye_available?
   # covc has no --version flag (unrecognized options always exit non-zero,
   # licensed or not) — --help is the cheapest licensed command that succeeds.
@@ -485,6 +489,21 @@ RSpec.shared_context "requires bullseye" do
   end
 end
 
+# For a group that enables the gcov plugin and makes no report. Ceedling looks for `gcov` as it
+# loads the plugin, so even a `test:` build stops without it.
+RSpec.shared_context "requires gcov" do
+  before :all do
+    @gcov_available = gcov_available?
+  end
+
+  before do
+    skip "gcov is not installed or not in PATH" unless @gcov_available
+  end
+end
+
+# For any group that runs a `gcov:` build. The plugin's default reports come from gcovr, which
+# reads what gcov writes, so such a build needs both.
+#
 # Takes the minimum this group needs, as [major, minor]. Presence alone is not enough for
 # a group exercising a version-gated gcov feature: on too old a gcovr the plugin either
 # breaks the build by design or quietly drops the flag, and either way the group is not
@@ -494,6 +513,8 @@ end
 #
 # Pass nothing to require presence alone.
 RSpec.shared_context "requires gcovr" do |minimum = nil|
+  include_context "requires gcov"
+
   before :all do
     @gcovr_version = gcovr_version
   end

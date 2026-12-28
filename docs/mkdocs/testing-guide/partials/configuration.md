@@ -18,8 +18,8 @@ for the full setting description.
 Enabling `:use_partials:` automatically:
 
 - Enables `:use_mocks` as Partials depend on CMock’s mocking infrastructure.
-- Supersedes CMock’s `:treat_inlines` setting. With Partials, Ceedling manages 
-  inline function exposure directly.
+- Handles the inline functions of the modules you test or mock as Partials. Other
+  mocks follow [`:cmock` ↳ `:treat_inlines`](../../configuration/reference/cmock.md#treat_inlines).
 
 ## `#include "ceedling.h"`
 

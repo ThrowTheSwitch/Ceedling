@@ -316,7 +316,7 @@ class Generator
       @file_wrapper.write( manifest, TEST_EXECUTABLE_MANIFEST )
     end
 
-    note_installer_name( File.basename( test_filepath ) )
+    note_installer_name( test_filepath )
   end
 
   def generate_executable_file(tool, context, objects, flags, executable, map='', libraries=[], libpaths=[])
@@ -484,7 +484,7 @@ class Generator
       @gdb_fallback_noted = true
     end
 
-    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ➡️ :gdb falls back to :simple", Verbosity::NORMAL )
+    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ⇒ :gdb falls back to :simple", Verbosity::NORMAL )
   end
 
   # The main run's explanation serves without backtraces; each :simple rerun has its own
@@ -500,12 +500,12 @@ class Generator
     end
   end
 
-  def note_installer_name(filename)
-    return unless filename.match?( WINDOWS_INSTALLER_KEYWORDS )
+  def note_installer_name(test_filepath)
+    return unless File.basename( test_filepath ).match?( WINDOWS_INSTALLER_KEYWORDS )
 
-    msg = "Test filename `#{filename}` includes a keyword Windows recognizes as an installer (install, setup, update, patch) " \
-          'when built as a test executable. As a defensive measure, Ceedling generated a manifest beside the test executable to run without ' \
-          'administrator privileges. Your toolchain may already embed a manifest that does the same.'
+    msg = "Ceedling wrote a manifest beside the test executable for '#{test_filepath}', so that it runs without administrator " \
+          'privileges. Windows takes an executable for an installer when its name holds install, setup, update or patch. ' \
+          'Your toolchain may already embed such a manifest.'
     @loginator.log( msg, Verbosity::COMPLAIN )
   end
 

@@ -157,5 +157,5 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: The preprocessor output appears to report an #error directive in ''SRC/OS/task.h'', which may guard it against being included before ''kernel.h''.'
-      - 'WARNING: Failed to generate directive-only preprocessor output (fallback methods will be used) for src/os/task.h'
+      - 'NOTICE: ''src/os/task.h'' did not preprocess. The preprocessor output appears to report an #error directive in ''SRC/OS/task.h'', which may guard it against being included before ''kernel.h''.'
+      - 'WARNING: The preprocessor failed on ''src/os/task.h'' with -fdirectives-only. Ceedling uses fallback preprocessing for it.'

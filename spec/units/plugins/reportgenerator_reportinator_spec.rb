@@ -447,7 +447,7 @@ describe ReportGeneratorReportinator do
     it 'logs a COMPLAIN and returns nil without ever building a command when no .gcov files exist' do
       allow(file_wrapper).to receive(:directory_listing).and_return([])
       expect(tool_executor).to_not receive(:build_command_line)
-      expect(loginator).to receive(:log).with(/No matching \.gcno coverage files found/, Verbosity::COMPLAIN)
+      expect(loginator).to receive(:log).with(/Found no \.gcov files in '.+\/'/, Verbosity::COMPLAIN)
 
       result = reportinator.send(:run_reportgenerator, { gcov_reports: [], collection_paths_source: [] }, {})
       expect(result).to be_nil

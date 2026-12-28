@@ -53,9 +53,11 @@
 #define MOCK_PARTIAL_MODULE(module) MOCK_PARTIAL_PUBLIC_MODULE(module) // Deduplicate macro definition
 
 // Partials configuration macros
-// The parameter construction ensures at least two arguments
-#define TEST_PARTIAL_CONFIG(module, func1, ...)
-#define MOCK_PARTIAL_CONFIG(module, func1, ...)
+// Each expands to nothing. Ceedling reads the module and the function names from the test file's
+// text. The names fill `...`, for which C99 requires an argument, so a macro naming one function
+// compiles under `-std=c99 -pedantic`. Ceedling reports a macro that names no function.
+#define TEST_PARTIAL_CONFIG(module, ...)
+#define MOCK_PARTIAL_CONFIG(module, ...)
 
 //
 // Directory-qualified variants, for naming one module among several sharing a basename.
@@ -78,8 +80,9 @@
 #define MOCK_PARTIAL_ALL_MODULE_AT(dir, module) MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 #define MOCK_PARTIAL_MODULE_AT(dir, module) MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 
-// The parameter construction ensures at least three arguments
-#define TEST_PARTIAL_CONFIG_AT(dir, module, func1, ...)
-#define MOCK_PARTIAL_CONFIG_AT(dir, module, func1, ...)
+// As the configuration macros above, with the module's directory ahead of its name. The function
+// names alone fill `...`.
+#define TEST_PARTIAL_CONFIG_AT(dir, module, ...)
+#define MOCK_PARTIAL_CONFIG_AT(dir, module, ...)
 
 #endif /* _CEEDLING_SUPPORT_H_ */

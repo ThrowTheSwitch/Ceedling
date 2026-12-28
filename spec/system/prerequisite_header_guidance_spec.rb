@@ -98,7 +98,7 @@ ceedling_system_tests do
       output = build()
 
       expect(@c.last_exit_status).not_to eq(0), output
-      expect(output).to include( "while compiling the generated mock 'mock_task.c'" )
+      expect(output).to include( "mock_task.c' did not compile." )
       expect(output).to match( /Add 'FreeRTOS\.h' to :cmock\s*\S*\s*:includes_h_pre_orig_header, so the generated mock includes it before the header\./ )
     end
   end

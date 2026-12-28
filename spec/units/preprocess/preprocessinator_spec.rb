@@ -380,7 +380,8 @@ RSpec.describe Preprocessinator do
       call_it()
 
       expect(@loginator).to have_received(:log).with(
-        'Failed to generate full expansion for Partial reconciliation (macro-supplied decorators will be missed) for /src/module.c',
+        "The Partial of '/src/module.c' may be wrong. The preprocessor could not expand that file, so Ceedling misses any " \
+        '`static` or `inline` that a macro supplies.',
         Verbosity::COMPLAIN
       )
     end
@@ -456,7 +457,7 @@ RSpec.describe Preprocessinator do
       call_it()
 
       expect(@loginator).to have_received(:log).with(
-        'Failed to generate directive-only preprocessor output (fallback methods will be used) for /src/module.c', Verbosity::COMPLAIN
+        "The preprocessor failed on '/src/module.c' with -fdirectives-only. Ceedling uses fallback preprocessing for it.", Verbosity::COMPLAIN
       )
     end
 
@@ -547,7 +548,8 @@ RSpec.describe Preprocessinator do
 
       expect(result).to be_nil
       expect(@loginator).to have_received(:log).with(
-        'Failed to generate fallback preprocessor expansion (text-scan #includes will be used) for /src/test_module.c', Verbosity::COMPLAIN
+        "'/src/test_module.c' may build with the wrong headers. The preprocessor could not expand it, so Ceedling takes its " \
+        '#includes from its text.', Verbosity::COMPLAIN
       )
     end
 

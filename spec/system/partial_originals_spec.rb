@@ -32,6 +32,7 @@ ceedling_system_tests do
   include PartialOriginalsFixtures
   include_context "a fresh ceedling gem project", "partial_originals"
   include_context "cannot be sanitized"
+  include_context "requires gcov"
 
   before :all do
     determine_reports_to_test
@@ -109,6 +110,8 @@ ceedling_system_tests do
   end
 
   describe "a coverage build" do
+    include_context "requires gcovr"
+
     it "compiles the original with coverage" do
       in_project do
         stage_project
@@ -216,15 +219,19 @@ ceedling_system_tests do
       } )
     end
 
-    it "links the Partial and never the original in a coverage build" do
-      in_project do
-        stage_shortened_root_project
+    describe "with coverage" do
+      include_context "requires gcovr"
 
-        output = @c.ceedling_build_exec( "gcov:all" )
+      it "links the Partial and never the original in a coverage build" do
+        in_project do
+          stage_shortened_root_project
 
-        expect( Dir.glob( 'build/gcov/out/**/_drivers_*' ) ).to_not be_empty, "the source root was not shortened:\n#{output}"
-        expect(@c.last_exit_status).to eq(0), output
-        expect(output).to match(/PASSED:\s+1/)
+          output = @c.ceedling_build_exec( "gcov:all" )
+
+          expect( Dir.glob( 'build/gcov/out/**/_drivers_*' ) ).to_not be_empty, "the source root was not shortened:\n#{output}"
+          expect(@c.last_exit_status).to eq(0), output
+          expect(output).to match(/PASSED:\s+1/)
+        end
       end
     end
 

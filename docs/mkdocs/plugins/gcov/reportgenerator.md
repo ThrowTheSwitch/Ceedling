@@ -36,7 +36,8 @@ By default this skips:
 
 - **Test files** — matched by `:test_file_prefix`, wherever the file appears.
 - **Mocks, test runners, and vendored Unity/CMock sources** — matched by
-  `:mock_prefix` and `:mock_suffix` together, a filename containing `_runner`,
+  [the mock prefix and suffix](../../configuration/reference/cmock.md#mock_prefix)
+  together, a filename containing `_runner`,
   or `unity.gcno`/`cmock.gcno` by name, but only within your `:build_root` —
   the only place Ceedling ever generates these.
 

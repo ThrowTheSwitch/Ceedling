@@ -61,7 +61,7 @@ ceedling_system_tests do
         in_project do
           output = @c.ceedling_build_exec("test:all")
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/Multiple files matched/)
+          expect(output).to match(/may use the wrong file/)
           expect(output).to match(/alpha[\/\\]dup\.h/)
           expect(output).to match(/beta[\/\\]dup\.h/)
           expect(output).to match(/TESTED:\s+1/)
@@ -87,7 +87,7 @@ ceedling_system_tests do
         in_project do
           output = @c.ceedling_build_exec("test:all")
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to_not match(/Multiple files matched/)
+          expect(output).to_not match(/may use the wrong file/)
           expect(output).to match(/TESTED:\s+2/)
           expect(output).to match(/PASSED:\s+2/)
         end
