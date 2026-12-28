@@ -155,7 +155,7 @@ describe Merginator do
         :a => {
           :b => {
             :c => 'c',
-            :d => 'd',
+            :d => ['d'],
             :e => :e,
             :f => {},
           }
@@ -167,8 +167,8 @@ describe Merginator do
         :a => {
           :b => {
             :c => ['c'],
-            :d => :d,
-            :e => 'e',
+            :d => 'e',
+            :e => { :g => 1 },
             :f => []
           }
         }
@@ -178,8 +178,8 @@ describe Merginator do
         :a => {
           :b => {
             :c => ['c'],
-            :d => :d,
-            :e => 'e',
+            :d => ['e', 'd'],
+            :e => { :g => 1 },
             :f => []
           }
         }
@@ -190,17 +190,17 @@ describe Merginator do
 
       expect( config ).to eq expected
 
-      # Warnings
+      # A list takes any value, so `:d` draws no warning
+      expect( warnings.size ).to eq 3
       expect( warnings[0] ).to match( /\AAt :a.+:b.+:c, the project configuration has `"c"` and the mixin has a list\.\z/ )
-      expect( warnings[1] ).to match( /configuration has `"d"` and the mixin has `:d`\./ )
-      expect( warnings[2] ).to match( /configuration has `:e` and the mixin has `"e"`\./ )
-      expect( warnings[3] ).to match( /configuration has a group of settings and the mixin has a list\./ )
+      expect( warnings[1] ).to match( /configuration has `:e` and the mixin has a group of settings\./ )
+      expect( warnings[2] ).to match( /configuration has a group of settings and the mixin has a list\./ )
     end
 
     it "should look past the settings only one side has" do
       warnings = []
 
-      expect( @merginator.merge( config: { :only => 1, :a => 'a', :b => 1 }, mixin: { :b => 'b', :more => 1 }, warnings: warnings ) ).to eq false
+      expect( @merginator.merge( config: { :only => 1, :a => 'a', :b => 1 }, mixin: { :b => ['b'], :more => 1 }, warnings: warnings ) ).to eq false
 
       expect( warnings ).to contain_exactly( /:b, the project configuration has `1`/ )
     end
@@ -214,9 +214,9 @@ describe Merginator do
       expect( warnings[1] ).to match( /configuration has `1` and the mixin has no value\./ )
     end
 
-    # Ruby gives `true` and `false` a class each, though a setting takes either
-    [[true, false], [false, true]].each do |config_value, mixin_value|
-      it "should replace #{config_value} with #{mixin_value} without a warning at any depth" do
+    # One setting can take values of several Ruby classes, such as a count of threads or `:auto`
+    [[true, false], [false, true], [4, :auto], [:auto, 4], [1, 1.5], ['gcc', :gcc], [false, :gdb], ['1', 1]].each do |config_value, mixin_value|
+      it "should replace #{config_value.inspect} with #{mixin_value.inspect} without a warning at any depth" do
         warnings = []
         config   = { :a => config_value, :b => { :c => { :d => config_value } } }
 
@@ -227,8 +227,8 @@ describe Merginator do
       end
     end
 
-    it "should complain when only one side is true or false" do
-      [[true, 'true'], [false, nil], [true, 1], [:on, false], [false, { :b => 1 }], [true, [true]]].each do |config_value, mixin_value|
+    it "should complain when only one side is a single value" do
+      [[false, nil], [nil, 4], [false, { :b => 1 }], [{ :b => 1 }, 'b'], [true, [true]], ['a', ['a']]].each do |config_value, mixin_value|
         warnings = []
 
         expect( @merginator.merge( config: { :a => config_value }, mixin: { :a => mixin_value }, warnings: warnings ) ).to eq false
@@ -241,10 +241,7 @@ describe Merginator do
   context "#merge with random settings" do
     let(:values_by_kind) do
       {
-        flag:   [true, false],
-        text:   ['', 'true', 'a'],
-        symbol: [:a, :on],
-        number: [0, 1, 42],
+        single: [true, false, '', 'true', 'a', :a, :on, 0, 42, 1.5],
         none:   [nil],
         list:   [[], [true], ['a']]
       }

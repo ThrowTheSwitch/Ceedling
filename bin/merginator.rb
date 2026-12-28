@@ -79,11 +79,20 @@ class Merginator
     return valid
   end
 
-  # Whether one value can stand in for the other. `true` and `false` are two classes in Ruby
-  # but one kind of setting.
+  # Whether one value can stand in for the other. One setting can take single values of
+  # several Ruby classes, such as `4` or `:auto`, so only the shapes of the two are compared.
   def same_kind?(config_value, mixin_value)
-    return true if [config_value, mixin_value].all? { |value| [true, false].include?( value ) }
-    return config_value.class == mixin_value.class
+    return kind( config_value ) == kind( mixin_value )
+  end
+
+  # The shape of a value, whatever the class of a single one
+  def kind(value)
+    case value
+    when Hash     then :group
+    when Array    then :list
+    when NilClass then :none
+    else               :single
+    end
   end
 
   # A value as a configuration file's author sees it. Only a simple one is short enough to show.
