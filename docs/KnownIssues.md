@@ -22,7 +22,6 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 
 1. Builds repeat some work. A header can be mocked, and a source compiled, once for each test that uses it. [Delta builds](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/builds/) and parallel builds make up for much of this.
 1. An `#include` must resolve through your configured [search paths](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/), or name a header that [`:files` ↳ `:include`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/files/) adds. The build stops for a path that leads outside them, as one with too many `..` segments does.
-1. A `//` inside a block comment, as in `/* see http://e.com */`, makes Ceedling take the lines after it for a comment. An `#include "mock_foo.h"` on the next line is lost, and the test fails to compile. Write that comment as a `//` comment ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510)).
 1. With [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing), a mock named by a macro that another header defines, as in `#include MOCK_HEADER`, can’t be found. Define the macro in `:defines` ↳ `:test`.
 1. A mock `#include` that climbs with `..` from the test file, such as `#include "../src/drivers/mock_foo.h"`, can fail to compile. Name the mock from a search path instead, as in `#include "drivers/mock_foo.h"`.
 1. A header that only `:files` ↳ `:include` supplies isn’t found when a test reaches it through another header or a source file. List its directory in [`:paths` ↳ `:include`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/#paths-include).
@@ -75,6 +74,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
    - A function’s `static` variable of an unnamed enum, as in `static enum { IDLE, RUN } mode;`, where a value shares its name with another at file scope. Rename the value, or name the enum’s type at file scope.
    - A function that returns a struct and has a stray `;` after its body, as in `struct ops make(int n) { … };`. Remove the `;`.
    - A variable with an asm label and a macro whose argument is a name, as in `int MY_ALIGN(N) g asm("g_sym");`. Write the number in place of `N`.
+   - A digit separator of C23, as in `1'000`. The functions after it are missing from the Partial. Write `1000`.
 1. A macro that a module retires with `#undef` stays defined in a test file with its Partial. It can collide with another macro of that name.
 1. Partials do not support an `#include` inside a function’s body. The `#include` stays out of the Partial’s function. Where the file holds only macros, coverage reports leave the function’s lines out, and Ceedling warns. Where it holds code, the Partial fails to compile. Move the macros’ `#include` to the top of the source file.
 1. Two modules that each have a file-scope variable or function of one name fail to link as Partials in one test. A Partial makes those names public.
@@ -88,7 +88,12 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 
 1. Builds repeat some work. A header can be mocked, and a source compiled, once for each test that uses it. [Delta builds](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/builds/) and parallel builds make up for much of this.
 1. An `#include` must resolve through your configured [search paths](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/), or name a header that [`:files` ↳ `:include`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/files/) adds. The build stops for a path that leads outside them, as one with too many `..` segments does.
-1. A `//` inside a block comment, as in `/* see http://e.com */`, makes Ceedling take the lines after it for a comment. An `#include "mock_foo.h"` on the next line is lost, and the test fails to compile. Write that comment as a `//` comment ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510)).
+1. Ceedling misreads some comments and strings in C files. The build then fails with a missing header or an undefined symbol ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510), [PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)). The `#include` cases happen only with [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing) off:
+   - A `//` inside a block comment, as in `/* see http://e.com */`, hides an `#include "mock_foo.h"` on the next line. With test preprocessing on, it gives later test cases the wrong line number in results. Write that comment as a `//` comment.
+   - A quoted word in a comment beside an `#include`, as in `#include "mock_foo.h" /* the "fake" one */`, spoils the name of the header. Move the comment to its own line.
+   - An `#include` between the end of one block comment and a second comment, as in `*/ #include "mock_foo.h" /* now */`, is lost. Move the `#include` to its own line.
+   - A `//` inside a string, as in `TEST_SOURCE_FILE("src//helper.c")`, hides the rest of the line. Write a single `/`.
+   - An `#include` inside a string, as in `"#include <gen_api.h>\n"`, counts as a real one, and the generated test runner can fail to compile. Split the string, as in `"#" "include <gen_api.h>\n"`.
 1. With [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing), a mock named by a macro that another header defines, as in `#include MOCK_HEADER`, can’t be found. Define the macro in `:defines` ↳ `:test`.
 1. A mock `#include` that climbs with `..` from the test file, such as `#include "../src/drivers/mock_foo.h"`, can fail to compile. Name the mock from a search path instead, as in `#include "drivers/mock_foo.h"`.
 1. A header that only `:files` ↳ `:include` supplies isn’t found when a test reaches it through another header or a source file. List its directory in [`:paths` ↳ `:include`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/#paths-include).
@@ -163,10 +168,12 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
    - A function’s `static` variable of an unnamed enum, as in `static enum { IDLE, RUN } mode;`, where a value shares its name with another at file scope. Rename the value, or name the enum’s type at file scope.
    - A function that returns a struct and has a stray `;` after its body, as in `struct ops make(int n) { … };`. Remove the `;`.
    - A variable with an asm label and a macro whose argument is a name, as in `int MY_ALIGN(N) g asm("g_sym");`. Write the number in place of `N`.
+   - A digit separator of C23, as in `1'000`. The functions after it are missing from the Partial. Write `1000`.
 1. A macro that a module retires with `#undef` stays defined in a test file with its Partial. It can collide with another macro of that name.
 1. Partials do not support an `#include` inside a function’s body. The `#include` stays out of the Partial’s function. Where the file holds only macros, coverage reports leave the function’s lines out, and Ceedling warns. Where it holds code, the Partial fails to compile. Move the macros’ `#include` to the top of the source file.
 1. Two modules that each have a file-scope variable or function of one name fail to link as Partials in one test. A Partial makes those names public.
 1. Under fallback preprocessing, a Partial can’t be generated for a module with an `#include` that names a macro, or with a type behind a condition that fallback preprocessing can’t evaluate. The build stops and names the file and line.
+1. Under fallback preprocessing, an `#if 0` or another directive inside a module’s block comment counts as a real one. A Partial can then lose all of the module’s code after it. Take the directive out of the comment ([PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)).
 1. `gcov` reports can show a Partial’s function as not covered, or mark the wrong lines, where the function holds a long `#ifdef` block that is off. With Clang, a long comment or a run of blank lines does the same ([#1472](https://github.com/ThrowTheSwitch/Ceedling/issues/1472)).
 1. A test build also compiles the original source of a module it tests as a Partial. That compile can warn `'f' used but never defined`, and `-Werror` then fails the build ([#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429)).
 1. `TEST_PARTIAL_CONFIG()` and its companions warn under `-std=c99 -pedantic` when they name a single function. Add an empty last argument, as in `TEST_PARTIAL_CONFIG(calc, twice, )` ([#1458](https://github.com/ThrowTheSwitch/Ceedling/issues/1458)).
@@ -184,11 +191,13 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 - A mocked header that includes `"./stat.h"` ahead of `<sys/stat.h>` failing with Clang.
 - Delta builds missing a test case that a mocked header switches on.
 - Builds missing a header’s changes after a failed build.
+- Some comments and strings in C files being misread, and the code beside them lost.
 - A Partial defining a module’s types twice.
 - A Partial leaving out the header of another Partial’s module.
 - A Partial’s source pairing an `#include` with a same-named header.
 - A Mock Partial of a module with no header failing.
 - Most faults of a Partial named by directory.
+- A Partial losing code after a directive in a comment, under fallback preprocessing.
 - `gcov` reports marking the wrong lines of a Partial.
 - Warnings from the original source of a Partial’s module.
 - A pedantic warning for `TEST_PARTIAL_CONFIG()` with one function.
@@ -209,7 +218,12 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 
 1. Builds repeat some work. A header can be mocked, and a source compiled, once for each test that uses it. [Delta builds](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/builds/) and parallel builds make up for much of this.
 1. An `#include` must resolve to a file in your configured [`:paths`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/). The build stops for a path that leads outside them, as one with too many `..` segments does.
-1. A `//` inside a block comment, as in `/* see http://e.com */`, makes Ceedling take the lines after it for a comment. An `#include "mock_foo.h"` on the next line is lost, and the test fails to compile. Write that comment as a `//` comment ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510)).
+1. Ceedling misreads some comments and strings in C files. The build then fails with a missing header or an undefined symbol ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510), [PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)). The `#include` cases happen only with [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing) off:
+   - A `//` inside a block comment, as in `/* see http://e.com */`, hides an `#include "mock_foo.h"` on the next line. With test preprocessing on, it gives later test cases the wrong line number in results. Write that comment as a `//` comment.
+   - A quoted word in a comment beside an `#include`, as in `#include "mock_foo.h" /* the "fake" one */`, spoils the name of the header. Move the comment to its own line.
+   - An `#include` between the end of one block comment and a second comment, as in `*/ #include "mock_foo.h" /* now */`, is lost. Move the `#include` to its own line.
+   - A `//` inside a string, as in `TEST_SOURCE_FILE("src//helper.c")`, hides the rest of the line. Write a single `/`.
+   - An `#include` inside a string, as in `"#include <gen_api.h>\n"`, counts as a real one, and the generated test runner can fail to compile. Split the string, as in `"#" "include <gen_api.h>\n"`.
 1. With [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing), a mock named by a macro that another header defines, as in `#include MOCK_HEADER`, can’t be found. Define the macro in `:defines` ↳ `:test`.
 1. A mock `#include` that climbs with `..` from the test file, such as `#include "../src/drivers/mock_foo.h"`, can fail to compile. Name the mock from a search path instead, as in `#include "drivers/mock_foo.h"`.
 1. A header or mock named by a directory below a search path, as in `#include "drivers/mock_foo.h"` with only `src/` listed, stops the build with ``Found no file … in search paths``. List each directory, as the glob `src/**` does ([#1414](https://github.com/ThrowTheSwitch/Ceedling/issues/1414)).
@@ -282,6 +296,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
    - A function’s `static` variable of an unnamed enum, as in `static enum { IDLE, RUN } mode;`, where a value shares its name with another at file scope. Rename the value, or name the enum’s type at file scope.
    - A function that returns a struct and has a stray `;` after its body, as in `struct ops make(int n) { … };`. Remove the `;`.
    - A variable with an asm label and a macro that takes an argument, as in `int MY_ALIGN(N) g asm("g_sym");`.
+   - A digit separator of C23, as in `1'000`. The functions after it are missing from the Partial. Write `1000`.
    - A type written on a variable, as in `static struct { int depth; } slot;`. Define the type on its own.
    - A type named but not defined, as in `struct node;`, where warnings are errors.
    - A declaration that starts with a C23 attribute, as in `[[maybe_unused]] static int count;`. Write `static int count __attribute__((unused));`.
@@ -290,6 +305,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 1. Partials do not support an `#include` inside a function’s body. The `#include` stays out of the Partial’s function. Where the file holds only macros, coverage reports leave the function’s lines out, and Ceedling warns. Where it holds code, the Partial fails to compile. Move the macros’ `#include` to the top of the source file.
 1. Two modules that each have a file-scope variable or function of one name fail to link as Partials in one test. A Partial makes those names public.
 1. Under fallback preprocessing, a Partial can’t be generated for a module with an `#include` that names a macro, or with a type behind a condition that fallback preprocessing can’t evaluate. The build stops and names the file and line.
+1. Under fallback preprocessing, an `#if 0` or another directive inside a module’s block comment counts as a real one. A Partial can then lose all of the module’s code after it. Take the directive out of the comment ([PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)).
 1. `gcov` reports can show a Partial’s function as not covered, or mark the wrong lines, where the function holds a long `#ifdef` block that is off. With Clang, a long comment or a run of blank lines does the same ([#1472](https://github.com/ThrowTheSwitch/Ceedling/issues/1472)).
 1. A test build also compiles the original source of a module it tests as a Partial. That compile can warn `'f' used but never defined`, and `-Werror` then fails the build ([#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429)).
 1. `TEST_PARTIAL_CONFIG()` and its companions warn under `-std=c99 -pedantic` when they name a single function. Add an empty last argument, as in `TEST_PARTIAL_CONFIG(calc, twice, )` ([#1458](https://github.com/ThrowTheSwitch/Ceedling/issues/1458)).
@@ -317,10 +333,12 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 - An error exit code after every test passed.
 - Delta builds missing a test case that a mocked header switches on.
 - Builds missing a header’s changes after a failed build.
+- Some comments and strings in C files being misread, and the code beside them lost.
 - A Partial defining a module’s types twice.
 - A Partial leaving out the header of another Partial’s module.
 - A Mock Partial of a module with no header failing.
 - Most faults of a Partial named by directory.
+- A Partial losing code after a directive in a comment, under fallback preprocessing.
 - `gcov` reports marking the wrong lines of a Partial.
 - Warnings from the original source of a Partial’s module.
 - A pedantic warning for `TEST_PARTIAL_CONFIG()` with one function.
@@ -341,7 +359,12 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 
 1. Builds repeat some work. A header can be mocked, and a source compiled, once for each test that uses it. [Delta builds](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/builds/) and parallel builds make up for much of this.
 1. An `#include` must resolve to a file in your configured [`:paths`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/). The build stops for a path that leads outside them, as one with too many `..` segments does.
-1. A `//` inside a block comment, as in `/* see http://e.com */`, makes Ceedling take the lines after it for a comment. An `#include "mock_foo.h"` on the next line is lost, and the test fails to compile. Write that comment as a `//` comment ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510)).
+1. Ceedling misreads some comments and strings in C files. The build then fails with a missing header or an undefined symbol ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510), [PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)). The `#include` cases happen only with [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing) off:
+   - A `//` inside a block comment, as in `/* see http://e.com */`, hides an `#include "mock_foo.h"` on the next line. With test preprocessing on, it gives later test cases the wrong line number in results. Write that comment as a `//` comment.
+   - A quoted word in a comment beside an `#include`, as in `#include "mock_foo.h" /* the "fake" one */`, spoils the name of the header. Move the comment to its own line.
+   - An `#include` between the end of one block comment and a second comment, as in `*/ #include "mock_foo.h" /* now */`, is lost. Move the `#include` to its own line.
+   - A `//` inside a string, as in `TEST_SOURCE_FILE("src//helper.c")`, hides the rest of the line. Write a single `/`.
+   - An `#include` inside a string, as in `"#include <gen_api.h>\n"`, counts as a real one, and the generated test runner can fail to compile. Split the string, as in `"#" "include <gen_api.h>\n"`.
 1. With [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing), a mock named by a macro that another header defines, as in `#include MOCK_HEADER`, can’t be found. Define the macro in `:defines` ↳ `:test`.
 1. A mock `#include` that climbs with `..` from the test file, such as `#include "../src/drivers/mock_foo.h"`, can fail to compile. Name the mock from a search path instead, as in `#include "drivers/mock_foo.h"`.
 1. A header or mock named by a directory below a search path, as in `#include "drivers/mock_foo.h"` with only `src/` listed, stops the build with ``Found no file … in search paths``. List each directory, as the glob `src/**` does ([#1414](https://github.com/ThrowTheSwitch/Ceedling/issues/1414)).
@@ -421,6 +444,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
    - A function’s `static` variable of an unnamed enum, as in `static enum { IDLE, RUN } mode;`, where a value shares its name with another at file scope. Rename the value, or name the enum’s type at file scope.
    - A function that returns a struct and has a stray `;` after its body, as in `struct ops make(int n) { … };`. Remove the `;`.
    - A variable with an asm label and a macro that takes an argument, as in `int MY_ALIGN(N) g asm("g_sym");`.
+   - A digit separator of C23, as in `1'000`. The functions after it are missing from the Partial. Write `1000`.
    - A type written on a variable, as in `static struct { int depth; } slot;`. Define the type on its own.
    - A type named but not defined, as in `struct node;`, where warnings are errors.
    - A declaration that starts with a C23 attribute, as in `[[maybe_unused]] static int count;`. Write `static int count __attribute__((unused));`.
@@ -429,6 +453,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 1. Partials do not support an `#include` inside a function’s body. The `#include` stays out of the Partial’s function. Where the file holds only macros, coverage reports leave the function’s lines out, and Ceedling warns. Where it holds code, the Partial fails to compile. Move the macros’ `#include` to the top of the source file.
 1. Two modules that each have a file-scope variable or function of one name fail to link as Partials in one test. A Partial makes those names public.
 1. Under fallback preprocessing, a Partial can’t be generated for a module with an `#include` that names a macro, or with a type behind a condition that fallback preprocessing can’t evaluate. The build stops and names the file and line.
+1. Under fallback preprocessing, an `#if 0` or another directive inside a module’s block comment counts as a real one. A Partial can then lose all of the module’s code after it. Take the directive out of the comment ([PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)).
 1. `gcov` reports can show a Partial’s function as not covered, or mark the wrong lines, where the function holds a long `#ifdef` block that is off. With Clang, a long comment or a run of blank lines does the same ([#1472](https://github.com/ThrowTheSwitch/Ceedling/issues/1472)).
 1. A test build also compiles the original source of a module it tests as a Partial. That compile can warn `'f' used but never defined`, and `-Werror` then fails the build ([#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429)).
 1. `TEST_PARTIAL_CONFIG()` and its companions warn under `-std=c99 -pedantic` when they name a single function. Add an empty last argument, as in `TEST_PARTIAL_CONFIG(calc, twice, )` ([#1458](https://github.com/ThrowTheSwitch/Ceedling/issues/1458)).
@@ -471,10 +496,12 @@ The [Changelog](Changelog.md) lists every other fix since this release.
 - An error exit code after every test passed.
 - Delta builds missing a test case that a mocked header switches on.
 - Builds missing a header’s changes after a failed build.
+- Some comments and strings in C files being misread, and the code beside them lost.
 - A Partial defining a module’s types twice.
 - A Partial leaving out the header of another Partial’s module.
 - A Mock Partial of a module with no header failing.
 - Most faults of a Partial named by directory.
+- A Partial losing code after a directive in a comment, under fallback preprocessing.
 - `gcov` reports marking the wrong lines of a Partial.
 - Warnings from the original source of a Partial’s module.
 - A pedantic warning for `TEST_PARTIAL_CONFIG()` with one function.
@@ -495,7 +522,12 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 
 1. Builds repeat some work. A header can be mocked, and a source compiled, once for each test that uses it. [Delta builds](https://docs.throwtheswitch.org/Ceedling/1.2.0/getting-started/builds/) and parallel builds make up for much of this.
 1. An `#include` must resolve to a file in your configured [`:paths`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/paths/). The build stops for a path that leads outside them, as one with too many `..` segments does.
-1. A `//` inside a block comment, as in `/* see http://e.com */`, makes Ceedling take the lines after it for a comment. An `#include "mock_foo.h"` on the next line is lost, and the test fails to compile. Write that comment as a `//` comment ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510)).
+1. Ceedling misreads some comments and strings in C files. The build then fails with a missing header or an undefined symbol ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510), [PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)). The `#include` cases happen only with [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing) off:
+   - A `//` inside a block comment, as in `/* see http://e.com */`, hides an `#include "mock_foo.h"` on the next line. With test preprocessing on, it gives later test cases the wrong line number in results. Write that comment as a `//` comment.
+   - A quoted word in a comment beside an `#include`, as in `#include "mock_foo.h" /* the "fake" one */`, spoils the name of the header. Move the comment to its own line.
+   - An `#include` between the end of one block comment and a second comment, as in `*/ #include "mock_foo.h" /* now */`, is lost. Move the `#include` to its own line.
+   - A `//` inside a string, as in `TEST_SOURCE_FILE("src//helper.c")`, hides the rest of the line. Write a single `/`.
+   - An `#include` inside a string, as in `"#include <gen_api.h>\n"`, counts as a real one, and the generated test runner can fail to compile. Split the string, as in `"#" "include <gen_api.h>\n"`.
 1. With [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-preprocessing), a mock named by a macro that another header defines, as in `#include MOCK_HEADER`, can’t be found. Define the macro in `:defines` ↳ `:test`.
 1. A mock `#include` that climbs with `..` from the test file, such as `#include "../src/drivers/mock_foo.h"`, can fail to compile. Name the mock from a search path instead, as in `#include "drivers/mock_foo.h"`.
 1. A header or mock named by a directory below a search path, as in `#include "drivers/mock_foo.h"` with only `src/` listed, stops the build with ``Found no file … in search paths``. List each directory, as the glob `src/**` does ([#1414](https://github.com/ThrowTheSwitch/Ceedling/issues/1414)).
@@ -575,6 +607,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
    - A function’s `static` variable of an unnamed enum, as in `static enum { IDLE, RUN } mode;`, where a value shares its name with another at file scope. Rename the value, or name the enum’s type at file scope.
    - A function that returns a struct and has a stray `;` after its body, as in `struct ops make(int n) { … };`. Remove the `;`.
    - A variable with an asm label and a macro that takes an argument, as in `int MY_ALIGN(N) g asm("g_sym");`.
+   - A digit separator of C23, as in `1'000`. The functions after it are missing from the Partial. Write `1000`.
    - A type written on a variable, as in `static struct { int depth; } slot;`. Define the type on its own.
    - A type named but not defined, as in `struct node;`, where warnings are errors.
    - A declaration that starts with a C23 attribute, as in `[[maybe_unused]] static int count;`. Write `static int count __attribute__((unused));`.
@@ -583,6 +616,7 @@ Ceedling 1.2.x requires Ruby 3+ but only unofficially supports Ruby 4.
 1. Partials do not support an `#include` inside a function’s body. The `#include` stays out of the Partial’s function. Where the file holds only macros, coverage reports leave the function’s lines out, and Ceedling warns. Where it holds code, the Partial fails to compile. Move the macros’ `#include` to the top of the source file.
 1. Two modules that each have a file-scope variable or function of one name fail to link as Partials in one test. A Partial makes those names public.
 1. Under fallback preprocessing, a Partial can’t be generated for a module with an `#include` that names a macro, or with a type behind a condition that fallback preprocessing can’t evaluate. The build stops and names the file and line.
+1. Under fallback preprocessing, an `#if 0` or another directive inside a module’s block comment counts as a real one. A Partial can then lose all of the module’s code after it. Take the directive out of the comment ([PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)).
 1. `gcov` reports can show a Partial’s function as not covered, or mark the wrong lines, where the function holds a long `#ifdef` block that is off. With Clang, a long comment or a run of blank lines does the same ([#1472](https://github.com/ThrowTheSwitch/Ceedling/issues/1472)).
 1. A test build also compiles the original source of a module it tests as a Partial. That compile can warn `'f' used but never defined`, and `-Werror` then fails the build ([#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429)).
 1. `TEST_PARTIAL_CONFIG()` and its companions warn under `-std=c99 -pedantic` when they name a single function. Add an empty last argument, as in `TEST_PARTIAL_CONFIG(calc, twice, )` ([#1458](https://github.com/ThrowTheSwitch/Ceedling/issues/1458)).
@@ -625,10 +659,12 @@ The [Changelog](Changelog.md) lists every other fix since this release.
 - An error exit code after every test passed.
 - Delta builds missing a test case that a mocked header switches on.
 - Builds missing a header’s changes after a failed build.
+- Some comments and strings in C files being misread, and the code beside them lost.
 - A Partial defining a module’s types twice.
 - A Partial leaving out the header of another Partial’s module.
 - A Mock Partial of a module with no header failing.
 - Most faults of a Partial named by directory.
+- A Partial losing code after a directive in a comment, under fallback preprocessing.
 - `gcov` reports marking the wrong lines of a Partial.
 - Warnings from the original source of a Partial’s module.
 - A pedantic warning for `TEST_PARTIAL_CONFIG()` with one function.
@@ -650,7 +686,12 @@ Covers 1.1.0 through 1.1.10 as known by 1.1.10. An item may not apply to every p
 1. Builds repeat some work. A header can be mocked, and a source compiled, once for each test that uses it. Parallel builds make up for some of this.
 1. Two headers, or two test files, of one name in different directories can be mistaken for each other. Mocks, runners, and linked sources go by the filename.
 1. Every header a test needs must be in your `:paths` ↳ `:include` directories. A relative path in an `#include` that leads outside them breaks the build.
-1. A `//` inside a block comment, as in `/* see http://e.com */`, makes Ceedling take the lines after it for a comment. An `#include "mock_foo.h"` on the next line is lost, and the test fails to compile. Write that comment as a `//` comment ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510)).
+1. Ceedling misreads some comments and strings in C files. The build then fails with a missing header or an undefined symbol ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510), [PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)). The `#include` cases happen only with test preprocessing off:
+   - A `//` inside a block comment, as in `/* see http://e.com */`, hides an `#include "mock_foo.h"` on the next line. With test preprocessing on, it gives later test cases the wrong line number in results. Write that comment as a `//` comment.
+   - A quoted word in a comment beside an `#include`, as in `#include "mock_foo.h" /* the "fake" one */`, spoils the name of the header. Move the comment to its own line.
+   - An `#include` between the end of one block comment and a second comment, as in `*/ #include "mock_foo.h" /* now */`, is lost. Move the `#include` to its own line.
+   - A `//` inside a string, as in `TEST_SOURCE_FILE("src//helper.c")`, hides the rest of the line. Write a single `/`.
+   - An `#include` inside a string, as in `"#include <gen_api.h>\n"`, counts as a real one, and the generated test runner can fail to compile. Split the string, as in `"#" "include <gen_api.h>\n"`.
 1. With test preprocessing, a mock named by a macro that another header defines, as in `#include MOCK_HEADER`, can’t be found. Define the macro in `:defines` ↳ `:test`.
 1. With some conditional blocks that depend on symbols from another file, Ceedling can miss an `#include` named by a macro, as in `#include SOME_MACRO()`, without a message.
 1. A mock named by a directory below a search path, as in `#include "drivers/mock_foo.h"` with only `src/` listed, stops the build with ``Found no file … in search paths``. List each directory, as the glob `src/**` does ([#1414](https://github.com/ThrowTheSwitch/Ceedling/issues/1414)).
@@ -752,6 +793,7 @@ Covers 1.1.0 through 1.1.10 as known by 1.1.10. An item may not apply to every p
 - A test named like `test_x_runner.c` not building.
 - `TEST_SOURCE_FILE()` compiling a same-named file from another directory.
 - Builds missing a header’s changes after a failed build.
+- Some comments and strings in C files being misread, and the code beside them lost.
 - A Partial defining a module’s types twice.
 - A Partial leaving out the header of another Partial’s module.
 - A Mock Partial of a module with no header failing.
