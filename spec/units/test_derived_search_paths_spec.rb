@@ -16,7 +16,7 @@ require 'ceedling/test_invoker/test_derived_search_paths'
 
 describe TestDerivedSearchPaths do
   before(:each) do
-    @configurator = double( "Configurator", cmock_mock_prefix: 'mock_', cmock_mock_name_include_folder: true, project_build_root: 'build' )
+    @configurator = double( "Configurator", cmock_mock_prefix: 'mock_', cmock_mock_suffix: '', cmock_mock_name_include_folder: true, project_build_root: 'build' )
     allow(@configurator).to receive(:extension_header).and_return( FilenameExtension.new( '.h' ) )
     @extractor    = double( "TestContextExtractor" )
     @file_wrapper = double( "FileWrapper" )
@@ -72,7 +72,7 @@ describe TestDerivedSearchPaths do
 
     it "says which search path it added, for which test, and why" do
       expect(@loginator).to receive(:log).with(
-        "Added search path 'src/path/to' for test/test_it.c after every configured search path, so \"sensor.h\" reaches src/path/to/sensor.h.",
+        "Added search path 'src/path/to/' for 'test/test_it.c' after every configured search path, so \"sensor.h\" reaches 'src/path/to/sensor.h'.",
         Verbosity::COMPLAIN, LogLabels::NOTICE
       )
 
@@ -80,7 +80,7 @@ describe TestDerivedSearchPaths do
     end
 
     it "names each directory once a build, however many tests need it" do
-      expect(@loginator).to receive(:log).with( /Added search path 'src\/path\/to'/, Verbosity::COMPLAIN, LogLabels::NOTICE ).twice
+      expect(@loginator).to receive(:log).with( /Added search path 'src\/path\/to\/'/, Verbosity::COMPLAIN, LogLabels::NOTICE ).twice
 
       2.times { derive( paths: ['.'], includes: [mock( 'mock_sensor.h' )] ) }
       @derived.forget_notices
@@ -154,6 +154,10 @@ describe TestDerivedSearchPaths do
 
     it "adds nothing for a header below the build root" do
       expect(derive( paths: ['.'], includes: [UserInclude.new( 'gen.h' )], headers: ['build/gen/gen.h'] )).to eq( [] )
+    end
+
+    it "adds the directory of a header beside the build root, whose name only begins the same" do
+      expect(derive( paths: ['.'], includes: [UserInclude.new( 'gen.h' )], headers: ['build2/gen/gen.h'] )).to eq( ['build2/gen'] )
     end
 
     it "skips system, Unity, Ceedling and Partial #includes, Partial mocks, and paths that climb or are absolute" do

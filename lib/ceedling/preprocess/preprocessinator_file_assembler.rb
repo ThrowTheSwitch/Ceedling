@@ -113,44 +113,44 @@ class PreprocessinatorFileAssembler
   end
 
 
+  # The active lines of a file as written, comments included, without its directives. The
+  # assembled file has those as its #includes and extras, and output from a preprocessor holds
+  # none either.
+  #
+  # Which lines are directives, and which are active, is read from the text without comments.
   def collect_file_contents_fallback(source_filepath:, defines: [])
-    # Open in binary mode + clean encoding: source files may have non-ASCII bytes
-    # in comments (e.g. © symbols) that raise encoding errors under locale-dependent
-    # text-mode encoding on non-C-locale systems.
-    # Call line.chomp before clean_encoding: readlines(chomp:true) in binary mode
-    # removes the \n separator but leaves \r on Windows CRLF lines. clean_encoding's
-    # :universal_newline option would then convert that lone \r → \n, producing lines
-    # with a spurious trailing \n that causes double-newlines in assembled output.
-    # String#chomp (no-arg) removes \r\n, \r, or \n — safe on all platforms.
-    cond_tracker = CPreprocessorConditionals.new( defines )
-    result = []
+    # Binary, with the encoding cleaned, since a text-mode read under some locales raises on
+    # the bytes of a comment such as ©
+    text    = @file_wrapper.open( source_filepath, 'rb' ) { |file| file.read.clean_encoding }
+    written = text.lines( chomp: true )
+    tracker = CPreprocessorConditionals.new( defines )
+    result  = []
 
-    @file_wrapper.open( source_filepath, 'rb' ) do |file|
-      file.readlines( chomp: true ).each do |raw_line|
-        line = raw_line.chomp.clean_encoding
+    # Whether the comment block that is open, if any, began in the result
+    comment_kept = false
 
-        # Strip inline // comment from a temporary copy for directive detection only.
-        # We preserve the original line (with comments) in output per design intent.
-        stripped = line.sub( /\s*\/\/.*$/, '' ).lstrip
+    @parsing_parcels.code_lines_with_num( text ) do |code, from, to, in_comment|
+      tracker.process_directive( code )
+      kept  = tracker.active? && !code.lstrip.start_with?( '#' )
+      whole = kept && (comment_kept || !in_comment)
+      lines = whole ? written[(from - 1)..(to - 1)] : mend_comment( kept ? code : nil, in_comment && comment_kept )
 
-        # Feed the comment-stripped line to the conditional tracker.
-        # The tracker only reacts to lines beginning with '#'.
-        cond_tracker.process_directive( stripped )
-
-        # Skip all preprocessor directive lines from output (they appear in the
-        # assembled file via the includes list and extras rather than raw content).
-        # The non-fallback path produces GCC expansion output which contains no
-        # literal #include/#define/#pragma lines either.
-        next if stripped.start_with?( '#' )
-
-        # Skip lines inside inactive conditional blocks
-        next unless cond_tracker.active?
-
-        result << line
-      end
+      result.concat( lines )
+      comment_kept = whole
     end
 
     return result
+  end
+
+
+  # What stands in for a line that isn't given as written. Half a comment block would comment
+  # out the lines after it, or leave a stray end. So the code after the end of a block that was
+  # left out is given without it, and a block that was kept is ended.
+  def mend_comment(code, comment_kept)
+    return [code.chomp] if code
+    return ['*/'] if comment_kept
+
+    return []
   end
 
 

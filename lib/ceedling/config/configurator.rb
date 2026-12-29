@@ -28,7 +28,8 @@ class Configurator
   # Validations of the completed configuration
   FINAL_VALIDATIONS = [
     :validate_build_root, :validate_paths, :validate_tools, :validate_defines, :validate_flags, :validate_line_markers,
-    :validate_test_preprocessor, :validate_backtrace, :validate_win_path_limit, :validate_threads, :validate_partials, :validate_plugins
+    :validate_test_preprocessor, :validate_backtrace, :validate_win_path_limit, :validate_threads, :validate_mock_names, :validate_partials,
+    :validate_plugins
   ].freeze
 
   # CMock and Unity options that test runner generation also reads
@@ -212,10 +213,13 @@ class Configurator
   end
 
 
-  # CMock needs no preparation when mocks are off
+  # CMock needs no further preparation when mocks are off
   def populate_cmock_config(config)
     # Save CMock config reference
     @cmock_config = config[:cmock]
+
+    # Mock names are built and matched as text, and YAML reads a prefix or suffix such as 2 as a number
+    [:mock_prefix, :mock_suffix].each { |setting| @cmock_config[setting] = @cmock_config[setting].to_s }
 
     if config[:project][:use_mocks]
       progress( 'Processing CMock configuration' )
@@ -574,8 +578,8 @@ class Configurator
     # Plugins housekeeping
     cmock[:plugins].map! { |plugin| plugin.to_sym() }.uniq!
 
-    # Add mocking prefix symbol for all test compilation
-    cmock[:defines] << "CMOCK_MOCK_PREFIX=#{cmock[:mock_prefix]}"
+    # Add the symbols ceedling.h forms a mocked Partial's name from, for all test compilation
+    cmock[:defines] << "CMOCK_MOCK_PREFIX=#{cmock[:mock_prefix]}" << "CMOCK_MOCK_SUFFIX=#{cmock[:mock_suffix]}"
   end
 
   # A Unity helper path may be a single string. Each helper's header is included in every mock.

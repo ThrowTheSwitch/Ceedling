@@ -165,6 +165,15 @@ describe Contract::Oracle do
     expect( answers['test/test_s.c MOCK_PARTIAL_PUBLIC_MODULE(sensor)'] ).to eq( 'src/drivers/sensor.h' )
   end
 
+  it 'answers a mocked Partial by its module header when the row sets a mock suffix' do
+    tree = {
+      'src/drivers/sensor.h' => "int s;\n",
+      'test/test_s.c'        => "#include MOCK_PARTIAL_PUBLIC_MODULE(sensor)\n#include MOCK_PARTIAL_PUBLIC_MODULE_AT(drivers, sensor)\n"
+    }
+    answers = oracle( include: ['src', 'src/**'], extra: { cmock: { mock_prefix: 'mock_', mock_suffix: '_sfx' } } ).resolve( tree )
+    expect( answers.values ).to eq( ['src/drivers/sensor.h', 'src/drivers/sensor.h'] )
+  end
+
   it 'expands a Partials argument with the row test defines, as a build does' do
     tree = {
       'src/one/sensor.h' => "int s;\n",

@@ -1,0 +1,55 @@
+id: RES-044
+title: A test's own header that has a source of its own and shares its name with the project's
+modes: [tests, all]
+tree:
+  src/cfg/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    #define LIMIT 100
+    int config_get(void);
+    #endif
+  src/cfg/config.c: |
+    #include "cfg/config.h"
+    int config_get(void) { return LIMIT; }
+  src/app.h: |
+    #ifndef APP_H
+    #define APP_H
+    #include "cfg/config.h"
+    int app(void);
+    #endif
+  src/app.c: |
+    #include "app.h"
+    int app(void) { return config_get(); }
+  test/config.h: |
+    #ifndef TEST_CONFIG_H
+    #define TEST_CONFIG_H
+    #define TEST_LIMIT 100
+    void config_reset(void);
+    #endif
+  test/config.c: |
+    #include "config.h"
+    void config_reset(void) {}
+  # Enters test/config.h, so the test links test/config.c. Nothing it includes itself names
+  # src/cfg/config.c, which app() needs, so the first build stops.
+  test/test_app.c: |
+    #include "unity.h"
+    #include "app.h"
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_app(void) { TEST_ASSERT_EQUAL(TEST_LIMIT, app()); }
+project:
+  :paths:
+    :include: [src]
+steps:
+  - build: test:all
+  - write:
+      test/test_app.c: |
+        #include "unity.h"
+        #include "app.h"
+        #include "config.h"
+        TEST_SOURCE_FILE("cfg/config.c")
+        void setUp(void) {}
+        void tearDown(void) {}
+        void test_app(void) { TEST_ASSERT_EQUAL(TEST_LIMIT, app()); }
+  - build: test:all

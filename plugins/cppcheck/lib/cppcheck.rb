@@ -147,7 +147,7 @@ class Cppcheck < Plugin
     return if unrecognized.empty?
 
     list = CPPCHECK_SEVERITIES.map { |severity| "'#{severity}'" }.join(', ')
-    msg = "Plugin configuration :cppcheck ↳ :fail_build_severities ➡️ " \
+    msg = "Plugin configuration :cppcheck ↳ :fail_build_severities ⇒ " \
           "#{unrecognized.map(&:inspect).join(', ')} not recognized. Valid severities are {#{list}}."
     raise CeedlingException.new(msg)
   end
@@ -203,7 +203,7 @@ class Cppcheck < Plugin
   def tally_findings(filepath)
     unless @file_wrapper.exist?( filepath )
       @loginator.log(
-        "Cppcheck wrote no XML report at #{filepath}. Findings could not be counted.",
+        "Cppcheck's findings could not be counted. It wrote no XML report at '#{filepath}'.",
         Verbosity::COMPLAIN,
         LogLabels::WARNING
       )

@@ -1,0 +1,28 @@
+id: PART-025
+title: A module header whose own include guard :defines sets
+modes: [all]
+tree:
+  src/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    typedef struct { int v; } sensor_val_t;
+    int sensor_read(void);
+    #endif
+  src/sensor.c: |
+    #include "sensor.h"
+    int sensor_read(void) { sensor_val_t v = { 1 }; return v.v; }
+  test/test_sensor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE(sensor)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_read(void) { sensor_val_t v = { 1 }; TEST_ASSERT_EQUAL(v.v, sensor_read()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]
+  :defines:
+    :test: [SENSOR_H]
+    :preprocess: [TEST]

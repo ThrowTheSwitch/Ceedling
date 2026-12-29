@@ -9,6 +9,8 @@ require 'ceedling/constants'
 require 'ceedling/filesystem/build_subpath'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 
 # Where a test's mocks come from and where they go. A mock's real header resolves
@@ -125,7 +127,7 @@ class MockLocator
     return nil if mock_partial?( include )
 
     written = cmock_header_include( include.filepath, header )
-    return nil if ProjectPaths.segments( written ).include?( '..' ) or search.joins?( written )
+    return nil if Matchinator.segments( written ).include?( '..' ) or search.joins?( written )
 
     return search.spelling( header )
   end
@@ -151,7 +153,7 @@ class MockLocator
 
   # The index kept for each header: the most path, the first among equals
   def header_keepers(lookups, headers)
-    length = ->(index) { ProjectPaths.segments( lookups[index].filepath ).length }
+    length = ->(index) { Matchinator.segments( lookups[index].filepath ).length }
     kept   = {}
     headers.each_with_index do |header, index|
       next if header.nil? or (kept[header] and length.( index ) <= length.( kept[header] ))
@@ -164,8 +166,8 @@ class MockLocator
 
   # A mock's real header, by its absolute path, or nil for anything but a found mock's
   def real_header(include, collection)
-    return nil if include.is_a?( SystemInclude ) or !include.filename.start_with?( @configurator.cmock_mock_prefix )
-    return nil if mock_partial?( include )
+    return nil if include.is_a?( SystemInclude ) or mock_partial?( include )
+    return nil unless MockNaminator.mock_name?( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
 
     source, _ = locate( include, collection: collection, complain: :silent )
     return source && ProjectPaths.absolute( source )
@@ -200,11 +202,11 @@ class MockLocator
   # The mock's directory for a #include written with `written`, and the directory that
   # folder leads down or climbs from to it
   def written_spot(mocks_root, subdir, written)
-    if subdir == written or subdir.end_with?( "/#{written}" )
-      return { directory: File.join( mocks_root, subdir ), reach: File.join( mocks_root, subdir.delete_suffix( written ) ).chomp( '/' ) }
-    end
+    # What lies above the folder when the mirrored directory ends with it, `.` for nothing
+    above = PathMatcher.strip_tail( subdir, written )
+    return { directory: File.join( mocks_root, subdir ), reach: above == '.' ? mocks_root : File.join( mocks_root, above ) } unless above.nil?
 
-    segments = PathMatcher.resolve_relative( written, anchor: '' ).split( '/' )
+    segments = Matchinator.segments( PathMatcher.resolve_relative( written, anchor: '' ) )
     climbs   = segments.take_while { |segment| segment == '..' }.length
     ups      = [BuildSubpath::PARENT_SEGMENT] * climbs
 

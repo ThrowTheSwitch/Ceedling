@@ -18,9 +18,9 @@ require 'ceedling/test_invoker/test_pipeline_helpers'
 # preprocessed target, so a damaged cache makes the target stale.
 #
 # The preprocessed file comes from a full expansion that reads every header the test
-# reaches, so the project files that expansion entered are registered as its
-# dependencies, as a compile registers its .d file. Editing a header that enables a test
-# case then reruns this stage and, through the runner's own dependencies, stage 13.
+# reaches, so the files that expansion entered are registered as its dependencies, as a
+# compile registers its .d file. Editing a header that enables a test case then reruns
+# this stage and, through the runner's own dependencies, stage 13.
 class TestFilePreprocessinator
 
   include TestPipelineHelpers
@@ -63,13 +63,21 @@ class TestFilePreprocessinator
   def preprocess_test_file(state, testable)
     target = target( testable )
     @dependinator.register( target, files: [testable.filepath], meta: preprocess_meta( testable ) )
-    register_preprocessed_dependencies( target, expansion( testable ) ) if @file_wrapper.exist?( expansion( testable ) )
+    register_expanded_files( testable ) if @file_wrapper.exist?( expansion( testable ) )
     stale = @dependinator.stale?( target )
 
     input = stale ? preprocess_now( testable ) : recall( testable, target )
     state.lock.synchronize { testable.runner.input_filepath = input }
 
     return stale
+  end
+
+  # The files the expansion entered, the generated ones among them. A mock or a Partial can
+  # hold the text of the header it replaces, and this stage reads it only once it is written.
+  # So the generated text itself is what the preprocessed file depends on.
+  def register_expanded_files(testable)
+    files = @preprocessinator.preprocessed_dependencies( preprocessed_filepath: expansion( testable ) )
+    @dependinator.register( target( testable ), files: files )
   end
 
   def target(testable)
@@ -126,7 +134,7 @@ class TestFilePreprocessinator
   # expansion read
   def mark_fresh(testable)
     @dependinator.register( target( testable ), outputs: [source_files_cache( testable )] )
-    register_preprocessed_dependencies( target( testable ), expansion( testable ) )
+    register_expanded_files( testable )
     @dependinator.mark_fresh( target( testable ) )
   end
 

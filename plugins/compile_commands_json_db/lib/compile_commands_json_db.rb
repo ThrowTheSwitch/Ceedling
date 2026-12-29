@@ -79,7 +79,7 @@ class CompileCommandsJsonDb < Plugin
   end
 
   def discard_database(reason)
-    @loginator.log( "#{@fullpath} #{reason} ➡️ Starting a new compile_commands.json.", Verbosity::COMPLAIN, LogLabels::NOTICE )
+    @loginator.log( "'#{@fullpath}' #{reason} ➡️ Starting a new compile_commands.json.", Verbosity::COMPLAIN, LogLabels::NOTICE )
     return {}
   end
 

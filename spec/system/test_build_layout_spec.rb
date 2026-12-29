@@ -80,7 +80,7 @@ ceedling_system_tests do
       output = build( 'test:all' )
 
       expect(output).to match(/PASSED:\s+2/)
-      expect(output).to match(/comes from an earlier Ceedling build layout -- rebuilding everything once/)
+      expect(output).to match(/comes from an earlier Ceedling build layout, so this build rebuilds everything once/)
     end
   end
 

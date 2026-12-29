@@ -10,6 +10,7 @@ require 'ceedling/c_extractor/c_extractor_code_text'
 require 'ceedling/c_extractor/c_extractor_preprocessing'
 require 'ceedling/partials/partials'
 require 'ceedling/partials/partializer_config'
+require 'fuzz'
 
 describe PartializerConfig do
 
@@ -297,6 +298,12 @@ describe PartializerConfig do
         }.to raise_error( CeedlingException, /\.\./ )
       end
 
+      it "rejects a climbing segment between backslashes" do
+        expect {
+          @config.extract_configs('TEST_PARTIAL_ALL_MODULE_AT(drv\..\x, config)')
+        }.to raise_error( CeedlingException, /must not contain '\.\.'/ )
+      end
+
       it "accepts a directory whose own name merely begins with dots" do
         result = @config.extract_configs('TEST_PARTIAL_ALL_MODULE_AT(..shared, config)')
 
@@ -456,15 +463,6 @@ describe PartializerConfig do
       input = <<~C
         TEST_PARTIAL_ALL_MODULE(foo)
         TEST_PARTIAL_CONFIG(foo, "-a", "-b")
-      C
-      expect { extract(input) }.not_to raise_error
-    end
-
-    it "does not raise when CONFIG is present but has no function names (empty subtractions)" do
-      # A CONFIG macro with only the module name and no function args is a degenerate but valid case
-      input = <<~C
-        TEST_PARTIAL_ALL_MODULE(foo)
-        TEST_PARTIAL_CONFIG(foo)
       C
       expect { extract(input) }.not_to raise_error
     end
@@ -654,6 +652,128 @@ describe PartializerConfig do
       expect( result['driver'].mocks.additions    ).to eq ['write']
       expect( result['driver'].mocks.subtractions ).to eq []
       expect( result['driver'].tests.type         ).to be_nil
+    end
+
+  end
+
+  # ceedling.h gives every argument after the module to `...`, so a compiler accepts a
+  # config macro that names no function. Extraction is what reports it.
+  context "a config macro's function names" do
+
+    before(:each) do
+      code_text               = CExtractorCodeText.new
+      c_extractor_preprocessing = CExtractorPreprocessing.new({ c_extractor_code_text: code_text })
+      @config = described_class.new({ c_extractor_preprocessing: c_extractor_preprocessing })
+    end
+
+    def extract(str)
+      @config.extract_configs_from_string(str)
+    end
+
+    def rejection(call, form)
+      "#{call} names no function. Name at least one after the module, as in #{form}."
+    end
+
+    {
+      'TEST_PARTIAL_CONFIG'    => ['calc',      'module, function'],
+      'MOCK_PARTIAL_CONFIG'    => ['calc',      'module, function'],
+      'TEST_PARTIAL_CONFIG_AT' => ['drv, calc', 'path/to/module, module, function'],
+      'MOCK_PARTIAL_CONFIG_AT' => ['drv, calc', 'path/to/module, module, function'],
+    }.each do |macro, (leading, form)|
+      it "rejects #{macro}() naming no function, showing the call and the right form" do
+        expect { extract( "#{macro}(#{leading})" ) }.to(
+          raise_error( CeedlingException, rejection( "#{macro}(#{leading})", "#{macro}(#{form})" ) )
+        )
+      end
+    end
+
+    it "shows a call spread over several lines on one line" do
+      expect { extract( "TEST_PARTIAL_CONFIG(\n  calc\n)" ) }.to raise_error( CeedlingException, /\ATEST_PARTIAL_CONFIG\( calc \) names no function/ )
+    end
+
+    ['calc, ', 'calc, , ', 'calc, -', 'calc, +', 'calc, ""', 'calc, "-"'].each do |arguments|
+      it "counts no function in TEST_PARTIAL_CONFIG(#{arguments})" do
+        input = "TEST_PARTIAL_ALL_MODULE(calc)\nTEST_PARTIAL_CONFIG(#{arguments})"
+
+        expect { extract( input ) }.to raise_error( CeedlingException, /names no function/ )
+      end
+    end
+
+    it "accepts an empty last argument" do
+      result = extract( "TEST_PARTIAL_MODULE(calc)\nTEST_PARTIAL_CONFIG(calc, twice, )" )
+
+      expect( result['calc'].tests.additions ).to eq( ['twice'] )
+    end
+
+    it "skips every empty argument among the names" do
+      result = extract( "TEST_PARTIAL_PUBLIC_MODULE(calc)\nTEST_PARTIAL_CONFIG(calc, , twice, , -once, , )" )
+
+      expect( result['calc'].tests.additions ).to eq( ['twice'] )
+      expect( result['calc'].tests.subtractions ).to eq( ['once'] )
+    end
+
+    # A module argument that can't be honored is the first thing to fix
+    it "reports a missing module name ahead of the missing function" do
+      expect { extract( 'TEST_PARTIAL_CONFIG()' ) }.to raise_error( CeedlingException, /requires a module name/ )
+    end
+
+    # A call whose lone argument is a function lacks its module. The right form shows both.
+    it "reports the missing function ahead of an undeclared module" do
+      expect { extract( 'TEST_PARTIAL_CONFIG(twice)' ) }.to raise_error( CeedlingException, /names no function/ )
+    end
+
+    # The call at fault is more precise than the module it leaves empty
+    it "reports the missing function ahead of a module left with none" do
+      expect {
+        extract( "MOCK_PARTIAL_MODULE(calc)\nMOCK_PARTIAL_CONFIG(calc)" )
+      }.to raise_error( CeedlingException, /\AMOCK_PARTIAL_CONFIG\(calc\) names no function/ )
+    end
+
+    # A seeded group of random argument lists. Each is checked against a plain reading:
+    # an empty argument is skipped, quotes and one leading sign come off a name, and a
+    # list leaving no name is rejected.
+    context "over random argument lists" do
+
+      let(:fuzz) { Fuzz.new( seed_var: 'PARTIAL_CONFIG_FUZZ_SEED', seed: 1458, runs_var: 'PARTIAL_CONFIG_FUZZ_RUNS', runs: 300 ) }
+      let(:random) { fuzz.random }
+
+      # An argument as written, and the name it holds
+      def draw_argument
+        return ['', ''] if random.rand < 0.4
+
+        name  = ['', 'add', 'init', 'twice'].sample( random: random )
+        sign  = ['', '+', '-'].sample( random: random )
+        quote = (random.rand < 0.2 || (sign + name).empty?) ? '"' : ''
+        return ["#{quote}#{sign}#{name}#{quote}", name]
+      end
+
+      it "rejects a list naming no function and splits every other into its names" do
+        fuzz.each_run do
+          test_or_mock = ['TEST', 'MOCK'].sample( random: random )
+          directory    = (random.rand < 0.5) ? 'drv' : nil
+          suffix       = directory ? '_AT' : ''
+          drawn        = Array.new( random.rand( 0..5 ) ) { draw_argument }
+          space        = [' ', '', "\n  "].sample( random: random )
+
+          arguments = [directory, 'calc', *drawn.map( &:first )].compact.join( ",#{space}" )
+          input     = "#{test_or_mock}_PARTIAL_PUBLIC_MODULE#{suffix}(#{[directory, 'calc'].compact.join( ', ' )})\n" \
+                      "#{test_or_mock}_PARTIAL_CONFIG#{suffix}(#{arguments})"
+
+          if drawn.all? { |_, name| name.empty? }
+            expect { extract( input ) }.to( raise_error( CeedlingException, /names no function/ ), input )
+            next
+          end
+
+          written = drawn.reject { |text, _| text.empty? }
+          minus   = written.select { |text, _| text.delete( '"' ).start_with?( '-' ) }
+          config  = extract( input ).values.first
+          side    = (test_or_mock == 'TEST') ? config.tests : config.mocks
+
+          expect( side.subtractions ).to( eq( minus.map( &:last ).uniq ), input )
+          expect( side.additions ).to( eq( (written - minus).map( &:last ).uniq ), input )
+        end
+      end
+
     end
 
   end

@@ -5,10 +5,9 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'rubygems'
-require 'rake' # for ext() method
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/diagnostics/step_outcome'
 require 'ceedling/reportinator'
 
 
@@ -66,9 +65,9 @@ class GeneratorTestResultsSanityChecker
   def sanity_check_warning(file, message)
     unless defined?(CEEDLING_IGNORE_SANITY_CHECK)
       notice = Reportinator.generate_guidance(
-        lead:     "Internal sanity check for test fixture '#{file.ext(@configurator.extension_executable.primary)}' finds that #{message}",
+        lead:     StepOutcome.ahead_of( message, StepOutcome.of( file, 'may report wrong results.' ) ),
         causes:   SANITY_CHECK_CAUSES,
-        notes:    ['Sanity check failures of test results are usually a symptom of interrupted test execution.'],
+        notes:    'Counts that disagree are usually a symptom of interrupted test execution.',
         headings: { causes: 'POSSIBLE CAUSES' }
       )
       raise CeedlingException.new( notice )

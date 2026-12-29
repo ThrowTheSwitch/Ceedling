@@ -33,14 +33,18 @@
 #define PARTIAL_LOCAL_TYPE(module, function, var) __PARTIALS_JOIN(CEEDLING_PARTIALS_PREFIX, module##_##function##_##var##_t)
 
 //
-// NOTE: These macros expect symbols CMOCK_MOCK_PREFIX and CEEDLING_PARTIALS_PREFIX to be defined at compilation
+// NOTE: These macros expect symbols CMOCK_MOCK_PREFIX, CMOCK_MOCK_SUFFIX and CEEDLING_PARTIALS_PREFIX to be defined
+// at compilation
+//
+// CMOCK_MOCK_SUFFIX sits beside its neighbors rather than joining them with `##`, since a suffix such as
+// `-x` or `.mock` pastes into no valid token.
 //
 
 // Partials directive macros encoding gross configuration
 #define TEST_PARTIAL_PUBLIC_MODULE(module) __PARTIALS_STRINGIFY(__PARTIALS_EXPAND(CEEDLING_PARTIALS_PREFIX)__PARTIALS_EXPAND(module)__PARTIALS_EXPAND(_impl.h))
 #define TEST_PARTIAL_PRIVATE_MODULE(module) TEST_PARTIAL_PUBLIC_MODULE(module) // Deduplicate macro definition
 #define TEST_PARTIAL_ALL_MODULE(module) TEST_PARTIAL_PUBLIC_MODULE(module) // Deduplicate macro definition
-#define MOCK_PARTIAL_PUBLIC_MODULE(module) __PARTIALS_STRINGIFY(__PARTIALS_EXPAND(CMOCK_MOCK_PREFIX)__PARTIALS_EXPAND(CEEDLING_PARTIALS_PREFIX)__PARTIALS_EXPAND(module)__PARTIALS_EXPAND(_interface.h))
+#define MOCK_PARTIAL_PUBLIC_MODULE(module) __PARTIALS_STRINGIFY(__PARTIALS_EXPAND(CMOCK_MOCK_PREFIX)__PARTIALS_EXPAND(CEEDLING_PARTIALS_PREFIX)__PARTIALS_EXPAND(module)__PARTIALS_EXPAND(_interface)__PARTIALS_EXPAND(CMOCK_MOCK_SUFFIX)__PARTIALS_EXPAND(.h))
 #define MOCK_PARTIAL_PRIVATE_MODULE(module) MOCK_PARTIAL_PUBLIC_MODULE(module) // Deduplicate macro definition
 #define MOCK_PARTIAL_ALL_MODULE(module) MOCK_PARTIAL_PUBLIC_MODULE(module) // Deduplicate macro definition
 
@@ -49,9 +53,11 @@
 #define MOCK_PARTIAL_MODULE(module) MOCK_PARTIAL_PUBLIC_MODULE(module) // Deduplicate macro definition
 
 // Partials configuration macros
-// The parameter construction ensures at least two arguments
-#define TEST_PARTIAL_CONFIG(module, func1, ...)
-#define MOCK_PARTIAL_CONFIG(module, func1, ...)
+// Each expands to nothing. Ceedling reads the module and the function names from the test file's
+// text. The names fill `...`, for which C99 requires an argument, so a macro naming one function
+// compiles under `-std=c99 -pedantic`. Ceedling reports a macro that names no function.
+#define TEST_PARTIAL_CONFIG(module, ...)
+#define MOCK_PARTIAL_CONFIG(module, ...)
 
 //
 // Directory-qualified variants, for naming one module among several sharing a basename.
@@ -69,13 +75,14 @@
 #define TEST_PARTIAL_PRIVATE_MODULE_AT(dir, module) TEST_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 #define TEST_PARTIAL_ALL_MODULE_AT(dir, module) TEST_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 #define TEST_PARTIAL_MODULE_AT(dir, module) TEST_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
-#define MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) __PARTIALS_STRINGIFY(__PARTIALS_EXPAND(dir)/__PARTIALS_JOIN(__PARTIALS_JOIN(CMOCK_MOCK_PREFIX, CEEDLING_PARTIALS_PREFIX), module)__PARTIALS_EXPAND(_interface.h))
+#define MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) __PARTIALS_STRINGIFY(__PARTIALS_EXPAND(dir)/__PARTIALS_JOIN(__PARTIALS_JOIN(CMOCK_MOCK_PREFIX, CEEDLING_PARTIALS_PREFIX), module)__PARTIALS_EXPAND(_interface)__PARTIALS_EXPAND(CMOCK_MOCK_SUFFIX)__PARTIALS_EXPAND(.h))
 #define MOCK_PARTIAL_PRIVATE_MODULE_AT(dir, module) MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 #define MOCK_PARTIAL_ALL_MODULE_AT(dir, module) MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 #define MOCK_PARTIAL_MODULE_AT(dir, module) MOCK_PARTIAL_PUBLIC_MODULE_AT(dir, module) // Deduplicate macro definition
 
-// The parameter construction ensures at least three arguments
-#define TEST_PARTIAL_CONFIG_AT(dir, module, func1, ...)
-#define MOCK_PARTIAL_CONFIG_AT(dir, module, func1, ...)
+// As the configuration macros above, with the module's directory ahead of its name. The function
+// names alone fill `...`.
+#define TEST_PARTIAL_CONFIG_AT(dir, module, ...)
+#define MOCK_PARTIAL_CONFIG_AT(dir, module, ...)
 
 #endif /* _CEEDLING_SUPPORT_H_ */

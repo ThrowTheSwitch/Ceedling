@@ -519,16 +519,31 @@ describe Mixinator do
       mixin_filepath = 'path/to/mixin.yml'
       allow(@yaml_wrapper).to receive(:load).with(mixin_filepath).and_return({:foo => 'bar'})
       allow(@merginator).to receive(:merge) do |args|
-        args[:warnings] << 'Incompatible merge at :foo ==> Config has String, Mixin has Array'
+        args[:warnings] << 'At :foo, the project configuration has `"bar"` and the mixin has a list.'
         false
       end
 
-      expect(@loginator).to receive(:log).at_least(:twice)
+      expect(@loginator).to receive(:log).with(
+        "Values from the mixin 'path/to/mixin.yml' replace project configuration values they can't merge with.", Verbosity::COMPLAIN, LogLabels::NOTICE
+      ).ordered
+      expect(@loginator).to receive(:log).with(/\AAt :foo, /, Verbosity::COMPLAIN).ordered
 
       @mixinator.mixin(
         config:   base_config,
         mixins:   [{'command line' => mixin_filepath}]
       )
+    end
+
+    it 'shows an inline mixin as its text, and not as a file, when merge returns false' do
+      yaml = "cmock: {verbosity: 'x'}"
+      allow(@yaml_wrapper).to receive(:load_string).and_return({:cmock => {:verbosity => 'x'}})
+      allow(@merginator).to receive(:merge).and_return( false )
+
+      expect(@loginator).to receive(:log).with(
+        "Values from the inline mixin `#{yaml}` replace project configuration values they can't merge with.", Verbosity::COMPLAIN, LogLabels::NOTICE
+      )
+
+      @mixinator.mixin( config: base_config, mixins: [{'command line (inline)' => yaml}] )
     end
 
     it 'logs COMPLAIN notices emitted by smart_standardize' do

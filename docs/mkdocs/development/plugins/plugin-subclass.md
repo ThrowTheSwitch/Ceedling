@@ -276,20 +276,22 @@ arg_hash = {
 }
 ```
 
-A plain test build never compiles a Partial’s original source. But, a plugin’s rake
-tasks can ask for originals by passing `:partial_originals` among the `options:` of
-`setup_and_invoke`, as the gcov and Bullseye plugins do. A coverage build needs
-the original by necessity, as part of retargeting coverage results from Partials
-to the original source ([details](rake-tasks.md#running-a-test-build-from-a-rake-task)).
-This hook then receives each original with `:partial_original` set to true. Its 
-object is never linked into a test executable. A plugin may adjust its flags, as 
-the gcov plugin does to add `-w`.
+This hook receives a Partial’s original source only in a build that asks for it with
+`:partial_originals`. See
+[Running a test build from a Rake task](rake-tasks.md#running-a-test-build-from-a-rake-task).
+A plugin may adjust the flags of an original, as the gcov plugin does to add `-w`,
+since the original’s object
+[never links](../../testing-guide/partials/overview.md#what-becomes-of-the-original-source).
 
 ## `Plugin` hook methods `pre_compile_execute(arg_hash)` and `post_compile_execute(arg_hash)`
 
-These methods are called before and after source file compilation. These are
-called in both test and release builds. This pair of methods is called a number
-of times equal to the number of C files in a test or release build.
+These methods are called before and after each compile in a test or release build.
+
+A test build can compile one C file more than once. It does so when it tries the
+file with and without
+[copies of its headers](../../configuration/reference/cmock.md#treat_inlines), or
+tries another form of a Partial’s header. Expect a pair of calls for each try. A
+failed compile leaves no file at `:object`.
 
 The argument `arg_hash` follows the structure below:
 
@@ -459,8 +461,8 @@ generic crash notice and its backtrace advice.
 
 Two optional keys shape the notice:
 
-- `:explanation_heading` completes its first line, “Test executable `x` …”.
-  Without it, the line ends “crashed.”
+- `:explanation_heading` completes its first line, which opens with the test
+  executable’s path in quotes. Without it, the line ends “crashed.”
 - `:explanation_details` lists lines that follow the cause, such as where a
   log is. The failure message adds them in parentheses.
 

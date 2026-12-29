@@ -93,8 +93,8 @@ A file's sync raising one of `TRANSIENT_ERRORS` at any step waits the next delay
 
 | Event | Verbosity, label | Message |
 | --- | --- | --- |
-| A directory replaced by a file | COMPLAIN, NOTICE | `Replaced a directory where the file '<path>' belongs` |
-| A file replaced by a directory | COMPLAIN, NOTICE | `Replaced a file where the directory '<path>' belongs` |
+| A directory replaced by a file | COMPLAIN, NOTICE | `Replaced a directory where the file '<path>' belongs.` |
+| A file replaced by a directory | COMPLAIN, NOTICE | `Replaced a file where the directory '<path>/' belongs.` |
 | A retry | DEBUG | `Retrying copy to '<path>' after a transient error: <message>` |
 | Retries spent | ERRORS | `Failed to copy to '<path>' after <n> retries ⏩️ <message>`, then advice to delete `build/` or reinstall the gem |
 

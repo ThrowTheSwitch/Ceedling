@@ -7,6 +7,7 @@
 
 require 'ceedling/plugins/plugin'
 require 'ceedling/defaults'
+require 'ceedling/console_writer'
 
 class ReportTestsTeamcityStdout < Plugin
 
@@ -141,7 +142,7 @@ class ReportTestsTeamcityStdout < Plugin
 
   def teamcity_service_message(content, flowId=0)
     # https://www.jetbrains.com/help/teamcity/service-messages.html
-    @stream.puts "##teamcity[#{content} flowId='#{flowId}']"
+    ConsoleWriter.write( @stream, "##teamcity[#{content} flowId='#{flowId}']\n" )
   end
 
 end

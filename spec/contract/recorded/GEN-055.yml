@@ -1,0 +1,384 @@
+---
+id: GEN-055
+compiler:
+- src/test_case_runner.c "test_case_runner.h": src/test_case_runner.h
+  test/test_cases.c "test_case_runner.h": src/test_case_runner.h
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cases.c for user & system #includes...'
+          - Parsing test_cases.c for build directive macros...
+          - Parsing test_cases.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cases.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_cases.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cases.c...
+          - Compiling test/test_cases::test_case_runner.c...
+          - Compiling test/test_cases::test_cases_runner.c...
+          - Compiling test/test_cases::unity.c...
+          Building Test Executables:
+          - Linking test_cases.out...
+          Executing:
+          - Running test_cases.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cases.c "test_case_runner.h" source:
+        - src/test_case_runner.c
+      search_paths:
+        tests:
+          test/test_cases:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cases/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_cases test/test_cases.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases src/test_case_runner.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases build/test/runners/test/test_cases_runner.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_cases/_t_/test_cases.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_cases_runner.c
+        preprocessed: []
+        objects:
+          test/test_cases build/test/runners/test/test_cases_runner.c: build/test/out/test/test_cases/_t_/test_cases_runner.o
+          test/test_cases build/vendor/unity/src/unity.c: build/test/out/test/test_cases/_t_/unity.o
+          test/test_cases src/test_case_runner.c: build/test/out/test/test_cases/_t_/src/test_case_runner.o
+          test/test_cases test/test_cases.c: build/test/out/test/test_cases/_t_/test/test_cases.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_cases_runner.c
+      link_set:
+        build/test/out/test/test_cases/_t_/test_cases.out:
+        - test/test_cases.c
+        - src/test_case_runner.c
+        - build/test/runners/test/test_cases_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_cases test/test_cases.c:
+          - raw: test/test_cases.c
+            path: test/test_cases.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases src/test_case_runner.c:
+          - raw: src/test_case_runner.c
+            path: src/test_case_runner.c
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases build/test/runners/test/test_cases_runner.c:
+          - raw: build/test/runners/test/test_cases_runner.c
+            path: build/test/runners/test/test_cases_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cases.c for user & system #includes...'
+          - Parsing test_cases.c for build directive macros...
+          - Parsing test_cases.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cases.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_cases.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cases.c...
+          - Compiling test/test_cases::test_case_runner.c...
+          - Compiling test/test_cases::test_cases_runner.c...
+          - Compiling test/test_cases::unity.c...
+          Building Test Executables:
+          - Linking test_cases.out...
+          Executing:
+          - Running test_cases.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cases.c "test_case_runner.h" source:
+        - src/test_case_runner.c
+      search_paths:
+        tests:
+          test/test_cases:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cases/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_cases test/test_cases.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases src/test_case_runner.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases build/test/runners/test/test_cases_runner.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_cases/_t_/test_cases.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_cases_runner.c
+        preprocessed: []
+        objects:
+          test/test_cases build/test/runners/test/test_cases_runner.c: build/test/out/test/test_cases/_t_/test_cases_runner.o
+          test/test_cases build/vendor/unity/src/unity.c: build/test/out/test/test_cases/_t_/unity.o
+          test/test_cases src/test_case_runner.c: build/test/out/test/test_cases/_t_/src/test_case_runner.o
+          test/test_cases test/test_cases.c: build/test/out/test/test_cases/_t_/test/test_cases.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_cases_runner.c
+      link_set:
+        build/test/out/test/test_cases/_t_/test_cases.out:
+        - test/test_cases.c
+        - src/test_case_runner.c
+        - build/test/runners/test/test_cases_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_cases test/test_cases.c:
+          - raw: test/test_cases.c
+            path: test/test_cases.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases src/test_case_runner.c:
+          - raw: src/test_case_runner.c
+            path: src/test_case_runner.c
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases build/test/runners/test/test_cases_runner.c:
+          - raw: build/test/runners/test/test_cases_runner.c
+            path: build/test/runners/test/test_cases_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_cases.c for user & system #includes...'
+          - Parsing test_cases.c for build directive macros...
+          - Parsing test_cases.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_cases.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_cases.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_cases.c...
+          - Compiling test/test_cases::test_case_runner.c...
+          - Compiling test/test_cases::test_cases_runner.c...
+          - Compiling test/test_cases::unity.c...
+          Building Test Executables:
+          - Linking test_cases.exe...
+          Executing:
+          - Running test_cases.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_cases.c "test_case_runner.h" source:
+        - src/test_case_runner.c
+      search_paths:
+        tests:
+          test/test_cases:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_cases/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_cases test/test_cases.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases src/test_case_runner.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases build/test/runners/test/test_cases_runner.c:
+          - build/test/mocks/test/test_cases/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_cases build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_cases/_t_/test_cases.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_cases_runner.c
+        preprocessed: []
+        objects:
+          test/test_cases build/test/runners/test/test_cases_runner.c: build/test/out/test/test_cases/_t_/test_cases_runner.o
+          test/test_cases build/vendor/unity/src/unity.c: build/test/out/test/test_cases/_t_/unity.o
+          test/test_cases src/test_case_runner.c: build/test/out/test/test_cases/_t_/src/test_case_runner.o
+          test/test_cases test/test_cases.c: build/test/out/test/test_cases/_t_/test/test_cases.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_cases_runner.c
+      link_set:
+        build/test/out/test/test_cases/_t_/test_cases.exe:
+        - test/test_cases.c
+        - src/test_case_runner.c
+        - build/test/runners/test/test_cases_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_cases test/test_cases.c:
+          - raw: test/test_cases.c
+            path: test/test_cases.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases src/test_case_runner.c:
+          - raw: src/test_case_runner.c
+            path: src/test_case_runner.c
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases build/test/runners/test/test_cases_runner.c:
+          - raw: build/test/runners/test/test_cases_runner.c
+            path: build/test/runners/test/test_cases_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/test_case_runner.h
+            path: src/test_case_runner.h
+          test/test_cases build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

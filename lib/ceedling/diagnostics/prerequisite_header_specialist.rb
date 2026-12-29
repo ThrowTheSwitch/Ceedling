@@ -6,6 +6,8 @@
 # =========================================================================
 
 require 'ceedling/diagnostics/build_step_doctor'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/reportinator'
 
 # Explains an #error directive that guards a header against inclusion without a prerequisite.
@@ -73,7 +75,7 @@ class PrerequisiteHeaderSpecialist
     guarded = guarded_header( kase )
     return nil unless generated_mock?( source, kase.inputs[:testable] ) && !same_file?( guarded, source )
 
-    return compile_guidance( guarded, source, prerequisite( kase.symptoms ) )
+    return compile_guidance( guarded, prerequisite( kase.symptoms ) )
   end
 
   # The header holding the #error, with forward slashes. Clang on Windows joins a search
@@ -93,11 +95,11 @@ class PrerequisiteHeaderSpecialist
     )
   end
 
-  def compile_guidance(guarded, source, prerequisite)
+  def compile_guidance(guarded, prerequisite)
     header = reference( prerequisite )
 
     return Reportinator.generate_guidance(
-      lead:    "The compiler output appears to report an #error directive in '#{guarded}' while compiling the generated mock '#{File.basename( source )}'. " \
+      lead:    "The compiler output appears to report an #error directive in '#{guarded}', which the generated mock includes. " \
                "The directive may guard the header against being included before #{header}.",
       causes:  [REFUSAL_CAUSE, "A generated mock includes its header directly, without the test file's #include directives."],
       notes:   ["Macros the prerequisite defines and the header's declarations use may also need listing in :cmock ↳ :strippables."],
@@ -131,13 +133,13 @@ class PrerequisiteHeaderSpecialist
     return message.scan( HEADER_NAME ).find { |name| File.basename( name ).downcase != guarded }
   end
 
-  # A source Ceedling generated for a mock: named with the mock prefix, below the test's mocks directory
+  # A source Ceedling generated for a mock: named as a mock is, below the test's mocks directory
   def generated_mock?(source, testable)
     mocks = testable&.paths&.dig( :mocks )
     return false if source.nil? || mocks.nil?
-    return false unless File.basename( source ).start_with?( @configurator.cmock_mock_prefix )
+    return false unless MockNaminator.mock_name?( source, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
 
-    return File.expand_path( source ).start_with?( File.join( File.expand_path( mocks ), '' ) )
+    return Matchinator.contains?( mocks, source )
   end
 
   # Whether the #error is in the source or in a header the source includes
@@ -152,7 +154,9 @@ class PrerequisiteHeaderSpecialist
     return output.scan( INCLUDED_FROM ).flatten
   end
 
+  # Whether two paths name one file. A compiler may spell one in another letter case than
+  # Ceedling does, which counts for nothing on Windows.
   def same_file?(path, other)
-    return File.expand_path( path ) == File.expand_path( other )
+    return Matchinator.subpath_below( other, path ) == ''
   end
 end

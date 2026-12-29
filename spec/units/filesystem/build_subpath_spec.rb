@@ -7,6 +7,7 @@
 
 require 'spec_helper'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/matchinator'
 require 'ceedling/filesystem/build_roots'
 
 # GH #1370 and the path handling audit around it: a build file placed by text could land
@@ -51,7 +52,7 @@ describe BuildSubpath do
       ['src/_t_', '_t_/x', 'src/__t_/x', 'src/_T_/x'].each do |path|
         encoded = BuildSubpath.encode( path )
 
-        expect(ProjectPaths.segments( encoded ).map( &:downcase )).to_not include( BuildSubpath::OWN_SEGMENT ), "#{path} => #{encoded}"
+        expect(Matchinator.segments( encoded ).map( &:downcase )).to_not include( BuildSubpath::OWN_SEGMENT ), "#{path} => #{encoded}"
         expect(BuildSubpath.decode( encoded )).to eq( path ), "#{path} => #{encoded}"
       end
       expect(BuildSubpath.encode( 'src/_t_' )).to eq( 'src/__t_' )
@@ -196,6 +197,16 @@ describe BuildSubpath do
     it 'is the encoding of a directory, with the working directory as empty' do
       expect(BuildSubpath.of_directory( 'src/drv' )).to eq( 'src/drv' )
       expect(BuildSubpath.of_directory( '.' )).to eq( '' )
+    end
+
+    # ` src` and `src` are two directories, whose files must not build to one place
+    it 'keeps a space that begins a directory\'s name, and reads it back' do
+      [' src', ' src/drv', './ src', 'lib/ src', '../ shared/src'].each do |dir|
+        placed = BuildSubpath.of_directory( dir )
+
+        expect(placed).to eq( dir.delete_prefix( './' ).sub( '..', '_up_' ) ), dir
+        expect(BuildSubpath.decode( placed )).to eq( dir.delete_prefix( './' ) ), dir
+      end
     end
 
     it 'remembers each table\'s encoding apart' do

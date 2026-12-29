@@ -274,7 +274,7 @@ current:
             path: src/alpha/dup.h
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
     none:
     - task: test:all
       outcome:
@@ -503,7 +503,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
     tests:
     - task: test:all
       outcome:
@@ -771,7 +771,7 @@ current:
             path: src/alpha/dup.h
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
   macos:
     all:
     - task: test:all
@@ -1040,7 +1040,7 @@ current:
             path: src/alpha/dup.h
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
     none:
     - task: test:all
       outcome:
@@ -1269,7 +1269,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
     tests:
     - task: test:all
       outcome:
@@ -1537,7 +1537,7 @@ current:
             path: src/alpha/dup.h
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
   windows:
     all:
     - task: test:all
@@ -1806,7 +1806,7 @@ current:
             path: src/alpha/dup.h
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
     none:
     - task: test:all
       outcome:
@@ -2035,7 +2035,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'
     tests:
     - task: test:all
       outcome:
@@ -2303,4 +2303,4 @@ current:
             path: src/alpha/dup.h
         mocks_read: {}
       messages:
-      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") removed ''src/alpha/dup.c'' from test/test_dup_subtractive.c''s compile/link list.'
+      - 'NOTICE: TEST_SOURCE_FILE("-:alpha/dup.c") in ''test/test_dup_subtractive.c'' leaves ''src/alpha/dup.c'' out of this test''s build.'

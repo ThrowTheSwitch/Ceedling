@@ -595,7 +595,7 @@ describe PartializerUtils do
       allow(@code_finder).to receive(:find_all_in_c_file).and_return([25, nil])
 
       expect(@loginator).to receive(:log)
-        .with("Using fallback C function location search for #{filepath}", Verbosity::OBNOXIOUS, LogLabels::WARNING).twice
+        .with("Using fallback C function location search for '#{filepath}'", Verbosity::OBNOXIOUS, LogLabels::WARNING).twice
 
       @utils.locate_functions_via_preprocessed(code_blocks: blocks, filepath: filepath, preprocessed_filepath: preprocessed_filepath)
     end

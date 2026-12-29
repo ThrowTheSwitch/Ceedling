@@ -51,7 +51,7 @@ tools lickety split. Install Docker, pull down one of the
 [ruby-gem]: http://docs.rubygems.org/read/chapter/1
 [ruby-install]: http://www.ruby-lang.org/en/downloads/
 [rubygems-repo]: http://rubygems.org
-[command-line]: 
+[command-line]: command-line.md
 
 ### Gem install notes
 

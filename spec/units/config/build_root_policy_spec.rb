@@ -36,6 +36,10 @@ describe BuildRootPolicy do
     expect(BuildRootPolicy.entries_within( 'out', config )).to be_empty
   end
 
+  it 'names no entry in a directory whose name only begins with the build root\'s' do
+    expect(BuildRootPolicy.entries_within( 'build', { paths: { source: ['build2/**'] } } )).to be_empty
+  end
+
   it 'names the directories Ceedling and its enabled plugins create' do
     config = {
       project_build_root: 'build', project_build_artifacts_root: 'build/artifacts', project_build_tests_root: 'build/test',

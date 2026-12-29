@@ -77,7 +77,7 @@ to another, and with none configured every path is `dependencies/<task name>`.
 | `:source` | Where build commands run from | `:fetch` |
 | `:build` | Where the build places its files | `:source`, then `:fetch` |
 | `:artifact` | Where the outputs listed under `:artifacts` are found | `:build` |
-| `:deploy` | Where `dependencies:deploy` copies dynamic libraries and executables | Your release executable’s folder |
+| `:deploy` | Where `dependencies:deploy` copies dynamic libraries and executables | Your release executable’s folder, in a project with a release build |
 
 Cleaning a dependency never removes its `:deploy` path, which holds copies alongside your
 project’s own files.
@@ -205,8 +205,13 @@ paths, so your code can include them and your tests can mock them. An entry may 
 
 ### `source`
 
-Directories of C files a dependency produces, such as generated code. Ceedling adds the
-directories to its search paths and their C files to your release build.
+Directories of C files a dependency provides, such as generated code. A release build
+compiles every C file in them. A test build compiles the ones a test needs, found by the
+same [conventions](../testing-guide/conventions.md) as your own sources. An entry may be a
+directory, such as `src`, or a glob, such as `src/**`.
+
+To leave a file out of your builds, remove it with a `-:` entry in
+[`:files` ↳ `:source`](../configuration/reference/files.md).
 
 ## Tasks
 
@@ -223,7 +228,7 @@ fetched by `:none`, are left alone.
 ### `ceedling dependencies:make`
 
 Fetches each dependency if needed, then builds any whose outputs are missing. This
-happens automatically in a release build, but is handy while you are configuring a
+happens automatically in test and release builds, but is handy while you are configuring a
 dependency.
 
 ### `ceedling dependencies:clean`
@@ -235,8 +240,9 @@ loses only its artifact path. A dependency without fetch settings is left alone.
 ### `ceedling dependencies:deploy`
 
 Copies every dynamic library and executable of each dependency to its
-[`:deploy` path](#working-paths), by default beside your release executable. An artifact
-that has not been built is built first.
+[`:deploy` path](#working-paths), by default beside your release executable. A project
+without a release build has no such folder, so there each dependency with something to
+deploy needs a `:deploy` path. An artifact that has not been built is built first.
 
 ### `files:dependencies`
 

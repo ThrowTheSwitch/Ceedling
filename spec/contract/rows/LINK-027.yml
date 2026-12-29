@@ -1,0 +1,26 @@
+id: LINK-027
+title: An excluding TEST_SOURCE_FILE() entry naming one file while the test links its namesake
+modes: [none]
+tree:
+  lib/uart.c: |
+    int uart_send(int c) { return c + 1; }
+  src/uart.c: |
+    int uart_send(int c) { return c + 2; }
+  src/uart.h: |
+    int uart_send(int c);
+  # The test's own definition links only when the entry removes lib/uart.c
+  test/test_uart.c: |
+    #include "unity.h"
+    #include "uart.h"
+    TEST_SOURCE_FILE("-:src/uart.c")
+    int uart_send(int c) { return c; }
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_uart(void) { TEST_ASSERT_EQUAL(1, uart_send(1)); }
+project:
+  :paths:
+    :include: [src]
+    :source: [lib/**, src/**]
+steps:
+  - build: test:all
+    messages: true

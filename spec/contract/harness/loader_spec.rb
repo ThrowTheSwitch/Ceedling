@@ -85,6 +85,15 @@ describe Contract::Loader do
     expect { parse( minimal.merge( 'divergence' => [] ) ) }.to raise_error( Contract::RowError, /unknown row key divergence/ )
   end
 
+  # Each is a setting the oracle resolves an #include with
+  it 'lets a leg that names mocks another way keep its own compiler column' do
+    [{ mock_prefix: 'fake_' }, { mock_suffix: '_sfx' }].each do |cmock|
+      leg = parse( minimal.merge( 'legs' => { 'named' => { 'project' => { cmock: cmock } } } ) ).legs.first
+
+      expect( leg.oracle_inputs? ).to be( true ), "#{cmock} isn't among the oracle's settings"
+    end
+  end
+
   it 'rejects an unknown key in a leg, a step and a divergence' do
     expect { parse( minimal.merge( 'legs' => { 'a' => { 'plugin' => ['gcov'] } } ) ) }.to raise_error( Contract::RowError, /unknown leg a key plugin/ )
     expect { parse( minimal.merge( 'steps' => [{ 'biuld' => 'test:all' }] ) ) }.to raise_error( Contract::RowError, /unknown step key biuld/ )
@@ -335,6 +344,22 @@ describe Contract::TreeWriter do
       expect( File.read( File.join( workspace.root, 'shared', 'b.h' ) ) ).to eq( "int b;\n" )
       expect( File.read( File.join( workspace.far, 'c.h' ) ) ).to eq( "#include \"#{workspace.far}/d.h\"\n" )
       expect( workspace.far ).not_to start_with( workspace.root )
+    end
+  end
+
+  it "expands %{tools} in a file's text as the harness's own tools directory" do
+    Contract::Workspace.create do |workspace|
+      Contract::TreeWriter.write( workspace, { 'mixin.yml' => "path: '%{tools}/x.rb'\n" } )
+
+      tools = File.join( Contract::CHECKOUT, 'spec', 'support', 'contract', 'tools' )
+      expect( File.read( File.join( workspace.app, 'mixin.yml' ) ) ).to eq( "path: '#{tools}/x.rb'\n" )
+    end
+  end
+
+  # A row that could name the checkout by a tree path could write into it
+  it 'keeps a tree path that names %{tools} inside the project' do
+    Contract::Workspace.create do |workspace|
+      expect( workspace.locate( '%{tools}/x.rb' ) ).to eq( File.join( workspace.app, '%{tools}', 'x.rb' ) )
     end
   end
 

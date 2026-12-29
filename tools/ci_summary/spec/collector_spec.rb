@@ -37,6 +37,12 @@ describe CiSummary::Collector do
       expect(legs).to eq( 'Windows 3.3' => { 'units' => { 'examples' => 5363, 'failures' => 0, 'pending' => 0 } } )
     end
 
+    it 'passes over an artifact that holds no leg results' do
+      write_result( 'coverage-report', 'units', rspec_json( 5363 ) )
+
+      expect(legs).to eq( {} )
+    end
+
     # A spec run killed by a timeout or a cancellation leaves its results file empty or cut short
     it 'reads an empty results file as no results for that suite, and keeps the leg’s other suites' do
       write_result( 'ci-results-Windows-ruby-3.0', 'units', '' )

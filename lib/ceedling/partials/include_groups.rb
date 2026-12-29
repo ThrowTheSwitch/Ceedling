@@ -12,9 +12,10 @@ module Partials
   IncludeGroups = Struct.new(
     :leading,   # Array of Include ahead of the module's own content
     :following, # Array of Include the source names after the module's header
+    :closing,   # Array of Include after all the module's content, in a second form alone (see TwoForms)
     keyword_init: true
   ) do
-    def initialize(leading: [], following: [])
+    def initialize(leading: [], following: [], closing: [])
       super
     end
 
@@ -26,12 +27,15 @@ module Partials
 
     # Every include, in order
     def to_a()
-      return leading + following
+      return leading + following + closing
     end
 
-    # Both groups as include directives, for a freshness record
+    # Each group as include directives, for a freshness record. Only a second form's has a
+    # closing group.
     def to_record()
-      return { leading: leading.map( &:to_s ), following: following.map( &:to_s ) }
+      groups = to_h
+      groups.delete( :closing ) if closing.empty?
+      return groups.transform_values { |includes| includes.map( &:to_s ) }
     end
   end unless const_defined?(:IncludeGroups, false)
 end

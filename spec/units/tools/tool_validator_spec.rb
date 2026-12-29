@@ -211,7 +211,7 @@ describe ToolValidator do
       @tool_validator.skip_executable_checks = true
 
       expect(@loginator).to receive(:log).with(
-        'tools ↳ my_tool ↳ :executable ➡️ `cross-gcc` not searched for (--skip-tool-checks)', Verbosity::DEBUG
+        'tools ↳ my_tool ↳ :executable ⇒ `cross-gcc` not searched for (--skip-tool-checks)', Verbosity::DEBUG
       )
       validate( tool('cross-gcc'), name: 'tools ↳ my_tool' )
     end
@@ -398,7 +398,7 @@ describe ToolValidator do
 
     it 'logs an unclosed quote in an argument and returns false' do
       expect(@loginator).to receive(:log).with(
-        "my_tool ↳ :arguments ➡️ `-I\"src` leaves a \" quote unclosed. Enclose the argument with \" quotes.", Verbosity::ERRORS
+        "my_tool ↳ :arguments ⇒ `-I\"src` leaves a \" quote unclosed. Enclose the argument with \" quotes.", Verbosity::ERRORS
       )
       expect( validate( tool('gcc', :arguments => ['-g', '-I"src']) ) ).to be(false)
     end
@@ -409,7 +409,7 @@ describe ToolValidator do
 
     it 'names a typographic quote as the likely cause of an unclosed one' do
       expect(@loginator).to receive(:log).with(
-        "my_tool ↳ :arguments ➡️ `#{pasted}` leaves a \" quote unclosed. Enclose the argument with \" quotes. " \
+        "my_tool ↳ :arguments ⇒ `#{pasted}` leaves a \" quote unclosed. Enclose the argument with \" quotes. " \
         "It holds ”, a typographic quote that a shell treats as an ordinary character. Replace it with \".", Verbosity::ERRORS
       )
       validate( tool('gcc', :arguments => [pasted]) )
@@ -422,7 +422,7 @@ describe ToolValidator do
 
     it 'warns on a typographic quote in closed quoting and leaves the tool valid' do
       expect(@loginator).to receive(:log).with(
-        "my_tool ↳ :arguments ➡️ `-D“x”` holds “ ”, typographic quotes that a shell treats as ordinary characters. " \
+        "my_tool ↳ :arguments ⇒ `-D“x”` holds “ ”, typographic quotes that a shell treats as ordinary characters. " \
         "Use \" or ' unless the characters are meant literally.", Verbosity::COMPLAIN
       )
       expect( validate( tool('gcc', :arguments => ["-D“x”"]) ) ).to be(true)
@@ -452,7 +452,7 @@ describe ToolValidator do
     end
 
     it 'warns on a typographic quote in :executable and still looks for its file' do
-      expect(@loginator).to receive(:log).with(/:executable ➡️ `“cc”` holds “ ”/, Verbosity::COMPLAIN)
+      expect(@loginator).to receive(:log).with(/:executable ⇒ `“cc”` holds “ ”/, Verbosity::COMPLAIN)
       expect(@loginator).to receive(:log).with(/`“cc”` does not exist/, Verbosity::ERRORS)
       expect( validate( tool("“cc”") ) ).to be(false)
     end
@@ -473,15 +473,15 @@ describe ToolValidator do
     it 'reports an unclosed executable once, without looking for its file' do
       expect(@file_wrapper).to_not receive(:exist?)
       expect(@loginator).to receive(:log).once.with(
-        "my_tool ↳ :executable ➡️ `\"Code Cruncher”` leaves a \" quote unclosed. Enclose the executable with \" quotes. " \
+        "my_tool ↳ :executable ⇒ `\"Code Cruncher”` leaves a \" quote unclosed. Enclose the executable with \" quotes. " \
         "It holds ”, a typographic quote that a shell treats as an ordinary character. Replace it with \".", Verbosity::ERRORS
       )
       expect( validate( tool("\"Code Cruncher”") ) ).to be(false)
     end
 
     it 'reports every unclosed entry, and the other checks too' do
-      expect(@loginator).to receive(:log).with(/:arguments ➡️ `-I"a`/, Verbosity::ERRORS)
-      expect(@loginator).to receive(:log).with(/:arguments ➡️ `-I"b`/, Verbosity::ERRORS)
+      expect(@loginator).to receive(:log).with(/:arguments ⇒ `-I"a`/, Verbosity::ERRORS)
+      expect(@loginator).to receive(:log).with(/:arguments ⇒ `-I"b`/, Verbosity::ERRORS)
       expect(@loginator).to receive(:log).with(/:stderr_redirect/, Verbosity::ERRORS)
       validate( tool('gcc', :arguments => ['-I"a', '-I"b'], :stderr_redirect => :bogus) )
     end

@@ -90,7 +90,7 @@ module Migration
             next plan.add( PATH, true, reason: '0.31 enabled CException by default; 1.0.0 does not' ) if pin
 
             plan.notice( [PROJECT], 'CException is no longer enabled by default', reason: 'it was in 0.31',
-                         action: 'If tests use CException, set :project ↳ :use_exceptions: TRUE.' )
+                         action: 'If tests use CException, set :project ↳ :use_exceptions ⇒ TRUE.' )
           end
         end
 

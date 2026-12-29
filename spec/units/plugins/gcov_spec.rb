@@ -168,6 +168,7 @@ describe Gcov do
     let(:test_build_setup) { double('test_build_setup', context_defines: [], flags: []) }
     let(:dependinator)    { double('dependinator', register: nil, register_gcc_deps_file: nil, flush: nil, mark_fresh: nil) }
     let(:generator)       { double('generator', generate_object_file_c: nil) }
+    let(:build_step_doctor) { double('build_step_doctor') }
     let(:file_wrapper)    { double('file_wrapper', exist?: false, mkdir: nil) }
     let(:test_invoker)    { double('test_invoker') }
 
@@ -182,7 +183,7 @@ describe Gcov do
         project_config,
         {
           file_path_utils: file_path_utils, configurator: configurator,
-          test_build_setup: test_build_setup, dependinator: dependinator, generator: generator,
+          test_build_setup: test_build_setup, dependinator: dependinator, generator: generator, build_step_doctor: build_step_doctor,
           file_wrapper: file_wrapper, test_invoker: test_invoker, mcdc_gcc_checked: true,
           gcov_config: {},
         }.merge(ivars)
@@ -282,44 +283,34 @@ describe Gcov do
         gcov.process_untested_sources(sources: ['src/a.c'])
       end
 
-      it 're-raises a ShellException and logs guidance when guidance: true (the default)' do
+      it 'asks the doctor to explain a failed compile, and raises the same failure' do
+        failure = ShellException.new(shell_result: { exit_code: 1, output: 'a.c:1:1: error: boom' }, name: 'compile')
         allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c)
-          .and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
-        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
-        expect(loginator).to receive(:log).with(/Compiling untested/, Verbosity::COMPLAIN, LogLabels::NOTICE)
+        allow(generator).to receive(:generate_object_file_c).and_raise(failure)
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE })
+
+        expect(build_step_doctor).to receive(:diagnose).once.with(
+          step: :compile_untested, output: 'a.c:1:1: error: boom', inputs: { source: 'src/a.c', plugin: :gcov }
+        )
         expect(dependinator).to_not receive(:mark_fresh)
+        expect { gcov.process_untested_sources(sources: ['src/a.c']) }.to raise_error(failure)
+      end
+
+      it 'asks for an explanation of a compile that failed with no output' do
+        allow(dependinator).to receive(:stale?).and_return(true)
+        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE })
+
+        expect(build_step_doctor).to receive(:diagnose).once.with(hash_including(output: ''))
         expect { gcov.process_untested_sources(sources: ['src/a.c']) }.to raise_error(ShellException)
       end
 
-      it 'words its guidance in the guidance layout' do
+      it 'raises the failure without an explanation when guidance: false' do
         allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c)
-          .and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
-        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
+        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE })
 
-        expect(loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN, LogLabels::NOTICE )
-          Compiling untested 'a.c' with coverage failed.
-
-          NOTE: Compilation of an untested source for coverage (:gcov ↳ :untested_sources ➡️ :compile) may require defines, flags, or platform symbols & headers not present in the test suite build.
-
-          OPTIONS:
-          1. Provide needed compilation essentials using Ceedling features and/or code stand-ins.
-          2. Switch :gcov ↳ :untested_sources to :list to log untested files without compiling them.
-          3. Switch :gcov ↳ :untested_sources to :ignore to disable this feature entirely.
-
-          See the Gcov plugin docs for more explanation and recommendations.
-        NOTICE
-
-        expect { gcov.process_untested_sources(sources: ['src/a.c']) }.to raise_error(ShellException)
-      end
-
-      it 're-raises a ShellException without logging guidance when guidance: false' do
-        allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c)
-          .and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
-        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
-        expect(loginator).to_not receive(:log).with(/Compiling untested/, any_args)
+        expect(build_step_doctor).to_not receive(:diagnose)
         expect { gcov.process_untested_sources(sources: ['src/a.c'], guidance: false) }.to raise_error(ShellException)
       end
 

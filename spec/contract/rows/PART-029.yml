@@ -1,0 +1,41 @@
+id: PART-029
+title: An ordinary compile error in a test with Partials
+modes: [all]
+tree:
+  src/log.h: |
+    #ifndef LOG_H
+    #define LOG_H
+    #define STATIC static
+    struct log_s { int level; };
+    STATIC int log_count = 3;
+    int log_bump(void);
+    #endif
+  src/log.c: |
+    #include "log.h"
+    int log_bump(void) { return ++log_count; }
+  src/lock.h: |
+    #ifndef LOCK_H
+    #define LOCK_H
+    struct log_s;
+    int lock_take(struct log_s *log);
+    #endif
+  src/lock.c: |
+    #include "lock.h"
+    #include "log.h"
+    int lock_take(struct log_s *log) { return log->level + 1; }
+  test/test_log.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE(lock)
+    #include TEST_PARTIAL_PUBLIC_MODULE(log)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_bump(void) { log_bump() +; TEST_ASSERT_EQUAL(4, log_count); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]
+steps:
+  - build: test:all
+    messages: true

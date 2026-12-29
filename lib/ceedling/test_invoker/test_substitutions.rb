@@ -6,24 +6,29 @@
 # =========================================================================
 
 require 'ceedling/constants'
+require 'ceedling/paths/listed_path'
 
 # Knows which real headers a test substitutes and where Ceedling's own content lives.
 #
 # Sibling-header isolation and the build step doctor's collision diagnoses both weigh a
 # test's reachable headers against these answers (see HEADER_COLLISIONS.md). The class
 # keeps no state, so one instance serves every thread.
+#
+# Each answer maps a header's place to its path. A place is one text for every spelling of a
+# file (see ListedPath). A compiler's spelling of a header then finds it, and two headers of
+# one filename stay apart.
 class TestSubstitutions
 
   constructor :configurator
 
-  # `{ basename => real path }` for every real header this test substitutes: each
+  # `{ place => real path }` for every real header this test substitutes: each
   # CMock mock of a real header, and each Partialized module's header. A mock Partial's
   # `source` is its generated interface header, not a project header, so it is left out.
   def real_headers(testable)
     return mocked_headers( testable ).merge( partialized_headers( testable ) )
   end
 
-  # `{ basename => real path }` for every mocked header CMock also writes under its own
+  # `{ place => real path }` for every mocked header CMock also writes under its own
   # name. With `:treat_inlines: :include`, CMock writes an inline-stripped copy of each real
   # header it mocks into the mocks directory, ahead of the real header on the search path.
   # These are the only headers a quoted #include can reach in place of the real one.
@@ -36,7 +41,7 @@ class TestSubstitutions
 
   # Whether `real_path` is a header this test Partializes, rather than mocks
   def partialized?(testable, real_path)
-    return partialized_headers( testable ).value?( real_path )
+    return partialized_headers( testable ).key?( ListedPath.place( real_path ) )
   end
 
   # Directory roots holding only Ceedling's generated or vendored content for this test.
@@ -59,14 +64,14 @@ class TestSubstitutions
 
   def mocked_headers(testable)
     sources = (testable.mocks || {}).each_value.reject( &:partial ).filter_map( &:source )
-    return by_basename( sources )
+    return by_place( sources )
   end
 
   def partialized_headers(testable)
-    return by_basename( testable.partials.configs.each_value.filter_map { |config| config.header.filepath } )
+    return by_place( testable.partials.configs.each_value.filter_map { |config| config.header.filepath } )
   end
 
-  def by_basename(filepaths)
-    return filepaths.to_h { |filepath| [File.basename( filepath ), filepath] }
+  def by_place(filepaths)
+    return filepaths.to_h { |filepath| [ListedPath.place( filepath ), filepath] }
   end
 end

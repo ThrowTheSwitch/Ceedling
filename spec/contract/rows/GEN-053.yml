@@ -1,0 +1,75 @@
+id: GEN-053
+title: Guidance for a mocked header that collides and one that demands a prerequisite, where the compiler prints directories in upper case
+platforms: [windows]
+platform_note: Ceedling ignores letter case in paths on Windows alone
+modes: [mocks]
+tree:
+  src/drivers/foo.h: |
+    int foo_read(int pin);
+  src/os/task.h: |
+    #ifndef KERNEL_H
+    #error "include kernel.h before task.h"
+    #endif
+    int task_go(int id);
+  src/os/kernel.h: |
+    #define KERNEL_H
+  test/test_clash.c: |
+    #include "unity.h"
+    #include "mock_foo.h"
+    long foo_read(int pin);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) {}
+  test/test_guard.c: |
+    #include "unity.h"
+    #include "mock_task.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_b(void) {}
+project:
+  :paths:
+    :include: ['src/**']
+  :flags:
+    :test:
+      :compile:
+        # Ceedling puts flags straight after the executable, where Ruby would take them as its own
+        '*': []
+  :tools:
+    :test_compiler:
+      :executable: ruby
+      :arguments:
+        - '"%{tools}/respelling_compiler.rb"'
+        - gcc
+        - '-I"${5}"'
+        - '-D"${6}"'
+        - -DGNU_COMPILER
+        - -g
+        - '-c "${1}"'
+        - '-o "${2}"'
+        - -MMD
+        - '-MF "${4}"'
+    :test_file_full_preprocessor:
+      :executable: ruby
+      :arguments:
+        - '"%{tools}/respelling_compiler.rb"'
+        - gcc
+        - -E
+        - '-I"${4}"'
+        - '-D"${3}"'
+        - -DGNU_COMPILER
+        - -x c
+        - '"${1}"'
+        - '-o "${2}"'
+steps:
+  - build: test:test_clash
+    messages: true
+  - build: test:test_guard
+    messages: true
+divergences:
+  - at: resolved test/test_clash.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_guard.c "mock_task.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

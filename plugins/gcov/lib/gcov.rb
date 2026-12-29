@@ -8,7 +8,6 @@
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
-require 'ceedling/reportinator'
 require 'gcov_constants'
 require 'gcov_types'
 require 'gcov_reportinator'
@@ -83,6 +82,7 @@ class Gcov < Plugin
     @tool_executor = @ceedling[:tool_executor]
     @plugin_manager = @ceedling[:plugin_manager]
     @dependinator = @ceedling[:dependinator]
+    @build_step_doctor = @ceedling[:build_step_doctor]
 
     # Cloned from the original, unflattened project config (project_config_hash
     # above has none of this -- flattening leaves no nested :gcov key) so the whole
@@ -142,7 +142,7 @@ class Gcov < Plugin
       end
 
       # Full filepaths (not basenames)
-      header = "Untested source files not in the coverage report (:untested_sources is :list):"
+      header = "Untested source files not in the coverage report (:gcov ↳ :untested_sources ⇒ `:list`):"
       @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when GCOV_UNTESTED_SOURCES_COMPILE
@@ -217,25 +217,13 @@ class Gcov < Plugin
           @dependinator.register_gcc_deps_file( dependencies ) if @file_wrapper.exist?( dependencies )
           @dependinator.mark_fresh( object )
         rescue ShellException => ex
-          # Log actionable guidance then re-raise immediately (omitted when `guidance` is false) --
-          # left un-marked-fresh, so the next run retries this same source.
+          # The object is not marked fresh, so the next build tries this source again
           if guidance
-            notice = Reportinator.generate_guidance(
-              lead:    "Compiling untested '#{filename}' with coverage failed.",
-              notes:   [
-                "Compilation of an untested source for coverage (:gcov ↳ :untested_sources ➡️ :compile) " \
-                "may require defines, flags, or platform symbols & headers not present in the test suite build."
-              ],
-              options: [
-                'Provide needed compilation essentials using Ceedling features and/or code stand-ins.',
-                'Switch :gcov ↳ :untested_sources to :list to log untested files without compiling them.',
-                'Switch :gcov ↳ :untested_sources to :ignore to disable this feature entirely.'
-              ],
-              closing: 'See the Gcov plugin docs for more explanation and recommendations.'
+            @build_step_doctor.diagnose(
+              step: :compile_untested, output: ex.shell_result[:output].to_s, inputs: { source: filepath, plugin: GCOV_SYM }
             )
-            @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
           end
-          raise ex
+          raise
         end
       end
 
@@ -436,7 +424,7 @@ class Gcov < Plugin
     value = config[:gcov_untested_sources]
     if not GCOV_UNTESTED_SOURCES_OPTIONS.include?( value )
       options = GCOV_UNTESTED_SOURCES_OPTIONS.map{ |opt| "':#{opt}'" }.join(', ')
-      msg = "Plugin configuration :gcov ↳ :untested_sources ➡️ `#{value.inspect}` is not a recognized option {#{options}}."
+      msg = "Plugin configuration :gcov ↳ :untested_sources ⇒ `#{value.inspect}` is not a recognized option {#{options}}."
       raise CeedlingException.new(msg)
     end
   end
@@ -456,7 +444,7 @@ class Gcov < Plugin
     config.each do |reportinator|
       if not GCOV_UTILITY_NAMES.map(&:upcase).include?( reportinator.upcase )
         options = GCOV_UTILITY_NAMES.map{ |utility| "'#{utility}'" }.join(', ')
-        msg = "Plugin configuration :gcov ↳ :utilities ➡️ `#{reportinator}` is not a recognized option {#{options}}."
+        msg = "Plugin configuration :gcov ↳ :utilities ⇒ `#{reportinator}` is not a recognized option {#{options}}."
         raise CeedlingException.new(msg)
       end
     end

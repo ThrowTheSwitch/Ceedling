@@ -1,0 +1,54 @@
+id: PART-024
+title: Two modules' headers that share one include guard
+modes: [all]
+legs:
+  test_and_mock:
+    note: A Test Partial and a Mock Partial, one of each module
+    steps:
+      - write:
+          test/test_cfg.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config)
+            #include MOCK_PARTIAL_PUBLIC_MODULE_AT(spi, config)
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_baud(void) { spi_cfg_t s = { 3 }; uart_cfg_t u = { 4 }; TEST_ASSERT_EQUAL(7, uart_baud(&u) + s.mode); }
+      - build: test:all
+  real_first:
+    note: One module's real header comes before the other's Test Partial
+    steps:
+      - write:
+          test/test_cfg.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include "spi/config.h"
+            #include TEST_PARTIAL_PUBLIC_MODULE_AT(uart, config)
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_baud(void) { spi_cfg_t s = { 3 }; uart_cfg_t u = { 4 }; TEST_ASSERT_EQUAL(7, uart_baud(&u) + s.mode); }
+      - build: test:all
+tree:
+  src/uart/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    typedef struct { int baud; } uart_cfg_t;
+    int uart_baud(uart_cfg_t *c);
+    #endif
+  src/uart/config.c: |
+    #include "uart/config.h"
+    int uart_baud(uart_cfg_t *c) { return c->baud; }
+  src/spi/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    typedef struct { int mode; } spi_cfg_t;
+    int spi_mode(spi_cfg_t *c);
+    #endif
+  src/spi/config.c: |
+    #include "spi/config.h"
+    int spi_mode(spi_cfg_t *c) { return c->mode; }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src, src/**]

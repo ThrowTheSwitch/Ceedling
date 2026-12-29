@@ -9,9 +9,9 @@ current:
     tests/clang:
     - task: test:all
       outcome:
-        status: fail
-        stage: Executing
-        error: 'test_helper.c:6:test_twice:FAIL: Expected 7 Was 2'
+        status: pass
+        stage:
+        error:
         stages:
           Preparing Build Paths...: []
           Collecting Essential Test Context:
@@ -35,6 +35,7 @@ current:
           Determining Artifacts to Be Built...: []
           Building Objects:
           - Compiling test_helper.c...
+          - Compiling test_helper.c...
           - Compiling test/test_helper::mock_foo.c...
           - Compiling test/test_helper::test_helper_runner.c...
           - Compiling test/test_helper::unity.c...
@@ -45,8 +46,8 @@ current:
           - Running test_helper.exe...
         tests:
           tested: 1
-          passed: 0
-          failed: 1
+          passed: 1
+          failed: 0
           ignored: 0
       resolved:
         test/test_helper.c "helper.h": src/drivers/helper.h
@@ -64,18 +65,27 @@ current:
             - build/vendor/cmock/src
             mocks:
             - build/test/mocks/test/test_helper/_t_
+            final:
+            - build/test/out/test/test_helper/_t_/<tmp>
+            - build/test/mocks/test/test_helper/_t_
+            - src/drivers
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
         compile:
           test/test_helper test/test_helper.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
           - build/test/mocks/test/test_helper/_t_
           - src/drivers
           - build/vendor/unity/src
           - build/vendor/cmock/src
           test/test_helper build/test/mocks/test/test_helper/_t_/mock_foo.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
           - build/test/mocks/test/test_helper/_t_
           - src/drivers
           - build/vendor/unity/src
           - build/vendor/cmock/src
           test/test_helper build/test/runners/test/test_helper_runner.c:
+          - build/test/out/test/test_helper/_t_/<tmp>
           - build/test/mocks/test/test_helper/_t_
           - src/drivers
           - build/vendor/unity/src
@@ -110,7 +120,11 @@ current:
           test/test_helper test/test_helper.c: build/test/out/test/test_helper/_t_/test/test_helper.o
         mock_headers:
           mock_foo.h: src/drivers/foo.h
-        isolation: {}
+        isolation:
+          test/test_helper:
+            dir: build/test/out/test/test_helper/_t_/<tmp>
+            copies:
+              src/drivers/helper.h: build/test/out/test/test_helper/_t_/<tmp>/helper.h
         generated:
           mocks:
           - src/drivers/foo.h
@@ -132,14 +146,12 @@ current:
             path: build/vendor/unity/src/unity.h
           - raw: build\vendor\unity\src\unity_internals.h
             path: build/vendor/unity/src/unity_internals.h
-          - raw: src\drivers\helper.h
-            path: src/drivers/helper.h
-          - raw: src\drivers\foo.h
-            path: src/drivers/foo.h
-          - raw: build\test\mocks\test\test_helper\_t_\mock_foo.h
-            path: build/test/mocks/test/test_helper/_t_/mock_foo.h
+          - raw: build\test\out\test\test_helper\_t_\<tmp>\helper.h
+            path: build/test/out/test/test_helper/_t_/<tmp>/helper.h
           - raw: build\test\mocks\test\test_helper\_t_\foo.h
             path: build/test/mocks/test/test_helper/_t_/foo.h
+          - raw: build\test\mocks\test\test_helper\_t_\mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/mock_foo.h
           test/test_helper build/test/mocks/test/test_helper/_t_/mock_foo.c:
           - raw: build\test\mocks\test\test_helper\_t_\mock_foo.c
             path: build/test/mocks/test/test_helper/_t_/mock_foo.c
@@ -166,14 +178,12 @@ current:
             path: build/vendor/cmock/src/cmock.h
           - raw: build\vendor\cmock\src\cmock_internals.h
             path: build/vendor/cmock/src/cmock_internals.h
-          - raw: src\drivers\helper.h
+          - raw: src/drivers/helper.h
             path: src/drivers/helper.h
-          - raw: src\drivers\foo.h
-            path: src/drivers/foo.h
-          - raw: build\test\mocks\test\test_helper\_t_\mock_foo.h
-            path: build/test/mocks/test/test_helper/_t_/mock_foo.h
           - raw: build\test\mocks\test\test_helper\_t_\foo.h
             path: build/test/mocks/test/test_helper/_t_/foo.h
+          - raw: build\test\mocks\test\test_helper\_t_\mock_foo.h
+            path: build/test/mocks/test/test_helper/_t_/mock_foo.h
           test/test_helper build/vendor/unity/src/unity.c:
           - raw: build\vendor\unity\src\unity.c
             path: build/vendor/unity/src/unity.c

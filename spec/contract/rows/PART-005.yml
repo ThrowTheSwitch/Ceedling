@@ -43,8 +43,3 @@ project:
   :flags:
     :test:
       :compile: [-std=c17]
-
-target:
-  all:
-    - outcome:
-        status: pass

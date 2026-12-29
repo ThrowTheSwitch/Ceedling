@@ -85,6 +85,13 @@ describe FileFinderHelper do
           .to raise_error( CeedlingException, /different capitalization was found: 'some\/dir\/a\.c'/ )
       end
 
+      it 'names the first such file in list order when there are several' do
+        expect { @ff_helper.find_file_in_collection('foo.c', ['a/Foo.c', 'b/FOO.c'], :ignore) }.to raise_error(CeedlingException) do |error|
+          expect(error.message).to include('a/Foo.c')
+          expect(error.message).to_not include('b/FOO.c')
+        end
+      end
+
       # A caller that can't know whether the reference is even live, such as a scan of
       # #includes that ignores #if, asks for silence
       it 'returns nil without a word when complain is silent' do
@@ -186,12 +193,22 @@ describe FileFinderHelper do
     it 'logs the NOTICE once, naming the header the compiler finds later' do
       headers = search( ['a', 'b'], ['a/drivers/foo.h', 'b/drivers/foo.h'] )
       expect(@loginator).to receive(:log).once.with(
-        "Multiple files matched 'drivers/foo.h' but chose 'a/drivers/foo.h' by search-path priority. " \
-        "Other candidates: b/drivers/foo.h. Add more path to 'drivers/foo.h' at its point of reference to select a different file.",
+        "This build may use the wrong file for 'drivers/foo.h'. Ceedling chose 'a/drivers/foo.h', the first match in the order of the search paths.\n\n" \
+        "ANOTHER FILE THAT MATCHES: 'b/drivers/foo.h'\n\n" \
+        "To choose another, give more of its path where you name it, as in an #include, TEST_SOURCE_FILE() or a Partials macro that ends in _AT().\n",
         Verbosity::COMPLAIN, LogLabels::NOTICE
       )
 
       2.times { @ff_helper.resolve_file_in_collection('drivers/foo.h', headers, :error) }
+    end
+
+    it 'lists every other file that matches' do
+      headers = search( ['a', 'b', 'c'], ['a/foo.h', 'b/foo.h', 'c/foo.h'] )
+      expect(@loginator).to receive(:log).with(
+        a_string_including( "\n\nOTHER FILES THAT MATCH:\n• 'b/foo.h'\n• 'c/foo.h'\n\n" ), Verbosity::COMPLAIN, LogLabels::NOTICE
+      )
+
+      @ff_helper.resolve_file_in_collection('foo.h', headers, :error)
     end
 
     it 'raises the same message for a header no search path reaches' do

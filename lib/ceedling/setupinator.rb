@@ -198,11 +198,14 @@ private
   # Partially flatten config + build Configurator accessors and globals. FileWrapper
   # reports path lengths from the first file a command touches, before any configuration
   # exists, so it learns the Windows path limit, and the prober that decides it, here. The
-  # long configured roots build paths shorten are written to the build root and logged.
+  # long configured roots build paths shorten are logged, and a build lists them on disk.
   def build_configuration(app_cfg)
     @configurator.build( app_cfg[:ceedling_lib_path], app_cfg[:logging_path], config_hash, :environment )
     @file_wrapper.configure_win_path_limit( mode: @configurator.project_win_path_limit, prober: @win_path_prober )
-    @file_path_utils.publish_build_roots.each { |root, marker| @loginator.log( "#{marker} ➡️ #{root}", Verbosity::DEBUG ) }
+
+    # Any other command, such as one that lists files, may run beside a build, whose list
+    # it leaves alone.
+    (app_cfg[:build_tasks?] ? @file_path_utils.publish_build_roots : @file_path_utils.build_roots.entries).each { |root, marker| @loginator.log( "#{marker} ➡️ #{root}", Verbosity::DEBUG ) }
   end
 
   ##

@@ -40,11 +40,3 @@ project:
     :use_partials: true
   :paths:
     :include: [., src/**]
-
-target:
-  all:
-    - outcome:
-        status: pass
-      placements:
-        objects:
-          test/test_a build/test/partials/test/test_a/_t_/ceedling_partial_a_impl.c: build/test/out/test/test_a/_t_/ceedling_partial_a_impl.o

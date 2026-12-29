@@ -70,15 +70,19 @@ ceedling_system_tests do
         end
       end
 
-      it "runs a test under `test/#{directory}/` with gcov" do
-        in_project do
-          @c.merge_project_yml_for_test( {:plugins => {:enabled => ['gcov']}} )
+      describe "with coverage" do
+        include_context "requires gcovr"
 
-          output = @c.ceedling_build_exec( "gcov:all" )
+        it "runs a test under `test/#{directory}/` with gcov" do
+          in_project do
+            @c.merge_project_yml_for_test( {:plugins => {:enabled => ['gcov']}} )
 
-          expect(output).to_not match(/crashed/i)
-          expect(output).to match(/PASSED:\s+1/)
-          expect(output).to match(/FAILED:\s+1/)
+            output = @c.ceedling_build_exec( "gcov:all" )
+
+            expect(output).to_not match(/crashed/i)
+            expect(output).to match(/PASSED:\s+1/)
+            expect(output).to match(/FAILED:\s+1/)
+          end
         end
       end
     end

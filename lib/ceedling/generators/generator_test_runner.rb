@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'generate_test_runner' # Unity's test runner generator
+require 'ceedling/c_comments'
 require 'ceedling/parsing_parcels'
 require 'ceedling/includes/includes'
 require 'ceedling/framework_logging'
@@ -132,11 +133,10 @@ class GeneratorTestRunner
       break if remaining.empty?
 
       next_case = remaining.first
-      # Escaped (a raw test name can contain regex metacharacters) and \b-anchored on both
-      # sides so an unrelated line that merely contains this test's name as a substring --
-      # e.g. a helper function like `reset_test_ab_state()` sitting before `test_ab` itself
-      # -- can't steal its line number and cascade misalignment to every case after it.
-      if (line =~ /\b#{Regexp.escape(next_case[:test])}\b/)
+      # The name must be a whole word of the code. In a string, as in a message, or within a
+      # longer name, as in a helper `reset_test_ab_state()` ahead of `test_ab`, it would take
+      # that line's number and misalign every case after it.
+      if line.include?( next_case[:test] ) && line.gsub( CComments::WORD_OR_LITERAL ).include?( next_case[:test] )
         next_case[:line_number] = line_num
         remaining.shift
       end

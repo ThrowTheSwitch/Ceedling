@@ -7,6 +7,7 @@
 
 require 'ceedling/diagnostics/build_step_doctor'
 require 'ceedling/diagnostics/toolchain_output'
+require 'ceedling/paths/mock_naminator'
 require 'ceedling/reportinator'
 require 'ceedling/diagnostics/guidance_phrases'
 
@@ -94,10 +95,12 @@ class DuplicateSymbolSpecialist
     return nil unless @configurator.project_use_mocks
 
     candidates = candidate_objects( output, objects.map { |object| File.basename( object ) } )
-    prefix     = @configurator.cmock_mock_prefix
 
-    mock = candidates.find { |object| object.start_with?( prefix ) && candidates.include?( object.delete_prefix( prefix ) ) }
-    return mock && [mock, mock.delete_prefix( prefix )]
+    # An object keeps its source's stem, so the rule that names a mock's header names its object
+    sources = candidates.to_h do |object|
+      [object, MockNaminator.mocked_header_text( object, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )]
+    end
+    return sources.find { |_mock, source| candidates.include?( source ) }
   end
 
   # The linked objects the output names, or every linked object when it names none

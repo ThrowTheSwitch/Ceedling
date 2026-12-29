@@ -21,13 +21,14 @@ describe PrerequisiteHeaderSpecialist do
     @loginator = double( 'loginator' )
     allow( @loginator ).to receive( :log )
 
-    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_' )
+    @configurator = double( 'configurator', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '' )
     nobody        = double( 'specialist', diagnoses: [] )
 
     @doctor = BuildStepDoctor.new(
       loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody,
       duplicate_symbol_specialist: nobody, partial_name_specialist: nobody, include_depth_specialist: nobody,
-      prerequisite_header_specialist: described_class.new( configurator: @configurator )
+      prerequisite_header_specialist: described_class.new( configurator: @configurator ),
+      assembly_header_specialist: nobody, untested_source_specialist: nobody
     ).tap( &:setup )
 
     @testable = TestInvokerTypes::Testable.new( name: 'test_task', paths: { mocks: MOCKS_DIR } )
@@ -56,9 +57,9 @@ describe PrerequisiteHeaderSpecialist do
   end
 
   # The approved texts, word for word, with the prerequisite header interpolated
-  def preprocess_guidance(header: "'FreeRTOS.h'", flag: '`-include FreeRTOS.h`')
+  def preprocess_guidance(header: "'FreeRTOS.h'", flag: '`-include FreeRTOS.h`', source: GUARDED_HEADER)
     return <<~GUIDANCE
-      The preprocessor output appears to report an #error directive in 'rtos/include/task.h', which may guard it against being included before #{header}.
+      '#{source}' did not preprocess. The preprocessor output appears to report an #error directive in 'rtos/include/task.h', which may guard it against being included before #{header}.
 
       HOW THIS HAPPENS:
       • Some headers refuse to be included on their own. An #error directive fires unless a prerequisite header was included first.
@@ -88,9 +89,9 @@ describe PrerequisiteHeaderSpecialist do
     )
   end
 
-  def compile_guidance(header: "'FreeRTOS.h'")
+  def compile_guidance(header: "'FreeRTOS.h'", mock: MOCK_SOURCE)
     return <<~GUIDANCE
-      The compiler output appears to report an #error directive in 'rtos/include/task.h' while compiling the generated mock 'mock_task.c'. The directive may guard the header against being included before #{header}.
+      '#{mock}' did not compile. The compiler output appears to report an #error directive in 'rtos/include/task.h', which the generated mock includes. The directive may guard the header against being included before #{header}.
 
       HOW THIS HAPPENS:
       • Some headers refuse to be included on their own. An #error directive fires unless a prerequisite header was included first.
@@ -133,8 +134,8 @@ describe PrerequisiteHeaderSpecialist do
     it 'names the header the error is in when the header being preprocessed includes it' do
       chain = "In file included from rtos/include/queue.h:3:\n"
 
-      expect( preprocess( gcc_output( chain: chain ), source: 'rtos/include/queue.h' ) ).to eq( [preprocess_guidance] )
-      expect( preprocess( clang_output( chain: chain ), source: 'rtos/include/queue.h' ) ).to eq( [preprocess_guidance] )
+      expect( preprocess( gcc_output( chain: chain ), source: 'rtos/include/queue.h' ) ).to eq( [preprocess_guidance( source: 'rtos/include/queue.h' )] )
+      expect( preprocess( clang_output( chain: chain ), source: 'rtos/include/queue.h' ) ).to eq( [preprocess_guidance( source: 'rtos/include/queue.h' )] )
     end
 
     it 'prescribes nothing for an error in a header the one being preprocessed does not reach' do
@@ -212,13 +213,20 @@ describe PrerequisiteHeaderSpecialist do
       expect( compile( gcc_output, source: "#{MOCKS_DIR}/task_helper.c" ) ).to be_empty
     end
 
+    it 'takes only a source named with both the mock prefix and suffix for a mock' do
+      allow( @configurator ).to receive( :cmock_mock_suffix ).and_return( '_sfx' )
+
+      expect( compile( gcc_output, source: "#{MOCKS_DIR}/mock_task_sfx.c" ) ).to eq( [compile_guidance( mock: "#{MOCKS_DIR}/mock_task_sfx.c" )] )
+      expect( compile( gcc_output, source: "#{MOCKS_DIR}/mock_task.c" ) ).to be_empty
+    end
+
     it 'ignores a source with the mock prefix outside the mocks directory' do
       expect( compile( gcc_output, source: 'src/mock_task.c' ) ).to be_empty
       expect( compile( gcc_output, source: "#{MOCKS_DIR}_other/mock_task.c" ) ).to be_empty
     end
 
     it 'finds a mock in a subdirectory of the mocks directory' do
-      expect( compile( gcc_output, source: "#{MOCKS_DIR}/rtos/mock_task.c" ) ).to eq( [compile_guidance] )
+      expect( compile( gcc_output, source: "#{MOCKS_DIR}/rtos/mock_task.c" ) ).to eq( [compile_guidance( mock: "#{MOCKS_DIR}/rtos/mock_task.c" )] )
     end
 
     it 'ignores a compilation with no testable or no mocks directory' do
@@ -232,6 +240,31 @@ describe PrerequisiteHeaderSpecialist do
 
     it 'ignores an error that is no #error directive' do
       expect( compile( "#{GUARDED_HEADER}:5:6: error: unknown type name 'foo_t'\n    5 |     foo_t x;\n      |     ^~~~~\n" ) ).to be_empty
+    end
+  end
+
+  # A compiler may print a drive letter in lower case where Ceedling spells it in upper case.
+  # Off Windows a drive reads as a directory's name, so these examples run on every host.
+  context 'when a compiler prints paths in another letter case on Windows' do
+    before(:each) { stub_const( 'ProjectPaths::WINDOWS', true ) }
+
+    it 'ignores an #error in the mock itself' do
+      testable = TestInvokerTypes::Testable.new( name: 'test_task', paths: { mocks: "C:/project/#{MOCKS_DIR}" } )
+
+      expect( compile( gcc_output( file: "c:/project/#{MOCK_SOURCE}" ), source: "C:/project/#{MOCK_SOURCE}", testable: testable ) ).to be_empty
+    end
+
+    it 'prescribes for an #error in the header being preprocessed' do
+      notices = preprocess( gcc_output( file: "c:/project/#{GUARDED_HEADER}" ), source: "C:/project/#{GUARDED_HEADER}" )
+
+      expect( notices ).to eq( [preprocess_guidance( source: "C:/project/#{GUARDED_HEADER}" ).sub( "in '#{GUARDED_HEADER}", "in 'c:/project/#{GUARDED_HEADER}" )] )
+    end
+
+    it 'prescribes for an #error in a header the one being preprocessed includes' do
+      chain   = "In file included from c:/project/rtos/include/queue.h:3:\n"
+      notices = preprocess( gcc_output( file: "c:/project/#{GUARDED_HEADER}", chain: chain ), source: 'C:/project/rtos/include/queue.h' )
+
+      expect( notices ).to eq( [preprocess_guidance( source: 'C:/project/rtos/include/queue.h' ).sub( "in '#{GUARDED_HEADER}", "in 'c:/project/#{GUARDED_HEADER}" )] )
     end
   end
 

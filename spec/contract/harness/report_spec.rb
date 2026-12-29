@@ -157,15 +157,15 @@ describe Contract::Report do
   context 'the messages of a build' do
     let( :text ) do
       [
-        "WARNING: :paths >> :source => '-:src/gone' leaves out nothing; no source matches it",
+        "WARNING: :paths >> :source => '-:src/gone' leaves out nothing. No source matches it.",
         'Ceedling set up completed in 12 milliseconds',
         '',
         'Building Objects',
         '----------------',
-        "NOTICE: Multiple files matched 'a.h' but chose '%s' by search-path priority.",
+        "NOTICE: This build may use the wrong file for 'a.h'. Ceedling chose '%s'.",
         'Compiling a.c...',
         'src/a.c:3:1: warning: unused variable',
-        "NOTICE: Multiple files matched 'a.h' but chose '%s' by search-path priority.",
+        "NOTICE: This build may use the wrong file for 'a.h'. Ceedling chose '%s'.",
         'WARNING: Done in 214 milliseconds',
         ''
       ].join( "\n" )
@@ -180,9 +180,9 @@ describe Contract::Report do
       Contract::Workspace.create do |workspace|
         expect( report( workspace, output: output( workspace ), messages: true )['messages'] ).to eq(
           [
-            "NOTICE: Multiple files matched 'a.h' but chose 'src/a.h' by search-path priority.",
-            "NOTICE: Multiple files matched 'a.h' but chose 'src/a.h' by search-path priority.",
-            'WARNING: :paths >> :source => \'-:src/gone\' leaves out nothing; no source matches it',
+            "NOTICE: This build may use the wrong file for 'a.h'. Ceedling chose 'src/a.h'.",
+            "NOTICE: This build may use the wrong file for 'a.h'. Ceedling chose 'src/a.h'.",
+            'WARNING: :paths >> :source => \'-:src/gone\' leaves out nothing. No source matches it.',
             'WARNING: Done in <time>'
           ]
         )

@@ -15,10 +15,10 @@ require 'spec_system_helper'
 ## own quote-include rule checks a file's own directory before ever consulting a
 ## search path -- an unrelated, unmocked header sharing a directory with the real
 ## header a mock/Partial substitutes can reach it directly, silently bypassing the
-## substitution with no error at all. TestBuildExecutor#isolate_sibling_headers
-## closes this by staging any such sibling, alone, into an isolated directory right
-## after a test file's own compile, forcing its own #include of the real header
-## through search paths instead.
+## substitution with no error at all. TestBuildExecutor#header_copies_by_step
+## finds any such sibling right after a test file's own compile. The test then builds
+## with a copy of it in a directory of its own, whose #include of the mocked header
+## goes through search paths instead.
 ##
 ## A Partial's own generated content, unlike a CMock mock, never produces a
 ## same-basename replacement for a search path to fall through to -- isolation
@@ -201,7 +201,7 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to match(/Isolated '.*driverlib\.h'.*shares a directory with '.*gpio\.h'/)
+          expect(output).to match(/builds with a copy of '.*driverlib\.h', so that its #include "gpio\.h" reaches this test's mock of '.*gpio\.h'/)
         end
       end
 
@@ -313,7 +313,7 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to match(/Isolated '.*driverlib\.h'.*shares a directory with '.*gpio\.h'/)
+          expect(output).to match(/builds with a copy of '.*driverlib\.h', so that its #include "gpio\.h" reaches this test's mock of '.*gpio\.h'/)
         end
       end
     end
@@ -348,7 +348,7 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to_not match(/Isolated '/)
+          expect(output).to_not match(/builds with a copy/)
           expect(output).to_not match(/NOTICE:.*nesting depth/)
         end
       end
@@ -393,11 +393,11 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to match(/Isolated '.*driverlib\.h'.*shares a directory with '.*gpio\.h'/)
+          expect(output).to match(/builds with a copy of '.*driverlib\.h', so that its #include "gpio\.h" reaches this test's mock of '.*gpio\.h'/)
 
           # A passing build has no failure to explain
           expect(output).to_not match(/extra_[ab]\.h.*(nesting depth|shares the directory)/)
-          expect(output).to_not match(/Isolated '.*extra_[ab]\.h'/)
+          expect(output).to_not match(/a copy of '.*extra_[ab]\.h'/)
         end
       end
     end
@@ -414,9 +414,10 @@ ceedling_system_tests do
         in_project do
           FileUtils.mkdir_p('library')
           FileUtils.mkdir_p('syscfg')
+          # #pragma once holds for one file alone, so the generated types still collide with
+          # these
           File.write('library/gpio.h', <<~C)
-            #ifndef GPIO_H
-            #define GPIO_H
+            #pragma once
 
             #include <stdint.h>
 
@@ -434,8 +435,6 @@ ceedling_system_tests do
                 *gpio = (int)pin; // crash on purpose if the real (unmocked) implementation ever runs
                 return 0;
             }
-
-            #endif // GPIO_H
           C
           File.write('library/driverlib.h', DRIVERLIB_HEADER_C)
           File.write('syscfg/board.h', BOARD_HEADER_VIA_DRIVERLIB_C)

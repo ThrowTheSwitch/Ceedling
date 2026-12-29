@@ -31,12 +31,18 @@ describe Partials::IncludeGroups do
   end
 
   it "lists every include in order" do
-    expect( described_class.new( leading: [config], following: [log] ).to_a ).to eq( [config, log] )
+    closing = UserInclude.new( 'last.h' )
+
+    expect( described_class.new( leading: [config], following: [log], closing: [closing] ).to_a ).to eq( [config, log, closing] )
   end
 
   it "records each group as include directives" do
     expect( described_class.new( leading: [config], following: [log] ).to_record ).to eq(
       { leading: ['#include "config.h"'], following: ['#include "log.h"'] }
     )
+  end
+
+  it "records a closing group where there is one" do
+    expect( described_class.new( closing: [log] ).to_record ).to eq( { leading: [], following: [], closing: ['#include "log.h"'] } )
   end
 end

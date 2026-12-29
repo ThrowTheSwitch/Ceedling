@@ -10,6 +10,7 @@ require 'stringio'
 require 'include_guard_helper'
 require 'ceedling/preprocess/preprocessinator_file_assembler'
 require 'ceedling/preprocess/preprocessinator_reconstructor'
+require 'support/fuzz'
 require 'ceedling/parsing_parcels'
 require 'ceedling/encodinator'
 require 'ceedling/exceptions'
@@ -44,7 +45,7 @@ RSpec.describe PreprocessinatorFileAssembler do
     recorder  = BuildStepDoctor::Diagnosis.new(
       name: :recorder, steps: [:preprocess], symptoms: /nested/, examination: ->(kase) { @examined << kase; 'guidance' }
     )
-    specialists = %i[header_collision_specialist missing_symbol_specialist duplicate_symbol_specialist partial_name_specialist prerequisite_header_specialist]
+    specialists = %i[header_collision_specialist missing_symbol_specialist duplicate_symbol_specialist partial_name_specialist prerequisite_header_specialist assembly_header_specialist untested_source_specialist]
                   .to_h { |name| [name, double( name.to_s, diagnoses: [] )] }
     @build_step_doctor = BuildStepDoctor.new(
       loginator: @loginator, include_depth_specialist: double( 'specialist', diagnoses: [recorder] ), **specialists
@@ -252,6 +253,103 @@ RSpec.describe PreprocessinatorFileAssembler do
     end
 
 
+    # The text goes to a compiler and to extraction, so what is left of a comment must still be
+    # a whole comment
+    context 'with comments and directives together' do
+
+      def read(content, defines: [])
+        stub_file_open( filepath, content )
+        return subject.collect_file_contents_fallback( source_filepath: filepath, defines: defines )
+      end
+
+      it 'takes no line within a comment block for a directive' do
+        expect( read( "/*\n#if 0\n# note\n*/\nint x;\n" ) ).to eq( ['/*', '#if 0', '# note', '*/', 'int x;'] )
+      end
+
+      it 'finds a directive after a comment on its line' do
+        expect( read( "/* a */ #ifdef NONE\nint x;\n#endif\nint y;\n" ) ).to eq( ['int y;'] )
+      end
+
+      it 'takes no directive from a string' do
+        expect( read( %(char* a = "/*";\n#if 0\nint x;\n#endif // "*/"\nint y;\n) ) ).to eq( ['char* a = "/*";', 'int y;'] )
+      end
+
+      it 'leaves out every line of a directive that a backslash continues' do
+        expect( read( "#define A \\\n  1 + \\\n  2\nint x;\n" ) ).to eq( ['int x;'] )
+      end
+
+      it 'keeps every line of code that a backslash continues' do
+        expect( read( "int \\\n  x; // a\nint y;\n" ) ).to eq( ["int \\", '  x; // a', 'int y;'] )
+      end
+
+      it 'leaves out the rest of a comment that a directive opens, and keeps the code after it' do
+        expect( read( "#define A 1 /* a\n * b\n */ int x; // c\nint y; /* d */\n" ).map( &:strip ).reject( &:empty? ) ).to eq( ['int x;', 'int y; /* d */'] )
+      end
+
+      it 'leaves out a comment that opens after the rest of one a directive opened' do
+        expect( read( "#define A 1 /* a\n */ int x; /* b\n c\n d */ int y;\nint z;\n" ).map( &:strip ).reject( &:empty? ) ).to eq( ['int x;', 'int y;', 'int z;'] )
+      end
+
+      it 'gives each line without its line break' do
+        expect( read( "#define A 1 /* a\n*/ int x;\nint y;\n" ) ).to eq( ['  int x;', 'int y;'] )
+      end
+
+      it 'gives text that is valid whatever bytes a comment holds' do
+        expect( read( "int x; // \xA9\nint y;\n".b ) ).to all( be_valid_encoding.and( have_attributes( encoding: Encoding::UTF_8 ) ) )
+      end
+
+      it 'leaves out the rest of a comment that opens in an inactive block' do
+        expect( read( "#if 0\nint x; /* a\n#endif\nb */\n#endif\nint y;\n" ) ).to eq( ['int y;'] )
+      end
+
+      it 'ends a comment that a directive follows on its last line' do
+        expect( read( "/* a\n b */ #define A 1\nint x;\n" ) ).to eq( ['/* a', '*/', 'int x;'] )
+      end
+
+      it 'reads lines that end as Windows ends them' do
+        expect( read( "/* a\r\n#if 0 */\r\n#define A \\\r\n 1\r\nint x;\r\n" ) ).to eq( ['/* a', '#if 0 */', 'int x;'] )
+      end
+
+    end
+
+
+    # Pieces in a random order, each with the names of the variables a compiler would see
+    context 'with random text' do
+
+      let(:fuzz)   { Fuzz.new( seed_var: 'FALLBACK_CONTENTS_FUZZ_SEED', seed: 20_318, runs_var: 'FALLBACK_CONTENTS_FUZZ_RUNS', runs: 200 ) }
+      let(:random) { fuzz.random }
+
+      let(:pieces) do
+        {
+          "int %s; // it's\n"                       => true,
+          "int %s; /* http://a.b */\n"              => true,
+          "/*\n#if 0\n*/ int %s;\n"                 => true,
+          "/* a\n*/ #define A 1\nint %s;\n"         => true,
+          "#define A 1 /* a\n# b */ int %s; /*c*/\n" => true,
+          "#define A \\\n  1\nint \\\n%s;\n"       => true,
+          "#ifdef ON /* a\n*/\nint %s;\n#endif\n"    => true,
+          "#if 0\nint %s; /*\n#endif\n*/\n#endif\n"  => false,
+          "#ifdef OFF\nint %s;\n#endif /* a */\n"   => false,
+          "//* a\n// int %s; \\\nb\n"              => nil,
+        }
+      end
+
+      it 'keeps the active code and no half of a comment' do
+        fuzz.each_run do
+          drawn = Array.new( random.rand( 1..8 ) ) { |i| [*pieces.to_a.sample( random: random ), "v#{i}"] }
+          stub_file_open( filepath, drawn.map { |text, _, name| text.sub( '%s', name ) }.join )
+
+          text = subject.collect_file_contents_fallback( source_filepath: filepath, defines: ['ON'] ).join( "\n" )
+          code = text.gsub( %r{//(?:\\\n|[^\n])*|/\*.*?\*/}m, ' ' )
+
+          expect( code.scan( /v\d/ ) ).to eq( drawn.select { |_, active, _| active }.map( &:last ) ), text
+          expect( code ).not_to match( %r{/\*|\*/|\#} ), text
+        end
+      end
+
+    end
+
+
     context 'encoding safety' do
 
       it 'does not raise on UTF-8 characters in comments; keeps comment lines in output' do
@@ -336,7 +434,7 @@ RSpec.describe PreprocessinatorFileAssembler do
         expect(@examined.first.inputs).to eq(
           { tool: :full_preprocessor, source: filepath, search_paths: include_paths, flags: flags, defines: defines, role: :mock }
         )
-        expect(@loginator).to have_received(:log).with( 'guidance', Verbosity::ERRORS, LogLabels::NOTICE )
+        expect(@loginator).to have_received(:log).with( "'#{filepath}' did not preprocess. guidance", Verbosity::ERRORS, LogLabels::NOTICE )
       end
 
     end
@@ -790,6 +888,15 @@ RSpec.describe PreprocessinatorFileAssembler do
       expect(result).to include('#pragma pack(1)')
       expect(result).to include('#define MAX_SIZE 10')
       expect(result).not_to include('#define MODULE_H')
+    end
+
+    it 'keeps strings that hold comment markers whole' do
+      allow(@file_wrapper).to receive(:read).with(source_filepath).and_return('')
+      stub_file_open(source_filepath, %(#define URL "http://a.b" // c\n#define FILES "src/*.c"\n/* http://d.e */\n#pragma message("//f")\n), 'rb')
+
+      result = subject.collect_macros_and_pragmas_fallback(source_filepath: source_filepath)
+
+      expect(result).to eq( ['#pragma message("//f")', '#define URL "http://a.b"', '#define FILES "src/*.c"'] )
     end
 
     it 'filters out macros inside an inactive conditional block' do

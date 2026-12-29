@@ -16,6 +16,7 @@ require 'strscan'
 require 'ceedling/constants'
 require 'ceedling/parsing_parcels'
 require 'ceedling/preprocess/c_preprocessor_conditionals'
+require 'ceedling/diagnostics/step_outcome'
 require 'ceedling/reportinator'
 
 class PartializerHelper
@@ -156,7 +157,7 @@ class PartializerHelper
     # Every function is located with one read of each file searched
     code_blocks = funcs.map( &:code_block )
     if raw_filepath.nil?
-      msg = "Using fallback C function location search for #{filepath}"
+      msg = "Using fallback C function location search for '#{filepath}'"
       @loginator.log( msg, Verbosity::OBNOXIOUS, LogLabels::WARNING )
 
       lines = @utils.locate_functions_in_source( code_blocks: code_blocks, filepath: filepath )
@@ -170,7 +171,7 @@ class PartializerHelper
 
     funcs.each do |func|
       if func.line_num.nil?
-        msg = "Could not locate function #{func.name}() in #{filepath} ➡️ Any test coverage reporting will be incomplete."
+        msg = "Coverage reports for '#{filepath}' may be incomplete. Ceedling could not find `#{func.name}()` in it."
         @loginator.log( msg, Verbosity::COMPLAIN )
       end
     end
@@ -1034,12 +1035,13 @@ class PartializerHelper
   # Stops the build on a definition the extractor read no name from. Every later step finds a
   # definition by its name. A declaration needs none, since it is written word for word and CMock
   # reads its own. Extraction reads raw bytes, so the signature is made printable first.
-  def validate_function_names_readable(c_module, name, module_name)
+  def validate_function_names_readable(c_module, config)
     unnamed = c_module.function_definitions.find { |func| func.name.nil? }
     return if unnamed.nil?
 
     signature = _normalized( unnamed.signature ).dup.force_encoding( Encoding::UTF_8 ).scrub( '?' )
-    lead = "Partial #{name}::#{module_name} ⏩️ Cannot read the name of the function declared by `#{signature}`."
+    lead = "Ceedling can't read the name of the function that '#{config.module}' declares as `#{signature}`, and this test makes a Partial of it."
+    lead = StepOutcome.ahead_of( lead, StepOutcome.of( config.test_filepath, "can't be built." ) )
     raise CeedlingException.new( Reportinator.generate_guidance( lead: lead, options: UNREADABLE_NAME_OPTIONS ) )
   end
 

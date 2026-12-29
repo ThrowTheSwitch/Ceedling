@@ -350,7 +350,7 @@ way needed. To use a literal `$`, escape it as `\\$`.
   lists, etc. assembled internally. The meaning of each number is specific to
   each predefined default tool (see documentation above).
 
-* See [search path order][##-search-path-order] to understand how the
+* See [search path order](../../testing-guide/conventions.md#test-build-search-paths) to understand how the
   `-I"${5}"` term is expanded.
 
 * At present, `$stderr` redirection is primarily used to capture errors from

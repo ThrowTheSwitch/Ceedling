@@ -7,6 +7,7 @@
 
 require 'spec_helper'
 require 'ceedling/preprocess/preprocessinator_code_finder'
+require 'fuzz'
 
 describe PreprocessinatorCodeFinder do
 
@@ -219,6 +220,66 @@ describe PreprocessinatorCodeFinder do
 
   end
 
+
+  # The code a caller looks for holds no markers, and preprocessor output can hold one inside a
+  # function, in place of lines that hold no code
+  context 'when a line marker lies within the code' do
+    let(:code) { "int f(int v)\n{\n  int r = v;\n  return r;\n}" }
+
+    it 'reports the line of the opening signature' do
+      content = %(# 3 "f.c"\nint a;\nint f(int v)\n{\n  int r = v;\n# 15 "f.c"\n  return r;\n}\n)
+
+      expect( @finder.find_in_preprocessed_string( content, code ) ).to eq 4
+    end
+
+    it 'reads past a marker with flags, one that is indented and several in a row' do
+      content = %(# 3 "f.c"\nint f(int v)\n# 12 "f.c" 3 4\n{\n  int r = v;\n\n  # 20 "f.c"\n# 25 "f.c"\n\n  return r;\n}\n)
+
+      expect( @finder.find_in_preprocessed_string( content, code ) ).to eq 3
+    end
+
+    it 'reads past no other line that starts with #' do
+      content = %(# 3 "f.c"\nint f(int v)\n{\n  int r = v;\n#pragma once\n  return r;\n}\n)
+
+      expect( @finder.find_in_preprocessed_string( content, code ) ).to be_nil
+    end
+
+    it 'reads past no code between two markers' do
+      content = %(# 3 "f.c"\nint f(int v)\n{\n  int r = v;\n# 9 "f.c"\n  r++;\n# 15 "f.c"\n  return r;\n}\n)
+
+      expect( @finder.find_in_preprocessed_string( content, code ) ).to be_nil
+    end
+
+    context 'at random places' do
+      let(:fuzz)   { Fuzz.new( seed_var: 'CODE_FINDER_FUZZ_SEED', seed: 1472, runs_var: 'CODE_FINDER_FUZZ_RUNS', runs: 300 ) }
+      let(:random) { fuzz.random }
+
+      it 'finds each function at its own line' do
+        fuzz.each_run do |run|
+          at, content, starts, codes = random.rand( 1..50 ), +'', [], []
+          content << "# #{at} \"f.c\"\n"
+
+          random.rand( 1..4 ).times do |index|
+            body = Array.new( random.rand( 0..5 ) ) { |line| "  v += #{run + index + line};" }
+            text = ["int f#{index}(int v)", '{', *body, '}']
+            starts << at
+            codes  << text.join( "\n" )
+
+            text.each do |line|
+              content << line << "\n"
+              at += 1
+              next unless random.rand( 3 ).zero?
+
+              at += random.rand( 1..40 )
+              content << "# #{at} \"f.c\"#{' 3' if random.rand( 4 ).zero?}\n"
+            end
+          end
+
+          expect( codes.map { |text| @finder.find_in_preprocessed_string( content, text ) } ).to eq starts
+        end
+      end
+    end
+  end
 
   context "#find_in_c_string" do
 

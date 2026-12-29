@@ -17,6 +17,9 @@ require 'ceedling/constants'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/path_mirror'
+require 'ceedling/includes/header_search'
+require 'ceedling/paths/matchinator'
+require 'ceedling/partials/withheld_include'
 require 'ceedling/encodinator'
 require 'ceedling/reportinator'
 
@@ -33,6 +36,9 @@ class Partializer
   # A typedef of a struct or union, whose type a variable may hold before it is complete
   AGGREGATE_TYPEDEF = /\Atypedef\s+(?:struct|union)(?![\w$])/ unless const_defined?(:AGGREGATE_TYPEDEF, false)
 
+  # The word each choice of functions adds to a directive's name, as in TEST_PARTIAL_ALL_MODULE()
+  DIRECTIVE_SCOPES = { Partials::PUBLIC => 'PUBLIC_', Partials::PRIVATE => 'PRIVATE_', Partials::DEDUCT => 'ALL_' }.freeze unless const_defined?(:DIRECTIVE_SCOPES, false)
+
   # Closes every notice that sends the reader to the Partials docs
   PARTIALS_CONVENTIONS_NOTICE_CLOSING = 'See the docs on Partials conventions.' unless const_defined?(:PARTIALS_CONVENTIONS_NOTICE_CLOSING, false)
 
@@ -41,7 +47,7 @@ class Partializer
 
   # Explains helpers a Partial leaves behind because the module header can't be stood in for
   UNGUARDED_HELPERS_NOTICE = {
-    lead:    'Partial %<partial>s ⏩️ Not carrying %<noun>s %<helpers>s from %<header>s.',
+    lead:    "%<test>s may not build. Its Partial of '%<module>s' leaves out the %<noun>s %<helpers>s from '%<header>s'.",
     causes:  [
       'Selected functions call %<these>s.',
       '%<unguarded>s',
@@ -50,13 +56,13 @@ class Partializer
     ],
     options: [
       '%<fix>s so the Partial can stand in for it.',
-      'Select the %<noun>s with `+name` (for example `+%<first>s`). This works only when no other header this module includes pulls in %<header>s.'
+      'Select the %<noun>s with `+name` (for example `+%<first>s`). This works only when no other header this module includes pulls in \'%<header>s\'.'
     ]
   }.freeze unless const_defined?(:UNGUARDED_HELPERS_NOTICE, false)
 
   # Explains what a mock-only Partial leaves behind because its module header can't be stood in for
   UNGUARDED_EXTRAS_NOTICE = {
-    lead:    'Partial %<partial>s ⏩️ Its mock leaves %<items>s from %<header>s behind.',
+    lead:    "%<test>s may not build. Its mock of '%<module>s' leaves out %<items>s from '%<header>s'.",
     causes:  [
       '%<unguarded>s',
       "A mock stands in for a header everywhere it's included by defining the header's include guard. Ceedling relies on include guards for this.",
@@ -68,17 +74,35 @@ class Partializer
 
   # Explains what other Partials go without from a module a test both tests and mocks
   TESTED_MOCK_NOTICE = {
-    lead:    "Partial %<partial>s ⏩️ Other Partials in this test include %<header>s's mock, which leaves %<items>s out.",
+    lead:    "%<test>s may not build. Other Partials in it include '%<header>s', whose mock leaves out %<items>s.",
     causes:  [
       "A module both tested and mocked in one test keeps its header's helpers and static variables in its own implementation.",
-      "Every other Partial that includes %<header>s gets the mock's interface in its place, which declares only the mocked functions.",
+      "Every other Partial that includes '%<header>s' gets the mock's interface in its place, which declares only the mocked functions.",
       'Code in those Partials that uses %<them>s fails to compile or link.'
     ],
     options: [
-      'Test %<module>s in a test file of its own, and only mock it in this one.',
-      'Move what the other Partials use into a header that %<header>s includes, which the mock keeps.'
+      "Test '%<module>s' in a test file of its own, and only mock it in this one.",
+      "Move what the other Partials use into a header that '%<header>s' includes, which the mock keeps."
     ]
   }.freeze unless const_defined?(:TESTED_MOCK_NOTICE, false)
+
+  # What a Partial leaves out because fallback preprocessing can't tell which text of it counts.
+  # The first is a helper's definition, and the second a prototype.
+  NOT_CARRIED_NOTICES = {
+    helper_conflict:    {
+      lead:    "%<test>s may not build. Its Partial of '%<module>s' leaves out the helper `%<name>s()`, since fallback preprocessing found more than one definition.",
+      options: 'If a function under test calls it, add `+%<name>s` to the directive that names the module.'
+    },
+    prototype_conflict: {
+      lead: "%<test>s may not build. Its Partial of '%<module>s' leaves out the prototype of `%<name>s()`, since fallback preprocessing found conflicting ones."
+    }
+  }.freeze unless const_defined?(:NOT_CARRIED_NOTICES, false)
+
+  # A directive that takes away every function it selects. %<use>s is what the Partial was made for.
+  NOTHING_SELECTED_NOTICE = {
+    lead:    "%<test>s may not build. Its Partial of '%<module>s' has no function left to %<use>s, since the test removes each one by name.",
+    options: "Take out a `-name` that the test gives for '%<module>s'."
+  }.freeze unless const_defined?(:NOTHING_SELECTED_NOTICE, false)
 
   include Partials
 
@@ -138,7 +162,7 @@ class Partializer
     _locate_carried( plan, { header: config.header.filepath, source: config.source.filepath } )
     plan.incomplete.merge( _incomplete_variables( c_module, config ) )
 
-    _log_plan( test, config.module, plan, config.header.filepath )
+    _log_plan( test, config, plan )
     return plan
   end
 
@@ -156,7 +180,7 @@ class Partializer
       c_module: c_module, interface: interface, fallback: config.fallback?, header_guarded: header_guarded
     )
 
-    _log_extras( "#{test}::#{config.module}", extras, config.header.filepath )
+    _log_extras( test, config, extras )
     return extras
   end
 
@@ -164,12 +188,12 @@ class Partializer
   # implementation carries what its own code uses, but its interface keeps no extras, so another
   # Partial including its header gets only the mocked functions. Names only what the code of
   # the other Partials including the header uses, and says nothing when that's nothing.
-  def explain_tested_mock(test:, c_module:, interface:, header_guarded:, config:, partials:)
+  def explain_tested_mock(c_module:, interface:, header_guarded:, config:, partials:)
     items = _extras_others_use( c_module, interface, header_guarded, config, partials )
     return if items.empty?
 
     values = {
-      partial: "#{test}::#{config.module}", header: config.header.filepath, module: config.module,
+      test: _test_subject( config.test_filepath ), header: config.header.filepath, module: config.module,
       items: _withheld_phrase( items ), them: items.size > 1 ? 'them' : 'it'
     }
     notice = _partials_notice( TESTED_MOCK_NOTICE, **values )
@@ -207,15 +231,22 @@ class Partializer
   # A Partial module is resolved the way every other file reference in a test is, by
   # matching trailing path segments. Two things make that correct here.
   #
-  # `collection` is the ordered header list this one test would search, so a
-  # TEST_INCLUDE_PATH() in that test decides which module it gets. Resolving against
-  # one project-wide collection instead lets two modules sharing a basename collapse
-  # to whichever appears first, no matter which test asked.
+  # `collection` holds the headers in the order this one test would search them (see
+  # PrioritizedHeaders), so a TEST_INCLUDE_PATH() in that test decides which module it
+  # gets. Resolving against one project-wide collection instead lets two modules sharing a
+  # basename collapse to whichever appears first, no matter which test asked.
   #
   # The source is then found by way of the resolved header, so a bare module name
   # cannot pair one module's header with another module's source.
-  def populate_filepaths(configs, collection: nil, test_filepath: nil)
+  #
+  # `search` is the test's HeaderSearch, which finds a header as the compiler does. It adds a
+  # header the lookup misses, and tells of one the compiler would read in another's place.
+  # `collection` must rank headers as a PrioritizedHeaders does wherever `search` is given.
+  # `defines` are the test's, which a directive's text can hold by chance.
+  def populate_filepaths(configs, collection: nil, search: nil, test_filepath: nil, defines: [])
     configs.each do |_module, config|
+      config.test_filepath = test_filepath
+
       # Every partial involves processing header files
       config.header.filepath = @file_finder.find_header_file(_module, :ignore, collection: collection)
 
@@ -225,10 +256,149 @@ class Partializer
         config.source.filepath = _find_module_source(_module, config.header.filepath)
       end
 
-      _validate_named_directory_resolved!(_module, config.header.filepath || config.source.filepath, test_filepath)
+      other = _compare_with_search( _module, config, collection, search, defines ) unless search.nil?
+      _explain_other_header( _module, config, other, test_filepath ) if other
+      _validate_named_directory_resolved!( _module, config, test_filepath )
     end
 
     return configs
+  end
+
+  # Sets the compiler's way to find a header beside Ceedling's own. Returns the OtherHeader the
+  # compiler would read, or nil.
+  def _compare_with_search(_module, config, collection, search, defines)
+    _record_searched_header( _module, config, search )
+    other = _other_header( _module, config, search )
+    return nil if other.nil?
+
+    other.ahead  = _earlier_search_path( config.header.filepath, other.filepath, search )
+    other.advice = _choose_header_advice( _module, config, other.filepath, collection, search ) if _survives_macros?( File.dirname( other.filepath ), defines )
+    return other
+  end
+
+  # Records the header only the compiler's search finds. A module named by directory with no
+  # source has nothing else to build from, so the header is its own. Any other Partial builds
+  # without it, so it's kept apart in `searched_filepath`, and `filepath` stays nil.
+  def _record_searched_header(_module, config, search)
+    return unless config.header.filepath.nil?
+
+    searched = _header_texts( _module ).filter_map { |text| _joined_header( text, search ) }.first
+    if config.source.filepath.nil? and _names_directory?( _module )
+      config.header.filepath = searched
+    else
+      config.header.searched_filepath = searched
+    end
+  end
+
+  # The texts an #include could name a module's header by, one for each header extension
+  def _header_texts(_module)
+    return @configurator.extension_header.candidates( _module )
+  end
+
+  # The header the compiler reads for `text`, joined with each search path in order, or nil.
+  # A search's other ways to match a text are Ceedling's own, so only a true join counts.
+  def _joined_header(text, search)
+    return nil unless search.joins?( text )
+
+    return HeaderSearch.normalized( search.header_candidates( text ).first )
+  end
+
+  # The header at `filepath` that the compiler would read for the #include `text`, in place of a
+  # Partial's own. `ahead` is the search path that put the Partial's own first, if one did.
+  # `advice` says how to use the other header instead, or is nil.
+  OtherHeader = Struct.new( :text, :filepath, :ahead, :advice ) unless const_defined?(:OtherHeader, false)
+
+  # The other header the compiler would read for the text that names a module's header, or nil
+  # where the two agree. The lookup matches the end of a path at any depth, so they can differ.
+  def _other_header(_module, config, search)
+    header = config.header.filepath
+    return nil if header.nil?
+
+    text   = _header_texts( _module ).find { |candidate| File.extname( candidate ) == File.extname( header ) }
+    joined = text && _joined_header( text, search )
+    return ( joined.nil? or _same_file?( header, joined ) ) ? nil : OtherHeader.new( text, ProjectPaths.canonical( joined ) )
+  end
+
+  # Tells of a Partial made from one header where the compiler would read the `other`
+  def _explain_other_header(_module, config, other, test_filepath)
+    header, read, ahead = config.header.filepath, other.filepath, other.ahead
+    message = Reportinator.generate_guidance(
+      lead:    "#{_test_subject( test_filepath )} may #{config.tests.type ? 'test a Partial of' : 'mock'} the wrong module. " \
+               "#{_directive( _module, config )} uses '#{header}', but the compiler would read '#{read}' for #include \"#{other.text}\".",
+      causes:  "Ceedling matched the end of the header's path, as earlier releases do#{", and '#{ahead}/' comes first" if ahead}.",
+      notes:   'A future release will use the header the compiler reads.',
+      options: other.advice
+    )
+
+    @loginator.log_once( message, Verbosity::COMPLAIN, LogLabels::NOTICE, cause: [:partial_header, other.text, header, read] )
+  end
+
+  # The search path that put `header` ahead of `other`: the first one above `header`, where it
+  # comes before every one above `other`. Nil where search order didn't decide.
+  def _earlier_search_path(header, other, search)
+    ours, theirs = [header, other].map { |file| search.paths.index { |path| Matchinator.contains?( path, file ) } }
+    return nil if ours.nil? or theirs.nil? or ours >= theirs
+
+    return ProjectPaths.relative( ProjectPaths.absolute( search.paths[ours] ) )
+  end
+
+  # How to name the module whose header is `read`, by that header's whole directory. Nil where
+  # that name can't be written in a directive, or would find another header or lose the source.
+  def _choose_header_advice(_module, config, read, collection, search)
+    return nil if PathMatcher.absolute?( read ) or read.start_with?( '../' )
+
+    name   = File.join( File.dirname( read ), File.basename( _module ) )
+    joined = _joined_header( name.ext( File.extname( read ) ), search )
+    return nil unless _names_same_files?( name, config, read, collection, joined )
+
+    return "To use '#{read}' now, #{_rename_advice( _module, name, config )}#{", and add '.' to :paths ↳ :include" if joined.nil?}."
+  end
+
+  # Whether a directive's macro keeps a directory's text. The preprocessor replaces any name in it
+  # that is a macro. Those are the test's defines, most names in capitals, and a few names GCC
+  # defines on some systems. A space, a comma or a quote doesn't survive either.
+  def _survives_macros?(directory, defines)
+    return false unless directory.match?( %r{\A[\w./+()@-]+\z} )
+
+    defined = defines.map { |define| define[/\A\w+/] }
+    return directory.scan( /[A-Za-z_]\w*/ ).none? { |name| defined.include?( name ) or name.match?( /\A(?:[A-Z_][A-Z0-9_]*|linux|unix|i386)\z/ ) }
+  end
+
+  # Whether a module named `name` gets the header `read`, and a source if it has one now. Neither
+  # the lookup nor the compiler may find another header by that name. `joined` is what the
+  # compiler finds. Where it's nil, the search finds `read` through the `.` the advice adds.
+  def _names_same_files?(name, config, read, collection, joined)
+    matched = collection.header_candidates( name.ext( File.extname( read ) ) ).first
+    return false unless [matched, joined].compact.all? { |found| _same_file?( found, read ) }
+
+    return ( config.source.filepath.nil? or !@file_finder.find_source_file( name, :silent ).nil? )
+  end
+
+  # The change to a test's directives that names `_module` as `name`
+  def _rename_advice(_module, name, config)
+    return "write '#{File.dirname( name )}' for '#{File.dirname( _module )}' in each Partial directive for this module" if _names_directory?( _module )
+
+    return "write the `_AT` form of each Partial directive for this module, as in #{_directive( name, config )}"
+  end
+
+  # Whether two paths name one file, whichever symlinks they pass through
+  def _same_file?(path, other)
+    return ProjectPaths.same?( ProjectPaths.canonical( path ), ProjectPaths.canonical( other ) )
+  end
+
+  # The directive that made a Partial, as a test writes it. The choice of functions names the
+  # macro. A module both tested and mocked is named by its test directive.
+  def _directive(_module, config)
+    kind, functions = config.tests.type ? ['TEST', config.tests] : ['MOCK', config.mocks]
+    macro = "#{kind}_PARTIAL_#{DIRECTIVE_SCOPES[functions.type]}MODULE"
+    return "#{macro}(#{_module})" unless _names_directory?( _module )
+
+    return "#{macro}_AT(#{File.dirname( _module )}, #{File.basename( _module )})"
+  end
+
+  # How a message opens with its test
+  def _test_subject(test_filepath)
+    return test_filepath.nil? ? 'This test' : "'#{test_filepath}'"
   end
 
   # A module named by directory was spelled out by its author, so it is looked up
@@ -266,16 +436,22 @@ class Partializer
   # degenerate Partial. A directory that matches neither a header nor a source is a typo
   # worth saying so, since naming the directory was a deliberate act and no older
   # behavior is at stake.
-  def _validate_named_directory_resolved!(_module, found_filepath, test_filepath)
+  def _validate_named_directory_resolved!(_module, config, test_filepath)
     return unless _names_directory?(_module)
-    return unless found_filepath.nil?
+    return unless [config.header.filepath, config.source.filepath].compact.empty?
 
-    location = test_filepath.nil? ? '' : " referenced in #{test_filepath}"
+    raise CeedlingException.new( _no_files_message( _module, config, test_filepath ) )
+  end
 
-    raise CeedlingException.new(
-      "Partial module '#{_module}'#{location} matches no files. " \
-      "A Partial's directory is matched against the trailing end of a module's path, " \
-      "so check the spelling of both the directory and the module."
+  def _no_files_message(_module, config, test_filepath)
+    texts = _header_texts( _module ).map { |text| "'#{text}'" }.join( ' or ' )
+
+    return Reportinator.generate_guidance(
+      lead:    "#{_test_subject( test_filepath )} can't be built. #{_directive( _module, config )} names no header or source file.",
+      causes:  "Ceedling looked for #{texts} in each of this test's search paths, then for a header or source file " \
+               "whose path ends with '#{_module}'.",
+      options: ['Check the spelling of the module and its directory.',
+                "List the module's own directory in :paths ↳ :include, and in :paths ↳ :source too if it holds a source file."]
     )
   end
 
@@ -283,35 +459,43 @@ class Partializer
   # module's own header is replaced by the shared types header at its original list position;
   # every other partialized module's include is dropped.
   #
+  # The header's second form (see Partials::TwoForms) keeps the others instead. A mocked module
+  # gives its generated interface header, and any other its real header. It closes with every
+  # other mocked module's interface header. A real header it keeps may lead to a mocked module's
+  # own, and an interface header that comes after its real one stops the compile where the mock
+  # could not answer. `own_header`, the include of a real header the module is read without (see
+  # searched_header), stands ahead of the module's own content.
+  #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
-  def remap_implementation_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil)
-    _remap_include_groups(
+  def remap_implementation_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil, second_form: false, own_header: nil)
+    return _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
       partials:    partials,
       replacement: types_header,
-      others:      :drop,
       noun:        'Header includes to inject for testable Partial',
-      test:        test
+      test:        test,
+      **_form_options( :drop, second_form, own_header, close: true )
     )
   end
 
   # Includes for the generated mockable interface header. Same treatment as the implementation
   # header: both files carry the shared types header, which is how a module tested and mocked
-  # in one test file still gets exactly one definition of each of its types.
+  # in one test file still gets exactly one definition of each of its types. The second form is
+  # the implementation header's too.
   #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
-  def remap_interface_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil)
+  def remap_interface_header_includes(name:, source_includes:, partials:, header_includes: [], types_header: nil, test: nil, second_form: false, own_header: nil)
     _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
       partials:    partials,
       replacement: types_header,
-      others:      :drop,
       noun:        'Header includes to inject for mockable Partial',
-      test:        test
+      test:        test,
+      **_form_options( :drop, second_form, own_header )
     )
   end
 
@@ -337,20 +521,48 @@ class Partializer
   # lands. Nothing replaces this module's own header here -- the types header cannot include
   # itself -- so it is simply dropped. Another partialized module is redirected to its generated
   # interface header when mocked and dropped otherwise: its real header would reintroduce the
-  # very content that module's own Partial replaced.
+  # very content that module's own Partial replaced. The second form keeps that real header, for
+  # types this module's own may need.
   #
   # When `test:` is provided, logs the resulting includes at OBNOXIOUS.
-  def remap_types_header_includes(name:, source_includes:, partials:, header_includes: [], test: nil)
+  def remap_types_header_includes(name:, source_includes:, partials:, header_includes: [], test: nil, second_form: false, own_header: nil)
     _remap_include_groups(
       name:        name,
       source:      source_includes,
       header:      header_includes,
       partials:    partials,
       replacement: nil,
-      others:      :mock_or_drop,
       noun:        'Dependency includes to carry into the shared types header for Partial',
-      test:        test
+      test:        test,
+      **_form_options( :mock_or_drop, second_form, own_header )
     )
+  end
+
+  # The #include of a real header that only the compiler's search finds (see
+  # ConfigFileInfo#searched_filepath), for its module's generated headers to carry whole. Nil
+  # without one.
+  #
+  # A header that could answer wrongly is withheld instead (see Partials::WithheldInclude). The
+  # module was read without this header, so nothing in it has been moved into the Partial.
+  def searched_header(config)
+    filepath = config.header.searched_filepath
+    return nil if filepath.nil?
+    return Partials::WithheldInclude.new( filepath ) unless _shareable?( filepath, mocked: !config.mocks.type.nil? )
+
+    return UserInclude.new( filepath )
+  end
+
+  # Whether every file may read the header beside a Partial's own. One that gives something
+  # storage gives each file its own copy, and a test could check the wrong one. A function's body
+  # in a mocked module's header answers for the mock. A header that can't be read as C may hold
+  # either.
+  def _shareable?(filepath, mocked:)
+    items = @c_extractor.from_file( filepath ).element_sequence
+    return false if items.any? { |item| Partials.storage?( item ) }
+
+    return !( mocked and items.any?( CExtractorTypes::CFunctionDefinition ) )
+  rescue CeedlingException
+    return false
   end
 
   # The include guard macro the module's real header defines, or nil when it has none.
@@ -451,11 +663,7 @@ class Partializer
     # Subtractions: remove named functions from list
     result = @helper.subtract_funcs(funcs: funcs, names: pf.subtractions)
     if !funcs.empty? && result.empty?
-      @loginator.log(
-        "Partial #{test}::#{partial} ⏩️ Subtractions left no testable functions",
-        Verbosity::COMPLAIN,
-        LogLabels::NOTICE
-      )
+      _log_nothing_selected( config, 'test' )
     end
 
     # Remove any functions explicitly claimed by the mock side
@@ -514,11 +722,7 @@ class Partializer
     # Subtractions: remove named functions from list
     result = @helper.subtract_funcs(funcs: funcs, names: pf.subtractions)
     if !funcs.empty? && result.empty?
-      @loginator.log(
-        "Partial #{test}::#{partial} ⏩️ Subtractions left no mockable signatures",
-        Verbosity::COMPLAIN,
-        LogLabels::NOTICE
-      )
+      _log_nothing_selected( config, 'mock' )
     end
 
     # Remove any functions explicitly claimed by the test side
@@ -534,7 +738,7 @@ class Partializer
   # Extracts one of a module's files, a header or a source, ready to merge with the other.
   def _extract_file_contents(name, config, c_file, file_type)
     c_module = @c_extractor.from_file( c_file.assembled_filepath )
-    @helper.validate_function_names_readable( c_module, name, config.module )
+    @helper.validate_function_names_readable( c_module, config )
 
     _log_module_contents(name, config.module, file_type, c_module)
 
@@ -688,12 +892,12 @@ class Partializer
     end
   end
 
-  def _log_plan(test, partial, plan, header_filepath)
-    _log_carried( test, partial, plan )
-    plan.skipped.each { |skipped| _log_not_carried( test, partial, skipped ) }
+  def _log_plan(test, config, plan)
+    _log_carried( test, config.module, plan )
+    plan.skipped.each { |skipped| _log_not_carried( config, skipped ) }
 
     unguarded = plan.skipped.select { |skipped| skipped.kind == :unguarded_helper }.map( &:item )
-    _log_unguarded_helpers( test, partial, unguarded, header_filepath ) unless unguarded.empty?
+    _log_unguarded_helpers( config, unguarded ) unless unguarded.empty?
   end
 
   # Lists what a Partial carries and why, so a user can trace what its implementation holds
@@ -706,33 +910,31 @@ class Partializer
   end
 
   # A skipped name is one a selected function may need, so each gets a notice saying why
-  def _log_not_carried(test, partial, skipped)
-    msg = _not_carried_message( skipped.kind, skipped.item )
-    @loginator.log( "Partial #{test}::#{partial} ⏩️ #{msg}", Verbosity::COMPLAIN, LogLabels::NOTICE ) if msg
+  def _log_not_carried(config, skipped)
+    template = NOT_CARRIED_NOTICES[skipped.kind]
+    _log_partials_notice( template, config, name: skipped.item ) if template
   end
 
-  def _not_carried_message(kind, name)
-    case kind
-    when :helper_conflict
-      return "Not carrying helper `#{name}()`: fallback preprocessing found more than one definition. " \
-             "Add `+#{name}` if a selected function needs it"
-    when :prototype_conflict
-      return "Not carrying `#{name}()`: fallback preprocessing found conflicting declarations"
-    end
-
-    return nil
+  def _log_nothing_selected(config, use)
+    _log_partials_notice( NOTHING_SELECTED_NOTICE, config, use: use )
   end
 
   # A header without an include guard can't be stood in for, so its helpers stay behind. The
   # notice follows the linker failure guidance: what happened, why, then numbered options.
-  def _log_unguarded_helpers(test, partial, names, header)
+  def _log_unguarded_helpers(config, names)
     many   = names.size > 1
+    header = config.header.filepath
     values = {
-      partial: "#{test}::#{partial}", header: header, first: names.first, helpers: names.map { |n| "`#{n}()`" }.join( ', ' ),
+      header: header, first: names.first, helpers: names.map { |n| "`#{n}()`" }.join( ', ' ),
       noun: many ? 'helpers' : 'helper', these: many ? 'these helpers' : 'this helper'
     }
 
-    notice = _partials_notice( UNGUARDED_HELPERS_NOTICE, **values, **_guard_values( header ) )
+    _log_partials_notice( UNGUARDED_HELPERS_NOTICE, config, **values, **_guard_values( header ) )
+  end
+
+  # Logs a notice that a test may not build with its Partial of a module, naming both
+  def _log_partials_notice(template, config, **values)
+    notice = _partials_notice( template, test: _test_subject( config.test_filepath ), module: config.module, **values )
     @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
   end
 
@@ -748,28 +950,28 @@ class Partializer
   # Why a header can't be stood in for, and what fixes that. It has no include guard, or
   # `#pragma once` guards it, which no generated file can define the way it defines a guard.
   def _guard_values(header)
-    return { unguarded: "#{header} has no include guard.", fix: "Give #{header} an include guard" } unless _pragma_once?( header )
+    return { unguarded: "'#{header}' has no include guard.", fix: "Give '#{header}' an include guard" } unless _pragma_once?( header )
 
     return {
-      unguarded: "#{header} uses `#pragma once`, which is not an include guard.",
-      fix:       "Replace `#pragma once` in #{header} with an include guard"
+      unguarded: "'#{header}' uses `#pragma once`, which is not an include guard.",
+      fix:       "Replace `#pragma once` in '#{header}' with an include guard"
     }
   end
 
   # Lists what a mock-only Partial keeps, and explains what an unguarded header's mock leaves behind
-  def _log_extras(partial, extras, header)
+  def _log_extras(test, config, extras)
     entries = extras.items.map { |item| _extras_entry( item ) }
-    @loginator.log_list( entries, "Kept in the mock of Partial #{partial}:", Verbosity::DEBUG ) unless entries.empty?
+    @loginator.log_list( entries, "Kept in the mock of Partial #{test}::#{config.module}:", Verbosity::DEBUG ) unless entries.empty?
     return if extras.withheld.empty?
 
     many   = extras.withheld.size > 1
+    header = config.header.filepath
     values = {
-      partial: partial, header: header, items: _withheld_phrase( extras.withheld ),
+      header: header, items: _withheld_phrase( extras.withheld ),
       these: many ? 'these' : 'it', them: many ? 'them' : 'it'
     }
 
-    notice = _partials_notice( UNGUARDED_EXTRAS_NOTICE, **values, **_guard_values( header ) )
-    @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
+    _log_partials_notice( UNGUARDED_EXTRAS_NOTICE, config, **values, **_guard_values( header ) )
   end
 
   # The header is read again only when something stays behind, to say what guards it
@@ -916,13 +1118,35 @@ class Partializer
   #
   # The whole list is remapped at once, so deduplication, redirects, and sorting see every
   # include. An include in both groups keeps its earlier place. A marker holds the boundary.
-  def _remap_include_groups(name:, source:, header:, **remap)
-    index     = _own_header_index( name, source, remap[:partials] )
-    leading   = index.nil? ? source + [OWN_HEADER_PLACE] : source[0..index]
-    following = index.nil? ? [] : source[(index + 1)..]
-    remapped  = _remap_includes( name: name, includes: leading + header + [INCLUDE_BOUNDARY] + following, **remap )
+  #
+  # `close` ends the groups with each other mocked module's interface header not yet among them.
+  def _remap_include_groups(name:, source:, header:, close: false, **remap)
+    leading, following = _split_at_own_header( name, source, remap[:partials] )
+    remapped = _remap_includes( name: name, includes: leading + header + [INCLUDE_BOUNDARY] + following, **remap )
 
-    return Partials::IncludeGroups.split( remapped, INCLUDE_BOUNDARY )
+    groups = Partials::IncludeGroups.split( remapped, INCLUDE_BOUNDARY )
+    groups.closing = _closing_includes( name, remap[:partials], remapped ) if close
+    return groups
+  end
+
+  # A source's includes up to the module's own header, and those after it. A source that never
+  # includes that header is taken to include it last.
+  def _split_at_own_header(name, source, partials)
+    index = _own_header_index( name, source, partials )
+    return source + [OWN_HEADER_PLACE], [] if index.nil?
+
+    return source[0..index], source[(index + 1)..]
+  end
+
+  # The interface header of each other mocked module that `includes` doesn't name already
+  def _closing_includes(name, partials, includes)
+    return _interface_headers( _mocked_others( name, partials ) ) - includes
+  end
+
+  # How a generated header's form treats the test's other Partial modules (see _remap_includes).
+  # `first` is the first form's way. Only a second form closes its groups.
+  def _form_options(first, second_form, own_header, close: false)
+    return { others: second_form ? :mock_or_real : first, own_header: own_header, close: ( second_form and close ) }
   end
 
   # Where the source includes the module's own header, or nil when it never does
@@ -938,42 +1162,41 @@ class Partializer
   #   :drop         -- remove its include outright, with no substitute
   #   :mock_or_keep -- redirect to its interface header when mocked, else leave its real header
   #   :mock_or_drop -- redirect to its interface header when mocked, else drop it
-  def _remap_includes(name:, includes:, partials:, replacement:, others:, noun:, test: nil)
-    _includes = includes.clone()
-
+  #   :mock_or_real -- as :mock_or_keep for a generated header, with every mocked module's
+  #                    interface header ahead of the first real header kept, `own_header` included
+  def _remap_includes(name:, includes:, partials:, replacement:, others:, noun:, own_header: nil, test: nil)
     # A nil replacement strips this module's own header and substitutes nothing.
-    _includes = splice_in_replacement( includes: _includes, name: name, replacement: replacement, partials: partials )
+    _includes = splice_in_replacement( includes: includes.clone(), name: name, replacement: replacement, partials: partials )
+    _includes = _hold_own_place( _includes, includes, name, partials, own_header )
 
     _includes =
       case others
       when :drop
         remove_matching_includes( includes: _includes, modules: (partials.keys - [name]), partials: partials )
-      when :mock_or_keep, :mock_or_drop
-        # The types header differs from the generated source in two ways at once, which is why
-        # both flags below read from one condition.
+      when :mock_or_keep, :mock_or_drop, :mock_or_real
+        # A generated header skips this module: the interface header includes the types header,
+        # so carrying the interface back in would fold that file's declarations into this one.
+        # The generated source needs the opposite -- a module tested and mocked in one test file
+        # keeps its public bodies in the implementation and the private declarations they call in
+        # the interface, so it needs both.
         #
-        # It skips this module: the interface header includes the types header, so carrying the
-        # interface back in would fold that file's declarations into this one. The generated
-        # source needs the opposite -- a module tested and mocked in one test file keeps its
-        # public bodies in the implementation and the private declarations they call in the
-        # interface, so it needs both.
-        #
-        # And it drops an unmocked partialized dependency rather than keeping its real header,
-        # which would reintroduce content that module's own Partial replaced.
-        shared_types_header = ( others == :mock_or_drop )
-
+        # The types header's first form also drops an unmocked partialized dependency rather than
+        # keeping its real header, which would reintroduce content that module's own Partial
+        # replaced.
         _redirect_mocked_partials(
           includes: _includes,
           original: includes,
           name: name,
           partials: partials,
-          drop_unmocked: shared_types_header,
-          skip_self: shared_types_header,
+          drop_unmocked: ( others == :mock_or_drop ),
+          skip_self: ( others != :mock_or_keep ),
           replacement: replacement
         )
       else
         PartializerRuntime.raise_on_option( others )
       end
+
+    _settle_real_headers( _includes, name, partials, own_header ) if others == :mock_or_real
 
     # Remove any duplicates, and fallback's unresolved text beside the header it names
     Includes.sanitize!(_includes)
@@ -1016,6 +1239,55 @@ class Partializer
     end
 
     remove_matching_includes( includes: includes, modules: retired, partials: partials )
+  end
+
+  # Marks the place of a module's own real header while other modules' headers come and go
+  # around it. That place is where the `original` list names it, or last.
+  def _hold_own_place(includes, original, name, partials, own_header)
+    return includes if own_header.nil?
+
+    index = original.index { |include| _own_header?( include, name, partials ) }
+    return includes.insert( index || includes.size, OWN_HEADER_PLACE )
+  end
+
+  # Gives `own_header` its place, then leads with the interface headers it must follow.
+  # Mutates `includes`.
+  def _settle_real_headers(includes, name, partials, own_header)
+    includes[includes.index { |include| include.equal?( OWN_HEADER_PLACE ) }] = own_header if own_header
+    _lead_with_interfaces( includes, name, partials, own_header )
+  end
+
+  # Puts every mocked module's interface header ahead of the first real header kept, whether
+  # another partialized module's or `own_header`. That header may lead to a mocked module's
+  # real one, whose inline functions would then answer in place of the mock. An interface
+  # header that comes first claims the real header's guard.
+  #
+  # A mocked module whose own files include a partialized module keeps its place, since its
+  # interface needs what that module declares. Mutates `includes`. The caller removes the
+  # duplicates this leaves.
+  def _lead_with_interfaces(includes, name, partials, own_header)
+    mocked = _mocked_others( name, partials )
+    kept   = partials.keys - mocked - [name]
+    index  = includes.index { |include| include.equal?( own_header ) or kept.any? { |_module| _names_module?( include, _module, partials ) } }
+    return if index.nil?
+
+    leading = mocked.reject { |_module| _includes_partial?( _module, partials ) }
+    includes.insert( index, *_interface_headers( leading ) )
+  end
+
+  # The partialized modules the test mocks, other than the one being generated
+  def _mocked_others(name, partials)
+    return partials.reject { |_module, config| _module == name or config.mocks.type.nil? }.keys
+  end
+
+  def _interface_headers(modules)
+    return modules.map { |_module| UserInclude.new( @file_path_utils.form_partial_interface_header_filename( _module ) ) }
+  end
+
+  # Whether a partialized module's own files include another partialized module's header
+  def _includes_partial?(_module, partials)
+    includes = _module_files( partials[_module] ).flat_map { |file| Array( file.includes ) }
+    return (partials.keys - [_module]).any? { |other| includes.any? { |include| _names_module?( include, other, partials ) } }
   end
 
   # Whether a list names a partialized module. The module being generated is named by the

@@ -257,7 +257,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing; no directory matches it'
+      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing. No directory matches it.'
   macos:
     none/below_build_root:
     - task: test:all
@@ -511,7 +511,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing; no directory matches it'
+      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing. No directory matches it.'
   windows:
     none/below_build_root:
     - task: test:all
@@ -765,4 +765,4 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing; no directory matches it'
+      - 'WARNING: :paths >> :include => ''-:src/gone'' leaves out nothing. No directory matches it.'

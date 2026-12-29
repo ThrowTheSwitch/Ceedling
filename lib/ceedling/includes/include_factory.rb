@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/includes/includes'
+require 'ceedling/paths/mock_naminator'
 
 class IncludeFactory
 
@@ -19,7 +20,7 @@ class IncludeFactory
   end
 
   def user_include_from_filepath(filepath, test: nil)
-    if File.basename(filepath).start_with?( @configurator.cmock_mock_prefix )
+    if MockNaminator.mock_name?( filepath, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
       return MockInclude.new( strip_mock_test_subdir( filepath, test ) )
     end
     return UserInclude.new(filepath)
@@ -45,7 +46,8 @@ class IncludeFactory
   # `calculators/`). Knowing the current test's identity lets exactly the root be removed,
   # leaving any header-mirroring segments after it untouched. Without that identity, fall
   # back to stripping everything up through the last segment, the best a caller lacking
-  # test context can do.
+  # test context can do. That fallback matches the mock path as configured, so a path
+  # spelled another way, such as `./build/...`, stays whole.
   def strip_mock_test_subdir(filepath, test)
     return @test_build_layout.subpath( filepath, kind: :mocks, name: test ) || filepath if test
 

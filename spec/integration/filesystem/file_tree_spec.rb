@@ -221,7 +221,7 @@ describe 'FileTree (integration)', filesystem: true do
 
       expect( result.healed ).to eq( 1 )
       expect( File.read( File.join( @dst, 'unity.h' ) ) ).to eq( 'int x;' )
-      expect( logged ).to include( ["Replaced a directory where the file '#{File.join( @dst, 'unity.h' )}' belongs", Verbosity::COMPLAIN, LogLabels::NOTICE] )
+      expect( logged ).to include( ["Replaced a directory where the file '#{File.join( @dst, 'unity.h' )}' belongs.", Verbosity::COMPLAIN, LogLabels::NOTICE] )
     end
 
     it 'replaces a directory with contents where a file belongs' do
@@ -242,7 +242,7 @@ describe 'FileTree (integration)', filesystem: true do
 
       expect( result.healed ).to eq( 1 )
       expect( File.read( File.join( @dst, 'sub/u.c' ) ) ).to eq( 'int x;' )
-      expect( logged ).to include( ["Replaced a file where the directory '#{File.join( @dst, 'sub' )}' belongs", Verbosity::COMPLAIN, LogLabels::NOTICE] )
+      expect( logged ).to include( ["Replaced a file where the directory '#{File.join( @dst, 'sub' )}/' belongs.", Verbosity::COMPLAIN, LogLabels::NOTICE] )
     end
 
     it 'replaces a file where the destination directory itself belongs' do

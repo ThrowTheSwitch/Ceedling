@@ -41,6 +41,7 @@ describe TestBuildSetup do
 
     allow(@configurator).to receive(:project_build_vendor_ceedling_path).and_return( 'build/vendor/ceedling' )
     allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     allow(@configurator).to receive(:paths_test).and_return( [] )
     allow(@configurator).to receive(:test_build_preprocess_force_fallback).and_return( false )
     allow(@file_path_utils).to receive(:form_test_build_directives_cache_filepath).and_return( 'build/preprocess/build_directives/a_test/Foo.c.yml' )

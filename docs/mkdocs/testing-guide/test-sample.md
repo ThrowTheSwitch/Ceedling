@@ -64,7 +64,7 @@ void test_Foo_Function1_should_Call_Bar_AndGrill(void)
 // Another test case function
 void test_Foo_Function2_should_Call_Baz_Tec(void)
 {
-    Baz_Tec_ExpectAnd_Return(1);       // Function from mock_baz.c that instructs our mocking
+    Baz_Tec_ExpectAndReturn(1);        // Function from mock_baz.c that instructs our mocking
                                        // framework to expect Baz_Tec() to be called once and return 1
     TEST_ASSERT_TRUE(Foo_Function2()); // Foo_Function2() is under test (Unity assertion)
                                        //  (a) Calls Baz_Tec() in baz.h
@@ -90,5 +90,37 @@ Ceedling finds the needed code files, generates mocks, generates a runner,
 compiles all the code files, and links everything into the test executable. 
 Ceedling will then run the test executable and collect test results from it 
 to be reported to the developer at the command line.
+
+## Running the sample test
+
+To build and run only the sample test file above _test_foo.c_, name it in a `test:` task. Ceedling accepts 
+the name of the test file or of the source file it tests, so `ceedling test:test_foo` 
+does the same as the command below.
+
+```shell
+ > ceedling test:foo
+```
+
+With a source `foo.c` that accomplishes what both test cases above expect, the run 
+ends as below. (The various build steps that would be logged before these results 
+are left out here.)
+
+```
+👟 Executing
+------------
+Running test_foo.out...
+
+-----------------------
+✅ OVERALL TEST SUMMARY
+-----------------------
+TESTED:  2
+PASSED:  2
+FAILED:  0
+IGNORED: 0
+```
+
+The two tests counted are the file’s two test case functions. Each passed because 
+its assertion held and its mock was called exactly as expected: `Bar_AndGrill()` 
+once in the first test case and `Baz_Tec()` once in the second.
 
 <br/><br/>

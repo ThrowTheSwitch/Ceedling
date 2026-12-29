@@ -9,6 +9,7 @@
 require 'digest/sha2'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/matchinator'
 
 # Which configured roots a build path spells by a short marker instead of their whole
 # location, and what each marker is.
@@ -49,7 +50,7 @@ module BuildRoots
 
     # The shortened root holding an absolute path, if any. Roots are outermost, so at most one does.
     def containing(full)
-      return @absolutes.find { |_root, absolute| ProjectPaths.contains?( absolute, full ) }&.first
+      return @absolutes.find { |_root, absolute| Matchinator.contains?( absolute, full ) }&.first
     end
 
     # Each shortened root and its marker, in configuration order
@@ -77,7 +78,7 @@ module BuildRoots
     return outermost( roots.map( &:to_s ).uniq { |root| ProjectPaths.absolute( root ) } ).filter_map do |root|
       encoded = BuildSubpath.encode( root, release: true )
       # A file Ceedling ships is already placed briefly below `_ceedling_`
-      next if encoded.start_with?( BuildSubpath::INSTALLED_SEGMENT )
+      next if Matchinator.segments( encoded ).first == BuildSubpath::INSTALLED_SEGMENT
 
       marker = marker( root, encoded, windows )
       [root, marker] if marker.length < encoded.length
@@ -88,13 +89,13 @@ module BuildRoots
     absolutes = roots.to_h { |root| [root, ProjectPaths.absolute( root )] }
 
     return roots.reject do |root|
-      absolutes.any? { |other, absolute| other != root && ProjectPaths.contains?( absolute, absolutes[root] ) }
+      absolutes.any? { |other, absolute| other != root && Matchinator.contains?( absolute, absolutes[root] ) }
     end
   end
 
   def self.marker(root, encoded, windows)
     key  = windows ? encoded.downcase : encoded
-    name = ProjectPaths.segments( ProjectPaths.absolute( root ) ).last.to_s.delete( ':' ).sub( /\A_+/, '' )
+    name = Matchinator.segments( ProjectPaths.absolute( root ) ).last.to_s.delete( ':' ).sub( /\A_+/, '' )
     name = 'root' if name.empty?
 
     return "_#{name}_#{Digest::SHA256.hexdigest( key )[0, HASH_LENGTH].upcase}"

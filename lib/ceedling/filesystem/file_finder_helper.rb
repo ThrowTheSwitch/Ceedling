@@ -9,8 +9,12 @@ require 'fileutils'
 require 'ceedling/constants' # for Verbosity enumeration
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/path_matcher'
+require 'ceedling/reportinator'
 
 class FileFinderHelper
+
+  CHOOSE_ANOTHER = 'To choose another, give more of its path where you name it, as in an #include, TEST_SOURCE_FILE() ' \
+                   'or a Partials macro that ends in _AT().'.freeze
 
   constructor :loginator
 
@@ -35,9 +39,7 @@ class FileFinderHelper
     return not_found_in_collection(filename, file_list, complain) if found.nil?
 
     unless others.empty?
-      msg = "Multiple files matched '#{filename}' but chose '#{found}' by search-path priority. " \
-            "Other candidates: #{others.join(', ')}. Add more path to '#{filename}' at its point " \
-            "of reference to select a different file."
+      msg   = choice_message( filename, found, others )
       first = @notice_mutex.synchronize { !@noticed.include?( msg ) && @noticed << msg }
       @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE ) if first
     end
@@ -45,8 +47,9 @@ class FileFinderHelper
     return found
   end
 
-  # The winner and the other candidates for `filename`, from a file list or a
-  # HeaderSearch, which finds a header as the compiler does
+  # The winner and the other candidates for `filename`. `collection` is a list of files, a
+  # CollectionIndex, or an object that finds headers in an order of its own: a HeaderSearch,
+  # as the compiler does, or a PrioritizedHeaders.
   def resolve_in_collection(filename, collection)
     return PathMatcher.resolve(filename, collection) unless collection.respond_to?( :header_candidates )
 
@@ -85,6 +88,16 @@ class FileFinderHelper
 
   private
 
+  # Tells of a choice among files that the text naming one can't tell apart
+  def choice_message(filename, found, others)
+    return Reportinator.generate_guidance(
+      lead:     "This build may use the wrong file for '#{filename}'. Ceedling chose '#{found}', the first match in the order of the search paths.",
+      notes:    others.map { |other| "'#{other}'" },
+      options:  CHOOSE_ANOTHER,
+      headings: { notes: ['OTHER FILES THAT MATCH', 'ANOTHER FILE THAT MATCHES'] }
+    )
+  end
+
   # Shared by both #find_file_in_collection and #resolve_file_in_collection: neither
   # can find any candidate at all, so the query's own basename gets one last check
   # against every list entry case-insensitively -- catches the common slip of a
@@ -113,7 +126,8 @@ class FileFinderHelper
     return handle_missing_file(filename, complain)
   end
 
-  # The files ending in `filename` spelled in another letter case
+  # The files ending in `filename` spelled in another letter case. A slip is judged by the text
+  # as typed. By segments, `./Foo.h` would match more files, and any match stops the build.
   def letter_case_slips(filename, files)
     pattern = /(?:\\|\/|^)(#{Regexp.escape(filename)})$/i
     return files.find_all { |file| (tail = file[pattern, 1]) && tail != filename }
@@ -129,6 +143,8 @@ class FileFinderHelper
     @loginator.log( warning, Verbosity::COMPLAIN )
   end
 
+  # Keeps empty pieces, unlike Matchinator.segments. The one before a leading `/` scores two
+  # absolute paths closer than an absolute path and a relative one.
   def reversed_pieces(path)
     return path.split( /(?:\\|\/)/ ).reverse
   end

@@ -542,7 +542,7 @@ describe ConfiguratorSetup do
 
       it "warns that release preprocessing flags are unsupported" do
         expect(validate( ":flags:\n  :release:\n    :preprocess: [-E]\n" )).to be true
-        expect(@loginator).to have_received(:log).with(/only supported in the :test context/, Verbosity::ERRORS, LogLabels::WARNING)
+        expect(@loginator).to have_received(:log).with(/has no effect\. Ceedling preprocesses files only for test builds/, Verbosity::ERRORS, LogLabels::WARNING)
       end
 
       it "rejects a matcher hash outside :test" do
@@ -641,6 +641,40 @@ describe ConfiguratorSetup do
 
       it "defaults to the classic limit" do
         expect(DEFAULT_CEEDLING_PROJECT_CONFIG[:project][:win_path_limit]).to eq( :classic )
+      end
+    end
+
+    # Without either, a mock's name is its header's, so nothing tells a mock's #include apart
+    context "#validate_mock_names" do
+      def validate(use_mocks:, prefix:, suffix:)
+        @setup.validate_mock_names( { project: { use_mocks: use_mocks }, cmock: { mock_prefix: prefix, mock_suffix: suffix } } )
+      end
+
+      it "rejects an empty prefix with an empty suffix when mocks are on, and lists each way out" do
+        expect(validate( use_mocks: true, prefix: '', suffix: '' )).to be false
+        expect(@loginator).to have_received(:log).with( <<~MESSAGE, Verbosity::ERRORS )
+          :cmock ↳ :mock_prefix and :cmock ↳ :mock_suffix are both empty, so Ceedling can't tell a mock's #include from any other.
+
+          OPTIONS:
+          1. Remove :cmock ↳ :mock_prefix from your project file and any mixins to use its default, `Mock`.
+          2. Set :cmock ↳ :mock_prefix, such as `mock_`, in your project file, or in the mixin that sets it.
+          3. Set :cmock ↳ :mock_suffix, such as `_mock`, in your project file, or in the mixin that sets it.
+        MESSAGE
+      end
+
+      it "accepts either setting alone" do
+        expect(validate( use_mocks: true, prefix: 'mock_', suffix: '' )).to be true
+        expect(validate( use_mocks: true, prefix: '', suffix: '_mock' )).to be true
+        expect(@loginator).not_to have_received(:log)
+      end
+
+      it "accepts both empty when mocks are off" do
+        expect(validate( use_mocks: false, prefix: '', suffix: '' )).to be true
+        expect(@loginator).not_to have_received(:log)
+      end
+
+      it "runs among the final validations" do
+        expect(Configurator::FINAL_VALIDATIONS).to include( :validate_mock_names )
       end
     end
 

@@ -9,6 +9,7 @@ require 'set'
 require 'ceedling/exceptions'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 class Includes
   # Class method to convert mixed list of Include objects into an order-preserving list of hashes
@@ -248,7 +249,12 @@ class Includes
   # the test file itself. It's also carried so a caller's own `on_ambiguous` block can
   # name the one test file whose #include statement is worth a closer look, since
   # nothing further up the call stack adds that context on its own.
-  def self.reconcile(bare:, user:, system:, test_filepath: nil, &on_ambiguous)
+  #
+  # `entered` gives the header an #include's line entered, as { text => path }, for each
+  # #include where that is known. Such an entry pairs with that header alone, so no same-named
+  # header can take its place. A nil path marks an entry that pairs by its text on purpose, so
+  # its choice is never called ambiguous.
+  def self.reconcile(bare:, user:, system:, test_filepath: nil, entered: {}, &on_ambiguous)
     # Validate input types
 
     # `bare` can only be base Include objects, no sub-classes.
@@ -281,9 +287,15 @@ class Includes
     end.uniq( &:to_s )
 
     # One file a preprocessor names two ways, as `drivers/./foo.h`, is one candidate
-    user_filepaths = user.map(&:filepath).uniq { |filepath| ProjectPaths.segments(filepath) }
+    user_filepaths = user.map(&:filepath).uniq { |filepath| Matchinator.segments(filepath) }
     user_by_filepath = {}
     user.each { |include| user_by_filepath[include.filepath] ||= include }
+
+    anchor = test_filepath && File.dirname(test_filepath)
+
+    # Text and header both by the place they name, as a bare entry and a candidate compare
+    entered = entered.to_h { |text, path| [Matchinator.segments(PathMatcher.resolve_relative(text, anchor: anchor)), path && Matchinator.segments(path)] }
+    by_text = entered.select { |_text, header| header.nil? }
 
     entries = bare.map do |bare_include|
       # A directory-relative #include's own literal text is anchored to the one file
@@ -291,7 +303,7 @@ class Includes
       # since bare extraction never recurses into one. Resolving here, once, means
       # every candidate below is compared against an ordinary, ..-free path exactly
       # as if it had been written that way to begin with.
-      bare_filepath = PathMatcher.resolve_relative(bare_include.filepath, anchor: test_filepath && File.dirname(test_filepath))
+      bare_filepath = PathMatcher.resolve_relative(bare_include.filepath, anchor: anchor)
 
       # Matching is deliberately bidirectional: a bare entry can carry either more path
       # than its candidate (literal, unresolved #include text against a bare-scanned
@@ -301,7 +313,10 @@ class Includes
       # of the longer one's trailing segments must match.
       # The candidate the entry's whole path names comes first
       matched = user_filepaths.select { |filepath| paths_correspond?(bare_filepath, filepath) }
-      matched = matched.partition { |filepath| ProjectPaths.segments(filepath) == ProjectPaths.segments(bare_filepath) }.flatten
+      matched = matched.partition { |filepath| Matchinator.segments(filepath) == Matchinator.segments(bare_filepath) }.flatten
+
+      header  = entered[Matchinator.segments(bare_filepath)]
+      matched = only_entered(matched, header, user_by_filepath) if header
 
       [bare_include, bare_filepath, matched]
     end
@@ -314,7 +329,7 @@ class Includes
       next if filepath.nil?
 
       passed_over = matched - chosen.values
-      on_ambiguous&.call(bare_include.filepath, filepath, passed_over) unless passed_over.empty?
+      on_ambiguous&.call(bare_include.filepath, filepath, passed_over) unless passed_over.empty? || by_text.key?(Matchinator.segments(bare_filepath))
 
       user_includes << as_written(user_by_filepath[filepath], bare_include, bare_filepath)
     end
@@ -334,6 +349,14 @@ class Includes
     self.sort!(reconciled)
     return reconciled
   end
+
+  # The one candidate that is the `header` an entry's line entered, or every candidate when none
+  # is. A mock's line entered the stand-in for it, so a mock is never settled this way.
+  def self.only_entered(matched, header, user_by_filepath)
+    found = matched.find { |filepath| Matchinator.segments(filepath) == header && !user_by_filepath[filepath].is_a?(MockInclude) }
+    return found ? [found] : matched
+  end
+  private_class_method :only_entered
 
   # Pairs bare entries with candidates, as { entry index => candidate filepath }. The most
   # constrained entry claims first, so a pathless #include never takes the header an
@@ -355,19 +378,19 @@ class Includes
   # The entries with a candidate, less any repeat of an earlier entry's path
   def self.claimants(entries)
     firsts = {}
-    entries.each_with_index { |(_, bare_filepath, _), index| firsts[ProjectPaths.segments(bare_filepath)] ||= index }
+    entries.each_with_index { |(_, bare_filepath, _), index| firsts[Matchinator.segments(bare_filepath)] ||= index }
 
     return entries.each_index.select do |index|
       _, bare_filepath, matched = entries[index]
-      !matched.empty? and firsts[ProjectPaths.segments(bare_filepath)] == index
+      !matched.empty? and firsts[Matchinator.segments(bare_filepath)] == index
     end
   end
   private_class_method :claimants
 
   def self.claim_order(entry, index)
     _, bare_filepath, matched = entry
-    length   = ProjectPaths.segments(bare_filepath).length
-    computed = matched.all? { |candidate| length > ProjectPaths.segments(candidate).length }
+    length   = Matchinator.segments(bare_filepath).length
+    computed = matched.all? { |candidate| length > Matchinator.segments(candidate).length }
     return [computed ? 1 : 0, matched.length, index]
   end
   private_class_method :claim_order
@@ -381,7 +404,7 @@ class Includes
   # header's real path.
   def self.as_written(candidate, bare_include, bare_filepath)
     return candidate unless candidate.is_a?(MockInclude)
-    return candidate if ProjectPaths.segments(bare_filepath).length > ProjectPaths.segments(candidate.filepath).length
+    return candidate if Matchinator.segments(bare_filepath).length > Matchinator.segments(candidate.filepath).length
 
     return MockInclude.new(bare_filepath, directory_relative: bare_filepath != bare_include.filepath)
   end
@@ -414,7 +437,7 @@ class Includes
     candidates = bare.select { |bare_include| bare_include.filename == File.basename(filepath) }
     corresponding = candidates.select { |bare_include| paths_correspond?(bare_include.filepath, filepath) }
     pool = corresponding.empty? ? candidates : corresponding
-    return pool.max_by { |bare_include| bare_include.filepath.split(/[\\\/]/).reject(&:empty?).length }
+    return pool.max_by { |bare_include| Matchinator.segments( bare_include.filepath ).length }
   end
   private_class_method :best_bare_match
 
@@ -429,17 +452,16 @@ class Includes
   # unique among the group, falling back to `filepath` in full only if every
   # shorter suffix remains ambiguous.
   def self.disambiguating_user_include_path(sibling_filepaths, filepath)
-    segments = filepath.split(/[\\\/]/).reject(&:empty?)
-    others = (sibling_filepaths - [filepath]).map { |fp| fp.split(/[\\\/]/).reject(&:empty?) }
+    segments = Matchinator.segments( filepath )
+    others = (sibling_filepaths - [filepath]).map { |sibling| Matchinator.segments( sibling ) }
 
     (2..segments.length).each do |n|
       suffix = segments.last(n)
-      return suffix.join('/') unless others.any? { |seg| seg.last(n) == suffix }
+      return suffix.join('/') unless others.any? { |other| Matchinator.ends_with?(other, suffix, key: Matchinator::EXACT) }
     end
 
     segments.join('/')
   end
-  private_class_method :disambiguating_user_include_path
 
   # Sort list so system includes are at the beginning
   # (Best practice)

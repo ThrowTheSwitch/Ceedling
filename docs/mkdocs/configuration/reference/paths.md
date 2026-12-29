@@ -14,8 +14,8 @@ Entries in `:paths` ↳ `:include` also specify compilation search paths for
 header files.
 
 !!! tip
-    Ceedling [distinguishes files of the same name by their path with various interfaces and conventions to expose this](../../testing-guide/conventions.md#distinguishing-same-named-files).
-    This ability is particularly of interest in test suite builds.
+    Files in different directories can share a filename. Ceedling
+    [tells them apart by their paths](../../testing-guide/conventions.md#distinguishing-same-named-files).
 
 All of the configuration subsections that follow default to empty lists. In
 YAML, list items can be comma separated within brackets or organized per line
@@ -32,10 +32,10 @@ Ceedling project files use lists broken up per line.
 
 !!! warning "Mixin order controls path list order"
     If you use Mixins to build up path lists in your project configuration,
-    the merge order of those Mixins will dictate the ordering of your path
-    lists. Particularly given that the search path list built with
-    `:paths` ↳ `:include` you will want to pay attention to ordering issues
-    involved in specifying path lists in Mixins.
+    the merge order of those Mixins dictates the order of your path lists.
+    The order of [`:paths` ↳ `:include`](#paths-include) decides which header a
+    build finds. The order of [`:paths` ↳ `:source`](#paths-source) decides
+    between same-named source files in a test build.
 
 ## Example `:paths` YAML
 
@@ -123,6 +123,11 @@ All C files containing unit test code.
 
 All C files containing release code (code to be tested).
 
+The order of this list matters in a test build. Where a
+[`TEST_SOURCE_FILE()`](../../testing-guide/build-directives.md#test_source_file-usage)
+path or an `#include`d header matches several source files, the file whose
+directory comes first wins, and Ceedling logs a notice that names the others.
+
 !!! note "Build configuration requirement"
     `:paths` ↳ `:source` must be set for any build — release build or test suite —
     to run.
@@ -131,28 +136,23 @@ All C files containing release code (code to be tested).
 
 ## `:paths` ↳ `:support`
 
-Any C files you might need to aid your unit testing. For example, on occasion,
-you may need to create a header file containing a subset of function signatures
-matching those elsewhere in your code (e.g. a subset of your OS functions, a
-portion of a library API, etc.). Why? To provide finer grained control over
-mock function substitution or limiting the size of the generated mocks.
+C files that extend or customize Unity and CMock, such as a
+[Unity helper](cmock.md#unity_helper_path) with assertions for your own types.
+
+Every test executable links each source file in these directories, so keep
+only files here that every test can use. These directories also
+[come ahead of `:paths` ↳ `:include`](../../testing-guide/conventions.md#test-build-search-paths)
+among a test’s search paths, so a header here is found before one of the same
+name in your code. For example, a header with only the few signatures you need
+from a large library API keeps the mock generated from it small.
 
 **Default**: `[]` (empty)
 
 ## `:paths` ↳ `:include`
 
-See these two important discussions to fully understand your options for header
-file search paths:
-
-* [Configuring Your Header File Search Paths][header-file-search-paths]
-* [`TEST_INCLUDE_PATH(...)` build directive macro][test-include-path-macro]
-
-[header-file-search-paths]: ../../testing-guide/conventions.md#test-build-search-paths
-[test-include-path-macro]: ../../testing-guide/build-directives.md#test_include_path
-
-This set of paths specifies the locations of your header files. If your header
-files are intermixed with source files, you must duplicate some or all of your
-`:paths` ↳ `:source` entries here.
+The locations of your header files. If your header files are intermixed with
+source files, you must duplicate some or all of your `:paths` ↳ `:source`
+entries here.
 
 A search path reaches the headers in directories below it through the path an
 `#include` names, as your compiler does. With `src/` listed,
@@ -160,15 +160,16 @@ A search path reaches the headers in directories below it through the path an
 `src/drivers/uart.h`. A glob such as `src/**` is needed only for an `#include`
 that names a header below `src/` by its filename alone.
 
-In its simplest use, your include paths list can be exhaustive. That is, you
-list all path locations where your project’s header files reside in this
-configuration list.
+In its simplest use, this list holds every directory with your project’s header
+files. If that makes compiler command lines too long, keep a common, base list
+here and extend it for individual tests with the
+[`TEST_INCLUDE_PATH(...)` build directive macro][test-include-path-macro].
 
-However, if you have a complex project or many, many include paths that create
-problematically long search paths at the compilation command line, you may treat
-your `:paths` ↳ `:include` list as a base, common list. Having established that
-base list, you can then extend it on a test-by-test basis with use of the
-`TEST_INCLUDE_PATH(...)` build directive macro in your test files.
+See [Test build search paths][header-file-search-paths] for these options and
+for the order in which a test build searches this list and others.
+
+[header-file-search-paths]: ../../testing-guide/conventions.md#test-build-search-paths
+[test-include-path-macro]: ../../testing-guide/build-directives.md#test_include_path
 
 **Default**: `[]` (empty)
 

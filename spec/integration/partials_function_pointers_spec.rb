@@ -267,10 +267,11 @@ describe 'Function pointers in a Partial' do
     # read, so the extractor reads none
     it 'stops the build with the definition the extractor could not name' do
       c_module = extract_c( "int __count__(void) { return 0; }\nint count_one(void);\n" )
+      config   = PartializerConfig::Config.new( module: 'ticker', test_filepath: 'test/test_ticker.c' )
 
       expect( c_module.function_definitions.map( &:name ) ).to eq( [nil] )
-      expect { partials_helper.validate_function_names_readable( c_module, 'test_ticker', 'ticker' ) }
-        .to raise_error( CeedlingException, /test_ticker::ticker .* declared by `int __count__\(void\)`\./ )
+      expect { partials_helper.validate_function_names_readable( c_module, config ) }
+        .to raise_error( CeedlingException, /\A'test\/test_ticker\.c' can't be built\. .* 'ticker' declares as `int __count__\(void\)`/ )
     end
   end
 

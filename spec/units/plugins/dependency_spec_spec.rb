@@ -117,7 +117,7 @@ describe DependencySpec do
       expect(spec.static_libraries).to eq( ['out/libw.a'] )
       expect(spec.dynamic_libraries).to eq( ['out/libw.so'] )
       expect(spec.include_files).to eq( ['out/inc/w.h', 'out/api'] )
-      expect(spec.source_paths).to eq( ['out/src'] )
+      expect(spec.source_directories( ->( _glob ) { raise 'no glob here' } )).to eq( ['out/src'] )
       expect(spec_for( paths: { artifact: 'out' }, artifacts: { executables: ['bin/tool'] } ).executables).to eq( ['out/bin/tool'] )
     end
 
@@ -130,6 +130,29 @@ describe DependencySpec do
       spec = spec_for( paths: { artifact: 'out' }, artifacts: { includes: ['inc/**'] } )
 
       expect(spec.include_directories( ->( glob ) { ["#{glob}/a", "#{glob}/b"] } )).to eq( ['out/inc/**/a', 'out/inc/**/b'] )
+    end
+
+    ['src/**', 'src/*', 'src/v?', 'src/{a,b}'].each do |glob|
+      it "expands a source glob such as #{glob} as it does an include glob" do
+        spec = spec_for( paths: { artifact: 'out' }, artifacts: { includes: [glob], source: [glob] } )
+
+        expect(spec.source_directories( ->( path ) { [path, path] } )).to eq( ["out/#{glob}"] )
+        expect(spec.include_directories( ->( path ) { [path, path] } )).to eq( ["out/#{glob}"] )
+      end
+    end
+
+    # A build waits on each included file, and nothing on disk is ever named by a glob
+    it 'names no glob among its included files' do
+      spec = spec_for( paths: { artifact: 'out' }, artifacts: { includes: ['inc/**', 'inc/*.h', '+:api', 'inc/w.h', 'api'] } )
+
+      expect(spec.include_files).to eq( ['out/inc/w.h', 'out/api'] )
+    end
+
+    it 'keeps a bracket as part of a directory\'s name' do
+      spec = spec_for( paths: { artifact: 'out' }, artifacts: { includes: ['inc[1]'] } )
+
+      expect(spec.include_directories( ->( _glob ) { raise 'no glob here' } )).to eq( ['out/inc[1]'] )
+      expect(spec.include_files).to eq( ['out/inc[1]'] )
     end
 
     # The path handling audit around GH #1370: an absolute artifact names itself
@@ -152,7 +175,9 @@ describe DependencySpec do
     it 'treats missing artifacts as empty' do
       spec = DependencySpec.build_all( [{ name: 'tool', fetch: { method: :none } }] ).first
 
-      expect([spec.static_libraries, spec.dynamic_libraries, spec.executables, spec.include_files, spec.source_paths]).to all( be_empty )
+      expect([spec.static_libraries, spec.dynamic_libraries, spec.executables, spec.include_files]).to all( be_empty )
+      expect(spec.source_directories( ->( _glob ) { raise 'no glob here' } )).to be_empty
+      expect(spec.include_directories( ->( _glob ) { raise 'no glob here' } )).to be_empty
     end
   end
 

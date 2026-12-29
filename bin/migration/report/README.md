@@ -51,4 +51,4 @@ The log is complete at normal verbosity: every change, decision, notice, and pro
 
 ## Glyphs and decorations
 
-Loginator writes this directory's text undecorated, and the migration supplies its own glyphs in the summary. Where Loginator's decorations are off, the default on Windows, `ReportLog` strips them with `Glyphs.plain`, so `➡️` becomes `->` and a leading emoji disappears. The report file is always written without glyphs.
+Loginator writes this directory's text undecorated, and the migration supplies its own glyphs in the summary. Where Loginator's decorations are off, the default on Windows, `ReportLog` strips them with `Glyphs.plain`, so `➡️` becomes `->`, `⇒` becomes `=>`, and a leading emoji disappears. The report file is always written without glyphs.

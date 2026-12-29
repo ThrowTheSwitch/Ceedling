@@ -67,7 +67,7 @@ describe PartialFilesPreprocessinator do
     allow(@preprocessinator).to receive(:preprocessed_dependencies).and_return( ['src/Foo.h', 'src/config.h', 'build/standins/a.h'] )
 
     @testable = TestInvokerTypes::Testable.new(
-      name: 'a_test', preprocess_flags: ['-Wall'], preprocess_defines: ['TEST'], search_paths: ['src']
+      name: 'a_test', paths: {}, preprocess_flags: ['-Wall'], preprocess_defines: ['TEST'], search_paths: ['src']
     )
     @config = Partials::ConfigFileInfo.new( filepath: 'src/Foo.h' )
     @state  = TestInvokerTypes::PipelineState.new(

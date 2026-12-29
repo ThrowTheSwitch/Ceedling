@@ -51,6 +51,16 @@ RSpec.configure do |config|
   config.mock_with :rspec do |mocks|
     mocks.verify_partial_doubles = true
   end
+
+  # Each new Loginator makes itself Ceedling's global logger, and code given no logger logs
+  # through that one. Restoring it keeps an example's logger, often built with stand-in or
+  # missing collaborators, out of every other example.
+  config.around( :each ) do |example|
+    global_loginator = $loginator
+    example.run
+  ensure
+    $loginator = global_loginator
+  end
 end
 
 here = File.dirname(__FILE__)

@@ -83,7 +83,7 @@ class TestIncludesPreprocessinator
     )
 
     @dependinator.register( target, files: [testable.filepath], meta: meta )
-    register_preprocessed_dependencies( target, target ) if @file_wrapper.exist?( target )
+    register_preprocessed_dependencies( target, target, testable ) if @file_wrapper.exist?( target )
 
     return target
   end
@@ -111,7 +111,7 @@ class TestIncludesPreprocessinator
   def mark_fresh(testable, target, mode)
     outputs = mode[:outputs].map { |builder| @file_path_utils.public_send( builder, testable.filepath, testable.name ) }
     @dependinator.register( target, outputs: outputs ) unless outputs.empty?
-    register_preprocessed_dependencies( target, target )
+    register_preprocessed_dependencies( target, target, testable )
     @dependinator.mark_fresh( target )
   end
 

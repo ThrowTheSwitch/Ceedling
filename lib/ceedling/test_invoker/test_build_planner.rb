@@ -6,11 +6,13 @@
 # =========================================================================
 
 require 'ceedling/constants'
-require 'ceedling/filesystem/project_paths'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/test_build_validations'
 require 'ceedling/includes/includes'
+require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 class TestBuildPlanner
 
@@ -97,7 +99,7 @@ class TestBuildPlanner
 
       partials_configs = {}
       if @configurator.project_use_partials
-        partials_configs = assemble_partials_config( filepath: filepath, testable: testable )
+        partials_configs = assemble_partials_config( filepath: filepath, testable: testable, search: collection )
       end
 
       # `pre_test` runs outside the lock -- it's a plugin hook, not a write into
@@ -176,7 +178,7 @@ class TestBuildPlanner
       # roots rather than a configured source root, so nothing in the standard roots
       # mirrors them. Without these, two same-named mocks or modules collapse onto one
       # object filename. Known here rather than in the project's configuration.
-      generated_roots = [testable.paths[:partials], testable.paths[:mocks]].compact
+      generated_roots = @file_path_utils.generated_roots( testable.name )
 
       test_objects     = @file_path_utils.form_test_build_objects_filelist(
         testable.paths[:build], compilations, extra_roots: generated_roots
@@ -228,14 +230,17 @@ class TestBuildPlanner
   # test's own search paths, so a TEST_INCLUDE_PATH() in the test decides which module
   # it gets. A module can be named by path and sit at any depth below a search path,
   # which is why this is the prioritized whole collection rather than the immediate
-  # contents a compiler's own -I search would list.
-  def assemble_partials_config(filepath:, testable:)
+  # contents a compiler's own -I search would list. `search` is that -I search, for a
+  # header the collection misses or the compiler would pick differently.
+  def assemble_partials_config(filepath:, testable:, search:)
     configs = @test_context_extractor.lookup_partials_config( filepath )
 
     return @partializer.populate_filepaths(
       configs,
       collection:    @include_pathinator.prioritized_header_files( testable.search_paths ),
-      test_filepath: filepath
+      search:        search,
+      test_filepath: filepath,
+      defines:       testable.compile_defines | testable.preprocess_defines
     )
   end
 
@@ -280,13 +285,13 @@ class TestBuildPlanner
     includes.each do |include|
       _basename = include.filename
       next if _basename == UNITY_H_FILE
-      next if _basename.start_with?( CMOCK_MOCK_PREFIX )
+      next if MockNaminator.mock_name?( _basename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
       next if _support_headers.include?( _basename )
 
       stem = File.basename(_basename).ext('')
       if directive_by_stem.key?( stem )
-        msg = "TEST_SOURCE_FILE() '#{directive_by_stem[stem]}' overrides the source " \
-              "otherwise implicitly matched to '#{include.filepath}' in #{test_filepath}."
+        msg = "'#{directive_by_stem[stem]}', which TEST_SOURCE_FILE() names in '#{test_filepath}', takes the place of " \
+              "the source that otherwise goes with '#{include.filepath}'."
         @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
         next
       end
@@ -313,7 +318,13 @@ class TestBuildPlanner
     # same generated basename would then collide as "ambiguous," even though each
     # unambiguously belongs to its own test.
     partials.tests.each do |_module|
-      sources << @file_finder.find_build_input_file( filepath: _module, complain: :ignore, context: context, test: test_name )
+      resolved = partials.configs[_module]&.source&.filepath
+      # A lookup by name alone can reach a same-named module's source, and report that choice
+      sources << if resolved
+                   partial_original( resolved, sources )
+                 else
+                   @file_finder.find_build_input_file( filepath: _module, complain: :ignore, context: context, test: test_name )
+                 end
     end
 
     sources = sources.compact.uniq
@@ -321,6 +332,15 @@ class TestBuildPlanner
     return @test_source_file_directive_resolver.remove_subtracted(
       sources, subtractive: subtractive_directive_sources, test_filepath: test_filepath
     )
+  end
+
+  # The original of a testable Partial, from the source its module resolved to. One object holds
+  # every source of a path less its extension, as `copy.s` beside `copy.c`. The file already
+  # listed for that object stands for the source, or else the one that compiles into it.
+  def partial_original(resolved, sources)
+    place = ProjectPaths.absolute( resolved.ext( '' ) )
+    files = sources.compact + @file_finder.find_compiled_test_inputs( resolved )
+    return files.find { |file| ProjectPaths.absolute( file.ext( '' ) ) == place } || resolved
   end
 
   # The sources a test #includes, which it must not link a second time. Each is the file its
@@ -344,7 +364,7 @@ class TestBuildPlanner
     return subdir if root.nil?
 
     placement = @mock_locator.placement( mocks_root: root, subdir: subdir, include_path: include.filepath )
-    return ProjectPaths.subdir_below( root, placement.directory ) || subdir
+    return Matchinator.subpath_below( root, placement.directory ) || subdir
   end
 
   # One mock's identity within its test. A mock directly in the mock root keeps the bare
@@ -376,7 +396,7 @@ class TestBuildPlanner
   # than from a mirrored source location.
   def generate_header_input_for_mock_partial(mock, test)
     subdir   = partial_mock_subdir( mock )
-    filename = mock.filename.delete_prefix( @configurator.cmock_mock_prefix )
+    filename = MockNaminator.mocked_header_text( mock.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
 
     return @file_path_utils.form_partial_header_filepath(
       test,
@@ -398,7 +418,8 @@ class TestBuildPlanner
   # same stem may be the one that source implements.
   def remove_mock_original_headers(filelist, mocklist)
     filelist.delete_if do |filepath|
-      mocklist.include?( @configurator.cmock_mock_prefix + File.basename( filepath ).ext( EXTENSION_CORE_HEADER ) )
+      header = File.basename( filepath ).ext( EXTENSION_CORE_HEADER )
+      mocklist.include?( MockNaminator.mock_name( header, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) )
     end
   end
 

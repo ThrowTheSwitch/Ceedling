@@ -5,7 +5,12 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'forwardable'
 require 'ceedling/constants'
+require 'ceedling/includes/header_copy_plan'
+require 'ceedling/includes/header_lookup'
+require 'ceedling/paths/listed_path'
+require 'ceedling/quote_include_isolation'
 
 # Stages files away from their neighbors so a quoted #include cannot reach one.
 #
@@ -16,40 +21,23 @@ require 'ceedling/constants'
 # otherwise win (see test_invoker/HEADER_COLLISIONS.md).
 #
 # Callers decide when isolation applies and which search paths follow it. This class
-# owns staging, release, and mapping a copy's path back to its original. It keeps no
-# state between calls, so one instance serves every thread.
+# owns staging, release, and mapping a copy's path back to its original. One instance serves every
+# thread, since HeaderLookup alone remembers anything.
 class QuoteIncludeIsolator
+
+  extend Forwardable
 
   constructor :file_wrapper, :loginator
 
-  # One staged directory and the originals copied into it, keyed original => copy.
-  Isolation = Struct.new( :dir, :copies ) do
-    def copy_of(original)
-      copies.fetch( original )
-    end
-
-    # Replaces every copy's path in `text` with its original's.
-    #
-    # gcc writes a space in a dependency path as `\ `, so the escaped form is replaced
-    # too. Paths take on `text`'s own encoding so binary file content stays comparable.
-    def restore_paths(text)
-      copies.reduce( text ) do |restored, (original, copy)|
-        restored = replace( restored, make_escaped( copy ), make_escaped( original ) )
-        replace( restored, copy, original )
-      end
-    end
-
-    private
-
-    def make_escaped(path)
-      path.gsub( ' ' ) { '\\ ' }
-    end
-
-    # A block replacement keeps backslashes in a Windows path literal.
-    def replace(text, from, to)
-      text.gsub( from.dup.force_encoding( text.encoding ) ) { to.dup.force_encoding( text.encoding ) }
-    end
+  def setup()
+    @headers = HeaderLookup.new( @file_wrapper )
   end
+
+  # What a caller needs to know of a project's headers to say which to copy
+  def_delegators :@headers, :quoted_includes, :unquoted_includes?, :place_of, :mock_copy_traits, :settled_defaults, :header_reach
+
+  # A UTF-8 file's optional first bytes, which a compiler accepts nowhere else
+  BYTE_ORDER_MARK = "\xEF\xBB\xBF".b.freeze unless const_defined?(:BYTE_ORDER_MARK, false)
 
   # Copies each of `files` alone into one fresh directory nested inside `parent`.
   #
@@ -62,6 +50,35 @@ class QuoteIncludeIsolator
     copies = files.to_h { |file| [file, stage_copy( file, dir, preserve_location )] }
 
     return Isolation.new( dir, copies )
+  end
+
+  # Plans a copy of each of `headers` in one fresh directory nested inside `parent`, which goes
+  # ahead of the search paths of `reach`. HeaderCopyPlan explains the `kinds` of header. The files
+  # wait for #write_copies, since a build with nothing to compile reads none. The caller releases
+  # the result.
+  def isolate_headers(parent:, headers:, reach:, **kinds)
+    dir  = @file_wrapper.mkdir_tmp( nil, parent )
+    plan = HeaderCopyPlan.new( dir: dir, headers: headers, reach: reach, **kinds )
+
+    return Isolation.new( dir, plan.copies, plan.stand_ins, plan.neighbors, plan )
+  end
+
+  # Writes the planned copies, once however many compiles ask. HeaderCopyPlan says what each
+  # includes. A `#line` directive in each names its original.
+  def write_copies(isolation)
+    isolation.plan.write_once do
+      isolation.stand_ins.each { |path, header| write_stand_in( path, isolation.copy_of( header ) ) }
+      isolation.copies.each { |header, copy| write_planned_copy( isolation.plan, header, copy ) }
+    end
+  end
+
+  # The originals whose copies a dependency file names, which it leaves as it is
+  def copies_named(isolation, filepath)
+    return [] unless @file_wrapper.exist_with_retry?( filepath )
+
+    copied = []
+    isolation.restore_paths( @file_wrapper.read_binary( filepath ) ) { |original| copied << original }
+    return copied.uniq
   end
 
   # Stages `files` for the duration of the block alone.
@@ -101,7 +118,8 @@ class QuoteIncludeIsolator
   def includes_by_name?(file, basename)
     return false unless @file_wrapper.exist?( file )
 
-    content = @file_wrapper.read( file )
+    # A comment can be in any encoding
+    content = @file_wrapper.read( file ).scrub
     content.match?( /#include\s*"(?:[^"]*\/)?#{Regexp.escape( basename )}"/ )
   end
 
@@ -109,15 +127,31 @@ class QuoteIncludeIsolator
 
   def stage_copy(file, dir, preserve_location)
     copy = File.join( dir, File.basename( file ) )
+    return write_copy( file, copy, @file_wrapper.read_binary( file ) ) if preserve_location
 
-    if preserve_location
-      @file_wrapper.write( copy, line_directive( file ) + @file_wrapper.read_binary( file ), 'wb' )
-    else
-      @file_wrapper.cp( file, copy )
-    end
+    @file_wrapper.cp( file, copy )
+    return log_copy( file, copy )
+  end
 
+  def write_planned_copy(plan, header, copy)
+    @file_wrapper.mkdir_for( copy )
+    write_copy( header, copy, plan.respell( header, @file_wrapper.read_binary( header ) ) )
+  end
+
+  # Writes `content` as the copy of `file`, below a directive that names the original
+  def write_copy(file, copy, content)
+    mark = content.start_with?( BYTE_ORDER_MARK ) ? BYTE_ORDER_MARK : ''.b
+    @file_wrapper.write( copy, mark + line_directive( file ) + content.delete_prefix( mark ), 'wb' )
+    return log_copy( file, copy )
+  end
+
+  def log_copy(file, copy)
     @loginator.log( "Staged isolated copy: '#{file}' -> '#{copy}'", Verbosity::DEBUG )
-    copy
+    return copy
+  end
+
+  def write_stand_in(path, copy)
+    @file_wrapper.write( @file_wrapper.mkdir_for( path ), "#include \"#{ListedPath.absolute( copy )}\"\n" )
   end
 
   # A C string literal needs its backslashes and quotes escaped, as in a Windows path.

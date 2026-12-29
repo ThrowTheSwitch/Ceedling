@@ -76,9 +76,9 @@ each Partial.
 ## Naming a module by directory
 
 Every `_MODULE` and `_CONFIG` macro has an `_AT` variant that takes the module’s
-directory as a separate first argument. Use it when a module name alone is
-ambiguous — that is, when your project holds two modules of the same name in
-different directories.
+directory as a separate first argument. Use it when your project holds two modules
+of the same name in different directories. One test file can then test both or mock
+both.
 
 ```c
 #include "ceedling.h"
@@ -87,20 +87,12 @@ different directories.
 // ↑ Expands to: #include "sensors/soil/ceedling_partial_Calibration_impl.h"
 ```
 
-The generated filename keeps the directory and takes its prefix on the basename
-(mirroring your source tree inside the build directory). Two same-named modules
-therefore generate two distinct files rather than overwriting one another.
-
 | Macro family | Bare form | Directory-qualified form |
 |---|---|---|
 | Test module | `TEST_PARTIAL_*_MODULE(module)` | `TEST_PARTIAL_*_MODULE_AT(dir, module)` |
 | Mock module | `MOCK_PARTIAL_*_MODULE(module)` | `MOCK_PARTIAL_*_MODULE_AT(dir, module)` |
 | Test function list | `TEST_PARTIAL_CONFIG(module, ...)` | `TEST_PARTIAL_CONFIG_AT(dir, module, ...)` |
 | Mock function list | `MOCK_PARTIAL_CONFIG(module, ...)` | `MOCK_PARTIAL_CONFIG_AT(dir, module, ...)` |
-
-!!! tip "Two same-named modules in one test file"
-    `TEST_PARTIAL_*_MODULE_AT()` and `MOCK_PARTIAL_*_MODULE_AT()` both work for two
-    modules sharing a basename.
 
 A `_CONFIG_AT` macro must name the same directory as the `_MODULE_AT` macro it
 refines. The directory and module together identify which Partial a function
@@ -113,25 +105,40 @@ TEST_PARTIAL_CONFIG_AT(sensors/soil, Calibration, Soil__Clamp)
 
 ### How much path to supply
 
-The directory is matched against the trailing end of a real file’s path. So,
-supply only as much as it takes to distinguish the module you mean. Given
-`src/sensors/soil/Calibration.c`, both of the following could reach it.
-The amount of path information to provide changes depending on the depth of
-duplicated subdirectories in path names.
+Supply only as much of the directory as it takes to single out the module. It
+matches the end of a real file’s path. Both of these lines reach
+`src/sensors/soil/Calibration.c`, as long as no other module’s path ends the same
+way:
 
 ```c
 #include TEST_PARTIAL_PRIVATE_MODULE_AT(sensors/soil, Calibration)
 #include TEST_PARTIAL_PRIVATE_MODULE_AT(soil, Calibration)
 ```
 
-A Partials path that matches no file triggers a breaking test build early in
-the build rather than a missing-include failure later in the build.
+A directory that leads to no file stops the build early, with an error that says
+where Ceedling looked.
+
+A header can also be found as your compiler finds it. The match above covers only
+headers directly in your search paths or named in `:files`. When none matches,
+Ceedling joins the directory and module to each
+[search path](../conventions.md#test-build-search-paths). With `.` in `:paths` ↳
+`:include`, this line finds `src/sensors/soil/Calibration.h`, though no search
+path lists its directory:
+
+```c
+#include TEST_PARTIAL_PRIVATE_MODULE_AT(src/sensors/soil, Calibration)
+```
+
+The two ways can find different headers. Ceedling then uses the one whose path
+ends with yours, and a notice names the one your compiler would read. A future
+release will use the header your compiler reads.
 
 ### Rules for the directory argument
 
 * Written as bare text, like the module name. No quotation marks.
-* Relative, never absolute. A Partial is generated relative to the project root.
-* Optional. A bare module name using non`_AT` macros is entirely acceptable for
+* Relative, never absolute, and without `..`. A Partial is generated relative to the
+  project root.
+* Optional. A bare module name using non-`_AT` macros is entirely acceptable for
   modules without duplicated names elsewhere in your project.
 * Supplied as the macro’s own first argument, never inside the module argument.
 
@@ -147,11 +154,15 @@ the build rather than a missing-include failure later in the build.
     #include TEST_PARTIAL_PRIVATE_MODULE_AT(sensors/soil, Calibration)
     ```
 
-!!! note "A bare module name resolves like the compiler’s own search"
-    Without a directory, Ceedling selects the first match among your ordered
-    `:paths` search paths, the same way a compiler resolves a header. That is
-    unambiguous in most projects and only needs an `_AT` macro when two modules
-    share a name.
+!!! warning "A bare name that matches two modules"
+    Name the directory when two modules share a name. For a bare name, Ceedling
+    takes the first header in the order of your
+    [search paths](../conventions.md#test-build-search-paths) and the first source
+    file in the order of `:paths` ↳ `:source`. The two can belong to different
+    modules. Ceedling logs a notice that names the other candidates.
+
+    A test that names one module both ways, by a bare name and by directory, can stop
+    with an error. The error lists the candidates and the `_AT` macro to use.
 
 ## Partials function-selection by macro
 

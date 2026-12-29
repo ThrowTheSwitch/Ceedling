@@ -48,7 +48,7 @@ describe TestContextExtractor do
 
     code_text                 = CExtractorCodeText.new
     c_extractor_preprocessing = CExtractorPreprocessing.new({ c_extractor_code_text: code_text })
-    partializer_config        = PartializerConfig.new({ c_extractor_preprocessing: c_extractor_preprocessing })
+    @partializer_config       = PartializerConfig.new({ c_extractor_preprocessing: c_extractor_preprocessing })
 
     # Provide configurations
     mock_prefix = 'mock_'
@@ -64,6 +64,7 @@ describe TestContextExtractor do
     }
 
     allow(@configurator).to receive(:cmock_mock_prefix).and_return( mock_prefix )
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
     allow(@configurator).to receive(:cmock_mock_path).and_return( 'build/mocks' )
     allow(@configurator).to receive(:extension_header).and_return( FilenameExtension.new('.h') )
     allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )
@@ -74,7 +75,7 @@ describe TestContextExtractor do
         :configurator       => @configurator,
         :parsing_parcels    => @parsing_parcels,
         :include_factory    => @include_factory,
-        :partializer_config => partializer_config,
+        :partializer_config => @partializer_config,
         :file_path_utils    => @file_path_utils,
         :file_wrapper       => @file_wrapper,
         :yaml_wrapper       => @yaml_wrapper,
@@ -190,6 +191,44 @@ describe TestContextExtractor do
   context "#collect_context" do
     it "should raise an execption for unknown symbol argument" do
       expect{ @extractor.collect_context( "path", StringIO.new(), :bad ) }.to raise_error( CeedlingException )
+    end
+
+    it "should find no #include or directive in a string" do
+      contents = <<~'CONTENTS'
+          #include "mock_a.h"
+        void test_a(void) { f("// a\n#include <b.h>\n"); g("/* #include \"mock_c.h\" */ TEST_SOURCE_FILE(\"d.c\")"); }
+      CONTENTS
+      context = TestContextExtractor::Context
+
+      @extractor.collect_context( "test/test_e.c", StringIO.new( contents ), context::INCLUDES, context::BUILD_DIRECTIVE_SOURCE_FILES )
+
+      expect( @extractor.lookup_all_header_includes_list( "test/test_e.c" ).map( &:filename ) ).to eq( ['mock_a.h'] )
+      expect( @extractor.lookup_build_directive_sources_list( "test/test_e.c" ) ).to eq( [] )
+    end
+
+    it "should find an #include only where it opens its line" do
+      contents = %(#error use #include "a.h"\nchar* t = R"(#include "b.h")";\n  #include <c.h>\n\t# include "d.h"\n)
+
+      @extractor.collect_context( "test/test_f.c", StringIO.new( contents ), TestContextExtractor::Context::INCLUDES )
+
+      expect( @extractor.lookup_all_header_includes_list( "test/test_f.c" ).map( &:filename ) ).to contain_exactly( 'c.h', 'd.h' )
+    end
+
+    it "should find the #includes and directives beside comments, and none within" do
+      contents = <<~CONTENTS
+        /* http://a.b */
+        #include "mock_a.h" /* the "real" one */
+        /* #include "mock_gone.h"
+           // */ #include "mock_b.h" /* c */
+        //* a */ #include "mock_gone.h"
+        TEST_SOURCE_FILE("src//d.c") // "e"
+      CONTENTS
+      context = TestContextExtractor::Context
+
+      @extractor.collect_context( "test/test_c.c", StringIO.new( contents ), context::INCLUDES, context::BUILD_DIRECTIVE_SOURCE_FILES )
+
+      expect( @extractor.lookup_mock_header_includes_list( "test/test_c.c" ).map( &:filename ) ).to eq( ['mock_a.h', 'mock_b.h'] )
+      expect( @extractor.lookup_build_directive_sources_list( "test/test_c.c" ) ).to eq( ['src//d.c'] )
     end
 
     # A #include in a branch that is off, or a `..` spelling the mock search paths reach, both
@@ -517,6 +556,28 @@ describe TestContextExtractor do
 
       result = @extractor.lookup_partials_config( filepath )
       expect( result ).to have_key( 'foo' )
+    end
+
+    {
+      'a config macro that names no function'  => "#include TEST_PARTIAL_PUBLIC_MODULE(foo)\nTEST_PARTIAL_CONFIG(foo, )",
+      'a config macro for no declared module'  => 'TEST_PARTIAL_CONFIG(foo, add)',
+      'a module declared twice'                => "#include TEST_PARTIAL_PUBLIC_MODULE(foo)\n#include TEST_PARTIAL_PRIVATE_MODULE(foo)",
+      'a module that selects no function'      => '#include TEST_PARTIAL_MODULE(foo)',
+      'a module named by a path'               => '#include TEST_PARTIAL_PUBLIC_MODULE(drivers/foo)',
+      'a directory that climbs'                => '#include TEST_PARTIAL_PUBLIC_MODULE_AT(../drivers, foo)'
+    }.each do |mistake, macros|
+      it "should name the test file ahead of the error for #{mistake}" do
+        own_error = nil
+        begin
+          @partializer_config.extract_configs( macros )
+        rescue CeedlingException => ex
+          own_error = ex.message
+        end
+
+        expect {
+          @extractor.collect_context( './test/test_foo.c', StringIO.new( macros ), TestContextExtractor::Context::PARTIALS_CONFIGURATION )
+        }.to raise_error( CeedlingException, "'test/test_foo.c' can't be built. #{own_error}" )
+      end
     end
 
   end

@@ -433,10 +433,8 @@ class CliHelper
       # Skip anything that's not a directory
       next if !@file_wrapper.directory?( path )
 
-      # Split the directory path into elements, indexing the last one
-      project = (path.split( File::SEPARATOR ))[-1]
-
-      examples << project
+      # A listing's entry is named by its last path segment
+      examples << File.basename( path )
     end
 
     return examples
@@ -493,7 +491,7 @@ class CliHelper
     if docs_bundle?( ceedling_root )
       @actions.copy_directory( File.join( ceedling_root, DOCS_SITE_LOCAL_PATH ), docs_path_ceedling, force: true )
     else
-      @loginator.console( "Internal HTML documentation bundle not found", LogLabels::WARNING )
+      @loginator.console( "Found no HTML documentation bundle in '#{File.join( ceedling_root, DOCS_SITE_LOCAL_PATH ).chomp( '/' )}/', so none was exported.", LogLabels::WARNING )
       return
     end
 

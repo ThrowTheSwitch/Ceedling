@@ -11,6 +11,7 @@
 require 'spec_helper'
 require 'file_tree_helper'
 require 'ceedling/filesystem/file_wrapper'
+require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/constants'
 require 'ceedling/system_wrapper'
 require 'ceedling/exceptions'
@@ -117,6 +118,75 @@ describe 'FileWrapper (integration)' do
         end
 
         expect( @file_wrapper.tree_files( dir ) ).to eq( ['.hidden', 'a.c', 'a/b.c', 'dir[1]/x.c'].map { |name| File.join( dir, name ) } )
+      end
+    end
+  end
+
+  # Patterns are spelled from the root of the temporary tree, whose own path may hold anything
+  describe '#path_list' do
+    def with_files(*names)
+      with_tree_root do |dir|
+        names.each { |name| write( File.join( dir, name ) ) }
+        Dir.chdir( dir ) { yield }
+      end
+    end
+
+    it 'lists the files matching each pattern, pattern by pattern in the order given' do
+      with_files( 'a/x.c', 'b/y.c', 'c/z.c' ) do
+        list = @file_wrapper.path_list( 'c/*.c', 'a/*.c', 'b/*.c' )
+
+        expect( list ).to be_an_instance_of( PathList )
+        expect( list.to_a ).to eq( ['c/z.c', 'a/x.c', 'b/y.c'] )
+      end
+    end
+
+    it "sorts a pattern's matches by whole path, across directories" do
+      with_files( 'a/b.c', 'a-z.c', 'a.c' ) do
+        expect( @file_wrapper.path_list( '**/*.c' ).to_a ).to eq( ['a-z.c', 'a.c', 'a/b.c'] )
+      end
+    end
+
+    it 'holds a file two patterns match once, where the first put it' do
+      with_files( 'src/a.c', 'src/b.c' ) do
+        expect( @file_wrapper.path_list( 'src/b.c', './src/*.c' ).to_a ).to eq( ['src/b.c', './src/a.c'] )
+      end
+    end
+
+    it 'reads the disk before it returns, so a file created afterwards is left out' do
+      with_files( 'src/a.c' ) do
+        list = @file_wrapper.path_list( 'src/*.c' )
+        write( 'src/b.c' )
+        FileUtils.rm( 'src/a.c' )
+
+        expect( list.to_a ).to eq( ['src/a.c'] )
+      end
+    end
+
+    it 'finds a file with brackets in its name, by a wildcard or by its escaped name' do
+      with_files( 'src/a[1].c', 'src/a1.c' ) do
+        expect( @file_wrapper.path_list( 'src/*.c' ).to_a ).to eq( ['src/a1.c', 'src/a[1].c'] )
+        expect( @file_wrapper.path_list( FilePathUtils.glob( 'src/a[1].c' ) ).to_a ).to eq( ['src/a[1].c'] )
+        expect( @file_wrapper.path_list( 'src/a[1].c' ).to_a ).to eq( ['src/a1.c'] )
+      end
+    end
+
+    it 'lists only what exists, for a pattern without a wildcard too' do
+      with_files( 'src/a.c' ) do
+        expect( @file_wrapper.path_list( 'none/*.c', 'src/none.c', 'src/a.c', 'src' ).to_a ).to eq( ['src/a.c', 'src'] )
+        expect( @file_wrapper.path_list( 'none/*.c' ) ).to be_empty
+        expect( @file_wrapper.path_list ).to be_empty
+      end
+    end
+
+    it 'leaves out no file for its directory or its name' do
+      with_files( 'CVS/a.c', 'core', 'src/a.bak', 'src/a.c~' ) do
+        expect( @file_wrapper.path_list( '**/*' ).to_a ).to eq( ['CVS', 'CVS/a.c', 'core', 'src', 'src/a.bak', 'src/a.c~'] )
+      end
+    end
+
+    it 'takes patterns in nested Arrays' do
+      with_files( 'a.c', 'b.c', 'c.c' ) do
+        expect( @file_wrapper.path_list( ['c.*', ['b.*']], 'a.*' ).to_a ).to eq( ['c.c', 'b.c', 'a.c'] )
       end
     end
   end

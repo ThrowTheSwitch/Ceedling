@@ -17,6 +17,10 @@ class PreprocessinatorReconstructor
   # default deep in a `#pragma once` header from passing for one.
   INCLUDE_GUARD_SCAN_BYTES = 2048
 
+  # The longest run of lines that one marker is taken to skip. A #line directive can name any line at
+  # all, and a blank line for each it passes would fill memory.
+  MOST_LINES_SKIPPED = 100_000
+
   constructor :parsing_parcels, :file_wrapper
 
   ##
@@ -308,6 +312,12 @@ class PreprocessinatorReconstructor
   ## same source line. A marker that names a line already counted would otherwise glue a
   ## declaration onto an empty #define before it.
   ##
+  ## With `rejoin: false`, each statement yielded starts as far below the first line as it does in
+  ## the file. One marker can stand for a long run of lines that hold no code, such as an #ifdef
+  ## block that is off, and an #include leaves only markers. Blank lines take the place of both.
+  ## Line numbers counted from a function's first line then hold to its last. Within a statement,
+  ## a compiler may join lines, as Clang does with those that end in a backslash.
+  ##
   def _scan_expansion_for_file(input, filepath, rejoin: true, &block)
     # Expand filepath under inspection to ensure proper match
     extraction_filepath = File.expand_path( filepath )
@@ -364,7 +374,6 @@ class PreprocessinatorReconstructor
     # Use `each_line()` instead of `readlines()` (chomp removes newlines).
     # `each_line()` processes the buffer one line at a time instead of ingesting lines in an array.
     content.each_line( chomp:true ) do |line|
-
       # Handle expansion extraction if the line is not a preprocessor directive
       if extract and not line =~ directive
         line_num += 1
@@ -404,6 +413,9 @@ class PreprocessinatorReconstructor
         last_line_num = line_num
         line_num = (matches[1].to_i - 1)
         extract = true
+
+        # A blank line ahead of the first code has no place to keep
+        pending_blank_count += lines_skipped( last_line_num, line_num ) if !rejoin and !pending_line.nil?
       end
     end
 
@@ -411,6 +423,13 @@ class PreprocessinatorReconstructor
     flush.call()
   end
 
+
+  # How many lines a marker skips between the last line counted and the one ahead of the line it
+  # names. A marker can also go back, or name a line that a #line directive made up.
+  def lines_skipped(last, upcoming)
+    skipped = upcoming - last
+    return skipped.between?( 1, MOST_LINES_SKIPPED ) ? skipped : 0
+  end
 
   # The first `bytes` of a file's code, comments and blank lines left out
   def leading_code(file_contents, bytes)
@@ -434,11 +453,12 @@ class PreprocessinatorReconstructor
     # to extract directives from files that have not been preprocessed.
 
     # This regex captures any single or multiline preprocessor directive definition:
-    #  - Looks for any string that begins with '#<directive>' ('#' and '<directive>' may be separated by spaces per C spec).
+    #  - Looks for any line that begins with '#<directive>' ('#' and '<directive>' may be separated by spaces per C spec).
+    #    The same text further along a line is within a string.
     #  - Captures all text (non-greedily) after '#<directive>' on a first line through 0 or more line continuations up to a final newline.
     #  - Line continuations comprise a final '\' on a given line followed by whitespace & newline, wrapping to the next
     #    line up to a final '\' on that next line.
-    regex = /(#\s*#{directive}[^\n]*)\n/
+    regex = /^\s*(#\s*#{directive}[^\n]*)\n/
 
     tokens = extract_tokens_by_regex_list( file_contents, regex )
 
@@ -462,16 +482,11 @@ class PreprocessinatorReconstructor
 
 
   def extract_tokens_by_regex_list(file_contents, *regexes)
-    tokens = []
+    lines = []
+    @parsing_parcels.code_lines( file_contents ) { |line| lines << line }
 
-    # For each regex provided, extract all matches from the source string
-    regexes.each do |regex|
-      @parsing_parcels.code_lines( file_contents ) do |line|
-        tokens += line.scan( regex )
-      end
-    end
-
-    return tokens
+    # All matches of the first regex, then those of the next
+    return regexes.flat_map { |regex| lines.flat_map { |line| line.scan( regex ) } }
   end
 
 end

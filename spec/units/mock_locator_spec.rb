@@ -14,7 +14,7 @@ require 'ceedling/test_invoker/test_invoker_types'
 
 describe MockLocator do
   before(:each) do
-    @configurator       = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_name_include_folder: true )
+    @configurator       = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_suffix: '', cmock_mock_name_include_folder: true )
     @include_pathinator = double( "IncludePathinator" )
     @file_finder        = double( "FileFinder" )
     @file_path_utils    = double( "FilePathUtils" )
@@ -144,6 +144,22 @@ describe MockLocator do
       expect(kept( [Include.new('../x/MockFoo.h'), Include.new('x/MockFoo.h')], from: 'test' )).to eq( ['../x/MockFoo.h'] )
     end
 
+    # A header a test includes by two folders is no mock, so both #includes stay
+    it "keeps two #includes that name one header by different folders and mock nothing" do
+      resolving( 'task.h' => ['src/drivers/task.h', 'drivers'], 'drivers/task.h' => ['src/drivers/task.h', 'drivers'] )
+
+      expect(kept( [UserInclude.new('task.h'), UserInclude.new('drivers/task.h')] )).to eq( ['task.h', 'drivers/task.h'] )
+    end
+
+    it "takes only a name with both the mock prefix and suffix for a mock" do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+      resolving( 'MockTask_sfx.h' => ['src/task.h', ''], 'drivers/MockTask_sfx.h' => ['src/task.h', ''],
+                 'MockTask.h' => ['src/task.h', ''], 'drivers/MockTask.h' => ['src/task.h', ''] )
+
+      expect(kept( [MockInclude.new('MockTask_sfx.h'), MockInclude.new('drivers/MockTask_sfx.h')] )).to eq( ['drivers/MockTask_sfx.h'] )
+      expect(kept( [UserInclude.new('MockTask.h'), UserInclude.new('drivers/MockTask.h')] )).to eq( ['MockTask.h', 'drivers/MockTask.h'] )
+    end
+
     it "leaves Partial mocks and other headers alone" do
       expect(@file_finder).to_not receive(:resolve_mock)
 
@@ -167,6 +183,15 @@ describe MockLocator do
     it "roots CMock above a folder that ends the mirrored directory" do
       expect(placement( 'uart/MockFoo.h' ).to_h).to eq( folder: 'uart', directory: 'mocks/t/drivers/uart', root: 'mocks/t/drivers', reach: 'mocks/t/drivers' )
       expect(placement( 'drivers/uart/MockFoo.h' ).to_h).to eq( folder: 'drivers/uart', directory: 'mocks/t/drivers/uart', root: 'mocks/t', reach: 'mocks/t' )
+    end
+
+    # `uart` ends the text `drivers/xuart`, but names none of its directories
+    it "keeps a folder apart from a mirrored directory whose name only ends with the folder's text" do
+      expect(placement( 'uart/MockFoo.h', subdir: 'drivers/xuart' ).to_h).to eq( folder: 'uart', directory: 'mocks/t/uart', root: 'mocks/t', reach: 'mocks/t' )
+    end
+
+    it "roots CMock above a folder that ends the mirrored directory when a `.` segment is written in it" do
+      expect(placement( 'a/./uart/MockFoo.h', subdir: 'x/a/uart' ).to_h).to include( directory: 'mocks/t/x/a/uart', reach: 'mocks/t/x' )
     end
 
     # The mock root carries the test's name, which a folder must never be mistaken for ending

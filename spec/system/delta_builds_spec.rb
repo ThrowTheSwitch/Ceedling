@@ -63,6 +63,30 @@ ceedling_system_tests do
     File.write(relative_path, content)
   end
 
+  # Has `source` read a value from a header, then builds without the #include, which fails, and
+  # with it again. Returns the output of the builds after that: one with nothing changed, and
+  # one after a change to the header.
+  def rebuild_after_missing_include(task, source)
+    original = read_spec_file(source)
+    with     = "#include \"delta_value.h\"\nint ceedling_delta_value = DELTA_VALUE;\n#{original}"
+    header   = File.join(File.dirname(source), 'delta_value.h')
+
+    File.write(header, "#define DELTA_VALUE 1\n")
+    File.write(source, with)
+    @c.ceedling_build_exec(task)
+    expect(@c.last_exit_status).to eq(0)
+
+    File.write(source, with.lines.drop(1).join)
+    expect(@c.ceedling_build_exec(task)).to match(/DELTA_VALUE/)
+    expect(@c.last_exit_status).to_not eq(0)
+
+    File.write(source, with)
+    @c.ceedling_build_exec(task)
+    unchanged = @c.ceedling_build_exec(task)
+    File.write(header, "#define DELTA_VALUE 2\n")
+    return unchanged, @c.ceedling_build_exec(task)
+  end
+
   describe "Delta builds: incremental rebuild staleness tracking (temp_sensor)" do
     before do
       @c.with_context do
@@ -166,6 +190,18 @@ ceedling_system_tests do
           expect(rebuild).to_not match(/^Compiling.*UsartModel/)
           expect(rebuild).to_not match(/^Compiling.*TimerModel/)
           expect(rebuild).to_not match(/^Compiling.*TemperatureCalculator/)
+        end
+      end
+    end
+
+    # GCC writes a .d file for a compile that fails, which lacks a header whose #include is gone
+    it "recompiles on a header change after a build that failed without the header's #include" do
+      @c.with_context do
+        Dir.chdir "temp_sensor" do
+          unchanged, changed = rebuild_after_missing_include("test:TestAdcModel", File.join('src', 'AdcModel.c'))
+
+          expect(unchanged).to_not match(/^Compiling /)
+          expect(changed).to match(/^Compiling.*AdcModel\.c/)
         end
       end
     end
@@ -858,6 +894,19 @@ ceedling_system_tests do
 
           expect(rebuild).to_not match(/^Compiling cipher\.c/)
           expect(rebuild).to_not match(/^Compiling text_utils\.c/)
+        end
+      end
+    end
+
+    # GCC writes a .d file for a compile that fails, which lacks a header whose #include is gone
+    it "recompiles on a header change after a build that failed without the header's #include" do
+      @c.with_context do
+        Dir.chdir "cipher_quest" do
+          enable_release_features!
+          unchanged, changed = rebuild_after_missing_include("release", File.join('src', 'cipher.c'))
+
+          expect(unchanged).to_not match(/^Compiling /)
+          expect(changed).to match(/^Compiling cipher\.c/)
         end
       end
     end

@@ -10,31 +10,15 @@ require 'spec_system_helper'
 ceedling_system_tests do
   include CommonSystemTestCases
 
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    FileUtils.rm_rf( 'GIT_COMMIT_SHA' )
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = unique_proj_name("gem") }
 
   describe "Deployed as a gem" do
     before do
-      FileUtils.rm_rf( 'GIT_COMMIT_SHA' )
       @c.with_context do
         @c.ceedling_appcmd_exec("new #{@proj_name}")
       end
-    end
-
-    describe "Version reporting" do
-      test_case :can_report_version_no_git_commit_sha
-      test_case :can_report_version_with_git_commit_sha
-      test_case :can_report_version_from_build_record
-      test_case :can_report_version_despite_unknown_build_record
     end
 
     describe "Project creation" do

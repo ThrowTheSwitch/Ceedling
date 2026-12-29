@@ -13,7 +13,7 @@ require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
 
 PROJECT_BUILD_ROOT           = 'build'           unless defined?(PROJECT_BUILD_ROOT)
-PROJECT_BUILD_ARTIFACTS_ROOT = 'build/artifacts' unless defined?(PROJECT_BUILD_ARTIFACTS_ROOT)
+PROJECT_BUILD_ARTIFACTS_ROOT = 'artifacts'       unless defined?(PROJECT_BUILD_ARTIFACTS_ROOT)
 EXTENSION_ASSEMBLY           = /\.s\z/           unless defined?(EXTENSION_ASSEMBLY)
 
 TOOLS_SANITIZE_FIXTURE = {

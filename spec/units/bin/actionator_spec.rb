@@ -57,6 +57,21 @@ describe Actionator do
     allow(@file_wrapper).to receive(:write)
   end
 
+  describe '#relative_destination' do
+    def shortened(path)
+      return @actionator.send( :relative_destination, path )
+    end
+
+    it 'names a path below the destination root from that root down, and the root itself by nothing' do
+      expect(shortened( dest_path('sub', 'asset.txt') )).to eq( 'sub/asset.txt' )
+      expect(shortened( dest_path )).to eq( '' )
+    end
+
+    it "leaves a path whose directory only begins with the destination root's name as given" do
+      expect(shortened( "#{dest_path}2/asset.txt" )).to eq( "#{dest_path}2/asset.txt" )
+    end
+  end
+
   describe '#copy_file' do
     it 'creates an absent destination, writes in binary mode, and reports a relative path' do
       expect_absent_destination( dest_path('sub', 'asset.txt') )

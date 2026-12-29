@@ -135,7 +135,7 @@ class PartializerUtils
     missing = lines.each_index.select { |index| lines[index].nil? }
     return lines if missing.empty?
 
-    msg = "Using fallback C function location search for #{filepath}"
+    msg = "Using fallback C function location search for '#{filepath}'"
     missing.each { @loginator.log( msg, Verbosity::OBNOXIOUS, LogLabels::WARNING ) }
 
     found = @code_finder.find_all_in_c_file( filepath, missing.map { |index| code_blocks[index] } )

@@ -20,7 +20,7 @@ pipelines when its version is only one build's.
 
 ## When the version changes
 
-The version changes in either of two cases:
+The version changes in any of three cases:
 
 - **The file's shape changes.** A field is added, removed, renamed, or reinterpreted in a
   way an older Ceedling would misread.
@@ -28,6 +28,9 @@ The version changes in either of two cases:
   a build puts its output changes that build's version even when the file's shape is
   unchanged. Otherwise an old entry could vouch for a path that now holds a different
   target's output.
+- **The same inputs give different output.** A build step reads the same files and settings
+  and writes something else, so every hash still matches. Otherwise an old entry could vouch
+  for output this release would not make.
 
 An optional field an older reader safely ignores needs no new version.
 
@@ -39,9 +42,10 @@ current one:
 - **Equal.** The cache is used. Malformed entries and entries whose target is gone are
   dropped one at a time.
 - **Earlier**, from 1 up to the current version minus 1. The cache comes from an earlier
-  build layout. It is set aside, and the first build rebuilds everything once. A notice
-  advises `ceedling clobber` to remove output the old layout left on disk, which gcov
-  reports would otherwise still read.
+  release's build. It is set aside, and the first build rebuilds everything once, with a
+  warning. The warning advises `ceedling clobber` to remove output this version no longer
+  uses. For a version before `CURRENT_LAYOUT_VERSION`, it says the build layout changed,
+  since gcov reports would otherwise still read what the old layout left on disk.
 - **Anything else**, missing or newer. The cache is treated as absent, with a warning,
   and the build rebuilds everything.
 
@@ -52,7 +56,7 @@ Each pipeline, such as test or release, has its own cache file,
 
 ```json
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "hash_algorithm": "sha256",
   "entries": {
     "<target path>": {
@@ -77,6 +81,16 @@ Each pipeline, such as test or release, has its own cache file,
     output's content hash.
 
 ## Versions
+
+### 5: `#include`s paired by line (1.2.4, test pipelines only)
+
+**Contents:** unchanged from version 4.
+
+**Why:** the same inputs give different output. An `#include` pairs with the header its own
+line entered. Under version 4 it can pair with a same-named header entered first. The pairing
+decides a mocked header's and a Partial's generated `#include`s and which source a test
+links, and no hash covers it. The build layout is version 4's. A release build pairs no
+`#include`s, so its caches stay at version 3.
 
 ### 4: each test's own root (1.2.3, test pipelines only)
 

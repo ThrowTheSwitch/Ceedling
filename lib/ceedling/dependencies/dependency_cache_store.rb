@@ -56,12 +56,16 @@ require 'ceedling/dependencies/dependency_hasher'
 class DependencyCacheStore
 
   # Cache keys are build paths, so a change to where a build puts its output changes the
-  # schema too. A release build's layout changes apart from a test build's, so each kind of
-  # pipeline has a version of its own: CACHE_SCHEMA_VERSION for every test pipeline, and
-  # RELEASE_CACHE_SCHEMA_VERSION for a release build. CACHE_SCHEMA.md records each version
-  # and why it was raised.
-  CACHE_SCHEMA_VERSION         = 4 unless const_defined?(:CACHE_SCHEMA_VERSION, false)
+  # schema too. So does a change to what a build writes from the same inputs, since matching
+  # hashes would vouch for output this version would not make. A release build's layout
+  # changes apart from a test build's, so each kind of pipeline has a version of its own:
+  # CACHE_SCHEMA_VERSION for every test pipeline, and RELEASE_CACHE_SCHEMA_VERSION for a
+  # release build. CACHE_SCHEMA.md records each version and why it was raised.
+  CACHE_SCHEMA_VERSION         = 5 unless const_defined?(:CACHE_SCHEMA_VERSION, false)
   RELEASE_CACHE_SCHEMA_VERSION = 3 unless const_defined?(:RELEASE_CACHE_SCHEMA_VERSION, false)
+
+  # The first version of a test build's cache whose build paths are the ones in use
+  CURRENT_LAYOUT_VERSION = 4 unless const_defined?(:CURRENT_LAYOUT_VERSION, false)
 
   constructor :file_wrapper, :loginator
 
@@ -79,7 +83,7 @@ class DependencyCacheStore
     parsed = JSON.parse( raw )
 
     return degrade( store_path, schema_version, "does not contain a JSON object" ) unless parsed.is_a?( Hash )
-    return upgrade( store_path, schema_version ) if earlier_layout?( parsed['schema_version'], schema_version )
+    return upgrade( store_path, parsed['schema_version'], schema_version ) if earlier?( parsed['schema_version'], schema_version )
     return degrade( store_path, schema_version, "has an incompatible or missing schema_version" ) unless parsed['schema_version'] == schema_version
     return degrade( store_path, schema_version, "has an incompatible or missing hash_algorithm" ) unless parsed['hash_algorithm'] == DependencyHasher::HASH_ALGORITHM
     return degrade( store_path, schema_version, "is missing its entries object" ) unless parsed['entries'].is_a?( Hash )
@@ -89,13 +93,13 @@ class DependencyCacheStore
     parsed['entries'].each do |target, entry|
       if !valid_entry?( entry )
         @loginator.log(
-          "Dependency cache entry for '#{target}' in #{store_path} is malformed -- dropping just that entry.",
+          "The dependency cache '#{store_path}' holds a malformed entry for '#{target}'. Ceedling drops that entry.",
           Verbosity::COMPLAIN
         )
         pruned << target
       elsif !@file_wrapper.exist?( target )
         @loginator.log(
-          "Dependency cache entry for '#{target}' in #{store_path} no longer exists on disk -- pruning it.",
+          "The dependency cache '#{store_path}' holds an entry for '#{target}', which no longer exists. Ceedling drops that entry.",
           Verbosity::OBNOXIOUS, LogLabels::AUTO
         )
         pruned << target
@@ -143,23 +147,27 @@ class DependencyCacheStore
 
   def degrade(store_path, schema_version, reason)
     @loginator.log(
-      "Dependency cache #{store_path} #{reason} -- treating it as absent (full rebuild for tracked targets).",
+      "The dependency cache '#{store_path}' #{reason}. Ceedling rebuilds everything it tracks.",
       Verbosity::COMPLAIN
     )
     empty_store( schema_version )
   end
 
-  def earlier_layout?(version, schema_version)
+  def earlier?(version, schema_version)
     return version.is_a?( Integer ) && version.between?( 1, schema_version - 1 )
   end
 
-  # An earlier build layout leaves its output where this build no longer looks
-  def upgrade(store_path, schema_version)
-    @loginator.log(
-      "Dependency cache #{store_path} comes from an earlier Ceedling build layout -- rebuilding everything once. " \
-      "Run `ceedling clobber` to remove any orphaned build output left in the old layout.",
-      Verbosity::COMPLAIN
-    )
+  # An earlier build layout leaves its output where this build no longer looks. Any earlier
+  # version can also have built a file this one doesn't.
+  def upgrade(store_path, version, schema_version)
+    message = "The dependency cache '#{store_path}' comes from an earlier version of Ceedling, so this build rebuilds everything once. " \
+              'Run `ceedling clobber` to remove any build output this version no longer uses.'
+    if version < CURRENT_LAYOUT_VERSION
+      message = "The dependency cache '#{store_path}' comes from an earlier Ceedling build layout, so this build rebuilds everything once. " \
+                'Run `ceedling clobber` to remove any orphaned build output left in the old layout.'
+    end
+
+    @loginator.log( message, Verbosity::COMPLAIN )
     empty_store( schema_version )
   end
 

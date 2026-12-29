@@ -64,6 +64,14 @@ else
   gem "simplecov", "~> 0.22", require: false
 end
 
+# Dev-only: runs the system specs and contract rows in several processes, for the
+# parallel Rake tasks CI uses (tools/parallel_specs). require: false since only its own
+# executables load it -- deliberately NOT declared in ceedling.gemspec, same as simplecov
+# above. The serial tasks, and so the suites an installed gem runs, never need it.
+#
+# Held to 4.x because 5.0 and later no longer install on Ruby 3.0.
+gem "parallel_tests", "~> 4.10", require: false
+
 # Dev-only: sampling call-stack profiler for ad hoc performance investigation
 # (flame graphs of a real Ceedling build/test run). Not required by any
 # runtime code path -- deliberately NOT declared in ceedling.gemspec, same

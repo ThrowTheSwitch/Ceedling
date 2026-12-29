@@ -30,6 +30,12 @@ A further round of checks happens later, once the module’s real functions are 
 
 Once a module’s configuration is known, a class called `Partializer` locates its real header and source files and hands them off for preprocessing. The preprocessed result is then handed to the c_extractor subsystem, which returns a structured picture of every function, variable, and type the module contains. The header’s picture and the source’s picture are merged into one combined view of the whole module.
 
+A module’s files are looked up by the end of their paths, among the project’s headers, in the test’s search order, and the project’s sources. The compiler finds a header differently. It joins the `#include`’s text with each search path. So `Partializer#populate_filepaths` also asks the test’s `HeaderSearch` for a true join, and three things follow:
+
+- **The lookup finds no header, but the search does.** This happens where `.` is a search path and the module is `src/drivers/sensor`, since the lookup lists only the files directly in each search path. A module named by directory with no source takes the searched header as its own. Any other module is read without it, and the header is kept apart in `ConfigFileInfo#searched_filepath`. Only the [second form](#two-forms-of-each-header) of the generated headers includes it.
+- **Both find one, and they differ.** The Partial keeps the lookup’s header. A notice names both. It also says how to name the module so that both agree, where a directive can.
+- **Neither finds one, and the module has no source.** A module named by directory stops the build here. A bare module name passes, though a mock of one then fails in CMock.
+
 Each file is extracted on its own before the merge, so every item can record where it came from. `CModule#stamp_origin!` marks each function, variable, and statement `:header` or `:source`. The extractor reads text alone and cannot know a file’s role, so `Partializer` stamps it. Deciding what a Partial carries depends on that origin. So does where a generated header writes the source’s later includes.
 
 Every statement records its kind, `:macro`, `:typedef`, `:aggregate` or `:invocation`, which matches the `CModule` list that holds it. A type statement also records the tag it names and, for a typedef, the one name it gives.
@@ -103,7 +109,7 @@ GCC emits an unused `static` variable or non-inline `static` function at `-O0`, 
 
 A header without an include guard may still arrive through another include, so its helpers and static variables are withheld rather than kept. Its externs and prototypes stay, since declarations repeat safely. A notice names what is withheld.
 
-`GeneratorPartials#generate_extras` writes the header, with its own guard, through a `PartialSourceWriter`. A helper keeps its `#line` to the real header. The interface includes the extras header where the module header’s items end, ahead of the source’s later includes. The real header may still arrive first, through another header or the test file, and then supplied everything already. So the interface defines a flag, `<extras guard>_WANTED`, only when the real header’s guard isn’t yet defined, just ahead of its spoof. The extras hold their items under that flag. A header without a guard has no flag, since its extras hold only declarations.
+`GeneratorPartials#generate_extras` writes the header, with its own guard, through a `PartialSourceWriter`. A helper keeps its `#line` to the real header. The interface includes the extras header where the module header’s items end, ahead of the source’s later includes. The real header may still arrive first, through another header or the test file, and then supplied everything already. So the interface defines a macro, `CEEDLING_PARTIAL_WANTED_<hash>_<MODULE>_EXTRAS`, only when the real header’s guard isn’t yet defined, just ahead of its spoof. The extras hold their items under that macro. A header without a guard has no such macro, since its extras hold only declarations. `FileWrapper.generate_partial_macro` forms the name. The hash is of the extras header’s path, directory included, so two modules whose names fold alike keep separate macros.
 
 A module the test both tests and mocks gets no extras. Its implementation carries what its own code uses, but other Partials including its header get the interface alone. `Partializer#explain_tested_mock` logs a notice naming what those other Partials’ code uses, read from their expansion copies, and stays quiet when that’s nothing.
 
@@ -132,16 +138,73 @@ A carried prototype is written as the user spelled it, behind a `#line` naming i
 
 Variables follow two rules of their own. The implementation header writes one `extern` declaration per variable name, taken from the variable’s definition when the module has one, so an array keeps its size. A variable the module only declares `extern` lives elsewhere. Under `:partials` ↳ `:extern_variables`, the implementation source gives it one weak definition that a real one overrides (`:weak`, the default), or none at all (`:test`). A variable of a type the module never completes gets no definition either way.
 
+## Two Forms of Each Header
+
+Each generated header except the extras header is written in two forms, and the compiler chooses between them. A generated header stands in for a real one. Whether the two can share a file with each other, and with other modules’ headers, depends on macros, conditionals and `#include`s that only the compiler reads correctly. So Ceedling doesn’t predict it. `TestBuildExecutor` compiles each file with the first form. If that fails, it compiles the file again with `CEEDLING_PARTIALS_SECOND_FORM` defined, which selects the second (see [Compiling an object](../test_invoker/PIPELINE.md#compiling-an-object)).
+
+Here a source includes `helper.h`, which includes the real `b.h`, and the test mocks `b`. Under the first form the compiler reads the type of `b.h` twice, once from the real header and once from the generated one. The second form of the types header gives the type only where the real header hasn’t:
+
+```c
+#ifndef B_H
+#define CEEDLING_PARTIAL_WANTED_<hash>_B_TYPES
+#endif
+#define B_H
+
+#ifdef CEEDLING_PARTIAL_WANTED_<hash>_B_TYPES
+typedef enum { B_OK, B_FAIL } b_status_E;
+#endif
+```
+
+The first form is what the sections above describe. The second differs in four ways:
+
+- **The header’s types and macros** stand under the module’s wanted macro. The real header may have given a macro another value, as it does with a default behind `#ifndef`, and the types then have that value too. Types and macros from the source file, and typedefs Ceedling forms, stay outside. A module header without an include guard gives no way to tell whether it came first, so its types and macros are written plainly.
+- **Another tested module** keeps its real header’s `#include`. The first form leaves it out.
+- **Another mocked module** gives its interface header in every generated header. All of these come ahead of the first real header kept, which may include a mocked module’s real header. The interface has then claimed that header’s guard, so its inline functions can’t answer in place of the mock. A mocked module whose own files include another Partial’s module keeps its place, since it needs what that module declares.
+- **A header only the compiler’s search finds** is included ahead of the module’s content. `Partializer#searched_header` withholds it if it gives anything storage, or if the test mocks the module and it holds a function’s body. A `Partials::WithheldInclude` then stands in its place and always stops the compile. Another header could otherwise bring the real one in, with its variables and function bodies.
+
+**The second form stops the compile where the real header would give a wrong answer.** Compiling is no proof that a test reads the right thing. An `#error` stands in a generated header for the case where the real header came first and defines one of these:
+
+- A variable, or a function with a `static` variable of its own, in a tested module. The test would read a different object from the one the module changes. A macro invocation may define anything, so it counts too (`Partials.storage?`).
+- A function the test mocks. The real one would run in place of the mock.
+
+A real header without a guard can’t show whether it came first, so with either of these the second form always stops. An implementation header includes every other mocked module’s interface header, at its end where nothing earlier does, so the check also covers a real header that arrives some other way. Both forms then fail, and the developer sees the first form’s error.
+
+The check knows a real header as Ceedling reads it: alone, with the project’s defines. Some differences get past it, and a test can then pass on the wrong thing:
+
+- **A setting another file defines.** Where one file defines a macro ahead of the real header and another doesn’t, the two can read different sizes, variables or function bodies. C allows the same without Partials.
+- **An `#if` that asks for a mocked module’s header.** The second form puts that module’s interface header first. A real header whose `#if` asks for the mocked header’s guard or macros can then read differently than in the source.
+- **A file that compiles in its first form.** Each object settles its form for itself, and the first form has no `#error`. A test file that includes a mocked module’s real header ahead of the mock calls the real functions, whatever form the test’s other files use.
+- **`#pragma pack`.** A Partial leaves pragmas out, so its copy of a struct isn’t packed and the real header’s is.
+- **State in a header that the real one includes.** A `static` variable there has a copy in each file, and an inline function that counts in it counts apart.
+- **A header CMock mocks.** A source that reaches it through a header beside it still calls its real inline functions (see [Header Collisions](../test_invoker/HEADER_COLLISIONS.md)).
+
+`Partials::TwoForms` puts both forms in one file, inside the header’s one include guard:
+
+```c
+#ifndef <the header's own guard>
+#define <the header's own guard>
+#ifndef CEEDLING_PARTIALS_SECOND_FORM
+/* first form */
+#else
+/* second form */
+#endif
+#endif // <the header's own guard>
+```
+
+The macro’s test takes the place of a blank line, so every line of the first form keeps the number it would have alone. A header whose forms are equal holds just the one. `GeneratorPartials` writes each form in memory with the same code, and `PartialsManager` hands it the includes of both.
+
+Some collisions remain in both forms. A type is still defined twice where the module’s header has no include guard Ceedling can read, as with `#pragma once`. Two headers that include each other, and need each other’s types, still leave one without a type it needs. A failure at the link brings no second form, since only a failed compile does.
+
 ## Regenerating Partials
 
 A delta build writes a Partial’s files again only when something generation reads has changed. The generated files of a module share one record of those inputs:
 
 - The module’s original header and source, and each file’s preprocessed copies: the assembled copy extraction parses, the raw directives-only copy, and the expanded code reconciliation reads. The copies connect generation to preprocessing. Whatever rewrites them regenerates the Partial, such as forced fallback preprocessing, a different preprocessor, or an edit to a header the module includes. An unchanged rebuild rewrites nothing.
 - The test’s selection for the module: each side’s selection mode, additions, and subtractions.
-- The includes of each generated file, group by group, spelled as the test’s search paths reach them. They depend on the test’s other Partial modules and how each is selected. The record’s lists leave out the types header and the extras header, since the module’s files decide whether there is one.
+- The includes of each generated file, group by group, with those of each header’s second form, spelled as the test’s search paths reach them. They depend on the test’s other Partial modules and how each is selected. The record’s lists leave out the types header and the extras header, since the module’s files decide whether there is one.
 - The real header’s include guard, which every generated file spoofs.
 - The preprocessing flags, defines, and search paths, and the project’s `:partials` settings.
 
 The record depends on nothing extraction finds, so a build checks it before extracting. A module whose implementation and interface are both fresh is not extracted at all. Each of those files records the types header it includes as an output, and the interface records its extras header too, so a missing or edited one regenerates them. A types header left by an earlier build, once the module has no types, is removed when the Partial next regenerates. So is an extras header the interface no longer includes.
 
-The code that composes Partials is not among these inputs. A Ceedling upgrade that changes what Partials contain leaves existing generated files in place until the build is clobbered.
+The code that composes Partials is not among these inputs. A change to what it writes raises the dependency cache’s version instead, and the next build then regenerates every Partial (see [Dependency Cache Schema Versions](../dependencies/CACHE_SCHEMA.md#when-the-version-changes)).

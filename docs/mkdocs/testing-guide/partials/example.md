@@ -54,12 +54,8 @@ Partials allows you to accomplish both of these goals with no changes to
 _sensor.c_ even though `_ConvertRawToMilliCelsius()` is static.
 
 !!! warning "A function cannot be both tested and mocked in the same test file"
-    A core restriction of the C language remains here! `_ConvertRawToMilliCelsius()`
-    cannot be both tested and mocked in the same test. Attempting to do so would
-    duplicate the function and cause a doubly-defined symbol failure during linking.
-
-    We solve this by simply creating two peer test files for the different Partials
-    usage scenarios.
+    So we create two peer test files, one for each goal. See
+    [What Is a Partial?](overview.md#slicing-and-dicing-your-c-code) for the reason.
 
 ## Using the testable partial
 
@@ -88,13 +84,9 @@ void test_ConvertRawToMilliCelsius(void)
    expose all functions from the `sensor` module to be made testable.
 1. Generates `ceedling_partial_sensor_impl.c` containing all source functions
    including `_ConvertRawToMilliCelsius()` (stripped of `static` decorator).
-1. Compiles and links the Partial implementation source (in place of the original 
-   `sensor` source module) and the test file into the test executable. The 
-   symbols and includes of `sensor.h` and `sensor.c` are duplicated in the 
-   Partials while the original `sensor.c` is left out of the objects linked
-   into the test executable. A plain test build never compiles `sensor.c`. A
-   coverage build compiles it by necessity to retarget coverage results from
-   the Partial to `sensor.c` but still does not link it.
+1. Compiles the Partial implementation source and the test file, and links them into
+   the test executable in place of the
+   [original `sensor.c`](overview.md#what-becomes-of-the-original-source).
 
 ## Using the mockable partial
 
@@ -143,13 +135,8 @@ void test_Sensor_ReadCelsius(void)
    `ceedling_partial_sensor_impl.c` containing those functions segregated
    from the mockable function signature organized in (3).
 1. Runs CMock on the Partial interface header to produce mock source.
-1. Compiles and links the mocked Partial interface source from (3), the 
-   Partial implementation source from (4) in place of the original `sensor` 
-   source module, and the test file into the test executable. The 
-   symbols and includes of `sensor.h` and `sensor.c` are duplicated in the 
-   Partials while the original `sensor.c` is left out of the objects linked
-   into the test executable. A plain test build never compiles `sensor.c`. A
-   coverage build compiles it by necessity, to retarget coverage results from
-   the Partial to `sensor.c`, and still doesn't link it.
+1. Compiles the mocked Partial interface source from (5), the Partial implementation
+   source from (4), and the test file, and links them into the test executable in
+   place of the [original `sensor.c`](overview.md#what-becomes-of-the-original-source).
 
 <br/><br/>

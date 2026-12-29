@@ -30,7 +30,7 @@ describe IncludeDepthSpecialist do
     @doctor = BuildStepDoctor.new(
       loginator: @loginator, header_collision_specialist: nobody, missing_symbol_specialist: nobody,
       duplicate_symbol_specialist: nobody, partial_name_specialist: nobody,
-      include_depth_specialist: described_class.new( file_wrapper: @file_wrapper ), prerequisite_header_specialist: nobody
+      include_depth_specialist: described_class.new( file_wrapper: @file_wrapper ), prerequisite_header_specialist: nobody, assembly_header_specialist: nobody, untested_source_specialist: nobody
     ).tap( &:setup )
   end
 
@@ -58,7 +58,7 @@ describe IncludeDepthSpecialist do
 
       expect( notice ).to start_with( 'The compiler output appears to report #include directives nested too deeply' )
       expect( notice ).to include( "'#{FORWARDING}' includes <timers.h>, and the search paths find that name in the header's own directory first " \
-                                   "('vendor/esp32/include/freertos'), so it includes itself. '#{KERNEL}' is later in the search paths." )
+                                   "('vendor/esp32/include/freertos/'), so it includes itself. '#{KERNEL}' is later in the search paths." )
     end
   end
 
@@ -155,7 +155,7 @@ describe IncludeDepthSpecialist do
     expect( prescriptions( GCC_NESTING ).first ).to eq(
       "#{DEPTH_LEAD}\n" \
       "'#{FORWARDING}' includes <timers.h>, and the search paths find that name in the header's own directory first " \
-      "('vendor/esp32/include/freertos'), so it includes itself. '#{KERNEL}' is later in the search paths.\n\n#{DEPTH_GUIDANCE}"
+      "('vendor/esp32/include/freertos/'), so it includes itself. '#{KERNEL}' is later in the search paths.\n\n#{DEPTH_GUIDANCE}"
     )
   end
 

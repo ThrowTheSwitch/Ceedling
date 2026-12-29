@@ -8,12 +8,16 @@
 require 'rubygems'
 require 'rake' # for adding ext() method to string
 require 'ceedling/exceptions'
+require 'ceedling/diagnostics/step_outcome'
 require 'ceedling/reportinator'
 require 'ceedling/filesystem/path_matcher'
 require 'ceedling/filesystem/path_mirror'
 require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/filesystem/project_paths'
 require 'ceedling/filesystem/build_subpath'
+require 'ceedling/paths/collection_indexes'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 class FileFinder
 
@@ -21,6 +25,8 @@ class FileFinder
 
   def setup
     @test_names_lock = Mutex.new
+    # The project's collections can hold thousands of files, so lookups go through an index
+    @indexes = CollectionIndexes.new
   end
 
 
@@ -34,7 +40,7 @@ class FileFinder
   def find_header_input_for_mock(mock, collection: nil, complain: :error)
     found_path = @file_finder_helper.resolve_file_in_collection(
       mock_header_query(mock),
-      collection || @configurator.collection_all_headers,
+      collection || @indexes.of( @configurator.collection_all_headers ),
       complain
     )
 
@@ -42,12 +48,12 @@ class FileFinder
   end
 
   # The header a mock's #include names, as in 'Mockfoo.h' or 'drivers/Mockfoo.h'. The mock
-  # prefix drops from the filename alone, so the path the #include carried stays in the
-  # query. A mock name may hold a dot (Sensor.44) by a versioning convention, so nothing
-  # here assumes the name ends in an extension.
+  # prefix and suffix drop from the filename alone, so the path the #include carried stays in
+  # the query, without a lone `./`. A name that isn't a mock's is looked for as written.
   def mock_header_query(mock)
     dir      = File.dirname(mock)
-    basename = File.basename(mock).delete_prefix(@configurator.cmock_mock_prefix)
+    basename = File.basename(mock)
+    basename = MockNaminator.mocked_header_text( basename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) || basename
     return dir == '.' ? basename : File.join(dir, basename)
   end
 
@@ -79,7 +85,7 @@ class FileFinder
   # leading `..` names a test outside the project.
   def find_test_file_from_name(name)
     name = PathMatcher.resolve_relative(name, anchor: '')
-    return find_first_candidate(name, @configurator.extension_source, @configurator.collection_all_tests, :error, strict: true)
+    return find_first_candidate(name, @configurator.extension_source, @indexes.of( @configurator.collection_all_tests ), :error, strict: true)
   end
 
 
@@ -117,8 +123,7 @@ class FileFinder
 
     # Generated test runners -- searched for in the runners directory of this test's name,
     # so two same-named tests' runners are never mistaken for each other
-    if (!release) and
-       (source_file =~ /^#{Regexp.escape(@configurator.project_test_file_prefix)}.+#{Regexp.escape(@configurator.test_runner_file_suffix)}$/)
+    if (!release) and runner_name?( source_file, test_context )
       _source_file = source_file + EXTENSION_CORE_SOURCE
       # #104 -- runner_scope_dir mirrors the test's own subdirectory, which may itself
       # contain a literal `[`/`]` (e.g. a test living directly under a bracket-named
@@ -133,7 +138,7 @@ class FileFinder
     # Generated mocks -- scoped to this test's own mock root so another test's
     # identically named mock (expected, routine repetition) is never mistaken for ambiguity
     elsif !mocks_root.nil? and
-          (source_file.start_with?( @configurator.cmock_mock_prefix ))
+          MockNaminator.mock_name?( filepath, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
       # A mock mirrors the directory of whatever it mocks, so two same-named headers
       # mocked in one test -- two modules mocked as Partials by directory, say -- are
       # told apart only by that subdirectory. Measured the same way a generated
@@ -148,8 +153,8 @@ class FileFinder
       # deeper down, such as one an earlier build left, ends with the same folder and name.
       # A flat object path names no subdirectory, so the name alone still finds a mock
       # anywhere below the root.
-      exact      = ProjectPaths.segments( File.join( mocks_root, _source_file ) )
-      found_file = collection.find { |file| ProjectPaths.segments( file ) == exact }
+      exact      = Matchinator.segments( File.join( mocks_root, _source_file ) )
+      found_file = collection.find { |file| Matchinator.segments( file ) == exact }
       found_file ||= @file_finder_helper.find_file_in_collection( _source_file, collection, :ignore )
       generated  = [_source_file, collection]
 
@@ -169,7 +174,7 @@ class FileFinder
       # Ambiguity is detected here rather than rescued from the matching below. One
       # matching implementation stays in force, and the message is composed from the
       # module names the test author wrote instead of reworded by exception.
-      raise_ambiguous_partial!( _source_file, collection, partials_root )
+      raise_ambiguous_partial!( _source_file, collection, partials_root, test_context )
 
       found_file = @file_finder_helper.find_file_in_collection( _source_file, collection, :ignore )
       generated  = [_source_file, collection]
@@ -181,7 +186,7 @@ class FileFinder
       found_file =
         @file_finder_helper.find_file_in_collection(
           _source_file,
-          @configurator.collection_existing_test_build_input,
+          @indexes.of( @configurator.collection_existing_test_build_input ),
           complain)
 
     # The test file's own object resolves to the test it names. A name is the test's path,
@@ -228,19 +233,65 @@ class FileFinder
   end
 
 
-  # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch or
-  # a caller's own ordered header list -- see find_header_input_for_mock's comment.
+  # The methods from here to `support_file?` answer TestSourceFileAnswers and
+  # TestSourceFileAdvice, which weigh what each finds. They log nothing and never complain of a
+  # miss. Each file comes back as collection_existing_test_build_input spells it.
+
+  # The file a test build compiles at exactly `path`: a source, a support file or any other
+  def find_test_input_at(path)
+    return test_input.exact( path )
+  end
+
+  # Every file a test build compiles whose path ends with `text`, in collection order
+  def find_test_inputs_ending(text)
+    return test_input.trailing( text )
+  end
+
+  # Every source of the filename `name`, assembly files among them where test builds assemble
+  def find_test_sources_named(name)
+    sources = @indexes.of( @configurator.collection_all_source )
+    return find_test_inputs_ending( name ).select { |file| sources.exact( file ) || assembly_source?( file ) }
+  end
+
+  # Every file `find_build_input_file` could take for the source-tree path `path`, its own
+  # choice first
+  def find_test_inputs_by_name(path, context:)
+    query, _exact = mirrored_query( path, release: false, test: nil, context: context )
+    names         = compiled_extensions( false ).flat_map { |extension| extension.map { |ext| query + ext } }
+
+    return names.flat_map { |name| PathMatcher.candidates( name, test_input ) }
+  end
+
+  # Every file that could compile into the object of `source`, the one that does first. An
+  # object's name carries no source extension, so a file beside `source` can take its place.
+  def find_compiled_test_inputs(source)
+    query = source.ext('')
+
+    return compiled_extensions( false ).flat_map do |extension|
+      names = extension.map { |ext| query + ext }
+      names.filter_map { |name| find_test_input_at( name ) } + names.flat_map { |name| find_test_inputs_ending( name ) }
+    end.uniq
+  end
+
+  def support_file?(path)
+    return !@indexes.of( @configurator.collection_all_support ).exact( path ).nil?
+  end
+
+
+  # `collection`, when given, overrides collection_all_headers with a test's HeaderSearch, its
+  # PrioritizedHeaders, or a caller's own ordered header list -- see
+  # find_header_input_for_mock's comment.
   def find_header_file(filepath, complain = :error, collection: nil)
-    return find_first_candidate(filepath, @configurator.extension_header, collection || @configurator.collection_all_headers, complain)
+    return find_first_candidate(filepath, @configurator.extension_header, collection || @indexes.of( @configurator.collection_all_headers ), complain)
   end
 
   def find_source_file(filepath, complain = :error)
-    return find_first_candidate(filepath, @configurator.extension_source, @configurator.collection_all_source, complain)
+    return find_first_candidate(filepath, @configurator.extension_source, @indexes.of( @configurator.collection_all_source ), complain)
   end
 
 
   def find_assembly_file(filepath, complain = :error)
-    return find_first_candidate(filepath, @configurator.extension_assembly, @configurator.collection_all_assembly, complain)
+    return find_first_candidate(filepath, @configurator.extension_assembly, @indexes.of( @configurator.collection_all_assembly ), complain)
   end
 
   def find_file_from_list(filepath, file_list, complain)
@@ -254,14 +305,25 @@ class FileFinder
   # A C or assembly build input for `query`, assembly first where the build uses it. An
   # exact query is the file's own path, matched as such before any tail match.
   def find_compiled_input(query, release:, exact:)
-    collection = release ? @configurator.collection_release_build_input : @configurator.collection_existing_test_build_input
+    index = @indexes.of( release ? @configurator.collection_release_build_input : @configurator.collection_existing_test_build_input )
 
     compiled_extensions( release ).each do |extension|
-      found = (exact && exact_file( query, extension, collection )) || try_extensions( query, extension, collection )
+      found = (exact && exact_file( query, extension, index )) || try_extensions( query, extension, index )
       return found unless found.nil?
     end
 
     return nil
+  end
+
+  def test_input
+    return @indexes.of( @configurator.collection_existing_test_build_input )
+  end
+
+  # Collected assembly files take in those of support directories, which are no sources
+  def assembly_source?(path)
+    return false unless @configurator.test_build_use_assembly && !support_file?( path )
+
+    return !@indexes.of( @configurator.collection_all_assembly ).exact( path ).nil?
   end
 
   def compiled_extensions(release)
@@ -274,7 +336,7 @@ class FileFinder
   # typed, so reporting them offers nothing to act on. Candidates render as extensionless
   # module paths -- exactly what a directive macro takes -- so one can be pasted straight
   # into the macro the message names.
-  def raise_ambiguous_partial!(query, collection, root)
+  def raise_ambiguous_partial!(query, collection, root, test_context)
     candidates = PathMatcher.candidates( query, collection )
 
     return if candidates.length < 2
@@ -285,20 +347,20 @@ class FileFinder
     # is Ceedling's own, so only the module's mirrored subdirectory below it means anything
     # to the author.
     modules = candidates.map do |candidate|
-      @file_path_utils.module_from_partial_filename( candidate.delete_prefix( root + '/' ) )
+      @file_path_utils.module_from_partial_filename( Matchinator.subpath_below( root, candidate ) || candidate )
     end.compact.uniq.sort
 
     # The hint only helps when a candidate actually has a directory to name.
     hint = modules.find { |candidate| File.dirname( candidate ) != '.' }
 
     message = Reportinator.generate_guidance(
-      lead:     "Ambiguous Partial module reference '#{_module}' found.",
-      notes:    modules,
-      options:  [
-        'Include more trailing path to distinguish among them.',
-        ("Name one with a directory, e.g. TEST_PARTIAL_ALL_MODULE_AT(#{File.dirname( hint )}, #{File.basename( hint )})." unless hint.nil?)
-      ],
-      headings: { notes: 'CANDIDATES' }
+      lead:     StepOutcome.ahead_of(
+        "More than one Partial module matches '#{_module}'.",
+        StepOutcome.of( test_files_by_name[test_context], "can't be built." )
+      ),
+      notes:    modules.map { |candidate| "'#{candidate}'" },
+      options:  "Name the one you mean with more of its path#{", as in TEST_PARTIAL_ALL_MODULE_AT(#{File.dirname( hint )}, #{File.basename( hint )})" unless hint.nil?}.",
+      headings: { notes: ['MODULES THAT MATCH', 'MODULE THAT MATCHES'] }
     )
 
     raise CeedlingException.new( message )
@@ -314,6 +376,16 @@ class FileFinder
   # #include or TEST_SOURCE_FILE(), has no test to recover and gives ''.
   def test_context_of(filepath, context)
     return @test_build_layout.locate( filepath, context: context ) || ''
+  end
+
+  # Whether `source_file`, a filename without its extension, names a generated runner. A known
+  # test has one runner, `<test>_runner`, so a test or a source of that form is itself. Where
+  # no test is known, any name of the form counts.
+  def runner_name?(source_file, test_context)
+    suffix = @configurator.test_runner_file_suffix
+    return source_file == File.basename( test_context ) + suffix unless test_context.empty?
+
+    return source_file.match?( /^#{Regexp.escape( @configurator.project_test_file_prefix )}.+#{Regexp.escape( suffix )}$/ )
   end
 
   # A test's runner lives where FilePathUtils#form_test_runners_path puts it. Takes the test
@@ -350,10 +422,10 @@ class FileFinder
   # object output, e.g. build/valgrind/out/...), or test build input queried without a test
   # identity, falls back to the bare basename.
   def mirrored_query(filepath, release:, test:, context:)
-    return [source_tree_query( filepath ), false] unless ProjectPaths.contains?( @configurator.project_build_root, filepath )
+    return [source_tree_query( filepath ), false] unless Matchinator.contains?( @configurator.project_build_root, filepath )
 
     root     = placement_root( release, test, context )
-    subdir   = root.nil? ? nil : ProjectPaths.subdir_below( root, File.dirname( filepath ) )
+    subdir   = root.nil? ? nil : Matchinator.subpath_below( root, File.dirname( filepath ) )
     basename = File.basename( filepath ).ext('')
     return [basename, false] if subdir.nil? || subdir.empty?
 
@@ -376,16 +448,11 @@ class FileFinder
     return @test_build_layout.root( :out, test, context: context )
   end
 
-  # The file of `collection` at exactly `query` plus one of `extension`'s spellings, or nil.
-  # Compared by absolute path, through an index built once per collection, since build
-  # threads share this finder.
-  def exact_file(query, extension, collection)
-    index = @test_names_lock.synchronize do
-      (@exact_indexes ||= {}.compare_by_identity)[collection] ||= collection.to_h { |file| [ProjectPaths.absolute( file ), file.to_s] }
-    end
-
+  # The indexed file at exactly `query` plus one of `extension`'s spellings, or nil. Compared
+  # by place, so a file whose path merely ends the same way is no match.
+  def exact_file(query, extension, index)
     extension.to_a.each do |ext|
-      found = index[ProjectPaths.absolute( query + ext )]
+      found = index.exact( query + ext )
       return found unless found.nil?
     end
 
@@ -424,7 +491,7 @@ class FileFinder
 
     # Compared as directories. A directory merely beginning with the build root's own name
     # is an ordinary relative directory and still names its module.
-    return '' if ProjectPaths.contains?( root, dir )
+    return '' if Matchinator.contains?( root, dir )
 
     return dir
   end

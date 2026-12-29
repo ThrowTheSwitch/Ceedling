@@ -22,6 +22,7 @@ class PartialHeaderWriter
     @guard  = FileWrapper.generate_include_guard( name )
     @written           = false
     @last_was_function = false
+    @condition         = nil
   end
 
   # Everything above the header's own content: its include guard, the spoof of the real module
@@ -38,25 +39,31 @@ class PartialHeaderWriter
   # @param includes      [Array]       The includes ahead of the header's content
   # @param flag          [String, nil] Defined ahead of the spoof only when the real header's guard
   #   isn't yet, so content the real header would supply follows only where it hasn't arrived
-  def preamble(include_guard, includes, flag: nil)
+  # @param wanted        [String, nil] As `flag`, for the types and macros the real header would supply
+  # @param clashes       [Array<String>] Names the real header defines that no file may hold
+  #   beside this one. The compile stops where the real header came first.
+  def preamble(include_guard, includes, flag: nil, wanted: nil, clashes: [])
     @io << "#ifndef #{@guard}\n"
     @io << "#define #{@guard}\n\n"
-    @io << "#ifndef #{include_guard}\n#define #{flag}\n#endif\n" if include_guard and flag
-    @io << "#define #{include_guard}\n\n" if include_guard
+    _spoof( include_guard, [flag, wanted].compact ) if include_guard
+    _stop( include_guard && wanted, clashes ) if clashes.any?
     return if includes.empty?
 
     includes.each { |include| @io << "#{include}\n" }
     @io << "\n"
   end
 
-  # A line of content that is no function, such as a macro, a type or an extern
-  def line(text)
+  # A line of content that is no function, such as a macro, a type or an extern. With `under`,
+  # a file reads it only where that macro is defined. Neighbors under one macro share its #ifdef.
+  def line(text, under: nil)
+    _stand_under( under )
     @io << text << "\n"
     _wrote( function: false )
   end
 
   # A function's signature, set apart from what precedes it by a blank line
   def function(signature)
+    _stand_under( nil )
     @io << "\n" if @written and !@last_was_function
     @io << signature << ";\n\n"
     _wrote( function: true )
@@ -65,13 +72,14 @@ class PartialHeaderWriter
   # The source's includes after the module header, written where the header's items end, as the
   # source meets them when it compiles. The spoof keeps the real header out, so these includes
   # find its types and macros only in what a generated header writes ahead of them. `macros` are
-  # header macros held back until the includes, which come first. Both lists are consumed, so
-  # only the first call with includes writes anything.
-  def following_includes(includes, macros: [])
+  # header macros held back until the includes, which come first, `under` a macro as `line` takes.
+  # Both lists are consumed, so only the first call with includes writes anything.
+  def following_includes(includes, macros: [], under: nil)
     return if includes.empty?
 
-    macros.each { |macro| @io << "#{macro.text}\n" }
-    @io << "\n" if (@written and !@last_was_function) or macros.any?
+    macros.each { |macro| line( macro.text, under: under ) }
+    _stand_under( nil )
+    @io << "\n" if @written and !@last_was_function
     includes.each { |include| @io << "#{include}\n" }
     @io << "\n"
     macros.clear
@@ -82,11 +90,34 @@ class PartialHeaderWriter
 
   # A blank line before the guard's close when the last item didn't already end in one
   def finish
+    _stand_under( nil )
     @io << "\n" if @written and !@last_was_function
     @io << "#endif // #{@guard}\n\n"
   end
 
   private
+
+  # Closes the #ifdef that content stands under and opens another, where the two differ
+  def _stand_under(macro)
+    return if macro == @condition
+
+    @io << "#endif\n" if @condition
+    @io << "#ifdef #{macro}\n" if macro
+    @condition = macro
+  end
+
+  # `macros` note that the real header hasn't arrived, which its guard can't say once spoofed
+  def _spoof(include_guard, macros)
+    @io << "#ifndef #{include_guard}\n#{macros.map { |macro| "#define #{macro}\n" }.join}#endif\n" if macros.any?
+    @io << "#define #{include_guard}\n\n"
+  end
+
+  # A real header without a guard leaves nothing that says whether it came first, so the
+  # compile stops either way
+  def _stop(wanted, clashes)
+    error = "#error \"The real header defines #{clashes.join( ', ' )}, and may come before this one\"\n"
+    @io << (wanted ? "#ifndef #{wanted}\n#{error}#endif\n\n" : "#{error}\n")
+  end
 
   def _wrote(function:)
     @last_was_function = function

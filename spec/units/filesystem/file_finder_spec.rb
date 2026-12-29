@@ -107,6 +107,7 @@ describe FileFinder do
   describe '#find_header_input_for_mock' do
     before(:each) do
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:collection_all_headers).and_return(
         ['unit/bar.h', 'integration/bar.h', 'baz.h']
       )
@@ -146,6 +147,20 @@ describe FileFinder do
       expect(@file_finder.find_header_input_for_mock('Mockbaz.h', collection: ['other/baz.h'])).to eq('other/baz.h')
     end
 
+    it 'finds the header of a mock named with a suffix, its path kept' do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      expect(@file_finder.find_header_input_for_mock('Mockbaz_sfx.h')).to eq('baz.h')
+      expect(@file_finder.find_header_input_for_mock('integration/Mockbar_sfx.h')).to eq('integration/bar.h')
+    end
+
+    it 'looks for a name without the mock suffix as it is written' do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+      allow(@configurator).to receive(:collection_all_headers).and_return( ['baz.h', 'Mockbaz.h'] )
+
+      expect(@file_finder.find_header_input_for_mock('Mockbaz.h')).to eq('Mockbaz.h')
+    end
+
     it "asks a HeaderSearch for the header a mock's #include names, its path kept" do
       search = HeaderSearch.new( ['src'], ->(dir) { dir == 'src/drivers' ? ['src/drivers/foo.h'] : [] } )
 
@@ -156,6 +171,7 @@ describe FileFinder do
   describe '#resolve_mock' do
     before(:each) do
       allow(@configurator).to receive(:cmock_mock_prefix).and_return( 'Mock' )
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '' )
       allow(@configurator).to receive(:collection_all_headers).and_return(
         ['src/drivers/foo.h', 'src/baz.h']
       )
@@ -222,6 +238,17 @@ describe FileFinder do
     end
   end
 
+  # How many paths the block splits into segments
+  def count_splits
+    splits = 0
+    allow(Matchinator).to receive(:segments).and_wrap_original do |segments, path|
+      splits += 1
+      segments.call( path )
+    end
+    yield
+    return splits
+  end
+
   describe '#find_source_file' do
     before(:each) do
       allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )
@@ -251,6 +278,42 @@ describe FileFinder do
     end
   end
 
+  describe '#find_source_file over a collection that changes or repeats' do
+    before(:each) do
+      allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )
+    end
+
+    # A plugin may append files to a collection
+    it 'finds a source appended after an earlier lookup' do
+      sources = ['src/a.c']
+      allow(@configurator).to receive(:collection_all_source).and_return( sources )
+
+      expect(@file_finder.find_source_file('a.c')).to eq('src/a.c')
+      sources << 'src/b.c'
+      expect(@file_finder.find_source_file('b.c')).to eq('src/b.c')
+    end
+
+    # Two spellings of one place are one file, so it has no rival to report
+    it 'finds a source collected under two spellings without a notice' do
+      allow(@configurator).to receive(:collection_all_source).and_return( ['src/x.c', './src/x.c'] )
+      expect(@loginator).to_not receive(:log)
+
+      expect(@file_finder.find_source_file('x.c')).to eq('src/x.c')
+    end
+
+    # Counting the paths split into segments shows whether a lookup reads the whole
+    # collection, with no timing. Reading it all each time splits 40,200.
+    it 'finds many sources without splitting the whole collection for each' do
+      sources = (1..200).map { |n| "src/area#{n % 10}/module_#{n}.c" }
+      allow(@configurator).to receive(:collection_all_source).and_return( sources )
+
+      splits = count_splits do
+        expect(sources.map { |source| @file_finder.find_source_file( source ) }).to eq(sources)
+      end
+      expect(splits).to be < 1000
+    end
+  end
+
   describe '#find_assembly_file' do
     it 'tries every configured extension in turn, still resolving a unique match' do
       allow(@configurator).to receive(:extension_assembly).and_return( FilenameExtension.new(['.s', '.S']) )
@@ -273,6 +336,12 @@ describe FileFinder do
       allow(@configurator).to receive(:collection_all_tests).and_return(
         ['unit/test_foo.c', 'integration/test_foo.c']
       )
+    end
+
+    it 'finds a test collected under two spellings, without calling it ambiguous' do
+      allow(@configurator).to receive(:collection_all_tests).and_return( ['unit/test_foo.c', './unit/test_foo.c'] )
+
+      expect(@file_finder.find_test_file_from_name('test_foo')).to eq('unit/test_foo.c')
     end
 
     it 'raises a CeedlingException when a bare test name is ambiguous' do
@@ -309,6 +378,7 @@ describe FileFinder do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
       allow(@configurator).to receive(:collection_vendor_framework_sources).and_return([])
       allow(@configurator).to receive(:release_build_use_assembly).and_return(false)
       allow(@configurator).to receive(:test_build_use_assembly).and_return(false)
@@ -454,6 +524,36 @@ describe FileFinder do
       expect(found).to eq('build/test/runners/integration/test_foo_runner.c')
     end
 
+    it 'takes no source of a runner\'s form for a runner without the test prefix, where no test is known' do
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/motor_runner.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'motor_runner.c', context: TEST_SYM ) ).to eq( 'src/motor_runner.c' )
+    end
+
+    it 'finds a test named as a runner is for its own object, and its generated runner for the runner\'s' do
+      allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_x.c', 'test/test_x_runner.c'] )
+      allow(@file_wrapper).to receive(:directory_listing).and_return( ['build/test/runners/test/test_x_runner.c', 'build/test/runners/test/test_x_runner_runner.c'] )
+
+      out = 'build/test/out/test/test_x_runner/_t_'
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/test/test_x_runner.o", context: TEST_SYM ) ).to eq( 'test/test_x_runner.c' )
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/test_x_runner_runner.o", context: TEST_SYM ) ).to eq( 'build/test/runners/test/test_x_runner_runner.c' )
+    end
+
+    it 'finds a source named as a runner is, for a test whose runner has another name' do
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/test_case_runner.c'] )
+      allow(@file_wrapper).to receive(:directory_listing).and_return( ['build/test/runners/test/test_x_runner.c'] )
+
+      out = 'build/test/out/test/test_x/_t_'
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/src/test_case_runner.o", context: TEST_SYM, test: 'test/test_x' ) ).to eq( 'src/test_case_runner.c' )
+      expect( @file_finder.find_build_input_file( filepath: "#{out}/test_x_runner.o", context: TEST_SYM, test: 'test/test_x' ) ).to eq( 'build/test/runners/test/test_x_runner.c' )
+    end
+
+    it 'takes any name of a runner\'s form for a runner where no test is known' do
+      allow(@file_wrapper).to receive(:directory_listing).with( 'build/test/runners/*' ).and_return( ['build/test/runners/test_x_runner.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'test_x_runner.c', context: TEST_SYM ) ).to eq( 'build/test/runners/test_x_runner.c' )
+    end
+
     it 'resolves a mock generated once per test, by the current test\'s own build directory, without treating that expected repetition as ambiguous' do
       allow(@configurator).to receive(:collection_all_tests).and_return( ['TestAdcModel.c', 'TestModel.c'] )
 
@@ -509,17 +609,90 @@ describe FileFinder do
       expect(found).to eq('build/test/partials/test/test_foo/_t_/ceedling_partial_widget_impl.c')
     end
 
+    context 'when several of a test\'s Partials match one name' do
+      before(:each) do
+        allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_foo.c', 'test/test_bar.c'] )
+        # A module is named by its Partial's path less the prefix, the suffix and the extension
+        allow(@file_path_utils).to receive(:module_from_partial_filename) do |path|
+          path[/\A(?:.+\/)?ceedling_partial_\w+_impl\.c\z/]&.sub( 'ceedling_partial_', '' )&.delete_suffix( '_impl.c' )
+        end
+      end
+
+      def find_config(*partials)
+        list_below( partials.map { |partial| "build/test/partials/test/test_foo/_t_/#{partial}" } )
+        @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_foo/_t_/ceedling_partial_config_impl.o', complain: :error, context: TEST_SYM )
+      end
+
+      # The macro in the advice needs a directory, so a module without one can't be its example
+      it 'names the test, each module in order, and a macro that picks one' do
+        message = <<~MESSAGE
+          'test/test_foo.c' can't be built. More than one Partial module matches 'config'.
+
+          MODULES THAT MATCH:
+          • 'config'
+          • 'drivers/spi/config'
+          • 'drivers/uart/config'
+
+          Name the one you mean with more of its path, as in TEST_PARTIAL_ALL_MODULE_AT(drivers/spi, config).
+        MESSAGE
+
+        expect { find_config( 'drivers/uart/ceedling_partial_config_impl.c', 'ceedling_partial_config_impl.c', 'drivers/spi/ceedling_partial_config_impl.c' ) }
+          .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+      end
+
+      it 'opens with the name that matched when no test file is known' do
+        allow(@configurator).to receive(:collection_all_tests).and_return( [] )
+
+        expect { find_config( 'drivers/uart/ceedling_partial_config_impl.c', 'drivers/spi/ceedling_partial_config_impl.c' ) }
+          .to raise_error( CeedlingException, /\AMore than one Partial module matches 'config'\.$/ )
+      end
+
+      it 'gives no macro when no module has a directory' do
+        message = <<~MESSAGE
+          'test/test_foo.c' can't be built. More than one Partial module matches 'config'.
+
+          MODULE THAT MATCHES: 'config'
+
+          Name the one you mean with more of its path.
+        MESSAGE
+
+        expect { find_config( 'ceedling_partial_config_impl.c', 'ceedling_partial_config_impl.c' ) }
+          .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+      end
+    end
+
     # A test's mock lies in a folder named like a test nested below it, which exists
     it 'finds a test\'s mock in a folder named like a nested test' do
       allow(@configurator).to receive(:collection_all_tests).and_return( ['test/test_c.c', 'test/test_c/test_x.c'] )
       list_below( ['build/test/mocks/test/test_c/_t_/test_x/mock_qux.c'] )
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('mock_')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
 
       found = @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_c/_t_/test_x/mock_qux.o', complain: :error, context: TEST_SYM, test: 'test/test_c' )
       expect(found).to eq('build/test/mocks/test/test_c/_t_/test_x/mock_qux.c')
 
       found = @file_finder.find_build_input_file( filepath: 'test_x/mock_qux.h', complain: :error, context: TEST_SYM, test: 'test/test_c' )
       expect(found).to eq('build/test/mocks/test/test_c/_t_/test_x/mock_qux.c')
+    end
+
+    it 'takes only a source named with both the mock prefix and suffix for a mock' do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/Mockwidget.c'] )
+      list_below( ['build/test/mocks/test/test_c/_t_/Mockwidget.c', 'build/test/mocks/test/test_c/_t_/Mockwidget_sfx.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'Mockwidget_sfx.h', complain: :ignore, context: TEST_SYM, test: 'test/test_c' ) )
+        .to eq('build/test/mocks/test/test_c/_t_/Mockwidget_sfx.c')
+      expect( @file_finder.find_build_input_file( filepath: 'Mockwidget.h', complain: :ignore, context: TEST_SYM, test: 'test/test_c' ) )
+        .to eq('src/Mockwidget.c')
+    end
+
+    # The stem keeps its dots, so the suffix is looked for before the last extension only
+    it 'finds a mock whose name holds dots by its suffix' do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('.44')
+      list_below( ['build/test/mocks/test/test_c/_t_/MockSensor.44.c'] )
+
+      expect( @file_finder.find_build_input_file( filepath: 'MockSensor.44.h', complain: :ignore, context: TEST_SYM, test: 'test/test_c' ) )
+        .to eq('build/test/mocks/test/test_c/_t_/MockSensor.44.c')
     end
 
     it 'finds a test\'s Partial in a folder named like a nested test' do
@@ -734,6 +907,70 @@ describe FileFinder do
       expect(found).to eq('src/util.c')
     end
 
+    # Both spellings name the object's own source, and the first is the collection's own
+    it 'resolves an object to the first spelling of a source collected under two' do
+      allow(@configurator).to receive(:collection_release_build_input).and_return( ['src/x.c', './src/x.c'] )
+
+      found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/x.o', complain: :error, context: RELEASE_SYM )
+      expect(found).to eq('src/x.c')
+    end
+
+    it 'resolves an object to exactly its own source, appended after an earlier lookup' do
+      inputs = ['lib/src/b.c', 'src/a.c']
+      allow(@configurator).to receive(:collection_release_build_input).and_return( inputs )
+      @file_finder.find_build_input_file( filepath: 'build/release/out/src/a.o', complain: :error, context: RELEASE_SYM )
+      inputs << 'src/b.c'
+
+      found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/b.o', complain: :error, context: RELEASE_SYM )
+      expect(found).to eq('src/b.c')
+    end
+
+    # As for sources above. Reading every input for each lookup, or indexing them again, splits
+    # over 40,000. An object leads to its exact source, and an #include to a path's end.
+    {
+      'release objects' => ['build/release/out/', '.o', RELEASE_SYM, nil],
+      'test objects'    => ['build/test/out/test_x/_t_/', '.o', TEST_SYM, 'test_x'],
+      '#includes'       => ['', '.h', TEST_SYM, nil]
+    }.each do |label, (root, ext, context, test)|
+      it "finds the sources of many #{label} without splitting every input for each" do
+        sources = (1..200).map { |n| "src/area#{n % 10}/module_#{n}.c" }
+        allow(@configurator).to receive(:collection_release_build_input).and_return( sources )
+        allow(@configurator).to receive(:collection_existing_test_build_input).and_return( sources )
+
+        splits = count_splits do
+          found = sources.map { |source| @file_finder.find_build_input_file( filepath: root + source.ext( ext ), complain: :error, context: context, test: test ) }
+          expect(found).to eq(sources)
+        end
+        expect(splits).to be < 3000
+      end
+    end
+
+    # Placement and lookup must read a directory's name alike, or the object of ` src/x.c`
+    # finds another file or none
+    [RELEASE_SYM, TEST_SYM].each do |context|
+      it "resolves a #{context} object to its own source in a directory whose name begins with a space" do
+        sources = [' src/x.c', 'lib/src/x.c', 'src/x.c', ' src/drv/y.c']
+        allow(@configurator).to receive(:collection_release_build_input).and_return( sources )
+        allow(@configurator).to receive(:collection_existing_test_build_input).and_return( sources )
+        root, test = context == TEST_SYM ? ['build/test/out/test_x/_t_', 'test_x'] : ['build/release/out', nil]
+
+        found = sources.map do |source|
+          placed = BuildSubpath.of_directory( File.dirname( source ), release: context == RELEASE_SYM )
+          @file_finder.find_build_input_file( filepath: File.join( root, placed, File.basename( source ).ext( '.o' ) ), complain: :error, context: context, test: test )
+        end
+        expect(found).to eq( sources )
+      end
+    end
+
+    # The tail match that follows a missed exact lookup takes the first of these
+    it 'resolves an object to exactly its own source, whichever extension that has' do
+      allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new(['.c', '.cpp']) )
+      allow(@configurator).to receive(:collection_release_build_input).and_return( ['lib/src/util.cpp', 'src/util.cpp'] )
+
+      found = @file_finder.find_build_input_file( filepath: 'build/release/out/src/util.o', complain: :error, context: RELEASE_SYM )
+      expect(found).to eq('src/util.cpp')
+    end
+
     it 'resolves an object of a source above the project root' do
       allow(@configurator).to receive(:collection_release_build_input).and_return( ['src/crc.c', '../shared/src/crc.c'] )
 
@@ -772,6 +1009,16 @@ describe FileFinder do
         filepath: 'build/test/out/test/test_x/_t_/_ceedling_/plugins/fff/src/fff_unity_helper.o', complain: :error, context: TEST_SYM, test: 'test/test_x'
       )
       expect(found).to eq( helper )
+    end
+
+    # Ceedling's own sources end in `.c`, whatever extension the project's have
+    it 'resolves an object of a vendored framework to its source among the test build input' do
+      allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.cpp') )
+      allow(@configurator).to receive(:collection_vendor_framework_sources).and_return( ['unity.c'] )
+      allow(@configurator).to receive(:collection_existing_test_build_input).and_return( ['src/a.cpp', 'build/vendor/unity/src/unity.c'] )
+
+      found = @file_finder.find_build_input_file( filepath: 'build/test/out/test/test_x/_t_/unity.o', complain: :error, context: TEST_SYM )
+      expect(found).to eq('build/vendor/unity/src/unity.c')
     end
 
     it 'recovers a nested test\'s identity from its object\'s path, rather than its parent test\'s' do

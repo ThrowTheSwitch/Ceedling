@@ -92,16 +92,17 @@ RSpec::Core::RakeTask.new('specs:integration') do |t|
   t.rspec_opts = rspec_opts_for( 'integration' )
 end
 
-# Contract rows build small projects with this checkout's own Ceedling and check each
-# against its recording and the compiler (spec/contract/README.md). Each row runs
-# bin/ceedling whole, so the rows count as system coverage.
-desc "Run contract rows only"
+# Contract rows are system specs with a task of their own. Each builds a small project
+# with this checkout's own Ceedling and is checked against its recording and the compiler
+# (spec/contract/README.md). Each runs bin/ceedling whole, so the rows count as system
+# coverage.
+desc "Run contract rows only (system specs of which files a build uses)"
 RSpec::Core::RakeTask.new('specs:contract') do |t|
   t.pattern    = 'spec/contract/**/*_spec.rb'
   t.rspec_opts = rspec_opts_for( 'contract' )
 end
 
-desc "Run system specs only"
+desc "Run system specs only, without the contract rows"
 RSpec::Core::RakeTask.new('specs:system') do |t|
   t.pattern    = 'spec/system/**/*_spec.rb'
   t.rspec_opts = rspec_opts_for( 'system' )
@@ -117,6 +118,36 @@ desc "Run all system specs with artifact retention for failures only"
 task 'specs:system:debug' do
   ENV['CEEDLING_SYSTEM_TEST_KEEP'] = 'failures'
   Rake::Task['specs:system'].invoke
+end
+
+# Runs a slow suite in several processes at once, for CI. The serial tasks above run the
+# same examples, and write the same results, without the gem this needs. Worker count is
+# one per processor unless CEEDLING_SPEC_PROCESSES gives another. See tools/parallel_specs.
+def parallel_specs(task, suite_class)
+  repo_only!( task )
+  require_relative 'tools/parallel_specs/launcher'
+
+  passed = ParallelSpecs::Launcher.new(
+    ParallelSpecs.const_get( suite_class ).new,
+    root:        ParallelSpecs::ROOT,
+    workers:     ParallelSpecs::Launcher.workers,
+    format:      ENV['CI_RSPEC_PROGRESS_FORMAT'] ? 'progress' : 'documentation',
+    results_dir: ENV['CI_RESULTS_DIR'],
+    summary:     ENV['GITHUB_STEP_SUMMARY']
+  ).run
+
+  raise "#{task} failed. The report above names each problem." unless passed
+end
+
+desc "Run contract rows in parallel processes"
+task 'specs:contract:parallel' do
+  parallel_specs( 'specs:contract:parallel', :ContractSuite )
+end
+
+desc "Run system specs in parallel processes, with artifact retention for failures only"
+task 'specs:system:parallel' do
+  ENV['CEEDLING_SYSTEM_TEST_KEEP'] = 'failures'
+  parallel_specs( 'specs:system:parallel', :SystemSuite )
 end
 
 # Dynamic analysis of the C Ceedling itself generates -- test runners, mocks,
@@ -587,6 +618,12 @@ desc "Run the coverage report tooling's own specs"
 task 'coverage:specs' do
   repo_only!( 'coverage:specs' )
   sh 'bundle exec rspec tools/coverage/spec --format documentation'
+end
+
+desc "Run the parallel spec launcher's own specs"
+task 'parallel_specs:specs' do
+  repo_only!( 'parallel_specs:specs' )
+  sh 'bundle exec rspec tools/parallel_specs/spec --format documentation'
 end
 
 desc "Run the build record generator's own specs"

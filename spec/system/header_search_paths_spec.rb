@@ -62,7 +62,7 @@ ceedling_system_tests do
       write( 'test/test_c.c', CFixtures.test_file( 'drivers/mock_foo.h', body: "void test_reads(void) { foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL_INT(5, foo_read()); }\n" ) )
 
       configure( ['src'], :none, { :cmock => { :mock_name_include_folder => false } } )
-      expect(build_passing).to include( "Added search path 'src/drivers'" )
+      expect(build_passing).to include( "Added search path 'src/drivers/'" )
     end
   end
 
@@ -91,7 +91,7 @@ ceedling_system_tests do
             in_project do
               sensor_project( '#include "mock_sensor.h"', preprocessor: preprocessor, treat_inlines: treat_inlines )
               expect(build_passing).to include(
-                "Added search path 'src/path/to' for test/test_c.c after every configured search path, so \"sensor.h\" reaches src/path/to/sensor.h."
+                "Added search path 'src/path/to/' for 'test/test_c.c' after every configured search path, so \"sensor.h\" reaches 'src/path/to/sensor.h'."
               )
             end
           end
@@ -103,14 +103,14 @@ ceedling_system_tests do
       in_project do
         write( 'inc/other.h', CFixtures.mockable_header( 'other' ) )
         sensor_project( '#include "src/path/to/mock_sensor.h"', include_paths: ['inc'] )
-        expect(build_passing).to include( "Added search path '.' for test/test_c.c" )
+        expect(build_passing).to include( "Added search path './' for 'test/test_c.c'" )
       end
     end
 
     it "mocks it through a folder that starts at a search path, through the directory that folder is measured from" do
       in_project do
         sensor_project( '#include "src/path/to/mock_sensor.h"', include_paths: ['src'] )
-        expect(build_passing).to include( "Added search path '.' for test/test_c.c" )
+        expect(build_passing).to include( "Added search path './' for 'test/test_c.c'" )
       end
     end
 
@@ -194,7 +194,7 @@ ceedling_system_tests do
       in_project do
         socket_project( '#include "sys/mock_socket.h"', include_paths: ['test'], files: [File.join( @multiarch_dir, 'sys/socket.h' )] )
         # Ceedling spells a path outside the project from the working directory
-        expect(build_passing).to match( /Added search path '[^']*#{Regexp.escape( @multiarch_dir )}' for test\/test_c\.c/ )
+        expect(build_passing).to match( /Added search path '[^']*#{Regexp.escape( @multiarch_dir )}\/' for 'test\/test_c\.c'/ )
       end
     end
 
@@ -324,7 +324,7 @@ ceedling_system_tests do
 
       configure( ['src'], :none, { :cmock => { :treat_inlines => :include } } )
       build_passing
-      expect(build_passing).to_not include( 'Multiple files matched' )
+      expect(build_passing).to_not include( 'may use the wrong file' )
 
       write( 'src/foo.h', CFixtures.mockable_header( 'foo_read', 'foo_more' ) )
       write( 'test/test_c.c', CFixtures.test_file( 'mock_foo.h', body: "void test_reads(void) { foo_more_ExpectAndReturn(6); TEST_ASSERT_EQUAL_INT(6, foo_more()); }\n" ) )
@@ -467,10 +467,10 @@ ceedling_system_tests do
         write( 'src/drivers/foox.hpp', header.( 1 ) )
         write( 'test/test_c.c', test.( 1, ['drivers/mock_foox.hpp'] ) )
         configure( ['src/**'], :tests, { :extension => { :header => ['.h', '.hpp'] } } )
-        expect(build_passing).to_not include( 'Failed to generate directive-only' )
+        expect(build_passing).to_not include( 'Ceedling uses fallback preprocessing for it' )
 
         write( 'test/test_c.c', test.( 1, ['drivers/mock_foox.hpp'] ) + "// edited\n" )
-        expect(build_passing).to_not include( 'Failed to generate directive-only' )
+        expect(build_passing).to_not include( 'Ceedling uses fallback preprocessing for it' )
       end
     end
 
@@ -550,7 +550,7 @@ ceedling_system_tests do
           build_passing
 
           write( 'test/test_c.c', test_file + "// edited\n" )
-          expect(build_passing).to_not include( 'Failed to generate directive-only' )
+          expect(build_passing).to_not include( 'Ceedling uses fallback preprocessing for it' )
         end
       end
     end

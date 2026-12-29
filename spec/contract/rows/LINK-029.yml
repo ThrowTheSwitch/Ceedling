@@ -1,0 +1,21 @@
+id: LINK-029
+title: A TEST_SOURCE_FILE() path that starts at a header search path
+modes: [none]
+tree:
+  inc/drv/foo.h: |
+    int foo(void);
+  src/drv/foo.c: |
+    int foo(void) { return 1; }
+  test/test_foo.c: |
+    #include "unity.h"
+    TEST_SOURCE_FILE("inc/drv/foo.c")
+    int foo(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo(void) { TEST_ASSERT_EQUAL(1, foo()); }
+project:
+  :paths:
+    :include: [inc/**]
+steps:
+  - build: test:all
+    messages: true

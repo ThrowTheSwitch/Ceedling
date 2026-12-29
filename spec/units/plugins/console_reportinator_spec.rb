@@ -34,7 +34,7 @@ describe ConsoleReportinator do
   let(:configurator) do
     double(
       'configurator',
-      paths_source: ['src'], paths_support: ['support'], cmock_mock_prefix: 'mock_',
+      paths_source: ['src'], paths_support: ['support'], cmock_mock_prefix: 'mock_', cmock_mock_suffix: '',
       project_build_root: 'build', extension_object: FilenameExtension.new('.o'),
       project_use_partials: true, project_use_mocks: true,
       project_test_partials_path: 'build/test/partials', cmock_mock_path: 'build/test/mocks',
@@ -329,6 +329,10 @@ describe ConsoleReportinator do
   # indistinguishable in the summary. Only a label that carries enough trailing path tells
   # the reader which module a line belongs to.
   describe '#disambiguated_labels' do
+    it 'splits a path written with backslashes into its segments' do
+      expect( reportinator.send(:display_segments, 'src\\uart\\config.c') ).to eq( ['src', 'uart', 'config.c'] )
+    end
+
     it 'labels a unique basename by basename alone' do
       labels = reportinator.send(:disambiguated_labels, ['src/foo.c', 'src/bar.c'])
 

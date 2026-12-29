@@ -47,7 +47,7 @@ describe 'Gem dependency declarations (integration)' do
   # The reverse of the two checks above. Dropping a self-test gem from the gemspec alone
   # breaks nothing here, only a suite run from an installed gem, where the Gemfile is not used.
   it 'declares every Gemfile gem in the gemspec, apart from tools only a contributor uses' do
-    contributor_only = ['bundler', 'simplecov']
+    contributor_only = ['bundler', 'simplecov', 'parallel_tests']
     ungated = @gemfile.values.select( &:should_include? ).map( &:name )
 
     expect( @gemspec.dependencies.map( &:name ) ).to match_array( ungated - contributor_only )

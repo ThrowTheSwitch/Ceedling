@@ -18,6 +18,32 @@ configuration file could be as simple as this:
 
 To execute all your unit tests, you would run `ceedling test:all`.
 
+The end of a test run looks something like the example below. The files, 
+test cases, and counts are made up, including the failing test case.
+
+```
+👟 Executing
+------------
+Running test_display.out...
+Running test_sensor.out...
+Running test_thermostat.out...
+
+-------------------
+FAILED TEST SUMMARY
+-------------------
+[tests/test_thermostat.c]
+  Test: test_Thermostat_should_TurnOnHeat_When_BelowSetpoint
+  At line (42): "Expected 1 Was 0"
+
+-----------------------
+❌ OVERALL TEST SUMMARY
+-----------------------
+TESTED:  24
+PASSED:  23
+FAILED:   1
+IGNORED:  0
+```
+
 ---
 
 ## Handy Documentation

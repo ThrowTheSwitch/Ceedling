@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/reportinator'
 require 'ceedling/config/line_marker_suppressors'
 
 
@@ -169,7 +170,7 @@ class ConfiguratorSetup
     config[:project][:use_backtrace] = :simple
 
     walk = @reportinator.generate_config_walk( [:project, :use_backtrace] )
-    msg = "#{walk} is ':gdb' but #{gdb_attach_failure( result )}. Falling back to ':simple' for this run."
+    msg = "#{walk} is `:gdb`, but #{gdb_attach_failure( result )}. Ceedling uses `:simple` for this run."
     @loginator.log( msg, Verbosity::ERRORS, LogLabels::WARNING )
   end
 
@@ -276,6 +277,18 @@ class ConfiguratorSetup
     return validate_option( config, :win_path_limit, [:classic, :long_paths, :auto] )
   end
 
+  # A mock's #include is known by its name alone, and with neither a prefix nor a suffix every
+  # name is a mock's. With mocks off this passes, so release builds and the commands that build
+  # nothing still run.
+  def validate_mock_names(config)
+    names = [:mock_prefix, :mock_suffix]
+    return true unless config[:project][:use_mocks] && config[:cmock].values_at( *names ).all?( &:empty? )
+
+    prefix, suffix = names.map { |name| @reportinator.generate_config_walk( [:cmock, name] ) }
+
+    return log_invalid( mock_names_guidance( prefix, suffix ) )
+  end
+
   def validate_threads(config)
     return [:compile_threads, :test_threads].map { |key| validate_thread_count( config, key ) }.all?
   end
@@ -319,6 +332,17 @@ class ConfiguratorSetup
   ### Private ###
 
   private
+
+  def mock_names_guidance(prefix, suffix)
+    return Reportinator.generate_guidance(
+      lead:    "#{prefix} and #{suffix} are both empty, so Ceedling can't tell a mock's #include from any other.",
+      options: [
+        "Remove #{prefix} from your project file and any mixins to use its default, `Mock`.",
+        "Set #{prefix}, such as `mock_`, in your project file, or in the mixin that sets it.",
+        "Set #{suffix}, such as `_mock`, in your project file, or in the mixin that sets it."
+      ]
+    )
+  end
 
   # Each framework a build uses, as [vendored source, build destination]
   def vendored_frameworks(config)
@@ -370,7 +394,7 @@ class ConfiguratorSetup
 
   def gdb_attach_failure(result)
     reason = "`gdb` could not attach to a probe process"
-    return reason + " -- this is a macOS `gdb` codesigning / trust problem" if result[:output].to_s.match?( /Unable to find Mach task port/ )
+    return reason + " (a macOS `gdb` codesigning or trust problem)" if result[:output].to_s.match?( /Unable to find Mach task port/ )
     return reason
   end
 
@@ -472,7 +496,7 @@ class ConfiguratorSetup
     return unless flags[:release].is_a?( Hash ) and flags[:release][:preprocess]
 
     walk = @reportinator.generate_config_walk( [:flags, :release, :preprocess] )
-    @loginator.log( "Preprocessing configured at #{walk} is only supported in the :test context", Verbosity::ERRORS, LogLabels::WARNING )
+    @loginator.log( "#{walk} has no effect. Ceedling preprocesses files only for test builds.", Verbosity::ERRORS, LogLabels::WARNING )
   end
 
   def validate_option(config, key, options, section: :project)

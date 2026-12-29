@@ -46,14 +46,14 @@ class Generator
   # rather than duplicated by generate_partial_implementation and generate_partial_interface.
   # Returns the bare generated filename (for the caller to add to each header's own includes
   # list) or nil when the module has no typedefs or aggregate definitions to share.
-  def generate_partial_types(name:, partial:, c_module:, output_path:, includes: [], following_includes: [], include_guard: nil)
+  def generate_partial_types(name:, partial:, c_module:, output_path:, includes: [], following_includes: [], include_guard: nil, second: nil)
     log_partial_progress( 'Generating shared Partial types for', name, partial )
 
     # The module's name, not the test's: two modules Partialed in the same test file must not
     # collide on one shared types header filename
     return @generator_partials.generate_types(
       name: partial, c_module: c_module, output_path: output_path, includes: includes,
-      following_includes: following_includes, include_guard: include_guard
+      following_includes: following_includes, include_guard: include_guard, second: second
     )
   end
 
@@ -167,6 +167,10 @@ class Generator
   # `compile_source` is the file actually handed to the compiler when it differs from
   # `source`, such as an isolated copy. Plugins and logs still see `source`, and get
   # `:compile_source` too so a command naming the copy can be traced to the original.
+  #
+  # A failed compile raises ShellException. With `record_failure: false` it leaves the
+  # command's exit status alone, for a caller that may yet repair the compile. `verbosity`
+  # is the progress line's.
   def generate_object_file_c(
       tool:,
       module_name:,
@@ -179,7 +183,9 @@ class Generator
       list:'',
       dependencies:'',
       msg:nil,
-      compile_source:nil
+      compile_source:nil,
+      verbosity:Verbosity::NORMAL,
+      record_failure:true
     )
 
     shell_result = {}
@@ -206,7 +212,7 @@ class Generator
       module_name: module_name,
       filename: File.basename(arg_hash[:source])
       ) if msg.empty?
-    @loginator.log( msg )
+    @loginator.log( msg, verbosity )
 
     command =
       @tool_executor.build_command_line(
@@ -223,7 +229,7 @@ class Generator
       )
 
     begin
-      shell_result = @tool_executor.exec( command )
+      shell_result = record_failure ? @tool_executor.exec( command ) : exec_unrecorded( command )
     rescue ShellException => ex
       shell_result = ex.shell_result
       raise ex
@@ -310,7 +316,7 @@ class Generator
       @file_wrapper.write( manifest, TEST_EXECUTABLE_MANIFEST )
     end
 
-    note_installer_name( File.basename( test_filepath ) )
+    note_installer_name( test_filepath )
   end
 
   def generate_executable_file(tool, context, objects, flags, executable, map='', libraries=[], libpaths=[])
@@ -394,6 +400,17 @@ class Generator
 
   private
 
+  # Runs a command that sets no exit status for Ceedling when it fails. Running a tool with
+  # `:boom` true sets it, so the failure is found and raised here instead. The log, the message
+  # and the result a plugin receives match a `:boom` run's.
+  def exec_unrecorded(command)
+    command[:options].merge!( boom: false, relay_exit_code: true )
+    shell_result = @tool_executor.exec( command )
+    raise @tool_executor.failure( command, shell_result ) if @tool_executor.failed?( shell_result )
+
+    return shell_result
+  end
+
   def fixture_arg_hash(**fields)
     return fields.merge( msg: @reportinator.generate_progress( "Running #{File.basename( fields[:executable] )}" ) )
   end
@@ -467,7 +484,7 @@ class Generator
       @gdb_fallback_noted = true
     end
 
-    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ➡️ :gdb falls back to :simple", Verbosity::NORMAL )
+    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ⇒ :gdb falls back to :simple", Verbosity::NORMAL )
   end
 
   # The main run's explanation serves without backtraces; each :simple rerun has its own
@@ -483,12 +500,12 @@ class Generator
     end
   end
 
-  def note_installer_name(filename)
-    return unless filename.match?( WINDOWS_INSTALLER_KEYWORDS )
+  def note_installer_name(test_filepath)
+    return unless File.basename( test_filepath ).match?( WINDOWS_INSTALLER_KEYWORDS )
 
-    msg = "Test filename `#{filename}` includes a keyword Windows recognizes as an installer (install, setup, update, patch) " \
-          'when built as a test executable. As a defensive measure, Ceedling generated a manifest beside the test executable to run without ' \
-          'administrator privileges. Your toolchain may already embed a manifest that does the same.'
+    msg = "Ceedling wrote a manifest beside the test executable for '#{test_filepath}', so that it runs without administrator " \
+          'privileges. Windows takes an executable for an installer when its name holds install, setup, update or patch. ' \
+          'Your toolchain may already embed such a manifest.'
     @loginator.log( msg, Verbosity::COMPLAIN )
   end
 

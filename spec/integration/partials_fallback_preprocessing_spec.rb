@@ -126,6 +126,13 @@ describe 'Partial fallback preprocessing' do
       expect_link( @result, ['g_m', 'gauge_after'] )
     end
 
+    it 'keeps the code after comment blocks that hold or follow a directive' do
+      @result = gauge( "/*\n#if 0\n*/\nint g_a;\n#define GAUGE_MAX 9 /* counts\n                        at most */\nint g_b = GAUGE_MAX;\n" )
+
+      expect( @result.impl_h ).to include( 'extern int g_a;', 'extern int g_b;' )
+      expect_link( @result, ['g_a', 'g_b'] )
+    end
+
     it 'defines a function pointer whose initializer follows a line comment' do
       @result = gauge( "int (*g_fp)(int) // callback\n    = 0;\n" )
 

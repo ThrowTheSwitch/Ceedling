@@ -30,19 +30,34 @@ describe TestSubstitutions do
     double( 'PartialConfig', header: double( 'HeaderFile', filepath: header_filepath ) )
   end
 
+  # A place takes a drive on Windows, and lower case
+  def placed(*paths)
+    paths.to_h { |path| [ListedPath.place( path ), path] }
+  end
+
   describe '#real_headers' do
-    it 'maps each mocked header\'s basename to its real path' do
+    it 'keeps two headers of one filename apart' do
+      @testable.mocks = { x_foo: mock( '/project/x/foo.h' ), y_foo: mock( '/project/y/foo.h' ) }
+
+      expect( @substitutions.real_headers( @testable ) ).to eq( placed( '/project/x/foo.h', '/project/y/foo.h' ) )
+    end
+
+    it 'finds a header by its place, whatever its path\'s spelling' do
+      @testable.mocks = { gpio: mock( './library/../library/gpio.h' ) }
+
+      expect( @substitutions.real_headers( @testable ) ).to eq( ListedPath.place( 'library/gpio.h' ) => './library/../library/gpio.h' )
+    end
+
+    it 'maps each mocked header\'s place to its real path' do
       @testable.mocks = { gpio: mock( '/project/library/gpio.h' ), uart: mock( '/project/drivers/uart.h' ) }
 
-      expect( @substitutions.real_headers( @testable ) ).to eq(
-        'gpio.h' => '/project/library/gpio.h', 'uart.h' => '/project/drivers/uart.h'
-      )
+      expect( @substitutions.real_headers( @testable ) ).to eq( placed( '/project/library/gpio.h', '/project/drivers/uart.h' ) )
     end
 
     it 'maps each Partialized module\'s real header' do
       @testable.partials.configs = { moduleA: partial_config( '/project/src/moduleA.h' ) }
 
-      expect( @substitutions.real_headers( @testable ) ).to eq( 'moduleA.h' => '/project/src/moduleA.h' )
+      expect( @substitutions.real_headers( @testable ) ).to eq( placed( '/project/src/moduleA.h' ) )
     end
 
     it 'leaves out a mock Partial, whose source is a generated interface header' do
@@ -71,14 +86,14 @@ describe TestSubstitutions do
     end
 
     it 'maps each mocked header CMock copies by name under inline handling' do
-      expect( @substitutions.shadowed_headers( @testable ) ).to eq( 'gpio.h' => '/project/library/gpio.h' )
+      expect( @substitutions.shadowed_headers( @testable ) ).to eq( placed( '/project/library/gpio.h' ) )
     end
 
     it 'leaves out a Partialized header and a mock Partial' do
       @testable.mocks[:partial_mock] = mock( 'build/test/partials/a_test/moduleA_interface.h', partial: true )
       @testable.partials.configs = { moduleA: partial_config( '/project/src/moduleA.h' ) }
 
-      expect( @substitutions.shadowed_headers( @testable ) ).to eq( 'gpio.h' => '/project/library/gpio.h' )
+      expect( @substitutions.shadowed_headers( @testable ) ).to eq( placed( '/project/library/gpio.h' ) )
     end
 
     it 'is empty when inline handling excludes inline functions' do
@@ -101,6 +116,12 @@ describe TestSubstitutions do
 
       expect( @substitutions.partialized?( @testable, '/project/src/moduleA.h' ) ).to be true
       expect( @substitutions.partialized?( @testable, '/project/library/gpio.h' ) ).to be false
+    end
+
+    it 'knows a Partialized header by another spelling' do
+      @testable.partials.configs = { moduleA: partial_config( 'src/moduleA.h' ) }
+
+      expect( @substitutions.partialized?( @testable, File.expand_path( './src/moduleA.h' ) ) ).to be true
     end
   end
 

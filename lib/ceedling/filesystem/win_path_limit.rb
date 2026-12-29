@@ -42,7 +42,7 @@ module WinPathLimit
     listing = "Ruby #{RUBY_VERSION} cannot list directories past #{WinLongPaths::LIMITS[:classic]} characters"
 
     if mode == :long_paths
-      message = ":project ↳ :win_path_limit is :long_paths, but #{listing}. Builds can write long paths, but Ceedling's " \
+      message = ":project ↳ :win_path_limit is `:long_paths`, but #{listing}. Builds can write long paths, but Ceedling's " \
                 'directory scans, `clean`, and `clobber` can fail or leave files behind in them. Ruby 4.0 or later lists them.'
       return { long_paths: true, log: [message, Verbosity::COMPLAIN] }
     end
@@ -57,7 +57,7 @@ module WinPathLimit
     limit         = "the #{WinLongPaths::LIMITS[:classic]}-character limit"
 
     if mode == :long_paths
-      message = ":project ↳ :win_path_limit is :long_paths, but #{cause}. Ceedling reports paths against #{limit}.#{remedy}"
+      message = ":project ↳ :win_path_limit is `:long_paths`, but #{cause}. Ceedling reports paths against #{limit}.#{remedy}"
       return { long_paths: false, log: [message, Verbosity::COMPLAIN] }
     end
 
@@ -71,7 +71,7 @@ module WinPathLimit
       return ["long paths are not enabled on this host (#{WinLongPaths::REGISTRY_KEY} ↳ #{WinLongPaths::REGISTRY_VALUE} is not 1)",
               ' Enable "Win32 long paths" and run Ceedling again.']
     when :process_not_aware
-      return ["long paths are enabled on this host, but this Ruby (#{RbConfig.ruby}) could not use them in the build " \
+      return ["long paths are enabled on this host, but this Ruby ('#{RbConfig.ruby}') could not use them in the build " \
               "directory. Either it is not long-path-aware, or that directory's drive does not support long paths", '']
     else
       return ["the Windows registry could not be read to check for long path support (#{result[:error]})", '']

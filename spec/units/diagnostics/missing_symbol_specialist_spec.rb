@@ -17,6 +17,11 @@ describe MissingSymbolSpecialist do
     allow( @configurator ).to receive( :project_use_partials ).and_return( false )
     allow( @configurator ).to receive( :project_use_test_preprocessor_tests ).and_return( false )
 
+    @files = {}
+    @file_wrapper = double( 'file_wrapper' )
+    allow( @file_wrapper ).to receive( :exist? ) { |path| @files.key?( path ) }
+    allow( @file_wrapper ).to receive( :read_binary ) { |path| @files.fetch( path ).b }
+
     @loginator = double( 'loginator' )
     allow( @loginator ).to receive( :log )
 
@@ -24,15 +29,15 @@ describe MissingSymbolSpecialist do
 
     @doctor = BuildStepDoctor.new(
       loginator: @loginator, header_collision_specialist: nobody,
-      missing_symbol_specialist: described_class.new( configurator: @configurator ), duplicate_symbol_specialist: nobody,
+      missing_symbol_specialist: described_class.new( configurator: @configurator, file_wrapper: @file_wrapper ), duplicate_symbol_specialist: nobody,
       partial_name_specialist: nobody,
       include_depth_specialist: nobody,
-      prerequisite_header_specialist: nobody
+      prerequisite_header_specialist: nobody, assembly_header_specialist: nobody, untested_source_specialist: nobody
     ).tap( &:setup )
   end
 
-  def prescriptions(output, step: :link)
-    @doctor.diagnose( step: step, output: output, inputs: {} )
+  def prescriptions(output, step: :link, **inputs)
+    @doctor.diagnose( step: step, output: output, inputs: inputs )
   end
 
   it 'prescribes missing-symbols guidance for an undefined reference' do
@@ -206,5 +211,101 @@ describe MissingSymbolSpecialist do
 
   it 'says nothing of Partials when they are off' do
     expect( notice ).not_to include( 'Partial' )
+  end
+
+  # CMock takes the body out of its copy of an `extern inline` function, and mocks none
+  context 'with a mocked header whose copy lacks a function body' do
+    before(:each) do
+      @files['./src/gpio.h'] = "extern inline int gpio_read(int pin) { return pin; }\nextern inline int gpio(void) { return 1; }\n"
+      @files['mocks/gpio.h'] = "extern int gpio_read(int pin);\nextern int gpio(void);\n"
+      @files['mocks/mock_gpio.c'] = "#include \"mock_gpio.h\"\n"
+    end
+
+    # A project's paths can start with ./, which messages leave out
+    let(:mocked) { { './src/gpio.h' => %w[mocks/gpio.h mocks/mock_gpio.c] } }
+
+    def notice(output) = prescriptions( output, mocked_headers: mocked ).first
+
+    it 'leads with that function, and with the two ways to have it mocked' do
+      expect( notice( "app.c:(.text+0x9): undefined reference to `gpio_read'\n" ) ).to include(
+        "missing symbols.\n\nPOSSIBLE CAUSES:\n• This test mocks 'src/gpio.h', and CMock left its inline function gpio_read() out of the mock.\n• This test lacks",
+        "\nOPTIONS:\n1. Declare gpio_read() `static inline` in 'src/gpio.h', so that CMock mocks it.\n" \
+        "2. Set :cmock ↳ :treat_externs to `:include`, so that CMock mocks functions declared `extern`.\n3. Doublecheck",
+        'Mock the header that declares any other missing function,'
+      )
+    end
+
+    it 'names each such function that is missing, and gives the setting once' do
+      text = notice( "  \"_gpio\", referenced from:\n  \"_gpio_read\", referenced from:\nld: symbol(s) not found for architecture arm64\n" )
+
+      expect( text ).to include( 'its inline function gpio_read() out', 'its inline function gpio() out', "\n3. Set :cmock ↳ :treat_externs to" )
+      expect( text.scan( ':treat_externs' ).size ).to eq( 1 )
+    end
+
+    it 'names no function that only starts or ends like a missing one, or that makes the call' do
+      ["undefined reference to `gpio_reader'\n", "undefined reference to `my_gpio_read'\n",
+       "app.o: in function `gpio_read':\napp.c:(.text+0x9): undefined reference to `uart_send'\n",
+       "app.obj : error LNK2019: unresolved external symbol uart_send referenced in function gpio_read\n"].each do |output|
+        expect( notice( output ) ).to include( 'Mock the header that declares a missing function,' ), output
+        expect( notice( output ) ).not_to include( 'CMock left' ), output
+      end
+    end
+
+    # GNU ld names each caller once, ahead of what it lacks
+    it 'names none of several functions that make calls' do
+      output = "app.o: in function `ugpio':\napp.c:(.text+0x9): undefined reference to `uart_send'\n" \
+               "pin.o: in function `gpio_read':\npin.c:(.text+0x9): undefined reference to `uart_send'\n"
+
+      expect( notice( output ) ).not_to include( 'CMock left' )
+    end
+
+    # 64-bit PowerPC names a function's code so
+    it 'names a missing function that a linker writes with a dot' do
+      expect( notice( "app.o: undefined reference to `.gpio_read'\n" ) ).to include( 'its inline function gpio_read() out' )
+    end
+
+    # LLD and Apple's name the caller below the function it lacks
+    it 'names no function that makes the call, in any place a linker names it' do
+      ["ld.lld: error: undefined symbol: uart_send\n>>> referenced by app.c:3\n>>>               app.o:(gpio_read)\n",
+       "Undefined symbols for architecture arm64:\n  \"_uart_send\", referenced from:\n      _gpio_read in app.o\n",
+       "app.c:(.text.gpio_read+0x9): undefined reference to `uart_send'\n",
+       "app.c:(.gpio_read+0x9): undefined reference to `uart_send'\n",
+       "app.o: In function `gpio_read':\napp.c:3: undefined reference to `uart_send'\n"].each do |output|
+        expect( notice( output ) ).not_to include( 'CMock left' ), output
+        expect( notice( output.sub( 'uart_send', 'gpio_read' ) ) ).to include( 'its inline function gpio_read() out' ), output
+      end
+    end
+
+    it 'names no function whose body the copy keeps' do
+      @files['mocks/gpio.h'] = @files['./src/gpio.h']
+      expect( notice( "undefined reference to `gpio_read'" ) ).not_to include( 'CMock left' )
+    end
+
+    it 'gives its other guidance where only the header is not on the disk' do
+      @files.delete( './src/gpio.h' )
+      expect( notice( "undefined reference to `gpio_read'" ) ).to include( "POSSIBLE CAUSES:\n• This test lacks" )
+    end
+
+    it 'names no function that the mock defines' do
+      @files['mocks/mock_gpio.c'] = "int gpio_read(int pin)\n{\n}\n"
+      expect( notice( "undefined reference to `gpio_read'" ) ).not_to include( 'CMock left' )
+    end
+
+    # GNU ld and MSVC name the files that lack a symbol
+    it 'names no function whose name is only part of a path' do
+      ["src/gpio/app.o: in function `run':\nsrc/gpio/app.c:3: undefined reference to `uart_send'\n",
+       "gpio.o: undefined reference to `uart_send'\n",
+       "build\\gpio\\app.obj : error LNK2019: unresolved external symbol uart_send\n"].each do |output|
+        expect( notice( output ) ).not_to include( 'CMock left' ), output
+      end
+      expect( notice( "Error: L6218E: Undefined symbol gpio (referred from gpio.o).\n" ) ).to include( 'its inline function gpio() out' )
+    end
+
+    it "names no function where a header, its copy or its mock's source is not on the disk" do
+      ['mocks/gpio.h', './src/gpio.h', 'mocks/mock_gpio.c'].each do |gone|
+        @files.delete( gone )
+        expect( notice( "undefined reference to `gpio_read'" ) ).not_to include( 'CMock left' )
+      end
+    end
   end
 end

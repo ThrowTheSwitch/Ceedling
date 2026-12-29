@@ -12,6 +12,7 @@
 
 require 'fileutils'
 require 'ceedling/plugins/plugin'
+require 'ceedling/paths/mock_naminator'
 require 'fff_mock_generator'
 
 class Fff < Plugin
@@ -89,7 +90,9 @@ class FffCMockWrapper
   def generate_mock(header_file_to_mock, folder=nil)
     module_name = File.basename(header_file_to_mock, '.*')
     log( :info, "Creating fake functions for #{module_name}..." )
-    mock_name = @cm_config.mock_prefix + module_name + @cm_config.mock_suffix
+    # Named with its extension on, since only that tells where a stem holding a dot ends
+    mock_header = MockNaminator.mock_name( File.basename( header_file_to_mock ), prefix: @cm_config.mock_prefix, suffix: @cm_config.mock_suffix )
+    mock_name   = File.basename( mock_header, '.*' )
 
     # Parse the header file so we know what to mock.
     parsed_header = @cm_parser.parse(module_name, File.read(header_file_to_mock))

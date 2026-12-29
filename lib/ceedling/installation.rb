@@ -63,9 +63,9 @@ class Installation
     return [noun, version()].compact.join( ' ' )
   end
 
-  # "Ceedling 1.2.0 at /path/", or without the version when it cannot be read
+  # "Ceedling 1.2.0 at '/path/'", or without the version when it cannot be read
   def describe(noun='Ceedling')
-    return "#{name( noun )} at #{@root}/"
+    return "#{name( noun )} at '#{@root}/'"
   end
 
   protected

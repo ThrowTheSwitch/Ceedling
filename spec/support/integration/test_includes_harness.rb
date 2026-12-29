@@ -33,6 +33,7 @@ require 'ceedling/test_invoker/test_includes_extractinator'
 require 'ceedling/test_invoker/test_bare_includes_extractinator'
 require 'ceedling/test_invoker/test_includes_preprocessinator'
 require 'ceedling/test_invoker/test_includes_reconcilinator'
+require 'ceedling/test_invoker/test_include_pairinator'
 require 'file_finder_factory'
 require 'sequential_batchinator'
 
@@ -267,7 +268,10 @@ module IntegrationSpecHelpers
           **common, file_path_utils: @fpu, file_wrapper: @file_wrapper, dependinator: StaleDependinator.new
         ),
         test_includes_reconcilinator: TestIncludesReconcilinator.new(
-          **common, test_context_extractor: @context_extractor, test_search_paths: @search_paths, mock_locator: @locator
+          **common, test_context_extractor: @context_extractor, test_search_paths: @search_paths, mock_locator: @locator,
+          test_include_pairinator: TestIncludePairinator.new(
+            configurator: common[:configurator], preprocessinator: common[:preprocessinator], mock_locator: @locator, file_finder: file_finder
+          )
         )
       )
     end

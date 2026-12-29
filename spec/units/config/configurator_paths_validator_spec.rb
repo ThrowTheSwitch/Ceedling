@@ -123,7 +123,7 @@ describe ConfiguratorPathsValidator do
       existing('src/main.c'); directories
 
       expect(validate( "    - src/main.c\n" )).to be true
-      expect(@loginator).to have_received(:log).with(/'src\/main.c' is a filepath and will be ignored/, Verbosity::COMPLAIN)
+      expect(@loginator).to have_received(:log).with(/'src\/main.c' is a file, so Ceedling ignores it/, Verbosity::COMPLAIN)
     end
 
     it 'accepts a subdirectory glob of a directory that has no subdirectories' do
@@ -147,7 +147,7 @@ describe ConfiguratorPathsValidator do
       allow(@file_wrapper).to receive(:directory_listing).and_return([])
 
       expect(validate( "    - -:src/missing\n" )).to be true
-      expect(@loginator).to have_received(:log).with(/'-:src\/missing' leaves out nothing; no directory matches it/, Verbosity::COMPLAIN)
+      expect(@loginator).to have_received(:log).with(/'-:src\/missing' leaves out nothing. No directory matches it/, Verbosity::COMPLAIN)
     end
 
     it 'warns of a `-:` subdirectories glob whose directory does not exist' do
@@ -155,7 +155,7 @@ describe ConfiguratorPathsValidator do
       allow(@file_wrapper).to receive(:directory_listing).and_return([])
 
       expect(validate( "    - -:src/typo/**\n" )).to be true
-      expect(@loginator).to have_received(:log).with(/'-:src\/typo\/\*\*' leaves out nothing; no directory matches it/, Verbosity::COMPLAIN)
+      expect(@loginator).to have_received(:log).with(/'-:src\/typo\/\*\*' leaves out nothing. No directory matches it/, Verbosity::COMPLAIN)
     end
 
     it 'warns of a `-:` glob that matches nothing below a directory that exists' do
@@ -181,6 +181,15 @@ describe ConfiguratorPathsValidator do
       config = config_from_yaml( ":project:\n  :build_root: build\n:paths:\n  :source:\n    - -:build/gen\n" )
       expect(@validator.validate_paths_entries( config, :source )).to be true
       expect(@loginator).to_not have_received(:log)
+    end
+
+    it 'warns of a `-:` path that names nothing beside the build root' do
+      existing; directories
+      allow(@file_wrapper).to receive(:directory_listing).and_return([])
+
+      config = config_from_yaml( ":project:\n  :build_root: build\n:paths:\n  :source:\n    - -:build2/gen\n" )
+      expect(@validator.validate_paths_entries( config, :source )).to be true
+      expect(@loginator).to have_received(:log).with(/'-:build2\/gen' leaves out nothing/, Verbosity::COMPLAIN)
     end
 
     it 'escapes literal brackets before globbing' do
@@ -213,7 +222,7 @@ describe ConfiguratorPathsValidator do
       existing('src'); directories('src')
 
       expect(validate( "    - src\n" )).to be true
-      expect(@loginator).to have_received(:log).with(/'src' is a directory path and will be ignored/, Verbosity::COMPLAIN)
+      expect(@loginator).to have_received(:log).with(/'src\/' is a directory, so Ceedling ignores it/, Verbosity::COMPLAIN)
     end
 
     it 'logs a glob that yields no files' do
@@ -229,7 +238,7 @@ describe ConfiguratorPathsValidator do
       allow(@file_wrapper).to receive(:instantiate_file_list).and_return([])
 
       expect(validate( "    - -:src/*.x\n" )).to be true
-      expect(@loginator).to have_received(:log).with(/'-:src\/\*.x' leaves out nothing; no file matches it/, Verbosity::COMPLAIN)
+      expect(@loginator).to have_received(:log).with(/'-:src\/\*.x' leaves out nothing. No file matches it/, Verbosity::COMPLAIN)
     end
 
     it 'escapes literal brackets before globbing' do

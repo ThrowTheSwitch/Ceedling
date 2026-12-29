@@ -426,7 +426,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''dup.h'' but chose ''other_inc/dup.h'' by search-path priority. Other candidates: src/dup.h, src/inc_dup/dup.h. Add more path to ''dup.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''dup.h''. Ceedling chose ''other_inc/dup.h'', the first match in the order of the search paths.'
     tests:
     - task: test:all
       outcome:
@@ -1079,7 +1079,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''dup.h'' but chose ''other_inc/dup.h'' by search-path priority. Other candidates: src/dup.h, src/inc_dup/dup.h. Add more path to ''dup.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''dup.h''. Ceedling chose ''other_inc/dup.h'', the first match in the order of the search paths.'
     tests:
     - task: test:all
       outcome:
@@ -1732,7 +1732,7 @@ current:
         markers: {}
         mocks_read: {}
       messages:
-      - 'NOTICE: Multiple files matched ''dup.h'' but chose ''other_inc/dup.h'' by search-path priority. Other candidates: src/dup.h, src/inc_dup/dup.h. Add more path to ''dup.h'' at its point of reference to select a different file.'
+      - 'NOTICE: This build may use the wrong file for ''dup.h''. Ceedling chose ''other_inc/dup.h'', the first match in the order of the search paths.'
     tests:
     - task: test:all
       outcome:

@@ -8,7 +8,8 @@
 require 'ceedling/constants'
 require 'ceedling/includes/includes'
 require 'ceedling/test_invoker/test_pipeline_helpers'
-require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 # Stand-in headers: files placed where a test's mocks and Partials will be generated, so
 # the preprocessor finds something at each of their #includes before stage 8 or stage 10
@@ -43,9 +44,13 @@ class StandinHeaderinator
   # `complain` sets what a mock without a real header does: :error raises, and :ignore
   # places nothing for it.
   def place(testable, includes, complain: :error)
-    mocks     = Includes.filter( includes, /^#{@configurator.cmock_mock_prefix}/ )
+    # A mock's name is asked first, since a mocked Partial's begins as a Partial's does when
+    # mocks have no prefix
+    mocks, others = includes.partition do |include|
+      MockNaminator.mock_name?( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
+    end
     mock_dirs = place_mocks( testable, mocks, complain )
-    place_partials( testable, Includes.filter( includes, /^#{PARTIAL_FILENAME_PREFIX}/ ) )
+    place_partials( testable, Includes.filter( others, /^#{PARTIAL_FILENAME_PREFIX}/ ) )
 
     return mock_dirs.flatten.uniq
   end
@@ -86,7 +91,7 @@ class StandinHeaderinator
   # from, so that is made too. `header_include` is the text the stand-in includes the mock's
   # real header by (MockLocator#header_include).
   def write_placed_mock(test, placement, include, header_include)
-    @file_wrapper.mkdir( placement.reach ) unless ProjectPaths.contains?( placement.reach, placement.directory )
+    @file_wrapper.mkdir( placement.reach ) unless Matchinator.contains?( placement.reach, placement.directory )
     write_mock( test, File.join( placement.directory, include.filename ), include, header_include )
   end
 

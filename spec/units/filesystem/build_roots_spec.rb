@@ -42,6 +42,20 @@ describe BuildRoots do
       expect(table.entries).to be_empty
     end
 
+    it 'shortens a root in a project directory named like the one Ceedling keeps for its own files' do
+      root = '_ceedling_tools/vendor/acme/sdk/include'
+
+      expect(described_class.table( [root] ).marker_for( root )).to eq( expected_marker( root, 'include' ) )
+    end
+
+    # Seen from a project outside the installation. Within it, a shipped root is a project path.
+    it "leaves a root Ceedling ships alone, since `_ceedling_` already places it briefly" do
+      WorkingDir.remember( File.expand_path( '/ws/app' ) )
+      root = File.join( BuildSubpath::INSTALLATION_ROOT, 'vendor/unity/src' )
+
+      expect(described_class.table( [root] ).entries).to be_empty
+    end
+
     it 'shortens a root once its marker is shorter, however slightly' do
       root = 'foo/bar/baz/abc' # 15 characters, and its marker 13
 
