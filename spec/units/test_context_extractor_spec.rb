@@ -193,6 +193,27 @@ describe TestContextExtractor do
       expect{ @extractor.collect_context( "path", StringIO.new(), :bad ) }.to raise_error( CeedlingException )
     end
 
+    it "should find no #include or directive in a string" do
+      contents = <<~'CONTENTS'
+          #include "mock_a.h"
+        void test_a(void) { f("// a\n#include <b.h>\n"); g("/* #include \"mock_c.h\" */ TEST_SOURCE_FILE(\"d.c\")"); }
+      CONTENTS
+      context = TestContextExtractor::Context
+
+      @extractor.collect_context( "test/test_e.c", StringIO.new( contents ), context::INCLUDES, context::BUILD_DIRECTIVE_SOURCE_FILES )
+
+      expect( @extractor.lookup_all_header_includes_list( "test/test_e.c" ).map( &:filename ) ).to eq( ['mock_a.h'] )
+      expect( @extractor.lookup_build_directive_sources_list( "test/test_e.c" ) ).to eq( [] )
+    end
+
+    it "should find an #include only where it opens its line" do
+      contents = %(#error use #include "a.h"\nchar* t = R"(#include "b.h")";\n  #include <c.h>\n\t# include "d.h"\n)
+
+      @extractor.collect_context( "test/test_f.c", StringIO.new( contents ), TestContextExtractor::Context::INCLUDES )
+
+      expect( @extractor.lookup_all_header_includes_list( "test/test_f.c" ).map( &:filename ) ).to contain_exactly( 'c.h', 'd.h' )
+    end
+
     it "should find the #includes and directives beside comments, and none within" do
       contents = <<~CONTENTS
         /* http://a.b */

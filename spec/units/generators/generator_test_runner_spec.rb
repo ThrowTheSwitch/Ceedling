@@ -155,6 +155,29 @@ describe GeneratorTestRunner do
       expect( runner.test_cases ).to eq( [ { test: 'test_ShouldDoSomething', symbol: 'test_ShouldDoSomething', line_number: 3 } ] )
     end
 
+    it 'takes no test name in a string for the test' do
+      original = %(void test_a(void)\n{\n  TEST_MESSAGE("see http://a.b/test_b");\n  f("a", "test_b");\n}\nvoid test_b(void) {}\n)
+      runner   = build_runner( test_file_contents: original, preprocessed_file_contents: "void test_a(void) {}\nvoid test_b(void) {}\n" )
+
+      expect( runner.test_cases.map { |test| test[:line_number] } ).to eq( [1, 6] )
+    end
+
+    # What stands ahead of a test's name on its line, where a quote opens a string or doesn't
+    {
+      'a quotation mark as a character' => %(\n\nTEST_CASE('"') void test_a(char c) {}\n\nvoid test_b(void) {}\n),
+      'a number with a digit separator' => %(\n\nTEST_CASE(1'000) void test_a(int c) {}\n\nvoid test_b(void) {}\n),
+      'a string, with another after it' => %(\n\nTEST_CASE("x") void test_a(char* c) { f("y"); }\n\nvoid test_b(void) {}\n),
+      'a string with an escaped quote'  => %(void f(void) { g("\\" test_a"); }\n\nvoid test_a(void) {}\n\nvoid test_b(void) {}\n),
+      'an escaped apostrophe'           => %(\n\nTEST_CASE('\\'') void test_a(char c) {}\n\nvoid test_b(void) {}\n),
+      'a raw string with a quote'       => %(\n\nTEST_CASE(R"(")") void test_a(char* c) {}\n\nvoid test_b(void) {}\n)
+    }.each do |what, original|
+      it "finds a test's line after #{what}" do
+        runner = build_runner( test_file_contents: original, preprocessed_file_contents: "void test_a(void) {}\nvoid test_b(void) {}\n" )
+
+        expect( runner.test_cases.map { |test| test[:line_number] } ).to eq( [3, 5] )
+      end
+    end
+
     it 'remaps the line numbers of tests that follow comments and strings' do
       original = <<~SOURCE
         /* http://a.b */

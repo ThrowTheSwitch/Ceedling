@@ -1012,6 +1012,12 @@ describe PreprocessinatorReconstructor do
   end
 
   context "#extract_include_guard" do
+    it "finds the guard beside comments, and none within" do
+      file_text = "/* http://a.b\n#ifndef GONE_H\n#define GONE_H */\n/* http://c.d */\n#ifndef REAL_H // the \"guard\"\n#define REAL_H\n#endif\n"
+
+      expect( @extractor.extract_include_guard( file_text ) ).to eq( 'REAL_H' )
+    end
+
     it "should extract a simple include guard from among file text" do
       file_text = <<~FILE_TEXT
         #ifndef _HEADER_INCLUDE_GUARD_
@@ -1213,6 +1219,13 @@ describe PreprocessinatorReconstructor do
       ]
 
       expect( @extractor.extract_macro_defs( file_text, 'RTC_H' ) ).to eq expected
+    end
+
+    it "takes no directive in a string for a macro or a pragma" do
+      file_text = %(  # define A 1\nchar* a = "// b\\n#define A 2\\n#pragma c\\n";\n/* d */ #pragma e\n)
+
+      expect( @extractor.extract_macro_defs( file_text, nil ) ).to eq( ['# define A 1'] )
+      expect( @extractor.extract_pragmas( file_text ) ).to eq( ['#pragma e'] )
     end
 
     it "keeps a macro's string that holds comment markers" do

@@ -566,6 +566,16 @@ RSpec.describe PreprocessinatorIncludesHandler do
       subject.extract_computed_includes( filepath: filepath, directives_only_filepath: donly )
     end
 
+    it 'asks about a computed #include beside comments, and none within' do
+      stub_file_open(filepath, %(/* http://a.b */\n#include DEVICE /* "c" */\n/* d\n#include GONE // */\n))
+
+      expect(@preprocessinator_line_marker_includes_extractor).to receive(:resolve_computed_includes).with(
+        hash_including( source_lines: [2] )
+      ).and_return( {} )
+
+      subject.extract_computed_includes( filepath: filepath, directives_only_filepath: donly )
+    end
+
     it 'drops a computed-include line the extractor could not correlate to an entered header' do
       content = %(#include ACTIVE_MACRO\n#include INACTIVE_MACRO\nint m(void){return 0;}\n)
       stub_file_open(filepath, content)
@@ -630,6 +640,12 @@ RSpec.describe PreprocessinatorIncludesHandler do
 
       expect( entered( %(#include "Config.h"\n), by_line: { 1 => 'lib/config.h' }, read: ['src/Config.h', 'lib/config.h'] ) )
         .to eq( { 'Config.h' => 'lib/config.h' } )
+    end
+
+    it "gives the header of an #include beside comments, and of none within" do
+      text = %(/* http://a.b */\n#include "config.h" /* the "real" one */\n/* c\n#include "sub/config.h" // */\n)
+
+      expect( entered( text, by_line: { 2 => 'lib/config.h', 4 => 'src/sub/config.h' }, live: ['config.h'] ) ).to eq( { 'config.h' => 'lib/config.h' } )
     end
 
     # The marker replaces the last line of a continued directive

@@ -14,8 +14,8 @@ require 'spec_system_helper'
 ## Ceedling finds a test's #includes, its build directives and its test cases by reading the
 ## file's text without its comments. Taking code for a comment loses a mock or a source, and the
 ## build fails with a missing file or symbol. So one test file here holds what is easily misread:
-## `//` in a comment block, quotes in a comment, code after the end of a block, and `//` in a
-## string.
+## `//` in a comment block, quotes in a comment, code after the end of a block, and `//` or a
+## directive in a string.
 ##
 ## The build runs with test preprocessing off, where the text is all Ceedling has, and with it
 ## on, where the text still gives each test case its line.
@@ -40,6 +40,7 @@ COMMENTED_TEST_C = <<~C
   {
     sensor_read_ExpectAndReturn(2);
     TEST_ASSERT_EQUAL_INT(20, meter_read());
+    TEST_ASSERT_EQUAL_CHAR('/', "// A meter\\n#include <missing.h>\\n"[0]);
   }
 C
 

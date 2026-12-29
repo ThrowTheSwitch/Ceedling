@@ -44,8 +44,10 @@ module CComments
   NAME   = /[A-Za-z_]\w*+/ unless const_defined?(:NAME, false)
   NUMBER = /[0-9](?:'?\w|\.)*+/ unless const_defined?(:NUMBER, false)
 
-  # Each name and number in a line's code, and each string and character as one piece
-  WORD_OR_LITERAL = Regexp.union( NAME, NUMBER, STRING, CHARACTER ) unless const_defined?(:WORD_OR_LITERAL, false)
+  # Each name and number in a line's code, and each string and character as one piece. A raw
+  # string comes first, since its R would otherwise be a name. Its delimiter is a group, so
+  # `String#scan` gives that in place of the piece, and `String#gsub` without a block gives the piece.
+  WORD_OR_LITERAL = Regexp.union( RAW_STRING, NAME, NUMBER, STRING, CHARACTER ) unless const_defined?(:WORD_OR_LITERAL, false)
 
   # Text with no part in a comment or a literal
   PLAIN = %r{(?:[^/"'\n\w]++|(?!#{RAW_PREFIX})#{NAME}|#{NUMBER})++} unless const_defined?(:PLAIN, false)

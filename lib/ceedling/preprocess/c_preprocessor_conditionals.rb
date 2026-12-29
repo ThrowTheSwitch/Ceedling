@@ -41,10 +41,6 @@ require 'ceedling/encodinator'
 ## Expects lines pre-cleaned by `code_lines` / `clean_encoding` (comments
 ## stripped, continuations joined). Does not raise on multi-byte characters.
 ##
-## Known limitation: A `#ifdef` appearing inside a multi-line C block comment
-## may be misidentified as a real directive if the caller uses raw (non-comment-
-## stripped) lines. This is an accepted limitation of lightweight text processing.
-##
 class CPreprocessorConditionals
 
   def initialize(defines)
