@@ -117,6 +117,14 @@ RSpec.describe CCommentScanner do
         expect(infos[0].lines_removed).to eq(1)
       end
 
+      it 'handles a backslash continuation with a Windows line ending' do
+        content = "// first line \\\r\nsecond line still comment\r\nint x;\r\n"
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(content[infos[0].position, infos[0].byte_count]).to eq("// first line \\\r\nsecond line still comment\r")
+        expect(infos[0].lines_removed).to eq(1)
+      end
+
       it 'handles a // comment with multiple continuation lines' do
         content = "// line one \\\nline two \\\nline three\ncode;\n"
         infos   = scanner.scan(io: StringIO.new(content))
@@ -210,6 +218,48 @@ RSpec.describe CCommentScanner do
 
         expect(infos.length).to eq(1)
         expect(content[infos[0].position, infos[0].byte_count]).to eq('// real comment')
+      end
+
+      it 'finds the comments after an apostrophe that has no partner on its line' do
+        content = "#error Don't\nint x; /* one */\nint y; // it's two\n"
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(comment_texts(content, infos)).to eq(['/* one */', "// it's two"])
+      end
+
+      it 'finds the comments after an apostrophe that separates the digits of a number' do
+        content = "int big = 1'000; // it's one\nint hex = 0xFF'FF; /* two */\n"
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(comment_texts(content, infos)).to eq(["// it's one", '/* two */'])
+      end
+
+      it 'does not detect // or /* in the path of a bracketed header as a comment' do
+        content = "#include <lib//a.h>\n#include <lib/*.h> // real comment\n"
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(comment_texts(content, infos)).to eq(['// real comment'])
+      end
+
+      it 'does not detect the // and /* in a raw string over several lines as comments' do
+        content = %{char *s = R"x(// one " \n/* two )"\n)x"; // real comment\n}
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(comment_texts(content, infos)).to eq(['// real comment'])
+      end
+
+      it 'reports bytes, not characters, for a comment after text that is not ASCII' do
+        content = %{char *s = "\u00A9 //"; /* \u00A9 */ int x;\n}
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(infos.map { |info| content.byteslice(info.position, info.byte_count) }).to eq(["/* \u00A9 */"])
+      end
+
+      it 'counts the lines of a comment after bytes that are not valid text' do
+        content = "char *s = \"\xA9\xA9\xA9\"; /* one\ntwo */\nint x;\n"
+        infos   = scanner.scan(io: StringIO.new(content))
+
+        expect(infos.map(&:lines_removed)).to eq([1])
       end
 
     end
@@ -314,6 +364,14 @@ RSpec.describe CCommentScanner do
       scanner.remove(content, infos)
 
       expect(content).to eq(original)
+    end
+
+    it 'returns text in the encoding it was given' do
+      content = "int \u00E9; /* \u00E9 */\n"
+      result  = scanner.remove(content, scanner.scan(io: StringIO.new(content)))
+
+      expect(result).to eq("int \u00E9;  \n")
+      expect(result.encoding).to eq(Encoding::UTF_8)
     end
 
     it 'returns the original content unchanged when comment_infos is empty' do
