@@ -155,6 +155,20 @@ describe GeneratorTestRunner do
       expect( runner.test_cases ).to eq( [ { test: 'test_ShouldDoSomething', symbol: 'test_ShouldDoSomething', line_number: 3 } ] )
     end
 
+    it 'remaps the line numbers of tests that follow comments and strings' do
+      original = <<~SOURCE
+        /* http://a.b */
+        void test_a(void) { f( "//" ); }
+
+        /* test_b
+           // */ void test_b(void) {} /* "c" */
+      SOURCE
+
+      runner = build_runner( test_file_contents: original, preprocessed_file_contents: "void test_a(void) {}\nvoid test_b(void) {}\n" )
+
+      expect( runner.test_cases.map { |test| [test[:test], test[:line_number]] } ).to eq( [['test_a', 2], ['test_b', 5]] )
+    end
+
     it 'expands a parameterized test into one entry per TEST_CASE, carrying the runtime name and wrapper symbol' do
       source = <<~SOURCE
         void setUp(void) {}

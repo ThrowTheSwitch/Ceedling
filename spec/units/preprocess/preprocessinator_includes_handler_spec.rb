@@ -202,6 +202,12 @@ RSpec.describe PreprocessinatorIncludesHandler do
         expect(result.map(&:filename)).to contain_exactly('alpha.h', 'beta.h')
       end
 
+      it 'reads the conditions beside comments' do
+        stub_file_open(filepath, %(/* a\n*/ #if 0 /* http://b.c */\n#include "gone.h"\n#endif /* "d"\n#if 0 */\n#include "foo.h"\n))
+        result = subject.extract_user_includes_from_text(name: 'test', filepath: filepath)
+        expect(result.map(&:filename)).to eq(['foo.h'])
+      end
+
       it 'does not extract system includes' do
         stub_file_open(filepath, "#include <stdio.h>\n")
         result = subject.extract_user_includes_from_text(name: 'test', filepath: filepath)
@@ -388,6 +394,12 @@ RSpec.describe PreprocessinatorIncludesHandler do
       stub_file_open(filepath, "#include <stdio.h>\n")
       result = subject.extract_bare_includes_from_text(filepath: filepath)
       expect(result.map(&:filename)).to include('stdio.h')
+    end
+
+    it 'extracts the includes beside comments' do
+      stub_file_open(filepath, %(/* http://a.b */\n#include "foo.h" /* the "real" one */\n/*\n*/ #include "bar.h" /* c */\n))
+      result = subject.extract_bare_includes_from_text(filepath: filepath)
+      expect(result.map(&:filename)).to eq(['foo.h', 'bar.h'])
     end
 
     it 'returns plain Include objects, not UserInclude/SystemInclude' do

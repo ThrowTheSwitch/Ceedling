@@ -193,6 +193,23 @@ describe TestContextExtractor do
       expect{ @extractor.collect_context( "path", StringIO.new(), :bad ) }.to raise_error( CeedlingException )
     end
 
+    it "should find the #includes and directives beside comments, and none within" do
+      contents = <<~CONTENTS
+        /* http://a.b */
+        #include "mock_a.h" /* the "real" one */
+        /* #include "mock_gone.h"
+           // */ #include "mock_b.h" /* c */
+        //* a */ #include "mock_gone.h"
+        TEST_SOURCE_FILE("src//d.c") // "e"
+      CONTENTS
+      context = TestContextExtractor::Context
+
+      @extractor.collect_context( "test/test_c.c", StringIO.new( contents ), context::INCLUDES, context::BUILD_DIRECTIVE_SOURCE_FILES )
+
+      expect( @extractor.lookup_mock_header_includes_list( "test/test_c.c" ).map( &:filename ) ).to eq( ['mock_a.h', 'mock_b.h'] )
+      expect( @extractor.lookup_build_directive_sources_list( "test/test_c.c" ) ).to eq( ['src//d.c'] )
+    end
+
     # A #include in a branch that is off, or a `..` spelling the mock search paths reach, both
     # build, so a climbing mock #include is read like any other
     it "resolves a mock #include that climbs with `..` against the test file's directory" do

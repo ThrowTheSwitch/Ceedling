@@ -783,6 +783,18 @@ describe PreprocessinatorReconstructor do
   end
 
   context "#extract_test_directive_macro_calls" do
+    it "should extract calls beside comments, and paths that look like one" do
+      file_text = <<~FILE_TEXT
+        /* http://a.b */ TEST_INCLUDE_PATH("inc//dir")
+        TEST_SOURCE_FILE("src//file.c") /* the "real" one */
+        /* TEST_SOURCE_FILE("gone.c") // */ TEST_SOURCE_FILE("kept.c")
+      FILE_TEXT
+
+      expect( @extractor.extract_test_directive_macro_calls( file_text ) ).to eq(
+        ['TEST_SOURCE_FILE("src//file.c")', 'TEST_SOURCE_FILE("kept.c")', 'TEST_INCLUDE_PATH("inc//dir")']
+      )
+    end
+
     it "should extract only uncommented calls" do
       file_text = <<~FILE_TEXT
         TEST_SOURCE_FILE("foo/bar/file.c")//TEST_SOURCE_FILE("yo/data.c")
@@ -1201,6 +1213,12 @@ describe PreprocessinatorReconstructor do
       ]
 
       expect( @extractor.extract_macro_defs( file_text, 'RTC_H' ) ).to eq expected
+    end
+
+    it "keeps a macro's string that holds comment markers" do
+      file_text = %(#define URL "http://a.b/*c" /* d */\n#define DAYS 7 // "e"\n)
+
+      expect( @extractor.extract_macro_defs( file_text, nil ) ).to eq( ['#define URL "http://a.b/*c"', '#define DAYS 7'] )
     end
 
     it "still rejects the include guard when it appears with trailing whitespace instead of a value" do

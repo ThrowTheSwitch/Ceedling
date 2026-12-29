@@ -481,16 +481,11 @@ class PreprocessinatorReconstructor
 
 
   def extract_tokens_by_regex_list(file_contents, *regexes)
-    tokens = []
+    lines = []
+    @parsing_parcels.code_lines( file_contents ) { |line| lines << line }
 
-    # For each regex provided, extract all matches from the source string
-    regexes.each do |regex|
-      @parsing_parcels.code_lines( file_contents ) do |line|
-        tokens += line.scan( regex )
-      end
-    end
-
-    return tokens
+    # All matches of the first regex, then those of the next
+    return regexes.flat_map { |regex| lines.flat_map { |line| line.scan( regex ) } }
   end
 
 end
