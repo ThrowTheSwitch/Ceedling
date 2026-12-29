@@ -87,9 +87,6 @@ class ParsingParcels
     # incidental one).
     _line = line.dup
 
-    # Remove line comments
-    _line.gsub!(/\/\/.*$/, '')
-
     # Handle end of previously begun comment block
     if comment_block
       if _line.include?( '*/' )
@@ -114,6 +111,9 @@ class ParsingParcels
     # Remove single-line block comments. .*? (non-greedy) removes each comment pair independently,
     # preserving any code between adjacent comments like /* a */ code /* b */.
     _line.gsub!(/\/\*.*?\*\//, '')
+
+    # Remove line comments
+    _line.gsub!(/\/\/.*$/, '')
 
     # Handle beginning of any remaining multiline comment block
     if _line.include?( '/*' )
