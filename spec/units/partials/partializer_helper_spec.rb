@@ -1160,6 +1160,12 @@ describe PartializerHelper do
       }.to raise_error( CeedlingException, /computes an #include target/ )
     end
 
+    it "reads the lines after a comment that holds a comment marker" do
+      expect {
+        guard( "/* http://a.b */\n#define DEVICE \"//dev.h\"\n#include DEVICE /* \"c\" */\n" )
+      }.to raise_error( CeedlingException, %r{src/Foo\.h:3 computes an #include target} )
+    end
+
     it "names the file and the directive's line" do
       expect {
         guard( "typedef int foo_t;\n#define DEVICE \"dev.h\"\n#include DEVICE\n" )

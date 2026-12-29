@@ -31,6 +31,10 @@ A test could link a [same-named](https://docs.throwtheswitch.org/Ceedling/1.2.0/
 
 `TEST_SOURCE_FILE()` now compiles exactly the file named by a path that climbs, such as `TEST_SOURCE_FILE("../src/foo.c")`, or by an absolute path, such as `TEST_SOURCE_FILE("/work/project/src/foo.c")`. If a support file has the same name and the same functions, the link stops with `multiple definition`, since every test links every support file. Remove the directive, or take that file out of `:paths` ↳ `:support`.
 
+## Paths with `//` in build directives now count
+
+Ceedling took a `//` inside a string for a comment. It silently ignored a directive such as `TEST_SOURCE_FILE("src//helper.c")` or `TEST_INCLUDE_PATH("inc//hal")`, and it now reads them ([PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520)). A test that built without the directive can stop, with an error that names a missing path, or with `multiple definition` or `duplicate symbol` where the test defines the same function. Correct the path, or remove the directive.
+
 ## Generated files include the correct one of two same-named headers
 
 A generated runner, mock, or [Partial](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) could `#include` the wrong one of two [same-named](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#distinguishing-same-named-files) headers. It now includes the one that your own file opens. If that header needs a `#define` or a type that your file supplies above the `#include`, the generated file can now fail to compile, since it holds the `#include` alone. Move the `#define` into the header or into [`:defines`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/defines/), or have the header `#include` what it needs ([#1464](https://github.com/ThrowTheSwitch/Ceedling/issues/1464)).

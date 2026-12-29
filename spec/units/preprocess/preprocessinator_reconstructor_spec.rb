@@ -783,6 +783,18 @@ describe PreprocessinatorReconstructor do
   end
 
   context "#extract_test_directive_macro_calls" do
+    it "should extract calls beside comments, and paths that look like one" do
+      file_text = <<~FILE_TEXT
+        /* http://a.b */ TEST_INCLUDE_PATH("inc//dir")
+        TEST_SOURCE_FILE("src//file.c") /* the "real" one */
+        /* TEST_SOURCE_FILE("gone.c") // */ TEST_SOURCE_FILE("kept.c")
+      FILE_TEXT
+
+      expect( @extractor.extract_test_directive_macro_calls( file_text ) ).to eq(
+        ['TEST_SOURCE_FILE("src//file.c")', 'TEST_SOURCE_FILE("kept.c")', 'TEST_INCLUDE_PATH("inc//dir")']
+      )
+    end
+
     it "should extract only uncommented calls" do
       file_text = <<~FILE_TEXT
         TEST_SOURCE_FILE("foo/bar/file.c")//TEST_SOURCE_FILE("yo/data.c")
@@ -1000,6 +1012,12 @@ describe PreprocessinatorReconstructor do
   end
 
   context "#extract_include_guard" do
+    it "finds the guard beside comments, and none within" do
+      file_text = "/* http://a.b\n#ifndef GONE_H\n#define GONE_H */\n/* http://c.d */\n#ifndef REAL_H // the \"guard\"\n#define REAL_H\n#endif\n"
+
+      expect( @extractor.extract_include_guard( file_text ) ).to eq( 'REAL_H' )
+    end
+
     it "should extract a simple include guard from among file text" do
       file_text = <<~FILE_TEXT
         #ifndef _HEADER_INCLUDE_GUARD_
@@ -1201,6 +1219,19 @@ describe PreprocessinatorReconstructor do
       ]
 
       expect( @extractor.extract_macro_defs( file_text, 'RTC_H' ) ).to eq expected
+    end
+
+    it "takes no directive in a string for a macro or a pragma" do
+      file_text = %(  # define A 1\nchar* a = "// b\\n#define A 2\\n#pragma c\\n";\n/* d */ #pragma e\n)
+
+      expect( @extractor.extract_macro_defs( file_text, nil ) ).to eq( ['# define A 1'] )
+      expect( @extractor.extract_pragmas( file_text ) ).to eq( ['#pragma e'] )
+    end
+
+    it "keeps a macro's string that holds comment markers" do
+      file_text = %(#define URL "http://a.b/*c" /* d */\n#define DAYS 7 // "e"\n)
+
+      expect( @extractor.extract_macro_defs( file_text, nil ) ).to eq( ['#define URL "http://a.b/*c"', '#define DAYS 7'] )
     end
 
     it "still rejects the include guard when it appears with trailing whitespace instead of a value" do

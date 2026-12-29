@@ -42,6 +42,7 @@ Most fixes below address path handling, Partials, and mocking issues in relative
    - A [same-named](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#distinguishing-same-named-files) source could link beside the Partial, such as `lib/drivers/uart.c` for `TEST_PARTIAL_PUBLIC_MODULE_AT(src/drivers, uart)` (see [Breaking Changes](BreakingChanges.md)). ([PR #1515](https://github.com/ThrowTheSwitch/Ceedling/pull/1515))
    - The module’s original source could link beside the Partial when Ceedling shortens its source root in [build paths](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#test-names-build-output). ([PR #1461](https://github.com/ThrowTheSwitch/Ceedling/pull/1461))
 - [#1429](https://github.com/ThrowTheSwitch/Ceedling/issues/1429) Fixed a test build compiling the original source of a [Partial’s](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) module, though the test never links it. That compile could warn `'f' used but never defined`, and `-Werror` then failed the build. Only the [gcov](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/gcov/) and [Bullseye](https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/bullseye/) plugins now compile the original, which their reports need, and without its warnings. As side effects, no test build shows a warning in a function that every Partial leaves out, and `compile_commands.json` can lack the original (see [Breaking Changes](BreakingChanges.md)).
+- Fixed a [Partial](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/partials/) losing code under [fallback preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/testing-guide/conventions/#fallback-test-build-preprocessing). An `#if 0` or another directive inside a block comment counted as a real one, and could switch off the rest of the module. ([PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520))
 
 ### Mocks and `:treat_inlines`
 
@@ -59,6 +60,12 @@ Most fixes below address path handling, Partials, and mocking issues in relative
 
 ### Preprocessing and delta builds
 
+- Fixed Ceedling misreading some comments and strings in C files. A mock was never made or a source never linked, and the build failed with a missing header or an undefined symbol. Thank you, [basil-k-aji-dev](https://github.com/basil-k-aji-dev), for the first of these fixes. These now work: ([PR #1510](https://github.com/ThrowTheSwitch/Ceedling/pull/1510), [PR #1520](https://github.com/ThrowTheSwitch/Ceedling/pull/1520))
+   - A `//` in a block comment above an `#include`, as in `/* see http://e.com */`. Above a test case, it gave later test cases the wrong line number in results.
+   - A quoted word in a comment beside an `#include`, as in `#include "mock_foo.h" /* the "fake" one */`.
+   - An `#include` between two comments, as in `*/ #include "mock_foo.h" /* now */`.
+   - A `//` or `/*` in a string, as in `TEST_SOURCE_FILE("src//helper.c")` (see [Breaking Changes](BreakingChanges.md)).
+   - An `#include` in a string, as in `"#include <gen_api.h>\n"`, which counted as a real one. The name of a later test in a string gave that test the wrong line number in results.
 - Fixed test and release builds missing changes to a header after a failed build, with GCC. If a build failed because a C file lacked an `#include` and you put it back, later changes to that header compiled nothing. The test or release kept the header’s old contents until the C file changed or a clobber. ([PR #1515](https://github.com/ThrowTheSwitch/Ceedling/pull/1515))
 - Fixed a test build missing a test case that an edited header enables, and so passing where the new test case would fail. With [test preprocessing](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/project/#use_test_preprocessor), the test kept its old runner after you: ([PR #1507](https://github.com/ThrowTheSwitch/Ceedling/pull/1507))
    - Edited a macro in a header mocked with [`:cmock`](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/reference/cmock/) ↳ `:treat_inlines` ⇒ `:include`.

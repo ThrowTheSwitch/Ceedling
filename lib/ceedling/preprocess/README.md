@@ -206,7 +206,7 @@ A reassembled header reuses the original header’s include guard when it has on
 
 ## Comments and Why They Go First
 
-Later steps read macro definitions and marker macros straight out of preprocessor output. A stray comment that resembles a directive would be mistaken for one. `PreprocessinatorCommentStripper` (`preprocessinator_comment_stripper.rb`) removes comments before any such reading, using `CCommentScanner` — a `StringScanner` walk (see the c_extractor docs) that never mistakes a `//` or `/*` inside a string for a comment. A removed multi-line comment is replaced by the same number of blank lines, so every later line-number calculation stays correct.
+Later steps read macro definitions and marker macros straight out of preprocessor output. A stray comment that resembles a directive would be mistaken for one. `PreprocessinatorCommentStripper` (`preprocessinator_comment_stripper.rb`) removes comments before any such reading, using `CCommentScanner`. `ParsingParcels` removes comments from the lines it gives. Both find them with `CComments` (`lib/ceedling/c_comments.rb`), one walk from left to right that takes each string and character whole, so a `//` or `/*` inside one never counts as a comment. A removed multi-line comment is replaced by the same number of blank lines, so every later line-number calculation stays correct.
 
 ## Finding Where a Snippet Came From
 
