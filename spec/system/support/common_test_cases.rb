@@ -1280,7 +1280,7 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
 
         # Ceedling detected the hobbled gdb and downgraded automatically
-        expect(output).to match(/:use_backtrace.*is ':gdb'/)
+        expect(output).to match(/:use_backtrace.*is `:gdb`/)
         expect(output).to match(/could not attach to a probe process/i)
         expect(output).to match(/Ceedling uses `:simple` for this run/)
 
