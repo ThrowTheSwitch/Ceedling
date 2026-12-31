@@ -1,0 +1,51 @@
+id: LINK-006
+title: A mock of a header with another extension leaves the source of a same-stem header the test includes in the link
+modes: [none, tests]
+tree:
+  src/drivers/foox.hpp: |
+    #ifndef FOOX_HPP
+    #define FOOX_HPP
+    #define FOOX_K 1
+    int foox_read(void);
+    #endif
+  src/drivers/foox.h: |
+    #ifndef FOOX_H
+    #define FOOX_H
+    int foox_c_api(void);
+    #endif
+  src/drivers/foox.c: |
+    #include "foox.h"
+    int foox_c_api(void) { return 5; }
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/foox.h"
+    #include "drivers/mock_foox.hpp"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_k(void) { TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(5, foox_c_api()); }
+project:
+  :extension:
+    :header: [.h, .hpp]
+  :paths:
+    :include: ['src/**']
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foox.hpp"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - link_set:
+        build/test/out/test/test_c/_t_/test_c%{exe}:
+          - test/test_c.c
+          - build/test/mocks/test/test_c/_t_/drivers/mock_foox.c
+          - build/test/runners/test/test_c_runner.c
+          - build/vendor/unity/src/unity.c
+          - build/vendor/cmock/src/cmock.c
+  tests:
+    - link_set:
+        build/test/out/test/test_c/_t_/test_c%{exe}:
+          - test/test_c.c
+          - build/test/mocks/test/test_c/_t_/drivers/mock_foox.c
+          - build/test/runners/test/test_c_runner.c
+          - build/vendor/unity/src/unity.c
+          - build/vendor/cmock/src/cmock.c

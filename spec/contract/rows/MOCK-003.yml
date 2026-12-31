@@ -1,0 +1,34 @@
+id: MOCK-003
+title: Two same-named mocks told apart by the folders their includes write, below a search path that lists only their parent
+modes: [none]
+tree:
+  src/.keep: ''
+  inc/a/foo.h: |
+    int a_read(void);
+  inc/b/foo.h: |
+    int b_read(void);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "a/mock_foo.h"
+    #include "b/mock_foo.h"
+    void test_reads(void) { a_read_ExpectAndReturn(5); b_read_ExpectAndReturn(6); TEST_ASSERT_EQUAL_INT(11, a_read() + b_read()); }
+project:
+  :paths:
+    :include: [inc]
+divergences:
+  - at: resolved test/test_c.c "a/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_c.c "b/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/inc/a/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/a/mock_foo.h
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/inc/b/mock_foo.h

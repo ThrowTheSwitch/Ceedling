@@ -6,7 +6,7 @@
 # =========================================================================
 
 require 'rake' # for ext() method
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/encodinator'
 require 'ceedling/preprocess/c_preprocessor_conditionals'
 
@@ -20,7 +20,8 @@ class PreprocessinatorFileAssembler
     :file_wrapper,
     :parsing_parcels,
     :loginator,
-    :reportinator
+    :reportinator,
+    :build_step_doctor
   )
 
   def collect_mockable_header_file_contents(
@@ -33,35 +34,18 @@ class PreprocessinatorFileAssembler
       include_paths:,
       extras:
     )
-    contents = []
-
     preprocessed_filepath = @file_path_utils.form_preprocessed_file_full_expansion_filepath( filepath, test )
 
     @file_wrapper.mkdir( File.dirname( preprocessed_filepath ) )
 
-    # Run GCC with full preprocessor expansion
-    command = @tool_executor.build_command_line(
-      @configurator.tools_test_file_full_preprocessor,
-      # Additional arguments
-      flags,
-      # Argument replacement
-      filepath,
-      preprocessed_filepath,
-      defines,
-      include_paths
-    )    
-    @tool_executor.exec( command )
+    expand_fully( filepath: filepath, preprocessed_filepath: preprocessed_filepath, flags: flags, defines: defines, include_paths: include_paths, role: :mock )
 
-    # `preprocessed_filepath` is this same build's own gcc output -- open_with_retry
-    # rides out the file briefly not yet being visible right after the shell-out exits.
-    @file_wrapper.open_with_retry( preprocessed_filepath, 'r' ) do |file|
-      contents = @preprocessinator_reconstructor.extract_file_as_array_from_expansion( file, filepath )
-    end
+    contents = collect_own_lines( source_filepath: filepath, preprocessed_filepath: preprocessed_filepath )
 
     # Bail out if no extras are required
     return contents, [], nil if !extras
 
-    # Try to find an #include guard in the first 2k of the file text. This name is used two ways:
+    # Try to find an #include guard near the top of the file's code. This name is used two ways:
     #   1. To exclude the guard's own #define from the macro definitions preserved as "extras" below
     #      (it would be redundant -- assemble_preprocessed_header_file writes its own guard).
     #   2. Returned to the caller so the reconstructed header can reuse this exact guard name (see
@@ -73,12 +57,7 @@ class PreprocessinatorFileAssembler
     # If no guard is found (e.g. the header uses `#pragma once` or has none), `nil` flows through and
     # assemble_preprocessed_header_file falls back to a synthetic guard, matching prior behavior.
     include_guard =
-      @preprocessinator_reconstructor.extract_include_guard(
-        @file_wrapper.read(
-          filepath,
-          2048
-        ).clean_encoding
-      )
+      @preprocessinator_reconstructor.extract_include_guard( @file_wrapper.read( filepath ).clean_encoding )
 
     if fallback
       msg = @reportinator.generate_module_progress(
@@ -104,18 +83,17 @@ class PreprocessinatorFileAssembler
   end
 
 
-  def collect_file_contents_from_directives_only_preprocessing(source_filepath:, test:)
-    contents = []
-
-    preprocessed_filepath = @file_path_utils.form_preprocessed_file_raw_directives_only_filepath( source_filepath, test )
-
-    # `preprocessed_filepath` is this same build's own gcc output -- open_with_retry
-    # rides out the file briefly not yet being visible right after the shell-out exits.
+  # The lines a preprocessor run kept from `source_filepath`, one per element. A full
+  # expansion can wrap one source line across several, which `rejoin` joins back.
+  # Directives-only output never wraps, so its readers pass `rejoin: false`. Rejoining
+  # there would only merge distinct lines a marker puts at the same count.
+  #
+  # `preprocessed_filepath` is this same build's own preprocessor output. open_with_retry
+  # rides out the file briefly not yet being visible right after the shell-out exits.
+  def collect_own_lines(source_filepath:, preprocessed_filepath:, rejoin: true)
     @file_wrapper.open_with_retry( preprocessed_filepath, 'r' ) do |file|
-      contents = @preprocessinator_reconstructor.extract_file_as_array_from_expansion( file, source_filepath )
+      return @preprocessinator_reconstructor.extract_file_as_array_from_expansion( file, source_filepath, rejoin: rejoin )
     end
-
-    return contents
   end
 
   # Extract macro definitions and pragmas from a file using text scanning (fallback mode).
@@ -124,7 +102,7 @@ class PreprocessinatorFileAssembler
   # Mirrors the fallback branch of collect_mockable_header_file_contents.
   def collect_macros_and_pragmas_fallback(source_filepath:, defines: [])
     include_guard = @preprocessinator_reconstructor.extract_include_guard(
-      @file_wrapper.read( source_filepath, 2048 ).clean_encoding
+      @file_wrapper.read( source_filepath ).clean_encoding
     )
 
     _contents = _active_content_for( fallback: true, filepath: source_filepath, defines: defines )
@@ -135,59 +113,44 @@ class PreprocessinatorFileAssembler
   end
 
 
+  # The active lines of a file as written, comments included, without its directives. The
+  # assembled file has those as its #includes and extras, and output from a preprocessor holds
+  # none either.
+  #
+  # Which lines are directives, and which are active, is read from the text without comments.
   def collect_file_contents_fallback(source_filepath:, defines: [])
-    # Open in binary mode + clean encoding: source files may have non-ASCII bytes
-    # in comments (e.g. © symbols) that raise encoding errors under locale-dependent
-    # text-mode encoding on non-C-locale systems.
-    # Call line.chomp before clean_encoding: readlines(chomp:true) in binary mode
-    # removes the \n separator but leaves \r on Windows CRLF lines. clean_encoding's
-    # :universal_newline option would then convert that lone \r → \n, producing lines
-    # with a spurious trailing \n that causes double-newlines in assembled output.
-    # String#chomp (no-arg) removes \r\n, \r, or \n — safe on all platforms.
-    cond_tracker = CPreprocessorConditionals.new( defines )
-    result = []
+    # Binary, with the encoding cleaned, since a text-mode read under some locales raises on
+    # the bytes of a comment such as ©
+    text    = @file_wrapper.open( source_filepath, 'rb' ) { |file| file.read.clean_encoding }
+    written = text.lines( chomp: true )
+    tracker = CPreprocessorConditionals.new( defines )
+    result  = []
 
-    @file_wrapper.open( source_filepath, 'rb' ) do |file|
-      file.readlines( chomp: true ).each do |raw_line|
-        line = raw_line.chomp.clean_encoding
+    # Whether the comment block that is open, if any, began in the result
+    comment_kept = false
 
-        # Strip inline // comment from a temporary copy for directive detection only.
-        # We preserve the original line (with comments) in output per design intent.
-        stripped = line.sub( /\s*\/\/.*$/, '' ).lstrip
+    @parsing_parcels.code_lines_with_num( text ) do |code, from, to, in_comment|
+      tracker.process_directive( code )
+      kept  = tracker.active? && !code.lstrip.start_with?( '#' )
+      whole = kept && (comment_kept || !in_comment)
+      lines = whole ? written[(from - 1)..(to - 1)] : mend_comment( kept ? code : nil, in_comment && comment_kept )
 
-        # Feed the comment-stripped line to the conditional tracker.
-        # The tracker only reacts to lines beginning with '#'.
-        cond_tracker.process_directive( stripped )
-
-        # Skip all preprocessor directive lines from output (they appear in the
-        # assembled file via the includes list and extras rather than raw content).
-        # The non-fallback path produces GCC expansion output which contains no
-        # literal #include/#define/#pragma lines either.
-        next if stripped.start_with?( '#' )
-
-        # Skip lines inside inactive conditional blocks
-        next unless cond_tracker.active?
-
-        result << line
-      end
+      result.concat( lines )
+      comment_kept = whole
     end
 
     return result
   end
 
 
-  def collect_file_contents_from_full_expansion(source_filepath:, test:)
-    contents = []
+  # What stands in for a line that isn't given as written. Half a comment block would comment
+  # out the lines after it, or leave a stray end. So the code after the end of a block that was
+  # left out is given without it, and a block that was kept is ended.
+  def mend_comment(code, comment_kept)
+    return [code.chomp] if code
+    return ['*/'] if comment_kept
 
-    full_expansion_filepath = @file_path_utils.form_preprocessed_file_full_expansion_filepath( source_filepath, test )
-
-    # `full_expansion_filepath` is this same build's own gcc output -- open_with_retry
-    # rides out the file briefly not yet being visible right after the shell-out exits.
-    @file_wrapper.open_with_retry( full_expansion_filepath, 'r' ) do |file|
-      contents = @preprocessinator_reconstructor.extract_file_as_array_from_expansion( file, source_filepath )
-    end
-
-    return contents
+    return []
   end
 
 
@@ -252,30 +215,13 @@ class PreprocessinatorFileAssembler
       defines:,
       include_paths:
     )
-    contents = []
-
     preprocessed_filepath = @file_path_utils.form_preprocessed_file_full_expansion_filepath( filepath, test )
 
     @file_wrapper.mkdir( File.dirname( preprocessed_filepath ) )
 
-    # Run GCC with full preprocessor expansion
-    command = @tool_executor.build_command_line(
-      @configurator.tools_test_file_full_preprocessor,
-      # Additional arguments
-      flags,
-      # Argument replacement
-      filepath,
-      preprocessed_filepath,
-      defines,
-      include_paths
-    )
-    @tool_executor.exec( command )
+    expand_fully( filepath: filepath, preprocessed_filepath: preprocessed_filepath, flags: flags, defines: defines, include_paths: include_paths, role: :test )
 
-    # `preprocessed_filepath` is this same build's own gcc output -- open_with_retry
-    # rides out the file briefly not yet being visible right after the shell-out exits.
-    @file_wrapper.open_with_retry( preprocessed_filepath, 'r' ) do |file|
-      contents = @preprocessinator_reconstructor.extract_file_as_array_from_expansion( file, filepath )
-    end
+    contents = collect_own_lines( source_filepath: filepath, preprocessed_filepath: preprocessed_filepath )
 
     if fallback
       msg = @reportinator.generate_module_progress(
@@ -318,6 +264,17 @@ class PreprocessinatorFileAssembler
 
   private
 
+  # Runs GCC with full preprocessor expansion. This run has no fallback, so a failure goes
+  # to the build step doctor before it is raised. `role` says whether the file is a header
+  # to be mocked (:mock) or a test file (:test).
+  def expand_fully(filepath:, preprocessed_filepath:, flags:, defines:, include_paths:, role:)
+    tool    = @configurator.tools_test_file_full_preprocessor
+    command = @tool_executor.build_command_line( tool, flags, filepath, preprocessed_filepath, defines, include_paths )
+    inputs  = { tool: tool, source: filepath, search_paths: include_paths, flags: flags, defines: defines, role: role }
+
+    @build_step_doctor.attend( step: :preprocess, inputs: inputs ) { @tool_executor.exec( command ) }
+  end
+
   # Returns the content string used to extract pragmas, macro definitions, and
   # test directives -- either by binary-mode-reading and conditional-filtering
   # the original file (fallback mode) or by reading the already directives-only
@@ -342,7 +299,7 @@ class PreprocessinatorFileAssembler
       # rides out the file briefly not yet being visible right after the shell-out exits.
       @file_wrapper.open_with_retry( directives_only_filepath, 'r' ) do |file|
         # TODO: Modify to process line-at-a-time for memory savings & performance boost
-        @preprocessinator_reconstructor.extract_file_as_string_from_expansion( file, filepath )
+        @preprocessinator_reconstructor.extract_file_as_string_from_expansion( file, filepath, rejoin: false )
       end
     end
   end
@@ -364,7 +321,7 @@ class PreprocessinatorFileAssembler
 
   public
 
-  def assemble_preprocessed_code_file(filename:, preprocessed_filepath:, contents:, extras:, includes:)
+  def assemble_preprocessed_code_file(preprocessed_filepath:, contents:, extras:, includes:)
     # Write contents of final preprocessed file a line at a time
     # ----------------------------------------------------------
     # Binary mode: `contents` lines below come from an upstream preprocessed

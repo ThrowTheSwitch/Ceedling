@@ -316,10 +316,58 @@ describe CExtractorFunctions do
       it "rejects pointer to array declaration" do
         content = "int (*ptr)[10];"
         signature, pos, rest = extract_signature.call(content, :declaration)
-        
+
         expect(signature).to be_nil
         expect(pos).to eq(0)
         expect(rest).to eq("int (*ptr)[10];")
+      end
+
+      # A label's ')' ends the declaration, but it closes no parameter list. A basic asm statement
+      # at file scope is a label alone.
+      it "rejects a variable declaration with an asm label, and a basic asm statement" do
+        ['int g asm("g_sym");', 'int g __asm ("g_sym");', 'int g[2] __asm__("g_sym");', 'int (*fp)(int) asm("fp_sym");', 'asm(".globl top_sym");'].each do |content|
+          signature, pos, _rest = extract_signature.call(content, :declaration)
+
+          expect(signature).to be_nil, content
+          expect(pos).to eq(0)
+        end
+      end
+
+      it "accepts a function declaration with an asm label" do
+        signature, pos, rest = extract_signature.call('int f(void) asm("f_sym"); int g;', :declaration)
+
+        expect(signature).to eq('int f(void) asm("f_sym");')
+        expect(pos).to eq(25)
+        expect(rest).to eq(' int g;')
+      end
+
+      # Unexpanded macros may sit around the label. A function's text holds a parameter list, which
+      # is empty or opens with a word, an ellipsis or a C23 attribute. A macro's argument such as
+      # `(4)` and a specifier's argument are no parameter list.
+      it "accepts a function declaration with a macro ahead of its asm label" do
+        ['int f(void) MY_API asm("f_sym");', 'int h(int) DEPRECATED __asm("h_sym");', 'int k(void) MY_API __asm__("k_sym");',
+         'int f(int a, char *b) API asm("f_sym");', 'int f(...) API asm("f_sym");', 'int f() API asm("f_sym");',
+         'int f(typeof(int) *p) API asm("f_sym");', 'int f([[maybe_unused]] int x) API asm("f_sym");',
+         'int f(void) MY_DEPRECATED("use g") API asm("f_sym");', 'int f(void) asm("f_sym") MY_TRAIL;'].each do |content|
+          signature, _pos, _rest = extract_signature.call(content, :declaration)
+
+          expect(signature).to eq(content)
+        end
+
+        # A line splice, or a directive fallback preprocessing leaves in place, may open the list
+        ["int f(\\\n  int x) __asm__(\"f_sym\");", "int f(\n#if WIDE\n  long x\n#else\n  int x\n#endif\n) asm(\"f_sym\");"].each do |content|
+          signature, _pos, _rest = extract_signature.call(content, :declaration)
+
+          expect(signature).to start_with('int f('), content
+        end
+
+        ['typeof(int) g MY asm("g_sym");', '_Alignas(8) int g asm("g_sym");', 'int MY_ALIGN(4) g __asm__("g_sym");',
+         'int SECTION(".data") g __asm__("g_sym");', 'int __attribute((aligned(4))) g asm("g_sym");', 'int g asm("g"), *h asm("h");',
+         'int g MY_SECTION(".x") asm("g_sym");'].each do |content|
+          signature, _pos, _rest = extract_signature.call(content, :declaration)
+
+          expect(signature).to be_nil, content
+        end
       end
     end
 
@@ -1084,8 +1132,26 @@ describe CExtractorFunctions do
       it "extracts name from function with array of function pointers" do
         signature = "void dispatch(void (*handlers[])(int))"
         name = parse_name.call(signature)
-        
+
         expect(name).to eq("dispatch")
+      end
+
+      # Qualifiers, calling conventions and attributes may sit among the stars ahead of the name
+      it "extracts name from function returning a function pointer through decorated stars" do
+        expect(parse_name.call("int (* const getConst(void))(int)")).to eq("getConst")
+        expect(parse_name.call("int (__cdecl *getCdecl(void))(int)")).to eq("getCdecl")
+        expect(parse_name.call("int (* __attribute__((unused)) getUnused(void))(int)")).to eq("getUnused")
+      end
+
+      it "extracts name from function returning a function pointer with its name in parentheses" do
+        expect(parse_name.call("int (*(getWrapped)(void))(int)")).to eq("getWrapped")
+      end
+
+      it "extracts name from function returning a pointer to an array" do
+        signature = "int (*getRow(void))[4]"
+        name = parse_name.call(signature)
+
+        expect(name).to eq("getRow")
       end
     end
 
@@ -1827,6 +1893,23 @@ describe CExtractorFunctions do
       end
     end
 
+    # A C23 attribute may lead a definition, ahead of its storage class. The signature keeps it
+    # in place, and the storage class is a decorator.
+    context "C23 attributes" do
+      [
+        ['[[nodiscard]] static int f(void) { return 0; }',          ['static'], '[[nodiscard]] int f(void)'],
+        ['[[deprecated("a]]b")]] int f(void) { return 0; }',        [],         '[[deprecated("a]]b")]] int f(void)'],
+        ['[[maybe_unused]] [[nodiscard]] static int f(int x[2]) { return x[0]; }', ['static'], '[[maybe_unused]] [[nodiscard]] int f(int x[2])']
+      ].each do |content, decorators, signature_stripped|
+        it "extracts `#{content}`" do
+          success, func, _pos, rest = try_extract.call( content )
+
+          expect( success ).to be true
+          expect( [func.name, func.decorators, func.signature_stripped, rest] ).to eq ['f', decorators, signature_stripped, '']
+        end
+      end
+    end
+
     context "function extraction with various body styles" do
       it "extracts function with empty body" do
         content = "void empty(void) {}"
@@ -2553,6 +2636,67 @@ describe CExtractorFunctions do
       end
     end
 
+    # A declaration is a function's when a parameter list follows its name. A pointer to a
+    # function inside the parameters declares a parameter.
+    context "declarations involving function pointers" do
+      [
+        ['void ticker_register(int (*cb)(int));',                'ticker_register'],
+        ['void ticker_register_any(int (*)(int));',              'ticker_register_any'],
+        ['int board_apply(int (*fn)(int), int n);',              'board_apply'],
+        ['int (*ticker_get(void))(int);',                        'ticker_get'],
+        ['int (* const ticker_const(void))(int);',               'ticker_const'],
+        ['int (__cdecl *ticker_cdecl(void))(int);',              'ticker_cdecl'],
+        ['int (*ticker_row(void))[4];',                          'ticker_row'],
+        ['int (*f(int (*g)(int)))(int);',                        'f'],
+        ['void (*signal(int sig, void (*func)(int)))(int);',     'signal'],
+        ['void (* _Nullable sigset(int, void (* _Nullable)(int)))(int);', 'sigset'],
+        ['int (*(ticker_paren(void)))(int);',                    'ticker_paren'],
+        ['int (*(ticker_wrap)(void))(int);',                     'ticker_wrap'],
+        ['DECLARE_THING(*p, b);',                                'DECLARE_THING']
+      ].each do |content, name|
+        it "reads `#{content}` as a declaration of #{name}()" do
+          success, decl, pos, _ = try_extract_decl.call(content)
+
+          expect(success).to be true
+          expect(decl.name).to eq(name)
+          expect(decl.signature).to eq(content)
+          expect(pos).to eq(content.length)
+        end
+      end
+
+      [
+        'int (*g_hook)(int);',
+        'int (*const k_hook)(int);',
+        'int (* volatile v_hook)(int);',
+        'int (__cdecl *on_tick)(int);',
+        'int (* __attribute__((unused)) u_hook)(int);',
+        'int (* _Nullable n_hook)(int);',
+        'int (*(r_hook))(int);',
+        'char (*(r_row))[4];',
+        'int (*hook$x)(int);',
+        'void (__attribute__((stdcall)) *s_hook)(int);',
+        'handler_t (*table[4])(void);',
+        'int (*g_row)[4];'
+      ].each do |content|
+        it "leaves the variable `#{content}` to the declaration extractors" do
+          success, decl, pos, _ = try_extract_decl.call(content)
+
+          expect(success).to be false
+          expect(decl).to be_nil
+          expect(pos).to eq(0)
+        end
+      end
+
+      it "separates the decorators of a declaration taking a function pointer" do
+        success, decl, _, _ = try_extract_decl.call('extern void ticker_on(void (*cb)(void));')
+
+        expect(success).to be true
+        expect(decl.name).to eq('ticker_on')
+        expect(decl.decorators).to eq(['extern'])
+        expect(decl.signature_stripped).to eq('void ticker_on(void (*cb)(void));')
+      end
+    end
+
     context "successful extraction returns CFunctionDeclaration struct" do
       it "extracts simple function declaration" do
         content = "int foo(void);"
@@ -2607,6 +2751,15 @@ describe CExtractorFunctions do
         expect(decl.name).to eq("bar")
         expect(decl.decorators).to eq(["extern"])
         expect(decl.signature_stripped).to eq("void bar(int x);")
+      end
+
+      it "keeps an unsigned long return type in a declaration" do
+        content = "unsigned long big(void);"
+        success, decl, _, _ = try_extract_decl.call(content)
+
+        expect(success).to be true
+        expect(decl.decorators).to eq([])
+        expect(decl.signature_stripped).to eq("unsigned long big(void);")
       end
     end
 
@@ -2676,32 +2829,113 @@ describe CExtractorFunctions do
       expect(stripped).to eq("int foo(void)")
     end
 
-    it "extracts const decorator from return type" do
+    # A qualifier before the return type belongs to that type, so stripping it would change it
+    it "keeps a const qualifier as part of the return type" do
       decorators, stripped = functions.send(:parse_decorators_and_strip, "const int* foo(void)", "foo")
-      expect(decorators).to eq(["const"])
-      expect(stripped).to eq("int* foo(void)")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("const int* foo(void)")
     end
 
-    it "separates leading type keyword token and remainder for unsigned int return type" do
-      # The algorithm treats leading TYPE_KEYWORDS as the split point; "unsigned" becomes a decorator
-      # and "int" becomes the start of the return type
+    it "keeps every keyword of an unsigned int return type" do
       decorators, stripped = functions.send(:parse_decorators_and_strip, "unsigned int foo(void)", "foo")
-      expect(decorators).to eq(["unsigned"])
-      expect(stripped).to eq("int foo(void)")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("unsigned int foo(void)")
     end
 
-    it "separates leading struct keyword token and remainder for struct return type" do
-      # Similarly, "struct" is a TYPE_KEYWORD and becomes the split point
+    it "keeps a struct return type whole" do
       decorators, stripped = functions.send(:parse_decorators_and_strip, "struct Point* foo(void)", "foo")
-      expect(decorators).to eq(["struct"])
-      expect(stripped).to eq("Point* foo(void)")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("struct Point* foo(void)")
     end
 
-    it "separates leading long keyword token and remainder for long return type" do
-      # Similarly, "long" is a TYPE_KEYWORD and becomes the split point
+    it "keeps every keyword of a long int return type" do
       decorators, stripped = functions.send(:parse_decorators_and_strip, "long int foo(void)", "foo")
-      expect(decorators).to eq(["long"])
+      expect(decorators).to eq([])
+      expect(stripped).to eq("long int foo(void)")
+    end
+
+    it "keeps a typedef name before a spaced pointer" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "uint8_t *get_buf(void)", "get_buf")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("uint8_t *get_buf(void)")
+    end
+
+    it "keeps an enum return type whole" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "enum mode get_mode(void)", "get_mode")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("enum mode get_mode(void)")
+    end
+
+    it "keeps both words of a long long return type" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "long long foo(void)", "foo")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("long long foo(void)")
+    end
+
+    it "keeps a calling convention between the return type and the name" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "int __cdecl foo(void)", "foo")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("int __cdecl foo(void)")
+    end
+
+    # Macros are resolved by reconciling with the fully expanded copy, not by guessing here
+    it "keeps an unexpanded macro before the return type" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "PRIVATE int foo(void)", "foo")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("PRIVATE int foo(void)")
+    end
+
+    it "strips a storage class written after a qualifier and keeps the qualifier" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "const static int *t(void)", "t")
+      expect(decorators).to eq(["static"])
+      expect(stripped).to eq("const int *t(void)")
+    end
+
+    it "strips a storage class written after the return type" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "int static foo(void)", "foo")
+      expect(decorators).to eq(["static"])
       expect(stripped).to eq("int foo(void)")
+    end
+
+    # The name must be found as a whole word, not inside a return type such as "float"
+    it "finds a short name that also appears inside the return type" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "static float f(void)", "f")
+      expect(decorators).to eq(["static"])
+      expect(stripped).to eq("float f(void)")
+    end
+
+    # A selected function needs it, or a caller's missing return reads as a warning
+    it "keeps the _Noreturn function specifier" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "_Noreturn void die(void)", "die")
+      expect(decorators).to eq([])
+      expect(stripped).to eq("_Noreturn void die(void)")
+    end
+
+    it "strips static and keeps _Noreturn" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "static _Noreturn void fatal(void)", "fatal")
+      expect(decorators).to eq(["static"])
+      expect(stripped).to eq("_Noreturn void fatal(void)")
+    end
+
+    # Only whole words separated by whitespace are decorators, never text inside an attribute
+    it "leaves a decorator word inside an attribute string alone" do
+      signature = 'static int __attribute__((section(".text.static"))) g(void)'
+      decorators, stripped = functions.send(:parse_decorators_and_strip, signature, "g")
+      expect(decorators).to eq(["static"])
+      expect(stripped).to eq('int __attribute__((section(".text.static"))) g(void)')
+    end
+
+    it "strips the decorator itself when an attribute string ahead of it holds the same word" do
+      signature = '__attribute__((section(".text.static"))) static int g(void)'
+      decorators, stripped = functions.send(:parse_decorators_and_strip, signature, "g")
+      expect(decorators).to eq(["static"])
+      expect(stripped).to eq('__attribute__((section(".text.static"))) int g(void)')
+    end
+
+    it "strips extern inline from a prototype and keeps its semicolon" do
+      decorators, stripped = functions.send(:parse_decorators_and_strip, "extern inline int twice(void);", "twice")
+      expect(decorators).to eq(["extern", "inline"])
+      expect(stripped).to eq("int twice(void);")
     end
 
     it "returns empty decorators and original signature when name is nil" do
@@ -2734,11 +2968,10 @@ describe CExtractorFunctions do
       expect(stripped).to eq("char* foo(void)")
     end
 
-    it "handles static const pointer return -- both static and const are decorators" do
-      # const is in MODIFIER_KEYWORDS, so algorithm treats it as decorator alongside static
+    it "strips static from a const pointer return and keeps const" do
       decorators, stripped = functions.send(:parse_decorators_and_strip, "static const char* foo(void)", "foo")
-      expect(decorators).to eq(["static", "const"])
-      expect(stripped).to eq("char* foo(void)")
+      expect(decorators).to eq(["static"])
+      expect(stripped).to eq("const char* foo(void)")
     end
 
     it "handles function with parameters that include type keywords" do
@@ -2800,6 +3033,214 @@ describe CExtractorFunctions do
       expect(success).to be true
       expect(func.decorators).to eq(["static", "inline"])
       expect(func.signature_stripped).to eq("int bar(int x)")
+    end
+
+    it "keeps a struct pointer return type when stripping static" do
+      success, func = try_extract.call("static struct point *origin(void) { return 0; }")
+      expect(success).to be true
+      expect(func.decorators).to eq(["static"])
+      expect(func.signature_stripped).to eq("struct point *origin(void)")
+    end
+
+    it "keeps a const return type on a function with no decorators" do
+      success, func = try_extract.call("const char *name(void) { return \"n\"; }")
+      expect(success).to be true
+      expect(func.decorators).to eq([])
+      expect(func.signature_stripped).to eq("const char *name(void)")
+    end
+  end
+
+  describe ".remove_tokens" do
+    def remove(text, tokens)
+      described_class.remove_tokens( text, tokens )
+    end
+
+    it "removes a token with the spaces after it" do
+      expect( remove( "static int f(void)", ['static'] ) ).to eq( "int f(void)" )
+    end
+
+    it "removes a token with the tab after it" do
+      expect( remove( "static\tint f(void)", ['static'] ) ).to eq( "int f(void)" )
+    end
+
+    # A caller counts the lines a decorator occupied, so a newline after it stays
+    it "keeps a newline after a token" do
+      expect( remove( "static\nint f(void)", ['static'] ) ).to eq( "\nint f(void)" )
+    end
+
+    it "keeps whitespace after a token when it holds a newline" do
+      expect( remove( "static \nint f(void)", ['static'] ) ).to eq( " \nint f(void)" )
+    end
+
+    it "removes each listed token once" do
+      expect( remove( "static static int f(void)", ['static'] ) ).to eq( "static int f(void)" )
+      expect( remove( "static static int f(void)", ['static', 'static'] ) ).to eq( "int f(void)" )
+    end
+
+    it "leaves a token that is only part of a longer word" do
+      expect( remove( "int is_static(void)", ['static'] ) ).to eq( "int is_static(void)" )
+    end
+
+    it "leaves the text alone when a token is absent" do
+      expect( remove( "int f(void)", ['inline'] ) ).to eq( "int f(void)" )
+    end
+  end
+
+  describe ".name_position" do
+    it "finds the name ahead of its parameter list" do
+      expect( described_class.name_position( "static int f(void)", 'f' ) ).to eq( 11 )
+    end
+
+    it "finds the name with space before its parameter list" do
+      expect( described_class.name_position( "int f (void)", 'f' ) ).to eq( 4 )
+    end
+
+    it "does not find a name inside a longer one" do
+      expect( described_class.name_position( "int buf(void)", 'f' ) ).to be_nil
+    end
+
+    it "does not find a name without a parameter list after it" do
+      expect( described_class.name_position( "int f;", 'f' ) ).to be_nil
+    end
+
+    it "finds a name at the very start of the text" do
+      expect( described_class.name_position( "f(void)", 'f' ) ).to eq( 0 )
+    end
+
+    it "does not find a name at the start of a longer one" do
+      expect( described_class.name_position( "int fx(void)", 'f' ) ).to be_nil
+    end
+
+    it "finds the name with a newline and a tab before its parameter list" do
+      expect( described_class.name_position( "int f\n\t(void)", 'f' ) ).to eq( 4 )
+    end
+
+    it "finds the name right after a pointer star" do
+      expect( described_class.name_position( "int *f(void)", 'f' ) ).to eq( 5 )
+    end
+
+    # A struct tag may share the function's name
+    it "passes over an earlier occurrence with no parameter list after it" do
+      expect( described_class.name_position( "struct f f(void)", 'f' ) ).to eq( 9 )
+    end
+
+    it "passes over the name inside a longer word to find it whole later" do
+      expect( described_class.name_position( "int buf; int f(void)", 'f' ) ).to eq( 13 )
+    end
+
+    it "does not find a name that only overlaps a longer run of its letters" do
+      expect( described_class.name_position( "int fff(void)", 'ff' ) ).to be_nil
+    end
+
+    it "counts the position in characters" do
+      expect( described_class.name_position( "/* é */ int f(void)", 'f' ) ).to eq( 12 )
+    end
+  end
+
+  # GCC and Clang accept '$' in an identifier
+  describe "names holding '$'" do
+    let(:functions) { CExtractorFunctions.new({ c_extractor_code_text: CExtractorCodeText.new() }).tap(&:setup) }
+
+    it "does not find a name inside a longer one that holds a '$'" do
+      expect( described_class.name_position( "int x$f(void); int f(void)", 'f' ) ).to eq( 19 )
+    end
+
+    [
+      ['int f$1(void);',        'f$1'],
+      ['int $g(int $a);',       '$g'],
+      ['static int h$(void);',  'h$'],
+      ['int f$__inline(void);', 'f$__inline']
+    ].each do |signature, name|
+      it "reads the declaration `#{signature}` as `#{name}`" do
+        success, declaration = functions.try_extract_function_declaration( StringScanner.new( signature ) )
+
+        expect( success ).to be true
+        expect( declaration.name ).to eq( name )
+      end
+    end
+
+    it "reads a definition's name holding '$'" do
+      success, definition = functions.try_extract_function_definition( StringScanner.new( "int f$1(void) { return 1; }" ), nil )
+
+      expect( success ).to be true
+      expect( [definition.name, definition.signature_stripped] ).to eq ['f$1', 'int f$1(void)']
+    end
+  end
+
+
+  # A return type a specifier spells keeps its parentheses, which hold no name
+  describe "return types a specifier spells" do
+    let(:functions) { CExtractorFunctions.new({ c_extractor_code_text: CExtractorCodeText.new() }).tap(&:setup) }
+
+    [
+      ['typeof(int) tf(void);',      'tf', 'typeof(int) tf(void);'],
+      ['_Atomic(int) af(void);',     'af', '_Atomic(int) af(void);'],
+      ['typeof(*p) pf(int n);',      'pf', 'typeof(*p) pf(int n);'],
+      ['__typeof__( helper(1) ) tq(void);', 'tq', '__typeof__( helper(1) ) tq(void);'],
+      ['typeof(unsigned int (*)(void)) getfp(void);', 'getfp', 'typeof(unsigned int (*)(void)) getfp(void);']
+    ].each do |signature, name, stripped|
+      it "reads the declaration `#{signature}` as `#{name}`" do
+        success, declaration = functions.try_extract_function_declaration( StringScanner.new( signature ) )
+
+        expect( success ).to be true
+        expect( [declaration.name, declaration.signature_stripped] ).to eq [name, stripped]
+      end
+    end
+
+    it "reads a definition whose return type `__typeof__` spells" do
+      success, definition = functions.try_extract_function_definition( StringScanner.new( "__typeof__(int) uf(void) { return 0; }" ), nil )
+
+      expect( success ).to be true
+      expect( definition.name ).to eq( 'uf' )
+    end
+  end
+
+  describe ".body_start" do
+    it "gives the byte of the brace that opens the body" do
+      expect( described_class.body_start( "int f(void) { return 0; }" ) ).to eq( 12 )
+    end
+
+    # An attribute string or a comment in the head may hold a brace
+    it "passes over braces in a literal or a comment" do
+      code = "__attribute__((section(\"{s}\"))) int f(void) /* { */ { return 0; }"
+      expect( code.byteslice( described_class.body_start( code ), 1 ) ).to eq( "{" )
+      expect( code.byteslice( described_class.body_start( code ) - 8, 8 ) ).to eq( "/* { */ " )
+    end
+  end
+
+  describe ".signature_end" do
+    def tail(code)
+      code.byteslice( described_class.signature_end( code )..)
+    end
+
+    it "gives the byte just past the parameter list" do
+      expect( tail( "int f(int a, int b) { return a; }" ) ).to eq( " { return a; }" )
+    end
+
+    it "passes over parentheses nested in the parameter list" do
+      expect( tail( "int f(int (*cb)(int)) { return cb( 1 ); }" ) ).to eq( " { return cb( 1 ); }" )
+    end
+
+    # A C23 attribute or a comment after the list belongs to what follows it
+    it "ends before a comment after the list" do
+      expect( tail( "int f(void) /* x( */ { return 0; }" ) ).to eq( " /* x( */ { return 0; }" )
+    end
+
+    # A GNU attribute after the list closes at the top level too, so the declarator ends after it
+    it "ends after a GNU attribute that follows the list" do
+      expect( tail( "int f(void) __attribute__((cold)) { return 0; }" ) ).to eq( " { return 0; }" )
+    end
+
+    it "ends after the declarator of a function returning a function pointer" do
+      expect( tail( "int (*get(int a))(int) { return 0; }" ) ).to eq( " { return 0; }" )
+    end
+
+    it "reads a parenthesis in a literal or a comment as text" do
+      expect( tail( "int f(const char *s /* ) */) { return s[0] == ')'; }" ) ).to eq( " { return s[0] == ')'; }" )
+    end
+
+    it "gives nil for a head with no parameter list" do
+      expect( described_class.signature_end( "{ return 0; }" ) ).to be_nil
     end
   end
 

@@ -1,0 +1,37 @@
+id: RES-045
+title: A header with no source that shares its name with two modules' headers
+modes: [tests, all]
+tree:
+  src/audio/config.h: |
+    int audio_get(void);
+  src/audio/config.c: |
+    int audio_get(void) { return 2; }
+  src/net/config.h: |
+    int net_get(void);
+  src/net/config.c: |
+    int net_get(void) { return 1; }
+  src/app.h: |
+    #include "net/config.h"
+    int app(void);
+  src/app.c: |
+    #include "app.h"
+    int app(void) { return net_get(); }
+  # Both modules' sources share this header's name, and neither is its own
+  port/config.h: |
+    #define PORT 1
+  test/test_app.c: |
+    #include "unity.h"
+    #include "app.h"
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_app(void) { TEST_ASSERT_EQUAL(PORT, app()); }
+project:
+  :paths:
+    :include: [src, port]
+divergences:
+  - at: resolved test/test_app.c "config.h"
+    kind: convention
+    note: >-
+      The include enters port/config.h, which has no source of its own. Its text leads to
+      net/config.c, which app() needs, so Ceedling pairs the include by name

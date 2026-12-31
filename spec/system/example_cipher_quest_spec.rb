@@ -11,8 +11,8 @@ require 'spec_system_helper'
 ## cipher_quest Example Project
 ## ===============================
 ##
-## `files:*`/`paths:*` reporting, previously checked here too, now lives
-## solely in files_paths_reporting_spec.rb. The inline-YAML mixin duplicates
+## Contract rows CLI-010 and CLI-011 cover `files:*`/`paths:*` reporting,
+## so this spec doesn't repeat it. The inline-YAML mixin duplicates
 ## of each release build are dropped -- inline-YAML *syntax* is proven once by
 ## mixin_ordering_spec.rb/mixin_loading_spec.rb, and repeating it per release
 ## scenario here added nothing the sigil-file builds below don't already
@@ -26,14 +26,7 @@ require 'spec_system_helper'
 ceedling_system_tests do
   include CommonSystemTestCases
 
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = "cipher_quest" }
 

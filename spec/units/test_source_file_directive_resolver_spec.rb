@@ -8,19 +8,20 @@
 require 'spec_helper'
 require 'ceedling/filename_extension'
 require 'ceedling/test_invoker/test_source_file_directive_resolver'
+require 'ceedling/test_invoker/test_source_file_locator'
 require 'ceedling/exceptions'
 
 describe TestSourceFileDirectiveResolver do
   before(:each) do
     @test_context_extractor = double( "TestContextExtractor" )
-    @file_finder             = double( "FileFinder" )
+    @locator                = instance_double( "TestSourceFileLocator", earlier: nil )
     @configurator               = double( "Configurator" )
     @loginator                     = double( "Loginator" )
 
     @resolver = described_class.new(
       {
         :test_context_extractor => @test_context_extractor,
-        :file_finder             => @file_finder,
+        :test_source_file_locator => @locator,
         :configurator               => @configurator,
         :loginator                     => @loginator
       }
@@ -31,8 +32,8 @@ describe TestSourceFileDirectiveResolver do
     it "resolves additive-only entries into the first return value, leaving the second empty" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/TestFoo.c' ).and_return( ['foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: :test ).and_return( 'src/foo.c' )
+      allow(@locator).to receive(:locate)
+        .with( 'foo.c', test_filepath: 'test/TestFoo.c', context: :test ).and_return( 'src/foo.c' )
 
       additive, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
 
@@ -40,74 +41,77 @@ describe TestSourceFileDirectiveResolver do
       expect(subtractive).to eq( {} )
     end
 
-    it "resolves a bare -: entry into the second return value, keyed by resolved path and valued with the raw entry" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo/bar.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo/bar.c', complain: :ignore, context: :test ).and_return( 'src/foo/bar.c' )
+    it "drops an additive entry the locator could not resolve" do
+      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list).and_return( ['missing.c'] )
+      allow(@locator).to receive(:locate).and_return( nil )
 
-      additive, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
-
-      expect(additive).to eq( [] )
-      expect(subtractive).to eq( { 'src/foo/bar.c' => '-:foo/bar.c' } )
+      expect(@resolver.resolve( 'test/TestFoo.c', :test )).to eq( [[], {}] )
     end
 
-    it "splits a mixed list of additive and subtractive entries correctly" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['foo.c', '-:bar.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: :test ).and_return( 'src/foo.c' )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'bar.c', complain: :ignore, context: :test ).and_return( 'src/bar.c' )
-
-      additive, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
-
-      expect(additive).to eq( ['src/foo.c'] )
-      expect(subtractive).to eq( { 'src/bar.c' => '-:bar.c' } )
-    end
-
-    it "drops a subtractive entry the file finder could not resolve, rather than keeping a nil key" do
+    it "drops a subtractive entry the locator could not resolve, rather than keeping it with no file" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/TestFoo.c' ).and_return( ['-:missing.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'missing.c', complain: :ignore, context: :test ).and_return( nil )
+      allow(@locator).to receive(:locate)
+        .with( '-:missing.c', test_filepath: 'test/TestFoo.c', context: :test ).and_return( nil )
 
       _, subtractive = @resolver.resolve( 'test/TestFoo.c', :test )
 
       expect(subtractive).to eq( {} )
     end
 
-    it "strips a +: prefix from an additive entry before resolution" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['+:foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: :test ).and_return( 'src/foo.c' )
-
-      additive, _ = @resolver.resolve( 'test/TestFoo.c', :test )
-
-      expect(additive).to eq( ['src/foo.c'] )
-    end
-
-    it "resolves a .. in an additive entry against the test file's own directory before looking it up" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/unit/TestFoo.c' ).and_return( ['../common/extra.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'test/common/extra.c', complain: :ignore, context: :test ).and_return( 'test/common/extra.c' )
-
-      additive, _ = @resolver.resolve( 'test/unit/TestFoo.c', :test )
-
-      expect(additive).to eq( ['test/common/extra.c'] )
-    end
-
-    it "resolves a .. in a subtractive entry the same way, against the test file's own directory" do
+    it "gives each subtractive entry the file it names, for the test that holds it" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/unit/TestFoo.c' ).and_return( ['-:../common/extra.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'test/common/extra.c', complain: :ignore, context: :test ).and_return( 'test/common/extra.c' )
+      allow(@locator).to receive(:locate)
+        .with( '-:../common/extra.c', test_filepath: 'test/unit/TestFoo.c', context: :test ).and_return( 'test/common/extra.c' )
 
       _, subtractive = @resolver.resolve( 'test/unit/TestFoo.c', :test )
 
-      expect(subtractive).to eq( { 'test/common/extra.c' => '-:../common/extra.c' } )
+      expect(subtractive).to eq( { '-:../common/extra.c' => ['test/common/extra.c'] } )
+    end
+  end
+
+  describe "#resolve for an entry the lookup by name takes another way" do
+    before(:each) do
+      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list).and_return( [entry] )
+      allow(@locator).to receive(:locate).with( entry, test_filepath: 'test/TestFoo.c', context: :test ).and_return( 'src/uart.c' )
+      allow(@locator).to receive(:earlier).with( entry, test_filepath: 'test/TestFoo.c', context: :test ).and_return( 'lib/uart.c' )
+    end
+
+    context "when the entry excludes a file" do
+      let(:entry) { '-:src/uart.c' }
+
+      it "lists the file it names first, then the other" do
+        expect(@resolver.resolve( 'test/TestFoo.c', :test )).to eq( [[], { '-:src/uart.c' => ['src/uart.c', 'lib/uart.c'] }] )
+      end
+    end
+
+    context "when another entry adds the file the excluding entry names" do
+      let(:entry) { '-:src/uart.c' }
+
+      before(:each) do
+        allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list).and_return( ['spi.c', 'acme/src/uart.c', entry] )
+        allow(@locator).to receive(:locate).with( entry, any_args ).and_return( 'lib/acme/src/uart.c' )
+        allow(@locator).to receive(:locate).with( 'spi.c', any_args ).and_return( 'src/spi.c' )
+        allow(@locator).to receive(:locate).with( 'acme/src/uart.c', any_args ).and_return( 'lib/acme/src/uart.c' )
+      end
+
+      it "lists only the file the lookup by name finds" do
+        expect(@resolver.resolve( 'test/TestFoo.c', :test )).to eq( [['src/spi.c', 'lib/acme/src/uart.c'], { entry => ['lib/uart.c'] }] )
+      end
+
+      it "still lists that file where the lookup by name finds it too" do
+        allow(@locator).to receive(:earlier).and_return( 'lib/acme/src/uart.c' )
+        expect(@resolver.resolve( 'test/TestFoo.c', :test ).last).to eq( { entry => ['lib/acme/src/uart.c'] } )
+      end
+    end
+
+    context "when the entry adds a file" do
+      let(:entry) { 'src/uart.c' }
+
+      it "adds the file it names alone" do
+        expect(@resolver.resolve( 'test/TestFoo.c', :test )).to eq( [['src/uart.c'], {}] )
+      end
     end
   end
 
@@ -117,46 +121,22 @@ describe TestSourceFileDirectiveResolver do
       allow(@configurator).to receive(:test_build_use_assembly).and_return( false )
     end
 
-    it "does not raise for a -: entry naming a real, correctly-extensioned file" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( 'src/foo.c' )
-
-      expect {
-        @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
-      }.to_not raise_error
-    end
-
-    it "raises when a -: entry names a file that cannot be found in the source file collection" do
-      allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo.c'] )
-      allow(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( nil )
-
-      expect {
-        @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
-      }.to raise_error( CeedlingException, /'foo\.c'.*cannot be found in the source file collection/ )
-    end
-
     it "raises for a -: entry with an unrecognized extension, exactly as it would for an additive entry" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
         .with( 'test/TestFoo.c' ).and_return( ['-:foo.txt'] )
 
       expect {
-        @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
+        @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
       }.to raise_error( CeedlingException, /'foo\.txt'.*not a .*\.c.*source file/ )
     end
 
-    it "references the decorator-stripped filename in file finder calls and error messages" do
+    it "looks entries up in the build's own context" do
       allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
-        .with( 'test/TestFoo.c' ).and_return( ['-:foo.c'] )
-      expect(@file_finder).to receive(:find_build_input_file)
-        .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( nil )
+        .with( 'test/TestFoo.c' ).and_return( ['foo.c'] )
+      expect(@locator).to receive(:locate)
+        .with( 'foo.c', test_filepath: 'test/TestFoo.c', context: :gcov ).and_return( 'src/foo.c' )
 
-      expect {
-        @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
-      }.to raise_error( CeedlingException, /^File 'foo\.c'/ )
+      @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: :gcov )
     end
 
     context "when assembly support is enabled" do
@@ -168,22 +148,22 @@ describe TestSourceFileDirectiveResolver do
       it "does not raise for an entry with the assembly extension" do
         allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
           .with( 'test/TestFoo.c' ).and_return( ['foo.asm'] )
-        allow(@file_finder).to receive(:find_build_input_file)
-          .with( filepath: 'foo.asm', complain: :ignore, context: TEST_SYM ).and_return( 'src/foo.asm' )
+        allow(@locator).to receive(:locate)
+          .with( 'foo.asm', test_filepath: 'test/TestFoo.c', context: TEST_SYM ).and_return( 'src/foo.asm' )
 
         expect {
-          @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
+          @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
         }.to_not raise_error
       end
 
       it "still does not raise for an entry with the ordinary source extension" do
         allow(@test_context_extractor).to receive(:lookup_build_directive_sources_list)
           .with( 'test/TestFoo.c' ).and_return( ['foo.c'] )
-        allow(@file_finder).to receive(:find_build_input_file)
-          .with( filepath: 'foo.c', complain: :ignore, context: TEST_SYM ).and_return( 'src/foo.c' )
+        allow(@locator).to receive(:locate)
+          .with( 'foo.c', test_filepath: 'test/TestFoo.c', context: TEST_SYM ).and_return( 'src/foo.c' )
 
         expect {
-          @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
+          @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
         }.to_not raise_error
       end
 
@@ -192,7 +172,7 @@ describe TestSourceFileDirectiveResolver do
           .with( 'test/TestFoo.c' ).and_return( ['foo.txt'] )
 
         expect {
-          @resolver.validate!( test: 'TestFoo', filepath: 'test/TestFoo.c' )
+          @resolver.validate!( test: 'TestFoo', test_filepath: 'test/TestFoo.c', context: TEST_SYM )
         }.to raise_error( CeedlingException, /not a \.c or \.asm source file/ )
       end
     end
@@ -201,7 +181,7 @@ describe TestSourceFileDirectiveResolver do
   describe "#remove_subtracted" do
     it "removes a resolved subtractive path present in sources, logging one NOTICE naming the raw entry and the removed path" do
       sources = ['src/foo.c', 'src/bar.c']
-      subtractive = { 'src/bar.c' => '-:bar.c' }
+      subtractive = { '-:bar.c' => ['src/bar.c'] }
 
       expect(@loginator).to receive(:log).with(
         a_string_matching(/-:bar\.c/).and(a_string_matching(/src\/bar\.c/)).and(a_string_matching(/test\/TestFoo\.c/)),
@@ -216,7 +196,7 @@ describe TestSourceFileDirectiveResolver do
 
     it "does nothing and logs nothing for a subtractive entry not present in sources" do
       sources = ['src/foo.c']
-      subtractive = { 'src/nonexistent.c' => '-:nonexistent.c' }
+      subtractive = { '-:nonexistent.c' => ['src/nonexistent.c'] }
 
       expect(@loginator).to_not receive(:log)
 
@@ -227,13 +207,44 @@ describe TestSourceFileDirectiveResolver do
 
     it "removes more than one subtractive entry correctly" do
       sources = ['src/foo.c', 'src/bar.c', 'src/baz.c']
-      subtractive = { 'src/bar.c' => '-:bar.c', 'src/baz.c' => '-:baz.c' }
+      subtractive = { '-:bar.c' => ['src/bar.c'], '-:baz.c' => ['src/baz.c'] }
 
       allow(@loginator).to receive(:log)
 
       result = @resolver.remove_subtracted( sources, subtractive: subtractive, test_filepath: 'test/TestFoo.c' )
 
       expect(result).to eq( ['src/foo.c'] )
+    end
+
+    it "removes only the file an entry names when the test links that and the other" do
+      expect(@loginator).to receive(:log).with( /in 'test\/TestFoo\.c' leaves 'src\/uart\.c' out/, Verbosity::COMPLAIN, LogLabels::NOTICE )
+
+      result = @resolver.remove_subtracted(
+        ['lib/uart.c', 'src/uart.c'], subtractive: { '-:src/uart.c' => ['src/uart.c', 'lib/uart.c'] }, test_filepath: 'test/TestFoo.c'
+      )
+
+      expect(result).to eq( ['lib/uart.c'] )
+    end
+
+    it "removes the other file when the test doesn't link the one an entry names" do
+      expect(@loginator).to receive(:log).with( /in 'test\/TestFoo\.c' leaves 'lib\/uart\.c' out/, Verbosity::COMPLAIN, LogLabels::NOTICE )
+
+      result = @resolver.remove_subtracted(
+        ['src/foo.c', 'lib/uart.c'], subtractive: { '-:src/uart.c' => ['src/uart.c', 'lib/uart.c'] }, test_filepath: 'test/TestFoo.c'
+      )
+
+      expect(result).to eq( ['src/foo.c'] )
+    end
+
+    it "removes a file two entries name once, and nothing in its place" do
+      expect(@loginator).to receive(:log).once
+      files = ['src/uart.c', 'lib/uart.c']
+
+      result = @resolver.remove_subtracted(
+        files, subtractive: { '-:src/uart.c' => files, '-:./src/uart.c' => files }, test_filepath: 'test/TestFoo.c'
+      )
+
+      expect(result).to eq( ['lib/uart.c'] )
     end
   end
 end

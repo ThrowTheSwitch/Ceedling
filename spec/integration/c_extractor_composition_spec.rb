@@ -56,6 +56,11 @@ describe CExtractor do
       ->(content) { extractor.from_string(content: content) }
     end
 
+    # Each element in order, as its kind and its text or signature
+    def sequence_of(content, chunk_size: CExtractorConstants::DEFAULT_CHUNK_SIZE)
+      extractor.from_string( content: content, chunk_size: chunk_size ).element_sequence.map { |element| [element.class.name.split( '::' ).last, element.respond_to?( :text ) ? element.text : element.signature] }
+    end
+
     it "should extract nothing from blank input" do
       contents = extract_from.call('')
       expect( contents.function_definitions.length ).to eq 0
@@ -171,7 +176,8 @@ describe CExtractor do
 
       expect( contents.variable_declarations[2].name ).to eq 'instance'
       expect( contents.variable_declarations[2].decorators ).to eq []
-      expect( contents.variable_declarations[2].text ).to eq 'struct foo { int x; } instance;'
+      expect( contents.variable_declarations[2].text ).to eq 'instance;'
+      expect( contents.variable_declarations[2].defined_type.text ).to eq 'struct foo { int x; };'
 
       expect( contents.variable_declarations[3].name ).to eq 'array'
       expect( contents.variable_declarations[3].type ).to eq 'int'
@@ -772,7 +778,7 @@ describe CExtractor do
           float f;
         };
 
-        /* struct with declarator — stays in variable_declarations, not aggregate_definitions */
+        /* struct with declarator — the type joins aggregate_definitions, the variable variable_declarations */
         struct Foo { int val; } foo_instance;
 
         typedef struct { int a; int b; } Pair;
@@ -786,7 +792,7 @@ describe CExtractor do
 
       contents = extract_from.call(file_contents)
 
-      expect( contents.aggregate_definitions.length ).to eq 3
+      expect( contents.aggregate_definitions.length ).to eq 4
       expect( contents.aggregate_definitions[0].text ).to start_with('struct Point')
       expect( contents.aggregate_definitions[0].text ).to include('int x;')
       expect( contents.aggregate_definitions[0].line_num ).to eq 3
@@ -795,9 +801,12 @@ describe CExtractor do
       expect( contents.aggregate_definitions[2].text ).to start_with('union Number')
       expect( contents.aggregate_definitions[2].line_num ).to eq 10
 
-      # struct Foo { int val; } foo_instance; stays in variable_declarations
+      # struct Foo { int val; } foo_instance; defines the type its variable names
+      expect( contents.aggregate_definitions[3].text ).to eq 'struct Foo { int val; };'
+      expect( contents.aggregate_definitions[3].line_num ).to eq 16
       expect( contents.variable_declarations.length ).to eq 2
       expect( contents.variable_declarations[0].name ).to eq 'foo_instance'
+      expect( contents.variable_declarations[0].defined_type ).to equal( contents.aggregate_definitions[3] )
       expect( contents.variable_declarations[1].name ).to eq 'some_global'
 
       expect( contents.type_definitions.length ).to eq 1
@@ -1201,6 +1210,247 @@ describe CExtractor do
         expect(contents.variable_declarations.map(&:name)).to eq ['x', 'y']
         expect(contents.macro_invocations.length).to eq 1
         expect(contents.macro_invocations[0].text).to eq 'FOO(0)'
+      end
+    end
+
+    # A function pointer's name sits inside parentheses, which a bare macro invocation's shape
+    # also starts with. Each declaration must arrive whole, as one element.
+    context "with function-pointer declarators" do
+      it "extracts a function-pointer variable as one variable" do
+        expect( sequence_of( "int (*g_hook)(int);\n" ) ).to eq [['CVariableDeclaration', 'int (*g_hook)(int);']]
+      end
+
+      it "extracts an initialized function-pointer variable as one variable" do
+        expect( sequence_of( "int (*g_hook)(int) = 0;\n" ) ).to eq [['CVariableDeclaration', 'int (*g_hook)(int) = 0;']]
+      end
+
+      it "extracts a function-pointer variable whose base type is a typedef as one variable" do
+        expect( sequence_of( "result_t (*on_done)(int);\n" ) ).to eq [['CVariableDeclaration', 'result_t (*on_done)(int);']]
+      end
+
+      it "extracts a constant function-pointer variable as one variable" do
+        expect( sequence_of( "int (*const k_hook)(int) = bump;\n" ) ).to eq [['CVariableDeclaration', 'int (*const k_hook)(int) = bump;']]
+      end
+
+      it "extracts an initialized pointer to an array as one variable" do
+        expect( sequence_of( "int (*g_row)[4] = 0;\n" ) ).to eq [['CVariableDeclaration', 'int (*g_row)[4] = 0;']]
+      end
+
+      it "extracts a declaration of a function returning a function pointer as one declaration" do
+        expect( sequence_of( "int (*ticker_get(void))(int);\n" ) ).to eq [['CFunctionDeclaration', 'int (*ticker_get(void))(int);']]
+      end
+
+      it "extracts a definition of a function returning a function pointer as one definition" do
+        expect( sequence_of( "int (*ticker_get(void))(int) { return bump; }\n" ) ).to eq [['CFunctionDefinition', 'int (*ticker_get(void))(int)']]
+      end
+    end
+
+    # A struct, union or enum keyword can lead a variable or a function as well as a type. Each
+    # statement must arrive as what it declares.
+    context "with a struct, union or enum keyword leading the statement" do
+      it "extracts an initialized struct variable as a variable" do
+        expect( sequence_of( "struct ops g_ops = { 1 };\n" ) ).to eq [['CVariableDeclaration', 'struct ops g_ops = { 1 };']]
+      end
+
+      it "extracts an initialized union variable as a variable" do
+        expect( sequence_of( "union u g_u = { 0 };\n" ) ).to eq [['CVariableDeclaration', 'union u g_u = { 0 };']]
+      end
+
+      it "extracts an initialized array of struct pointers as a variable" do
+        expect( sequence_of( "struct ops *tbl[] = { &a1, &b1 };\n" ) ).to eq [['CVariableDeclaration', 'struct ops *tbl[] = { &a1, &b1 };']]
+      end
+
+      it "extracts a table of designated function pointers as a variable" do
+        expect( sequence_of( "struct drv_ops g_drv = { .init = drv_init, .read = drv_read };\n" ) ).to eq [['CVariableDeclaration', 'struct drv_ops g_drv = { .init = drv_init, .read = drv_read };']]
+      end
+
+      it "extracts an initialized array of structs as a variable" do
+        expect( sequence_of( "struct ops g_arr[2] = { {1}, {2} };\n" ) ).to eq [['CVariableDeclaration', 'struct ops g_arr[2] = { {1}, {2} };']]
+      end
+
+      it "extracts a function returning a struct pointer, with a stray ';' after its body, as a function" do
+        expect( sequence_of( "struct ops *make_ops(void) { return &k; };\nint after;\n" ) ).to eq [['CFunctionDefinition', 'struct ops *make_ops(void)'], ['CVariableDeclaration', 'int after;']]
+      end
+
+      it "extracts a function returning a struct, with a stray ';' after its body, as a function" do
+        expect( sequence_of( "struct ops make_v(void) { struct ops o = { 1 }; return o; };\n" ) ).to eq [['CFunctionDefinition', 'struct ops make_v(void)']]
+      end
+
+      # A feature can end at the buffer's last byte, before the stray ';' after it is read
+      (1..8).each do |chunk_size|
+        it "reads past a stray ';' after a function body with #{chunk_size}-byte chunks" do
+          expect( sequence_of( "struct ops *make_ops(void) { return 0; };\nint after;\n", chunk_size: chunk_size ) ).to eq [['CFunctionDefinition', 'struct ops *make_ops(void)'], ['CVariableDeclaration', 'int after;']]
+          expect( sequence_of( "int f(void) { return 0; };\nint after;\n", chunk_size: chunk_size ) ).to eq [['CFunctionDefinition', 'int f(void)'], ['CVariableDeclaration', 'int after;']]
+        end
+      end
+
+      it "extracts a type with an attribute after its body as a type" do
+        expect( sequence_of( "struct pk { char c; int i; } __attribute__((packed));\nint after;\n" ) ).to eq [['CStatement', 'struct pk { char c; int i; } __attribute__((packed));'], ['CVariableDeclaration', 'int after;']]
+      end
+    end
+
+    # A type specifier that takes parentheses has a macro invocation's shape. Each declaration
+    # must still arrive whole, as one element.
+    context "with type specifiers that take parentheses" do
+      [
+        ['typeof(int) g_t;',      'CVariableDeclaration', 'typeof(int) g_t;'],
+        ['_Atomic(int) g_a;',     'CVariableDeclaration', '_Atomic(int) g_a;'],
+        ['_Alignas(8) int g_al;', 'CVariableDeclaration', '_Alignas(8) int g_al;'],
+        ['typeof(*g_pp) g_q;',    'CVariableDeclaration', 'typeof(*g_pp) g_q;'],
+        ['typeof(int) tf(void);', 'CFunctionDeclaration', 'typeof(int) tf(void);']
+      ].each do |content, kind, text|
+        it "extracts `#{content}` as one element" do
+          expect( sequence_of( "#{content}\n" ) ).to eq [[kind, text]]
+        end
+      end
+    end
+
+    # An asm label's ')' ends a declaration as a parameter list does. A variable with one must
+    # still arrive as a variable, and a function with one as a function.
+    context "with C23 attributes" do
+      it "reads each feature a C23 attribute leads and every feature after it" do
+        content = <<~CONTENTS
+          [[nodiscard]] static int f(void) { return 0; }
+          [[nodiscard]] int g(void);
+          [[maybe_unused]] static int count;
+          int h(void) { return 1; }
+        CONTENTS
+
+        expect( sequence_of( content ) ).to eq [
+          ['CFunctionDefinition',  '[[nodiscard]] static int f(void)'],
+          ['CFunctionDeclaration', '[[nodiscard]] int g(void);'],
+          ['CVariableDeclaration', '[[maybe_unused]] int count;'],
+          ['CFunctionDefinition',  'int h(void)']
+        ]
+      end
+    end
+
+    context "with asm labels" do
+      it "extracts each declaration as the element it declares" do
+        content = "int g_s asm(\"g_sym\");\nint f(void) __asm(\"f_sym\");\nint f2(void) MY_API asm(\"f2_sym\");\n" \
+                  "asm(\".globl top_sym\");\nint after_fn(void) { return 7; }\n"
+
+        expect( sequence_of( content ) ).to eq [
+          ['CVariableDeclaration', 'int g_s asm("g_sym");'],
+          ['CFunctionDeclaration', 'int f(void) __asm("f_sym");'],
+          ['CFunctionDeclaration', 'int f2(void) MY_API asm("f2_sym");'],
+          ['CVariableDeclaration', 'asm(".globl top_sym");'],
+          ['CFunctionDefinition', 'int after_fn(void)']
+        ]
+      end
+    end
+
+    # A chunk may end at a lone '/', which may open a comment the next chunk holds
+    context "with a comment after a macro invocation's arguments" do
+      (1..24).each do |chunk_size|
+        it "reads the same elements with #{chunk_size}-byte chunks" do
+          content = "FOO(x) /* c */;\nint after;\n"
+          expect( sequence_of( content, chunk_size: chunk_size ) ).to eq sequence_of( content )
+        end
+      end
+    end
+
+    # Fallback preprocessing leaves comments in place, inside declarations too
+    context "with comments inside declarations" do
+      it "reads on past a declaration that ends in a comment" do
+        expect( sequence_of( "int g_m /* count */;\nint after_fn(void) { return 7; }\n" ) ).to eq [['CVariableDeclaration', 'int g_m ;'], ['CFunctionDefinition', 'int after_fn(void)']]
+      end
+
+      it "reads a declaration whose initializer follows a line comment" do
+        expect( sequence_of( "int g_n // count\n    = 3;\nint after;\n" ) ).to eq [['CVariableDeclaration', 'int g_n = 3;'], ['CVariableDeclaration', 'int after;']]
+      end
+
+      # A comment after a feature can run past the buffer's end, so it must be read again whole
+      (1..24).each do |chunk_size|
+        it "reads past a comment after a declaration with #{chunk_size}-byte chunks" do
+          expect( sequence_of( "int g_last; // trailing; comment\nint after;\n", chunk_size: chunk_size ) ).to eq [['CVariableDeclaration', 'int g_last;'], ['CVariableDeclaration', 'int after;']]
+          expect( sequence_of( "int g_last; /* trailing; comment */\nint after;\n", chunk_size: chunk_size ) ).to eq [['CVariableDeclaration', 'int g_last;'], ['CVariableDeclaration', 'int after;']]
+        end
+      end
+    end
+
+    # A declaration that defines its type holds two things. The type is defined once, ahead of its
+    # variables in element_sequence, and every variable of the statement names that one record.
+    context "a declaration that defines its type" do
+      it "records the type as an aggregate ahead of the variables that share it" do
+        contents = extract_from.call( "int before;\nstatic struct pair { int a[2]; } g_p1, *g_p2 = &g_p1;\n" )
+        type     = contents.aggregate_definitions.first
+
+        expect( type ).to have_attributes( text: 'struct pair { int a[2]; };', kind: :aggregate, tag: 'pair', line_num: 2 )
+        expect( contents.element_sequence.map( &:class ) ).to eq [
+          CExtractorTypes::CVariableDeclaration, CExtractorTypes::CStatement,
+          CExtractorTypes::CVariableDeclaration, CExtractorTypes::CVariableDeclaration
+        ]
+        expect( contents.variable_declarations.drop( 1 ).map( &:defined_type ) ).to all( equal( type ) )
+      end
+
+      # The type held a member's array size, which no longer reads as the variable's own
+      it "reads each variable of the statement without the type's body" do
+        vars = extract_from.call( "static struct pair { int a[2]; } g_p1, *g_p2 = &g_p1;\n" ).variable_declarations
+
+        expect( vars.map { |v| [v.name, v.type, v.text, v.array_suffix, v.decorators] } ).to eq [
+          ['g_p1', '', 'g_p1;', '', ['static']],
+          ['g_p2', '*', '*g_p2 = &g_p1;', '', ['static']]
+        ]
+      end
+
+      it "reads an anonymous struct, union or enum with no tag" do
+        contents = extract_from.call( "static struct { int n; } s;\nunion { int i; float f; } u;\nstatic enum { IDLE, RUN } e;\n" )
+
+        expect( contents.aggregate_definitions.map { |t| [t.text, t.tag] } ).to eq [
+          ['struct { int n; };', nil], ['union { int i; float f; };', nil], ['enum { IDLE, RUN };', nil]
+        ]
+        expect( contents.variable_declarations.map( &:name ) ).to eq ['s', 'u', 'e']
+      end
+
+      # An extension after the body belongs to the type, and one after the name to the variable
+      it "keeps each extension with what it follows" do
+        vars = extract_from.call( "struct { char c; int i; } __attribute__((packed)) s_pk __attribute__((unused));\n" ).variable_declarations
+
+        expect( vars.first.defined_type.text ).to eq 'struct { char c; int i; } __attribute__((packed));'
+        expect( vars.first.text ).to eq 's_pk __attribute__((unused));'
+      end
+
+      it "keeps an initializer, an asm label and a qualifier with the variable" do
+        var = extract_from.call( "static const struct ops { int a; } g_ops asm(\"sym\") = { 1 };\n" ).variable_declarations.first
+
+        expect( var ).to have_attributes( name: 'g_ops', decorators: ['static', 'const'], asm_label: 'asm("sym")', text: 'g_ops asm("sym") = { 1 };' )
+      end
+
+      it "reads a struct whose members are function pointers" do
+        var = extract_from.call( "static struct drv { int (*read)(void); void (*write)(int); } s_drv;\n" ).variable_declarations.first
+
+        expect( var ).to have_attributes( name: 's_drv', declarator: nil )
+        expect( var.defined_type.tag ).to eq 'drv'
+      end
+
+      it "reads an enum with an underlying type" do
+        type = extract_from.call( "enum mode : unsigned char { OFF, ON } g_mode;\n" ).aggregate_definitions.first
+
+        expect( type ).to have_attributes( text: 'enum mode : unsigned char { OFF, ON };', tag: 'mode' )
+      end
+    end
+
+    context "a statement that names a type" do
+      it "reads a forward declaration as a type statement, never a variable" do
+        contents = extract_from.call( "struct node;\nunion word;\n" )
+
+        expect( contents.aggregate_definitions.map { |t| [t.text, t.tag] } ).to eq [['struct node;', 'node'], ['union word;', 'word']]
+        expect( contents.variable_declarations ).to be_empty
+      end
+
+      it "records the tag and the name a typedef gives a struct" do
+        contents = extract_from.call( "typedef struct node node_t;\ntypedef struct item { int v; } item_t;\ntypedef int count_t;\n" )
+
+        expect( contents.type_definitions.map { |t| [t.kind, t.tag, t.type_name] } ).to eq [
+          [:typedef, 'node', 'node_t'], [:typedef, 'item', 'item_t'], [:typedef, nil, nil]
+        ]
+      end
+
+      it "records each statement's kind" do
+        contents = extract_from.call( "#define N 1\ntypedef int n_t;\nstruct s { int a; };\nint n;\n" )
+
+        expect( contents.element_sequence.grep( CExtractorTypes::CStatement ).map( &:kind ) ).to eq [:macro, :typedef, :aggregate]
       end
     end
 

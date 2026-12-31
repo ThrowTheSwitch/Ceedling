@@ -25,14 +25,7 @@ require 'spec_system_helper'
 # since its correct, fully-passing counts are already an established
 # baseline elsewhere (see example_wondrous_forest_spec.rb).
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   describe "Parallel work with a small, fixed thread count (wondrous_forest)" do
     before do
@@ -56,8 +49,8 @@ ceedling_system_tests do
           output = @c.ceedling_build_exec("test:all")
 
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+71/)
-          expect(output).to match(/PASSED:\s+71/)
+          expect(output).to match(/TESTED:\s+80/)
+          expect(output).to match(/PASSED:\s+80/)
           expect(output).to match(/FAILED:\s+0/)
         end
       end
@@ -73,8 +66,8 @@ ceedling_system_tests do
           output = @c.ceedling_build_exec("test:all")
 
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+71/)
-          expect(output).to match(/PASSED:\s+71/)
+          expect(output).to match(/TESTED:\s+80/)
+          expect(output).to match(/PASSED:\s+80/)
           expect(output).to match(/FAILED:\s+0/)
         end
       end

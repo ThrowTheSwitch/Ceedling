@@ -7,7 +7,7 @@
 
 require 'spec_helper'
 require 'json'
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/loginator'
 require 'ceedling/dependencies/dependency_cache_store'
 
@@ -124,6 +124,108 @@ describe DependencyCacheStore do
       expect( @store.load('cache.json')['entries'] ).to eq( {} )
     end
 
+    # GH #1364: version 2 places per-test build output by the test's path from the project root.
+    # GH #1387: version 3 places build files below a long configured root at the root's marker.
+    # GH #1439: version 4 closes each test's name in its own build directories with `_t_`.
+    # Version 5 marks output whose #includes pair with the header each one's own line entered.
+    it 'marks the current test build as schema version 5' do
+      expect( DependencyCacheStore::CACHE_SCHEMA_VERSION ).to eq( 5 )
+    end
+
+    # Build paths of versions 4 and 5 are the same, so the version alone tells their entries apart.
+    # A pairing that changes a test's sources leaves the old one's object behind.
+    it 'rebuilds once from a cache whose build paths match but whose #include pairings may not' do
+      payload = JSON.generate(
+        'schema_version' => 4, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => { 'foo.o' => valid_entry }
+      )
+      stub_file( 'build/cache/.test.dep_cache.json', payload )
+
+      expect(@loginator).to receive(:log).with(
+        "The dependency cache 'build/cache/.test.dep_cache.json' comes from an earlier version of Ceedling, so this build rebuilds everything once. " \
+        'Run `ceedling clobber` to remove any build output this version no longer uses.',
+        Verbosity::COMPLAIN
+      )
+
+      expect( @store.load('build/cache/.test.dep_cache.json')['entries'] ).to eq( {} )
+    end
+
+    # Each test's own root changed only test build paths
+    it 'keeps the 1.2.3 release build layout at schema version 3' do
+      expect( DependencyCacheStore::RELEASE_CACHE_SCHEMA_VERSION ).to eq( 3 )
+    end
+
+    it 'uses a cache of the schema version its pipeline gives as it is' do
+      payload = JSON.generate(
+        'schema_version' => 3, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => { 'foo.o' => valid_entry }
+      )
+      stub_file( 'build/cache/.release.dep_cache.json', payload )
+
+      result = @store.load( 'build/cache/.release.dep_cache.json', schema_version: 3 )
+
+      expect( result['entries'] ).to eq( 'foo.o' => valid_entry )
+      expect( result['schema_version'] ).to eq( 3 )
+      expect( @loginator ).not_to have_received(:log)
+    end
+
+    it "treats a cache newer than its pipeline's schema version as absent" do
+      payload = JSON.generate(
+        'schema_version' => 4, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => { 'foo.o' => valid_entry }
+      )
+      stub_file( 'build/cache/.release.dep_cache.json', payload )
+
+      expect(@loginator).to receive(:log).with( /has an incompatible or missing schema_version/, Verbosity::COMPLAIN )
+
+      expect( @store.load( 'build/cache/.release.dep_cache.json', schema_version: 3 )['entries'] ).to eq( {} )
+    end
+
+    it 'rebuilds once from a cache of shortened roots without per-test roots' do
+      payload = JSON.generate(
+        'schema_version' => 3, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => { 'foo.o' => valid_entry }
+      )
+      stub_file( 'build/cache/.test.dep_cache.json', payload )
+
+      expect(@loginator).to receive(:log).with( /comes from an earlier Ceedling build layout/, Verbosity::COMPLAIN )
+
+      expect( @store.load('build/cache/.test.dep_cache.json')['entries'] ).to eq( {} )
+    end
+
+    it 'rebuilds once from the 1.2.2 build layout too' do
+      payload = JSON.generate(
+        'schema_version' => 2, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => { 'foo.o' => valid_entry }
+      )
+      stub_file( 'build/cache/.test.dep_cache.json', payload )
+
+      expect(@loginator).to receive(:log).with( /comes from an earlier Ceedling build layout/, Verbosity::COMPLAIN )
+
+      expect( @store.load('build/cache/.test.dep_cache.json')['entries'] ).to eq( {} )
+    end
+
+    it 'rebuilds once from an older build layout, advising clobber for what that layout left' do
+      payload = JSON.generate(
+        'schema_version' => 1, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => { 'foo.o' => valid_entry }
+      )
+      stub_file( 'build/cache/.test.dep_cache.json', payload )
+
+      expect(@loginator).to receive(:log).with(
+        "The dependency cache 'build/cache/.test.dep_cache.json' comes from an earlier Ceedling build layout, so this build " \
+        'rebuilds everything once. Run `ceedling clobber` to remove any orphaned build output left in the old layout.',
+        Verbosity::COMPLAIN
+      )
+
+      expect( @store.load('build/cache/.test.dep_cache.json')['entries'] ).to eq( {} )
+    end
+
+    it 'keeps its usual warning for a schema_version it never wrote' do
+      payload = JSON.generate(
+        'schema_version' => DependencyCacheStore::CACHE_SCHEMA_VERSION + 1, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => {}
+      )
+      stub_file( 'cache.json', payload )
+
+      expect(@loginator).to receive(:log).with( /'cache\.json' has an incompatible or missing schema_version/, Verbosity::COMPLAIN )
+
+      @store.load('cache.json')
+    end
+
     it 'treats a mismatched hash_algorithm as an absent cache' do
       payload = JSON.generate(
         'schema_version' => DependencyCacheStore::CACHE_SCHEMA_VERSION,
@@ -153,7 +255,7 @@ describe DependencyCacheStore do
       result = @store.load('cache.json')
 
       expect( result['entries'].keys ).to eq( ['good.o'] )
-      expect( @loginator ).to have_received(:log)
+      expect( @loginator ).to have_received(:log).with( /'cache\.json' holds a malformed entry for 'bad\.o'/, Verbosity::COMPLAIN )
     end
 
     it 'drops an entry with a self_hash of the wrong length' do
@@ -358,6 +460,18 @@ describe DependencyCacheStore do
       expect( @file_wrapper ).not_to receive(:write).with('/build/dep_cache.json', anything)
 
       @store.persist( '/build/dep_cache.json', {} )
+    end
+
+    it "writes the schema version its pipeline gives" do
+      allow( @file_wrapper ).to receive(:dirname).and_return('/build')
+      allow( @file_wrapper ).to receive(:mkdir)
+      allow( @file_wrapper ).to receive(:mv)
+      written = nil
+      allow( @file_wrapper ).to receive(:write) { |_path, content| written = content }
+
+      @store.persist( '/build/.release.dep_cache.json', {}, schema_version: DependencyCacheStore::RELEASE_CACHE_SCHEMA_VERSION )
+
+      expect( JSON.parse( written )['schema_version'] ).to eq( DependencyCacheStore::RELEASE_CACHE_SCHEMA_VERSION )
     end
   end
 

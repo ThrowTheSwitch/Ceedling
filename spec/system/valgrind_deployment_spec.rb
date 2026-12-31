@@ -17,14 +17,7 @@ ceedling_system_tests do
     # design. See the shared context for why opting out is mandatory.
     include_context "cannot be sanitized"
 
-    before :all do
-      @c = SystemContext.new
-      @c.deploy_gem
-    end
-
-    after :all do
-      @c.done!
-    end
+    include_context "a deployed ceedling gem"
 
     before { @proj_name = unique_proj_name("valgrind") }
 

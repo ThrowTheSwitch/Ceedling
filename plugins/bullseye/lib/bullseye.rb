@@ -8,7 +8,9 @@
 require 'csv'
 require 'ceedling/plugins/plugin'
 require 'ceedling/constants'
+require 'ceedling/reportinator'
 require 'ceedling/exceptions'
+require 'ceedling/paths/mock_naminator'
 require 'bullseye_constants'
 
 # Integrates Bullseye code coverage into Ceedling test builds. Coverage instrumentation
@@ -219,8 +221,8 @@ class Bullseye < Plugin
         return
       end
 
-      header = "Untested source files not in the coverage report (:untested_sources is :list):"
-      @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN, LogLabels::WARNING )
+      header = "Untested source files not in the coverage report (:bullseye ↳ :untested_sources ⇒ `:list`):"
+      @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when BULLSEYE_UNTESTED_SOURCES_COMPILE
       untested_sources = collect_untested_sources( sources )
@@ -236,7 +238,7 @@ class Bullseye < Plugin
       untested_sources.each do |filepath|
         filename     = File.basename(filepath)
         object       = @ceedling[:file_path_utils].form_test_object_filepath( filepath, context: BULLSEYE_SYM )
-        dependencies = @ceedling[:file_path_utils].form_test_dependencies_filepath( filepath, context: BULLSEYE_SYM )
+        dependencies = @ceedling[:file_path_utils].form_test_dependencies_filepath( object, context: BULLSEYE_SYM )
         search_paths = @configurator.collection_paths_include
         # Defines and flags resolve as a tested source's do, against this source's filepath
         flags        = @ceedling[:test_build_setup].flags( context: BULLSEYE_SYM, operation: OPERATION_COMPILE_SYM, filepath: filepath )
@@ -263,6 +265,9 @@ class Bullseye < Plugin
           next
         end
 
+        @file_wrapper.mkdir( File.dirname( object ) )
+        @file_wrapper.mkdir( File.dirname( dependencies ) )
+
         begin
           @ceedling[:generator].generate_object_file_c(
             tool:         TOOLS_BULLSEYE_COMPILER,
@@ -282,17 +287,13 @@ class Bullseye < Plugin
           dependinator.register_gcc_deps_file( dependencies ) if @file_wrapper.exist?( dependencies )
           dependinator.mark_fresh( object )
         rescue ShellException => ex
+          # The object is not marked fresh, so the next build tries this source again
           if guidance
-            notice = "Compiling untested '#{filename}' with coverage failed.\n" \
-                     "NOTE: Compilation of an untested source for coverage (:bullseye ↳ :untested_sources ➡️ :compile) " \
-                     "may require defines, flags, or platform symbols & headers not present in the test suite build.\n" \
-                     "OPTIONS:\n" \
-                     "  1) Provide needed compilation essentials using Ceedling features and/or code stand-ins.\n" \
-                     "  2) Switch :bullseye ↳ :untested_sources to :list to log untested files without compiling them.\n" \
-                     "  3) Switch :bullseye ↳ :untested_sources to :ignore to disable this feature entirely.\n\n"
-            @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
+            @ceedling[:build_step_doctor].diagnose(
+              step: :compile_untested, output: ex.shell_result[:output].to_s, inputs: { source: filepath, plugin: BULLSEYE_SYM }
+            )
           end
-          raise ex
+          raise
         end
       end
 
@@ -308,8 +309,21 @@ class Bullseye < Plugin
     end
   end
 
+  # Generates the HTML and XML reports from the coverage file on disk.
+  # Called externally by plugin Rakefile (report:bullseye).
+  #
+  # Rake runs a report task on the command line before post_build, so this applies the
+  # report exclusions itself. A fresh coverage file has none yet.
+  def generate_coverage_reports()
+    return if (verify_coverage_file() == false)
+
+    apply_report_exclusions()
+    generate_html_report()
+    generate_xml_report()
+  end
+
   # Generates a full interactive HTML coverage report to the artifacts directory.
-  # Called within class and also externally by plugin Rakefile (report:bullseye / post_build).
+  # Called by post_build and generate_coverage_reports.
   def generate_html_report()
     begin
       @ceedling[:tool_validator].validate( tool: TOOLS_BULLSEYE_REPORT_COVHTML, boom: true )
@@ -321,12 +335,12 @@ class Bullseye < Plugin
 
       @loginator.log( "Bullseye HTML coverage report: #{BULLSEYE_HTML_ARTIFACTS_PATH}" )
     rescue => ex
-      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, license_guidance( ex.message ) )
+      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, report_failure_guidance( 'HTML', ex.message ) )
     end
   end
 
   # Generates a machine-readable coverage report for CI tooling.
-  # Called within class and also externally by plugin Rakefile (report:bullseye / post_build).
+  # Called by post_build and generate_coverage_reports.
   # Does nothing unless :xml_report names a format.
   def generate_xml_report()
     format = @project_config[:bullseye_xml_report]
@@ -346,7 +360,7 @@ class Bullseye < Plugin
 
       @loginator.log( "Bullseye #{format} XML coverage report: #{BULLSEYE_XML_ARTIFACT_PATH}" )
     rescue => ex
-      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, license_guidance( ex.message ) )
+      @ceedling[:plugin_manager].register_build_failure( BULLSEYE_SYM, report_failure_guidance( 'XML', ex.message ) )
     end
   end
 
@@ -393,16 +407,18 @@ class Bullseye < Plugin
     return if options.include?( value )
 
     list = options.map{ |opt| "':#{opt}'" }.join(', ')
-    msg = "Plugin configuration :bullseye ↳ #{label} ➡️ `#{value.inspect}` is not a recognized option {#{list}}."
+    msg = "Plugin configuration :bullseye ↳ #{label} ⇒ `#{value.inspect}` is not a recognized option {#{list}}."
     raise CeedlingException.new(msg)
   end
 
   # An unlicensed or expired Bullseye installation surfaces only as an opaque failure
   # from the tool itself. Naming the license diagnostic turns that into a next step.
-  def license_guidance(message)
-    return "#{message}\n" \
-           "NOTE: Bullseye tools also fail this way when no valid license is available.\n" \
-           "Run `ceedling bullseye:license` to report Bullseye license status.\n\n"
+  def report_failure_guidance(report, message)
+    return Reportinator.generate_guidance(
+      lead:    ["Bullseye's #{report} coverage report was not generated.", message],
+      notes:   'Bullseye tools also fail this way when no valid license is available.',
+      options: 'Run `ceedling bullseye:license` to see the status of your Bullseye license.'
+    )
   end
 
   # All project sources minus every source any test references
@@ -431,10 +447,10 @@ class Bullseye < Plugin
     @ceedling[:tool_validator].validate( tool: TOOLS_BULLSEYE_COVSELECT, boom: false, respect_optional: true )
 
     # A source extension can be configured as more than one string, so each ignored
-    # name/prefix contributes one covselect exclusion pattern per configured extension.
+    # name contributes one covselect exclusion pattern per configured extension.
     patterns = BULLSEYE_IGNORE_SOURCES.flat_map { |name| EXTENSION_SOURCE.map { |ext| "!**/#{name}#{ext}" } }
     patterns += EXTENSION_SOURCE.map { |ext| "!**/#{@configurator.project_test_file_prefix}*#{ext}" }
-    patterns += EXTENSION_SOURCE.map { |ext| "!**/#{@configurator.cmock_mock_prefix}*#{ext}" }
+    patterns += EXTENSION_SOURCE.map { |ext| "!**/#{MockNaminator.mock_name( "*#{ext}", prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )}" }
 
     patterns.each do |pattern|
       command = @tool_executor.build_command_line(TOOLS_BULLSEYE_COVSELECT, [], pattern)
@@ -469,7 +485,7 @@ class Bullseye < Plugin
         totals[:branches]  = extract_coverage_percentage( row[6] )
       end
     rescue CSV::MalformedCSVError
-      @loginator.log( 'Could not parse Bullseye coverage totals from covsrc.', Verbosity::COMPLAIN )
+      @loginator.log( "Bullseye's coverage totals are missing. Ceedling could not read them in the output of `covsrc`.", Verbosity::COMPLAIN )
     end
 
     return totals
@@ -559,19 +575,21 @@ class Bullseye < Plugin
     coverage_sources = []
     @test_invoker.each_test_with_sources { |_, srcs| coverage_sources.concat( srcs ) }
     coverage_sources.uniq!
-    # Every configured source extension is a valid ending for a mock/ignored-source name,
-    # so the two are joined into one regex alternation rather than matching just one.
-    source_extensions = EXTENSION_SOURCE.to_a.map { |ext| Regexp.escape(ext) }.join('|')
-    coverage_sources.delete_if {|item| item =~ /#{@configurator.cmock_mock_prefix}.+(?:#{source_extensions})$/}
-    coverage_sources.delete_if {|item| item =~ /(?:#{BULLSEYE_IGNORE_SOURCES.join('|')})(?:#{source_extensions})$/}
+    coverage_sources.delete_if {|item| MockNaminator.mock_name?( item, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )}
+    # Every configured source extension is a valid ending for an ignored source's name
+    source_extensions = EXTENSION_SOURCE.pattern
+    coverage_sources.delete_if {|item| item =~ /(?:#{BULLSEYE_IGNORE_SOURCES.join('|')})#{source_extensions}$/}
+    # Bullseye holds no data under a generated Partial's name. Its #line directives map the
+    # Partial's coverage to the original, which stays in the list.
+    coverage_sources.delete_if {|item| File.basename( item ).start_with?( PARTIAL_FILENAME_PREFIX )}
 
     coverage_sources.each do |source|
       command          = @ceedling[:tool_executor].build_command_line(TOOLS_BULLSEYE_REPORT_COVFN, [], source)
       shell_results    = @ceedling[:tool_executor].exec( command )
       coverage_results = shell_results[:output].dup
       coverage_results.sub!(/.*\n.*\n/,'') # Remove the Bullseye tool banner
-      if (coverage_results =~ /warning cov814: report is empty/)
-        coverage_results = "#{source} contains no coverage data"
+      if (coverage_results =~ /warning(?: cov814)?: report is empty/)
+        coverage_results = "'#{source}' has no coverage data."
         @loginator.log(coverage_results, Verbosity::COMPLAIN)
       else
         coverage_results += "\n"

@@ -7,12 +7,13 @@
 
 require 'spec_helper'
 require 'shellwords'
+require 'sanitizer_reports'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
 
 PROJECT_BUILD_ROOT           = 'build'           unless defined?(PROJECT_BUILD_ROOT)
-PROJECT_BUILD_ARTIFACTS_ROOT = 'build/artifacts' unless defined?(PROJECT_BUILD_ARTIFACTS_ROOT)
+PROJECT_BUILD_ARTIFACTS_ROOT = 'artifacts'       unless defined?(PROJECT_BUILD_ARTIFACTS_ROOT)
 EXTENSION_ASSEMBLY           = /\.s\z/           unless defined?(EXTENSION_ASSEMBLY)
 
 TOOLS_SANITIZE_FIXTURE = {
@@ -26,8 +27,9 @@ $: << File.expand_path('../../../../plugins/sanitize/lib', __FILE__)
 require 'sanitize'
 
 describe Sanitize do
+  # Real sanitizer output held in memory
   def report(name)
-    File.read( File.expand_path( "../../../support/fixtures/sanitizer_reports/#{name}.txt", __FILE__ ) )
+    SanitizerReports.report( name )
   end
 
   let(:defaults) do
@@ -37,7 +39,7 @@ describe Sanitize do
 
   let(:loginator)      { double('loginator', log: nil) }
   let(:dependinator)   { double('dependinator', register: nil) }
-  let(:file_wrapper)   { double('file_wrapper', write: nil, mkdir: nil) }
+  let(:file_wrapper)   { double('file_wrapper', write: nil, mkdir: nil, mkdir_for: nil) }
   let(:plugin_manager) { double('plugin_manager', register_build_failure: nil) }
   let(:tracker)        { double('rake_invocation_tracker', invoked?: true) }
   let(:tool_validator) { double('tool_validator', validate: nil) }
@@ -162,14 +164,17 @@ describe Sanitize do
       ] )
     end
 
-    # The fixture command runs in a shell, which must pass an option value through intact. The
-    # plugin, like this example, needs a POSIX shell, which Windows lacks.
-    it 'quotes each option so a shell passes its value through as written',
-       skip: (RUBY_PLATFORM.match?( /mswin|mingw/ ) ? 'needs a POSIX shell, as the plugin does' : false) do
-      tool  = register( build( runtime_options: { asan: ["suppressions=/my dir/$HOME/it's \"ok\"`date`"] } ) )
-      value = `sh -c #{Shellwords.escape( "env #{tool[:arguments].first} sh -c 'printf %s \"$ASAN_OPTIONS\"'" )}`
+    # The fixture command runs in a shell, which must pass an option value through intact.
+    # Within single quotes a POSIX shell expands nothing, and splitting the option as such a
+    # shell does, which Shellwords does without running one, gives back the value as written.
+    # spec/integration/plugins/sanitize_spec.rb runs the plugin's command in a real shell.
+    it 'single-quotes each option, escaping a quote within its value' do
+      tool = register( build( runtime_options: { asan: ["suppressions=/my dir/$HOME/it's \"ok\"`date`"] } ) )
 
-      expect(value).to end_with( ":suppressions=/my dir/$HOME/it's \"ok\"`date`" )
+      expect(tool[:arguments].first).to eq( %q(ASAN_OPTIONS='halt_on_error=1:exitcode=0:detect_leaks=1:suppressions=/my dir/$HOME/it'\''s "ok"`date`') )
+      expect(Shellwords.split( tool[:arguments].first )).to eq(
+        [%q(ASAN_OPTIONS=halt_on_error=1:exitcode=0:detect_leaks=1:suppressions=/my dir/$HOME/it's "ok"`date`)]
+      )
     end
 
     # A backtrace rerun then runs with the same options as the main run

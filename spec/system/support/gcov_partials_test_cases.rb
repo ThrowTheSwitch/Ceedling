@@ -86,6 +86,32 @@ module GcovPartialsTestCases
     end
   end
 
+  def gcov_partials_coverage_macro_hidden_static
+    @c.with_context do
+      Dir.chdir @proj_name do
+        prep_project_yml_for_coverage
+
+        # `static` comes from PRIVATE, a macro the module header defines, and the head spans
+        # two lines. The Partial writes that head from its expanded signature, so the selected
+        # function links from the test, and every body line keeps its original line.
+        asset_base = test_asset_path("tests_with_partials_coverage")
+        FileUtils.cp "#{asset_base}/src/private_macro.h",       'src/'
+        FileUtils.cp "#{asset_base}/src/private_macro.c",       'src/'
+        FileUtils.cp "#{asset_base}/test/test_private_macro.c", 'test/'
+
+        hits = partials_cobertura_hits_by_line('src/private_macro.c')
+
+        # The function's line is its name's line (3), not the line `PRIVATE int` starts (2).
+        expect(hits[3]).to be > 0
+        expect(hits[2]).to be_nil
+        # `return` is on source line 6 -- it must show as hit.
+        expect(hits[6]).to be > 0
+        # The blank line (5) must not appear as an executable/hit line.
+        expect(hits[5]).to be_nil
+      end
+    end
+  end
+
   def gcov_partials_coverage_function_scope_static_promotion
     @c.with_context do
       Dir.chdir @proj_name do
@@ -110,6 +136,52 @@ module GcovPartialsTestCases
         expect(hits[7]).to be > 0
         expect(hits[4]).to be_nil
         expect(hits[6]).to be_nil
+      end
+    end
+  end
+
+  # A promoted static that defines its type spans three lines, which its no-ops keep, so the
+  # lines after it stay aligned with their original line numbers
+  def gcov_partials_coverage_promoted_type
+    @c.with_context do
+      Dir.chdir @proj_name do
+        prep_project_yml_for_coverage
+
+        asset_base = test_asset_path("tests_with_partials_coverage")
+        FileUtils.cp "#{asset_base}/src/tally.h",       'src/'
+        FileUtils.cp "#{asset_base}/src/tally.c",       'src/'
+        FileUtils.cp "#{asset_base}/test/test_tally.c", 'test/'
+
+        hits = partials_cobertura_hits_by_line('src/tally.c')
+
+        expect(hits[7]).to be > 0
+        expect(hits[9]).to be > 0
+        expect(hits[6]).to be_nil
+        expect(hits[8]).to be_nil
+      end
+    end
+  end
+
+  # A preprocessor writes one line marker in place of a longer run of lines that hold no code. Here
+  # the runs are an #ifdef block that is off, a comment and blank lines, and which of them a marker
+  # replaces depends on the compiler. An #include of a header without code leaves only markers too.
+  # Every statement after a run keeps its original line number.
+  def gcov_partials_coverage_skipped_lines
+    @c.with_context do
+      Dir.chdir @proj_name do
+        prep_project_yml_for_coverage
+
+        asset_base = test_asset_path("tests_with_partials_coverage")
+        FileUtils.cp "#{asset_base}/src/skips.h",       'src/'
+        FileUtils.cp "#{asset_base}/src/skips.c",       'src/'
+        FileUtils.cp "#{asset_base}/src/skips_trace.h", 'src/'
+        FileUtils.cp "#{asset_base}/test/test_skips.c", 'test/'
+
+        hits = partials_cobertura_hits_by_line('src/skips.c')
+
+        # The statements, in order, and nothing within a run
+        [5, 14, 23, 33].each { |line| expect(hits[line]).to be > 0 }
+        expect(hits.keys.grep(6..13) + hits.keys.grep(15..22) + hits.keys.grep(24..32)).to be_empty
       end
     end
   end

@@ -13,7 +13,6 @@ require 'ceedling/partials/partials'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_pipeline_helpers'
 require 'ceedling/test_invoker/test_build_validations'
-require 'ceedling/path_mirror'
 
 class TestBuildSetup
 
@@ -36,7 +35,9 @@ class TestBuildSetup
     :test_runner_manager,
     :dependinator,
     :test_search_paths,
-    :mock_locator
+    :mock_locator,
+    :test_derived_search_paths,
+    :test_source_file_directive_resolver
   )
 
   def setup()
@@ -44,14 +45,15 @@ class TestBuildSetup
   end
 
   # Stage 1: Create per-test build/results/mock/partial directory structure
-  # and populate the testables hash with initial entries.
+  # and populate the testables hash with initial entries. Stops first if two
+  # tests in the build share a name.
   def stage_prepare_build_paths(state)
-    clean_test_roots = PathMirror.clean_roots( @configurator.paths_test )
+    validate_unique_test_names!( tests: state.tests )
 
     @batchinator.exec(workload: :compile, things: state.tests) do |filepath|
       filepath = filepath.to_s
-      key  = testable_symbolize( filepath, clean_test_roots )
-      name = key.to_s
+      name = @file_path_utils.form_test_name( filepath )
+      key  = name.to_sym
 
       state.lock.synchronize do
         state.testables[key] = Testable.new(
@@ -109,13 +111,16 @@ class TestBuildSetup
   # cache instead of being scanned again when nothing about the file itself has changed.
   def stage_collect_test_context(state)
     skipped = 0
+    @test_derived_search_paths.forget_notices
 
     @batchinator.exec(workload: :compile, things: state.testables) do |_, testable|
       filepath = testable.filepath
       filename = File.basename( filepath )
 
+      # Only a scan without test preprocessing finds TEST_SOURCE_FILE() entries, so a cache
+      # from the other mode is stale
       cache_target = @file_path_utils.form_test_build_directives_cache_filepath( filepath, testable.name )
-      @dependinator.register( cache_target, files: [filepath] )
+      @dependinator.register( cache_target, files: [filepath], meta: { source_files_scanned: !@configurator.project_use_test_preprocessor_tests } )
       directives_stale = @dependinator.stale?( cache_target )
 
       contexts = [TestContextExtractor::Context::INCLUDES]
@@ -167,6 +172,8 @@ class TestBuildSetup
         state.lock.synchronize { skipped += 1 }
       end
 
+      validate_source_file_directives( testable, state.context )
+
       validate_mocks_in_use(
         filename: filename,
         mocks:    @context_extractor.lookup_mock_header_includes_list( filepath )
@@ -178,6 +185,14 @@ class TestBuildSetup
         includes:        @context_extractor.lookup_all_header_includes_list( filepath )
       )
 
+      # Mock search paths are found through the derived ones
+      derived, refusals = @test_derived_search_paths.collect( testable )
+      state.lock.synchronize do
+        testable.derived_search_paths = derived
+        testable.search_path_refusals = refusals
+      end
+
+      one_mock_per_header( testable )
       testable.mock_search_paths = collect_mock_search_paths( testable )
     end
 
@@ -194,7 +209,7 @@ class TestBuildSetup
     @batchinator.exec(workload: :compile, things: state.testables) do |_, testable|
       filepath = testable.filepath
 
-      srch_paths     = @test_search_paths.compose( filepath, testable.paths, testable.mock_search_paths )
+      srch_paths     = @test_search_paths.compose( testable )
       cmp_flags      = flags( context: state.context, operation: OPERATION_COMPILE_SYM,    filepath: filepath )
       pre_flags      = preprocess_flags( context: state.context, compile_flags: cmp_flags, filepath: filepath )
       asm_flags      = flags( context: state.context, operation: OPERATION_ASSEMBLE_SYM,   filepath: filepath )
@@ -231,6 +246,20 @@ class TestBuildSetup
     @include_pathinator.augment_environment_header_files( headers )
   end
 
+  # A test that names one header's mock two ways keeps one of them, which the planner, the
+  # runner and the rebuilt test file all read (MockLocator#one_per_header). The lookup
+  # needs the test's derived search paths, so it follows them.
+  def one_mock_per_header(testable)
+    return unless testable.paths[:mocks]
+
+    filepath = testable.filepath
+    headers  = @context_extractor.lookup_all_header_includes_list( filepath )
+    distinct = @mock_locator.one_per_header( headers, collection: @mock_locator.header_search( testable ) )
+    return if distinct.length == headers.length
+
+    @context_extractor.ingest_includes( filepath, distinct + @context_extractor.lookup_source_includes_list( filepath ) )
+  end
+
   # Every mocked header's own mirrored directory below this test's mock root -- a mock is
   # only ever findable by the compiler via a search path pointing directly at wherever it
   # actually lives, since C's own #include resolution has no notion of a recursive search
@@ -247,13 +276,9 @@ class TestBuildSetup
 
     complain = @configurator.project_use_test_preprocessor_tests ? :silent : :error
 
-    # This test's search paths don't exist until stage 3, so they are composed here
-    # without mock directories, the same collection later stages resolve against
-    collection = @mock_locator.header_collection( @test_search_paths.compose( testable.filepath, testable.paths ) )
-
     return @mock_locator.directories(
       @context_extractor.lookup_mock_header_includes_list( testable.filepath ),
-      mocks_root: testable.paths[:mocks], collection: collection, complain: complain
+      mocks_root: testable.paths[:mocks], collection: @mock_locator.header_search( testable ), complain: complain
     )
   end
 
@@ -321,12 +346,12 @@ class TestBuildSetup
 
   private
 
-  def testable_symbolize(filepath, clean_roots)
-    basename = File.basename( filepath ).ext( '' )
-    subdir   = PathMirror.relative_subdir_from_clean_roots( filepath, clean_roots )
-    name     = subdir.empty? ? basename : File.join( subdir, basename )
+  # Without test preprocessing, stage 11 never runs, and only stage 2's scan finds a test's
+  # TEST_SOURCE_FILE() entries
+  def validate_source_file_directives(testable, context)
+    return if @configurator.project_use_test_preprocessor_tests
 
-    return name.to_sym
+    @test_source_file_directive_resolver.validate!( test: testable.name, test_filepath: testable.filepath, context: context )
   end
 
 end

@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'yaml'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
@@ -146,13 +145,6 @@ describe Bullseye do
   ## Configuration validation
   ##
 
-  # Core validation learns from plugin defaults which contexts are peers of :test
-  it 'declares :bullseye a test build context in its defaults' do
-    defaults = YAML.safe_load( File.read( File.expand_path( '../../../../plugins/bullseye/config/defaults.yml', __FILE__ ) ), permitted_classes: [Symbol] )
-
-    expect(defaults[:plugins][:test_build_contexts]).to eq( [:bullseye] )
-  end
-
   describe '#validate_untested_sources' do
     it 'passes for every recognized :untested_sources mode' do
       bullseye = build_bullseye({})
@@ -239,6 +231,19 @@ describe Bullseye do
   ##
   ## Build pipeline hooks
   ##
+
+  # Bullseye's reports need the compile of a Partial's original, since covc registers every
+  # function it compiles, even in an object never linked. Its pipeline options ask for it.
+  describe 'pipeline options' do
+    it 'ask the build to compile a Partial original' do
+      expect(TOOL_COLLECTION_BULLSEYE_TASKS).to include(:partial_originals)
+      expect(TOOL_COLLECTION_BULLSEYE_TASKS[:partial_originals]).to be(true)
+    end
+
+    it 'still carry the Bullseye tools' do
+      expect(TOOL_COLLECTION_BULLSEYE_TASKS).to include(:test_compiler, :test_linker, :test_fixture)
+    end
+  end
 
   describe '#pre_test_compile_register' do
     it 'swaps in the Bullseye compiler and adds the coverage define for the bullseye context' do
@@ -391,7 +396,7 @@ describe Bullseye do
     it 'logs a complaint and returns nil percentages for malformed CSV' do
       bullseye = build_totals_bullseye("\"unterminated\n")
 
-      expect(loginator).to receive(:log).with(/Could not parse Bullseye coverage totals/, Verbosity::COMPLAIN)
+      expect(loginator).to receive(:log).with(/coverage totals are missing/, Verbosity::COMPLAIN)
       expect(bullseye.send(:collect_coverage_totals)).to eq({ functions: nil, branches: nil })
     end
   end
@@ -557,8 +562,14 @@ describe Bullseye do
 
       expect(plugin_manager).to receive(:register_build_failure) do |context, message|
         expect(context).to eq(BULLSEYE_SYM)
-        expect(message).to match(/covhtml exploded/)
-        expect(message).to match(/bullseye:license/)
+        expect(message).to eq( <<~MESSAGE )
+          Bullseye's HTML coverage report was not generated.
+          covhtml exploded
+
+          NOTE: Bullseye tools also fail this way when no valid license is available.
+
+          Run `ceedling bullseye:license` to see the status of your Bullseye license.
+        MESSAGE
       end
 
       bullseye.generate_html_report()
@@ -601,11 +612,45 @@ describe Bullseye do
       allow(tool_executor).to receive(:exec).and_raise(StandardError.new('covxml exploded'))
 
       expect(plugin_manager).to receive(:register_build_failure) do |_context, message|
-        expect(message).to match(/covxml exploded/)
+        expect(message).to start_with( "Bullseye's XML coverage report was not generated.\ncovxml exploded\n" )
         expect(message).to match(/bullseye:license/)
       end
 
       bullseye.generate_xml_report()
+    end
+  end
+
+  # The report task runs before post_build, so it cannot rely on post_build's exclusions
+  describe '#generate_coverage_reports' do
+    it 'applies report exclusions before writing the HTML and XML reports' do
+      bullseye = build_bullseye({ bullseye_summaries: true })
+
+      expect(bullseye).to receive(:apply_report_exclusions).ordered
+      expect(bullseye).to receive(:generate_html_report).ordered
+      expect(bullseye).to receive(:generate_xml_report).ordered
+
+      bullseye.generate_coverage_reports()
+    end
+
+    it 'applies report exclusions even when summaries are disabled' do
+      bullseye = build_bullseye({ bullseye_summaries: false })
+
+      expect(bullseye).to receive(:apply_report_exclusions)
+      allow(bullseye).to receive(:generate_html_report)
+      allow(bullseye).to receive(:generate_xml_report)
+
+      bullseye.generate_coverage_reports()
+    end
+
+    it 'logs that there is no coverage file and writes nothing when there is none' do
+      bullseye = build_bullseye({}, file_wrapper: double('file_wrapper', exist?: false))
+
+      expect(loginator).to receive(:log).with(/No coverage file\./)
+      expect(bullseye).to_not receive(:apply_report_exclusions)
+      expect(bullseye).to_not receive(:generate_html_report)
+      expect(bullseye).to_not receive(:generate_xml_report)
+
+      bullseye.generate_coverage_reports()
     end
   end
 
@@ -642,7 +687,7 @@ describe Bullseye do
   ##
 
   describe '#report_per_function_coverage_results' do
-    let(:configurator) { double('configurator', cmock_mock_prefix: 'mock_') }
+    let(:configurator) { double('configurator', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '') }
 
     def build_covfn_bullseye(sources, output)
       test_invoker = double('test_invoker')
@@ -673,10 +718,72 @@ describe Bullseye do
       bullseye.send(:report_per_function_coverage_results)
     end
 
+    it 'never asks covfn about a mock' do
+      bullseye = build_covfn_bullseye(['src/a.c', 'build/mocks/mock_a.c'], "banner\nline\nDETAIL\n")
+
+      expect(tool_executor).to_not receive(:build_command_line).with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'build/mocks/mock_a.c')
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
+    ['src/mock_board/gpio.c', 'src/hal_mock_bus.c'].each do |source|
+      it "asks covfn about #{source}, whose filename doesn't start with the mock prefix" do
+        bullseye = build_covfn_bullseye([source], "banner\nline\nDETAIL\n")
+
+        expect(tool_executor).to receive(:build_command_line).once.with(TOOLS_BULLSEYE_REPORT_COVFN, [], source).and_return({})
+
+        bullseye.send(:report_per_function_coverage_results)
+      end
+    end
+
+    it 'takes only a source named with both the mock prefix and suffix for a mock' do
+      allow(configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      bullseye = build_covfn_bullseye(['src/mock_util.c', 'build/mocks/mock_a_sfx.c'], "banner\nline\nDETAIL\n")
+
+      expect(tool_executor).to receive(:build_command_line).once.with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'src/mock_util.c').and_return({})
+      expect(tool_executor).to_not receive(:build_command_line).with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'build/mocks/mock_a_sfx.c')
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
+    # Bullseye holds no data under a generated Partial's name, since the Partial's #line
+    # directives map its coverage to the original's lines
+    it 'skips a generated Partial source and keeps its original' do
+      bullseye = build_covfn_bullseye(
+        ['src/a.c', 'build/test/partials/test_a/ceedling_partial_a_impl.c', 'build/test/partials/test_a/ceedling_partial_a_interface.c'],
+        "banner\nline\nDETAIL\n"
+      )
+
+      expect(tool_executor).to receive(:build_command_line)
+        .with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'src/a.c').and_return({})
+      expect(tool_executor).to_not receive(:build_command_line)
+        .with(TOOLS_BULLSEYE_REPORT_COVFN, [], %r{/ceedling_partial_a_})
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
+    it 'does not skip a source whose name only contains the Partial prefix' do
+      bullseye = build_covfn_bullseye(['src/my_ceedling_partial_a.c'], "banner\nline\nDETAIL\n")
+
+      expect(tool_executor).to receive(:build_command_line).once
+        .with(TOOLS_BULLSEYE_REPORT_COVFN, [], 'src/my_ceedling_partial_a.c').and_return({})
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
+    # BullseyeCoverage 9.27.1 words it without the cov814 code
+    it 'reports a source carrying no coverage data when covfn words the warning without its code' do
+      bullseye = build_covfn_bullseye(['src/a.c'], "banner\nline\nwarning: report is empty\n")
+
+      expect(loginator).to receive(:log).with(/'src\/a\.c' has no coverage data\./, Verbosity::COMPLAIN)
+
+      bullseye.send(:report_per_function_coverage_results)
+    end
+
     it 'reports a source carrying no coverage data rather than printing the raw warning' do
       bullseye = build_covfn_bullseye(['src/a.c'], "banner\nline\nwarning cov814: report is empty\n")
 
-      expect(loginator).to receive(:log).with(/src\/a\.c contains no coverage data/, Verbosity::COMPLAIN)
+      expect(loginator).to receive(:log).with(/'src\/a\.c' has no coverage data\./, Verbosity::COMPLAIN)
 
       bullseye.send(:report_per_function_coverage_results)
     end
@@ -749,7 +856,7 @@ describe Bullseye do
 
   describe '#apply_report_exclusions' do
     it 'registers one covselect exclusion per framework source, test prefix, and mock prefix' do
-      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_')
+      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '')
       bullseye = build_bullseye({}, configurator: configurator)
 
       patterns = []
@@ -766,8 +873,25 @@ describe Bullseye do
       expect(patterns).to include('!**/mock_*.c')
     end
 
+    it 'excludes mocks by their suffix as well as their prefix' do
+      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '_sfx')
+      bullseye = build_bullseye({}, configurator: configurator)
+
+      patterns = []
+      allow(tool_executor).to receive(:build_command_line) do |_tool, _params, pattern|
+        patterns << pattern
+        { options: {} }
+      end
+      allow(tool_executor).to receive(:exec)
+
+      bullseye.send(:apply_report_exclusions)
+
+      expect(patterns).to include('!**/mock_*_sfx.c')
+      expect(patterns).to_not include('!**/mock_*.c')
+    end
+
     it 'never lets a covselect failure end the build' do
-      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_')
+      configurator = double('configurator', project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '')
       bullseye = build_bullseye({}, configurator: configurator)
 
       commands = []
@@ -815,6 +939,7 @@ describe Bullseye do
     let(:test_build_setup) { double('test_build_setup', context_defines: [], flags: []) }
     let(:dependinator)    { double('dependinator', register: nil, register_gcc_deps_file: nil, flush: nil, mark_fresh: nil) }
     let(:generator)       { double('generator', generate_object_file_c: nil) }
+    let(:build_step_doctor) { double('build_step_doctor') }
     let(:test_invoker)    { double('test_invoker') }
 
     def build_process_bullseye(project_config, ivars = {})
@@ -823,7 +948,8 @@ describe Bullseye do
         :file_path_utils => file_path_utils,
         :test_build_setup => test_build_setup,
         :dependinator    => dependinator,
-        :generator       => generator
+        :generator       => generator,
+        :build_step_doctor => build_step_doctor
       )
       build_bullseye(
         project_config,
@@ -831,7 +957,7 @@ describe Bullseye do
           ceedling:     services,
           configurator: configurator,
           test_invoker: test_invoker,
-          file_wrapper: double('file_wrapper', exist?: false)
+          file_wrapper: double('file_wrapper', exist?: false, mkdir: nil)
         }.merge(ivars)
       )
     end
@@ -861,7 +987,7 @@ describe Bullseye do
         bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_LIST })
 
         expect(loginator).to receive(:log_list)
-          .with(['src/a.c', 'src/b.c'], kind_of(String), Verbosity::COMPLAIN, LogLabels::WARNING)
+          .with(['src/a.c', 'src/b.c'], kind_of(String), Verbosity::COMPLAIN)
         expect(generator).to_not receive(:generate_object_file_c)
 
         bullseye.process_untested_sources(sources: ['src/b.c', 'src/a.c'])
@@ -881,6 +1007,19 @@ describe Bullseye do
         expect(dependinator).to_not receive(:flush)
 
         bullseye.process_untested_sources(sources: [])
+      end
+
+      # An untested source's object sits at its path below the output root, in a
+      # directory no test build made
+      it 'makes the object\'s and dependencies file\'s directories before compiling' do
+        allow(dependinator).to receive(:stale?).and_return(true)
+        untested_wrapper = double('file_wrapper', exist?: false)
+        bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE }, file_wrapper: untested_wrapper)
+
+        expect(untested_wrapper).to receive(:mkdir).with('build/bullseye/out/src').twice.ordered
+        expect(generator).to receive(:generate_object_file_c).ordered
+
+        bullseye.process_untested_sources(sources: ['src/a.c'])
       end
 
       it 'skips compilation for an already-fresh object' do
@@ -915,28 +1054,35 @@ describe Bullseye do
         bullseye.process_untested_sources(sources: ['src/a.c'])
       end
 
-      it 'logs remediation guidance and re-raises when compilation fails with guidance enabled' do
+      it 'asks the doctor to explain a failed compile, and raises the same failure' do
+        failure = ShellException.new(shell_result: { exit_code: 1, output: 'a.c:1:1: error: boom' }, name: 'covc')
         allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'covc', message: 'compile failed'))
+        allow(generator).to receive(:generate_object_file_c).and_raise(failure)
         bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE })
 
-        expect(loginator).to receive(:log).with(/OPTIONS:/, Verbosity::COMPLAIN, LogLabels::NOTICE)
-
-        expect {
-          bullseye.process_untested_sources(sources: ['src/a.c'])
-        }.to raise_error(ShellException)
+        expect(build_step_doctor).to receive(:diagnose).once.with(
+          step: :compile_untested, output: 'a.c:1:1: error: boom', inputs: { source: 'src/a.c', plugin: :bullseye }
+        )
+        expect(dependinator).to_not receive(:mark_fresh)
+        expect { bullseye.process_untested_sources(sources: ['src/a.c']) }.to raise_error(failure)
       end
 
-      it 'stays silent and still re-raises when compilation fails with guidance disabled' do
+      it 'asks for an explanation of a compile that failed with no output' do
         allow(dependinator).to receive(:stale?).and_return(true)
         allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'covc', message: 'compile failed'))
         bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE })
 
-        expect(loginator).to_not receive(:log).with(/OPTIONS:/, anything, anything)
+        expect(build_step_doctor).to receive(:diagnose).once.with(hash_including(output: ''))
+        expect { bullseye.process_untested_sources(sources: ['src/a.c']) }.to raise_error(ShellException)
+      end
 
-        expect {
-          bullseye.process_untested_sources(sources: ['src/a.c'], guidance: false)
-        }.to raise_error(ShellException)
+      it 'raises the failure without an explanation when guidance: false' do
+        allow(dependinator).to receive(:stale?).and_return(true)
+        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'covc', message: 'compile failed'))
+        bullseye = build_process_bullseye({ bullseye_untested_sources: BULLSEYE_UNTESTED_SOURCES_COMPILE })
+
+        expect(build_step_doctor).to_not receive(:diagnose)
+        expect { bullseye.process_untested_sources(sources: ['src/a.c'], guidance: false) }.to raise_error(ShellException)
       end
     end
   end

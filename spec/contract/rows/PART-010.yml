@@ -1,0 +1,54 @@
+id: PART-010
+title: A tested Partial's include of a same-named module's header is mocked by its path
+modes: [all]
+tree:
+  include/drivers/uart/config.h: |
+    #ifndef UART_CONFIG_H
+    #define UART_CONFIG_H
+    int uart_config_baud(void);
+    #endif
+  include/drivers/spi/config.h: |
+    #ifndef SPI_CONFIG_H
+    #define SPI_CONFIG_H
+    typedef struct spi_cfg { int div; } spi_cfg_t;
+    static inline int spi_read(void) { return -1000; }
+    int spi_config_clock_div(void);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "drivers/uart/config.h"
+    #include "drivers/spi/config.h"
+    int uart_config_baud(void) { spi_cfg_t c = { spi_read() }; return c.div + 1; }
+  src/drivers/spi/config.c: |
+    #include "drivers/spi/config.h"
+    int spi_config_clock_div(void) { return 8; }
+  test/test_uart.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config)
+    #include MOCK_PARTIAL_PRIVATE_MODULE_AT(drivers/spi, config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_baud(void) { spi_read_ExpectAndReturn(41); TEST_ASSERT_EQUAL_INT(42, uart_config_baud()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**, include/**]
+legs:
+  preprocessed: {}
+  fallback:
+    note: Fallback reads each #include as written
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+target:
+  all/preprocessed:
+    - placements:
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.c: build/test/out/test/test_uart/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.o
+          test/test_uart build/test/partials/test/test_uart/_t_/include/drivers/spi/mock_ceedling_partial_drivers_spi_config_interface.c: build/test/out/test/test_uart/_t_/include/drivers/spi/mock_ceedling_partial_drivers_spi_config_interface.o
+  all/fallback:
+    - placements:
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.c: build/test/out/test/test_uart/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.o
+          test/test_uart build/test/partials/test/test_uart/_t_/include/drivers/spi/mock_ceedling_partial_drivers_spi_config_interface.c: build/test/out/test/test_uart/_t_/include/drivers/spi/mock_ceedling_partial_drivers_spi_config_interface.o

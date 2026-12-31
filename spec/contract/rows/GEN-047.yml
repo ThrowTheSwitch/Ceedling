@@ -1,0 +1,28 @@
+id: GEN-047
+title: Two tests that differ only in extension share one name, and the build stops
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  test/test_d.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  test/test_d.cpp: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+project:
+  :paths:
+    :include: [src/**]
+  :extension:
+    :source: ['.c', '.cpp']
+target: ~

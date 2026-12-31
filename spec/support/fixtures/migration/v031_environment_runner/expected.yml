@@ -1,0 +1,46 @@
+---
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: :none
+  :options_paths:
+    - options
+
+:environment:
+  - :license_server: lic.example.com
+  - :path:            # toolchain first
+      - /opt/arm/bin
+      - /usr/bin
+  - :cflags_extra:
+      - -DFOO
+      - -DBAR
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+:cmock:
+  :mock_prefix: mock_
+  :mock_path: build/mocks
+  :enforce_strict_ordering: TRUE
+
+:test_runner:
+  :enforce_strict_ordering: FALSE
+
+:defines:
+  :test:
+    - TEST
+    - UNITY_SUPPORT_TEST_CASES
+
+:libraries:
+  :flag: -l${1}
+  :system:
+    - m
+
+:unity:
+  :use_param_tests: TRUE

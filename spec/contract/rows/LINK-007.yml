@@ -1,0 +1,34 @@
+id: LINK-007
+title: A mock of a header whose stem a header with another extension shares removes the source of that stem
+modes: [none, tests]
+tree:
+  src/drivers/foox.hpp: |
+    #ifndef FOOX_HPP
+    #define FOOX_HPP
+    #define FOOX_K 1
+    #endif
+  src/drivers/foox.h: |
+    #ifndef FOOX_H
+    #define FOOX_H
+    int foox_c_api(void);
+    #endif
+  src/drivers/foox.c: |
+    #include "foox.h"
+    int foox_c_api(void) { return 5; }
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/foox.hpp"
+    #include "drivers/mock_foox.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_k(void) { foox_c_api_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(1, FOOX_K); TEST_ASSERT_EQUAL_INT(3, foox_c_api()); }
+project:
+  :extension:
+    :header: [.h, .hpp]
+  :paths:
+    :include: ['src/**']
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foox.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

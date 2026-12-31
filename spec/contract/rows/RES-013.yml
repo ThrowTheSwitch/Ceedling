@@ -1,0 +1,32 @@
+id: RES-013
+title: A header and its mock, both included by directory below a search path that lists only the parent
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/drivers/foo.h: |
+    int foo_read(void);
+  src/drivers/foo.c: |
+    #include "foo.h"
+    int foo_read(void) { return 1; }
+  test/test_drivers.c: |
+    #include "unity.h"
+    #include "drivers/foo.h"
+    #include "drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_reads(void) { foo_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, foo_read()); }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_drivers.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

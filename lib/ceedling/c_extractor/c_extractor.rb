@@ -11,6 +11,7 @@ require 'ceedling/exceptions'
 require 'ceedling/c_extractor/c_extractor_constants'
 require 'ceedling/c_extractor/c_extractor_preprocessing'
 require 'ceedling/c_extractor/c_extractor_definitions'
+require 'ceedling/c_extractor/c_extractor_defined_type'
 require 'ceedling/c_extractor/c_extractor_types'
 
 class CExtractor
@@ -146,7 +147,7 @@ class CExtractor
       if typedef_def
         line_num, cumulative_newlines =
           _compute_line_info(io, call_start, td_start, cumulative_newlines)
-        stmt = CStatement.new(text: typedef_def, line_num: line_num)
+        stmt = CStatement.new(text: typedef_def, line_num: line_num, **CExtractorDefinedType.names( typedef_def ))
         type_definitions << stmt
         sequence << stmt
         next
@@ -176,7 +177,7 @@ class CExtractor
       if agg_def
         line_num, cumulative_newlines =
           _compute_line_info(io, call_start, agg_start, cumulative_newlines)
-        stmt = CStatement.new(text: agg_def, line_num: line_num)
+        stmt = CStatement.new(text: agg_def, line_num: line_num, **CExtractorDefinedType.names( agg_def ))
         aggregate_definitions << stmt
         sequence << stmt
         next
@@ -184,16 +185,17 @@ class CExtractor
 
       # A bare, top-level, semicolon-less macro invocation (e.g. an x-macro call that
       # expands to a full function definition once the macro itself is applied) has no
-      # leading '#', no trailing ';', and no trailing '{' -- directives-only
-      # preprocessing never expands it, so it reaches every extractor below as literal,
-      # unexpanded text. Tried here, before the signature-scanning extractors, because
-      # those scan forward for their own terminating '{'/';' with no check that what
-      # they started scanning actually looks like a signature -- given this shape
-      # immediately followed by an unrelated typedef, aggregate, or real function, they
-      # will happily treat that construct's own opening brace as if it belonged to this
-      # invocation, silently discarding the real content it swallows. Catching the
-      # invocation here, before any of that can happen, protects every construct that
-      # can follow it, not only variable declarations (the narrower, original shape).
+      # leading '#' and none of what CExtractorPreprocessing::NOT_AFTER_INVOCATION names
+      # after it. Directives-only preprocessing never expands it, so it reaches every
+      # extractor below as literal, unexpanded text. Tried here, before the
+      # signature-scanning extractors, because those scan forward for their own
+      # terminating '{'/';' with no check that what they started scanning actually
+      # looks like a signature -- given this shape immediately followed by an unrelated
+      # typedef, aggregate, or real function, they will happily treat that construct's
+      # own opening brace as if it belonged to this invocation, silently discarding the
+      # real content it swallows. Catching the invocation here, before any of that can
+      # happen, protects every construct that can follow it, not only variable
+      # declarations (the narrower, original shape).
       invocation, invocation_start = extract_next_feature(
         io:         io,
         max_length: @max_buffer_length,
@@ -253,6 +255,14 @@ class CExtractor
         line_num, cumulative_newlines =
           _compute_line_info(io, call_start, vars_start, cumulative_newlines)
         vars.each { |v| v.line_num = line_num }
+        # A declaration defining its type, as `static struct { int n; } s;` does, defines it
+        # ahead of its variables, which share it
+        defined = vars.first.defined_type
+        if defined
+          defined.line_num = line_num
+          aggregate_definitions << defined
+          sequence << defined
+        end
         variable_declarations.concat(vars)
         sequence.concat(vars)
         next
@@ -341,8 +351,9 @@ class CExtractor
       # Create a new scanner for the current buffer
       scanner = StringScanner.new(buffer)
 
-      # Skip any deadspace
-      @code_text.skip_deadspace(scanner)
+      # Skip any deadspace, a stray ';' included. When a feature ends at the buffer's last byte,
+      # skip_semicolons below can't see the ';' after it, so that ';' arrives here.
+      @code_text.skip_deadspace(scanner, semicolons: true)
 
       # If reached end of string having found no feature -- restart loop to containing loop to grow buffer
       next if scanner.eos?

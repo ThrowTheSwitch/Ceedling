@@ -1,0 +1,52 @@
+id: MOCK-012
+title: A delta build after a mock's include drops its folder
+modes: [none, all]
+tree:
+  src/.keep: ''
+  rtos/include/task.h: |
+    int task_run(int x);
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "include/mock_task.h"
+    void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); }
+project:
+  :paths:
+    :include: [rtos/**]
+steps:
+  - build: test:all
+  - write:
+      test/test_c.c: |
+        #include "unity.h"
+        void setUp(void) {}
+        void tearDown(void) {}
+        #include "mock_task.h"
+        void test_run(void) { task_run_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(2, task_run(1)); }
+  - build: test:all
+divergences:
+  - at: resolved test/test_c.c "include/mock_task.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_c.c "mock_task.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.c
+          - build/test/mocks/test/test_c/_t_/rtos/include/mock_task.h

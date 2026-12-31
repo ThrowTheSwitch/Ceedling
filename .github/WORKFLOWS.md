@@ -12,11 +12,12 @@ Ceedling’s GitHub Actions do three jobs. They test every pull request and inte
 | [`release.yml`](workflows/release.yml) | Tag push matching `v*.*.*` with no suffix | Publish a GitHub release and push the gem to RubyGems.org |
 | [`_generate-docs.yml`](workflows/_generate-docs.yml) | Called by the three above | Build the HTML documentation bundle the gem ships |
 | [`_publish-gem.yml`](workflows/_publish-gem.yml) | Called by `prerelease.yml` and `release.yml` | Build, attest, and publish the gem |
+| [`_deploy-docs.yml`](workflows/_deploy-docs.yml) | Called by `prerelease.yml` and `release.yml` | Publish the tag’s documentation to the documentation site |
 
 The workflows call one another in two chains.
 
 - **Testing:** `ci.yml` calls `_generate-docs.yml` first, because system and plugin tests build a gem that includes the documentation bundle. When `ci.yml` completes, its completion triggers `pr-comment.yml`.
-- **Releasing:** `prerelease.yml` and `release.yml` each call `_generate-docs.yml`, then `_publish-gem.yml`. They differ only in the `prerelease` input.
+- **Releasing:** `prerelease.yml` and `release.yml` each call `_generate-docs.yml`, then `_publish-gem.yml`, then `_deploy-docs.yml`. They differ only in the `prerelease` input.
 
 Feature branches get CI only through their pull request. `ci.yml` triggers on push only for `master` and `next_version`, so a feature branch's commit never runs twice. A `concurrency` group keyed on the ref and the commit cancels a run only when the same commit runs again for the same ref. A pull request whose head is `master` or `next_version`, such as one bringing `master` into `next_version`, therefore runs alongside that branch's own push run rather than cancelling it. Draft pull requests skip every job until they are marked ready for review.
 
@@ -63,6 +64,8 @@ Posting takes two workflows because of fork permissions. A pull request from a f
 
 All test jobs run with `fail-fast: false`, so one failing leg never hides another.
 
+The Linux, Windows, and macOS suites run their two slowest steps in several worker processes at once. Both steps are system tests: the contract rows and the specs in `spec/system/`. See [`tools/parallel_specs`](#toolsparallel_specs).
+
 ### Classify Changes
 
 Decides whether the change touches code. See [Required check and documentation-only changes](#required-check-and-documentation-only-changes). Every test, lint, and gem build job waits on it.
@@ -77,8 +80,8 @@ Ruby 3.0 through 3.5 on `ubuntu-latest`. This is the most complete leg, and two 
 
 1. Check out with submodules, and set up Ruby through [`actions/setup`](#composite-actions).
 2. Apply the toolcache permissions workaround (see [Special matrix legs](#special-matrix-legs)), then `bundle install`.
-3. Run unit specs, then integration specs. Both run before the slow tool installs, so their failures surface early.
-4. Run the specs of the SBOM generator, the CI summary, and the coverage report tooling, which live in `tools/` and so are outside the shipped suites.
+3. Run unit specs, then integration specs, then contract rows. All run before the slow tool installs, so their failures surface early.
+4. Run the specs of the SBOM generator, the build record generator, the CI summary, the coverage report tooling, and the parallel spec launcher, which live in `tools/` and so are outside the shipped suites.
 5. Install gdb and valgrind, then cppcheck 2.16.0. cppcheck is built from source and cached by version.
 6. Install gcovr and ReportGenerator.
 7. Run system specs through [`run-system-tests`](#composite-actions), then plugin tests through [`run-plugin-tests`](#composite-actions).
@@ -92,7 +95,7 @@ Ruby 3.0 through 3.4 on `windows-latest`. Ruby 3.5 is not yet available on Windo
 1. Check out with submodules.
 2. Turn off Windows Defender real-time scanning, which otherwise adds 5 to 15 minutes per run.
 3. Set up Ruby and `bundle install`.
-4. Run unit and integration specs.
+4. Run unit and integration specs, then contract rows.
 5. Install gcovr, ReportGenerator, and cppcheck 2.16.0 through Chocolatey, with cppcheck’s install directory placed ahead of the Chocolatey shim on `PATH`.
 6. Run system and plugin tests, then upload the leg’s CI results.
 
@@ -102,7 +105,7 @@ Ruby 3.1 through 3.5 on `macos-latest` (Apple Silicon), where `gcc` is Apple Cla
 
 1. Check out with submodules and set up Ruby.
 2. Run `bundle install` with `force_ruby_platform`, which works around mixed lockfile platform strings on ARM64.
-3. Run unit and integration specs.
+3. Run unit and integration specs, then contract rows.
 4. Install cppcheck through Homebrew, then gcovr and ReportGenerator. gdb and valgrind are unavailable, and their specs detect that and skip.
 5. Run system and plugin tests, then upload the leg’s CI results.
 
@@ -118,9 +121,11 @@ It runs the example projects with `LC_ALL=C`, under which Ruby’s default exter
 
 RuboCop on Ruby 3.3, scoped to the Lint, Metrics, Security, and Performance departments. Pre-existing offenses are recorded in `.rubocop_todo.yml`, so only new ones are reported, annotated inline on the pull request diff. The job is advisory: `continue-on-error` keeps a finding from failing the run, though the summary still lists the job as failed. It runs in parallel with everything else.
 
+The job also runs [`lint_workflows.sh`](#shell-scripts) over the workflows and the scripts beside them, whether or not RuboCop finds anything. Commands inside the composite actions are not checked.
+
 ### Validate Ceedling Gem Build
 
-This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both against their published schemas, confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
+This job runs once every test job passes. It builds the gem with the documentation bundle, generates the CycloneDX and SPDX SBOMs, validates both with [`validate_sboms.sh`](#shell-scripts), confirms neither SBOM reached the gem, and uploads the gem as an artifact. `sbom:build` also enforces the curated gem license list, so a dependency change without a license entry fails here rather than at release.
 
 ### CI Summary
 
@@ -141,7 +146,7 @@ The required status check. It runs last, even after failures, and fails the run 
 
 ## Special matrix legs
 
-- **Linux Ruby 3.3 measures coverage.** `CEEDLING_TEST_COVERAGE` instruments the unit, integration, system, and plugin runs. `coverage:report` merges them into per-suite and combined HTML reports, uploaded as `coverage-report`, and into the summary’s coverage and line-hit data. Each report is named for the suites it merges, such as `units, integration, system (714 runs)`, rather than for each run, since the system suite records one run per child process and their names would fill every page’s footer. This leg is also the summary’s reference leg. One leg suffices because coverage of Ruby does not vary by platform, and this leg already pays for every tool install.
+- **Linux Ruby 3.3 measures coverage.** `CEEDLING_TEST_COVERAGE` instruments the unit, integration, contract, system, and plugin runs. The contract rows run `bin/ceedling` whole, so they count as system coverage. `coverage:report` merges them into per-suite and combined HTML reports, uploaded as `coverage-report`, and into the summary’s coverage and line-hit data. Each report is named for the suites it merges, such as `units, integration, system (714 runs)`, rather than for each run, since the system suite records one run per child process and their names would fill every page’s footer. This leg is also the summary’s reference leg. One leg suffices because coverage of Ruby does not vary by platform, and this leg already pays for every tool install.
 - **Linux Ruby 3.5 runs sanitizers.** System specs build and run the generated C under ASan and UBSan with leak detection (`asan_ubsan_leaks`). Fixtures that fault on purpose are excluded by name. One leg suffices because a finding in generated C appears identically everywhere, and instrumentation roughly doubles build time.
 - **Tool installs differ by OS.** Linux has every tool. Windows lacks gdb and valgrind. macOS lacks both and compiles with Apple Clang, which on current runners supports `-fdirectives-only` as GCC does. Specs that need a missing tool detect its absence and skip, and specs covering the text-scan preprocessing fallback force it so it runs on every OS.
 - **Ruby ranges differ by OS.** Linux runs 3.0–3.5, Windows 3.0–3.4, and macOS 3.1–3.5.
@@ -154,9 +159,9 @@ The required status check. It runs last, even after failures, and fails the run 
 **Build and Publish Ceedling Gem** (`contents: write`, `id-token: write`, `attestations: write`):
 
 1. Set up Ruby 3.3 and stamp the gem version from the tag with `stamp_gem_version.sh`.
-2. Record the short commit SHA in `GIT_COMMIT_SHA`.
+2. Record the short commit SHA in `GIT_COMMIT_SHA`, and generate `build_info.yml` with `rake build_info:write`.
 3. Extract the version’s Changelog section with `extract_changelog.sh` for the release notes.
-4. Build the gem with the documentation bundle, then generate and schema-validate both SBOMs.
+4. Build the gem with the documentation bundle, then generate both SBOMs and validate them with `validate_sboms.sh`.
 5. Attest both SBOMs against the gem.
 6. Publish the GitHub release with the gem and SBOMs attached. The notes are the Changelog section when one exists, and GitHub’s auto-generated notes otherwise.
 7. Upload the gem for the next job.
@@ -165,31 +170,39 @@ The required status check. It runs last, even after failures, and fails the run 
 
 `release.yml` also guards its publish job against any tag containing a hyphen, which backs up the trigger’s own exclusion of pre-release tags.
 
+**Deploy Documentation** (`_deploy-docs.yml`, `contents: write`) runs once the gem is published. `docs_deployment.sh` decides whether the tag publishes documentation and to which version, from the tag and the repository’s release tags. When it does, the job deploys with the same `docs:deploy:*` Rake task a maintainer runs by hand, pushing to `gh-pages`. A tag that publishes nothing ends the job successfully. See [Documentation deployment](../docs/mkdocs/development/releases.md#documentation-deployment).
+
 ## Support scripts and tasks
 
 ### Composite actions
 
 - [`actions/setup`](actions/setup/action.yml) restores the bundle cache keyed by OS, Ruby, and `Gemfile.lock`, then sets up the requested Ruby.
-- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:debug`, which keeps only failing projects. It takes `coverage` and `sanitizers` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`.
+- [`actions/run-system-tests`](actions/run-system-tests/action.yml) downloads the documentation bundle and runs `rake specs:system:parallel`, which keeps only failing projects. It takes `coverage` and `sanitizers` inputs. On failure it uploads `specout/` as `specout-failures-<os>-ruby-<version>`.
 - [`actions/run-plugin-tests`](actions/run-plugin-tests/action.yml) builds and installs the gem, then runs the FFF, Module Generator, and Dependencies plugin suites. It takes a `coverage` input.
 
 ### Shell scripts
 
 - [`workflows/stamp_gem_version.sh`](workflows/stamp_gem_version.sh) converts a tag to a RubyGems version (`v1.1.0-pre.1` becomes `1.1.0.pre.1`) and stamps it into `lib/version.rb`. It empties the `.dev` marker so the build reports a bare version.
 - [`workflows/extract_changelog.sh`](workflows/extract_changelog.sh) writes the body of one version’s section from `docs/Changelog.md`, and exits 1 when the section is absent.
+- [`workflows/lint_workflows.sh`](workflows/lint_workflows.sh) checks the workflows with `actionlint`, and the scripts here with `shellcheck`. Run it before pushing a change to either. It uses an `actionlint` already on the `PATH`, or on Linux downloads a pinned version and verifies its checksum.
+- [`workflows/validate_sboms.sh`](workflows/validate_sboms.sh) validates both SBOMs against their published schemas, and the SPDX document with SPDX’s own validator. It uses CycloneDX’s copies of its schemas on GitHub when `cyclonedx.org` is unavailable.
+- [`workflows/docs_deployment.sh`](workflows/docs_deployment.sh) decides where a release or pre-release tag publishes documentation, and prints the Rake task and version for `_deploy-docs.yml`.
 
 ### Rake tasks the workflows run
 
 | Task | Used by | Does |
 |---|---|---|
 | `specs:units`, `specs:integration` | Test jobs | Run the shipped unit and integration suites |
-| `specs:system:debug` | `run-system-tests` | Run system specs, keeping only failing projects |
+| `specs:contract:parallel` | Test jobs | Run the shipped contract rows in parallel workers |
+| `specs:system:parallel` | `run-system-tests` | Run system specs in parallel workers, keeping only failing projects |
 | `spec:system:debug:<name>` | Locale and encoding stress jobs | Run one system spec file the same way |
-| `sbom:specs`, `ci:summary:specs`, `coverage:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
+| `sbom:specs`, `build_info:specs`, `ci:summary:specs`, `coverage:specs`, `parallel_specs:specs` | Linux Test Suite | Run the specs of the tools in `tools/` |
 | `coverage:report` | Linux Ruby 3.3 | Merge coverage into reports, each named for its suites, and summary data |
 | `lint` | Lint Ruby Source | Run RuboCop |
 | `docs:build:local` | `_generate-docs.yml` | Build the documentation bundle the gem ships |
 | `sbom:build` | Gem build and publish | Generate the SBOMs and enforce the license list |
+| `build_info:write[<tag>]` | Gem publish | Generate the gem’s [build record](../docs/mkdocs/development/build-record.md) |
+| `docs:deploy:prerelease[<version>]`, `docs:deploy:release[<version>]`, `docs:deploy:release:latest[<version>]` | `_deploy-docs.yml` | Publish documentation to `gh-pages` |
 | `ci:summary` | CI Summary | Render the summary and, on a push, the baseline |
 
 With `CI_RESULTS_DIR` set, as every test leg sets it, the spec suites also write RSpec JSON results and `coverage:report` writes the summary’s coverage data. The test legs upload that directory as `ci-results-<os>-ruby-<version>`.
@@ -204,6 +217,24 @@ The CI summary’s renderer. It is excluded from the gem, like the SBOM generato
 | `diff_coverage.rb` | Turns a zero-context diff and per-line hits into diff coverage |
 | `renderer.rb` and `format.rb` | Build the markdown from in-memory data |
 | `collector.rb` | Reads the gathered files and writes the summary and baseline. It is the only part that touches the filesystem, and it makes no network or shell calls. |
+
+### `tools/parallel_specs`
+
+Runs a slow suite in several processes at once, called workers. Contract rows and system specs spend nearly all their time waiting for Ceedling and the compiler, so several can share one machine. It is excluded from the gem. `rake specs:contract` and `rake specs:system` run the same examples in one process and need none of it.
+
+- **Workers.** One starts per processor, through the [`parallel_tests`](https://github.com/grosser/parallel_tests) gem. `CEEDLING_SPEC_PROCESSES` sets another number, so `CEEDLING_SPEC_PROCESSES=2 rake specs:system:parallel` starts two.
+- **System specs are divided by file.** `runtimes/<platform>.log` holds each file’s seconds from an earlier CI run, and the launcher uses them to give every worker about the same work. A file with no recorded time counts as average, so a new spec needs no entry. To refresh a log, copy `system-runtimes.log` from a `ci-results-*` artifact.
+- **Contract rows are divided by row.** Each worker runs the same spec file and takes its own rows, weighed by how many builds each runs. The harness’s own specs run in one process afterward.
+- **Specs that cannot share the machine** go in `SystemSuite::SERIAL`, each with its reason. They run one at a time once the workers finish.
+- **Results are merged into the file a serial run writes**, so the CI summary reads them alike. The step fails if any example fails, if a worker dies, or if any spec file or contract row did not run exactly once.
+- **Each run reports where its time went**, in the job’s summary and in `<suite>-parallel.json` beside the results.
+
+| File | Role |
+|---|---|
+| `suites.rb` | Names each suite’s files or rows, and the command its workers run |
+| `launcher.rb` | Starts the workers, then publishes the results |
+| `report.rb` | Merges what the workers report, and finds anything missing or repeated |
+| `page.rb` | Shows the report as Markdown |
 
 ## Action dependencies
 

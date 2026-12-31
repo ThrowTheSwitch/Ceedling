@@ -1,0 +1,440 @@
+---
+id: CLI-011
+compiler:
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+- src/AdcHardware.c "AdcHardware.h": src/AdcHardware.h
+  src/AdcModel.c "AdcModel.h": src/AdcModel.h
+  src/Main.c "Main.h": src/Main.h
+  test/support/UnityHelper.c "UnityHelper.h": test/support/UnityHelper.h
+current:
+  linux:
+    none:
+    - task: paths:include
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Include paths:'
+      - "* src"
+      - 'Path count: 1'
+    - task: paths:source
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Source paths:'
+      - "* src"
+      - 'Path count: 1'
+    - task: paths:support
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Support paths:'
+      - "* test/platform"
+      - "* test/support"
+      - 'Path count: 2'
+    - task: paths:test
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Test paths:'
+      - "* test"
+      - "* test/adc"
+      - 'Path count: 2'
+  macos:
+    none:
+    - task: paths:include
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Include paths:'
+      - "* src"
+      - 'Path count: 1'
+    - task: paths:source
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Source paths:'
+      - "* src"
+      - 'Path count: 1'
+    - task: paths:support
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Support paths:'
+      - "* test/platform"
+      - "* test/support"
+      - 'Path count: 2'
+    - task: paths:test
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Test paths:'
+      - "* test"
+      - "* test/adc"
+      - 'Path count: 2'
+  windows:
+    none:
+    - task: paths:include
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Include paths:'
+      - "* src"
+      - 'Path count: 1'
+    - task: paths:source
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Source paths:'
+      - "* src"
+      - 'Path count: 1'
+    - task: paths:support
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Support paths:'
+      - "* test/platform"
+      - "* test/support"
+      - 'Path count: 2'
+    - task: paths:test
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages: {}
+        tests:
+      resolved: {}
+      search_paths:
+        tests: {}
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+      listing:
+      - 'Test paths:'
+      - "* test"
+      - "* test/adc"
+      - 'Path count: 2'

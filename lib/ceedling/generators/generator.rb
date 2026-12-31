@@ -8,7 +8,7 @@
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/includes/includes'
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/file_path_utils'
 require 'rake'
 
 class Generator
@@ -46,81 +46,39 @@ class Generator
   # rather than duplicated by generate_partial_implementation and generate_partial_interface.
   # Returns the bare generated filename (for the caller to add to each header's own includes
   # list) or nil when the module has no typedefs or aggregate definitions to share.
-  def generate_partial_types(name:, partial:, c_module:, output_path:, includes: [], include_guard: nil)
-    msg = @reportinator.generate_module_progress(
-      operation: "Generating shared Partial types for",
-      module_name: name,
-      filename: partial # Partial module name, not filename
+  def generate_partial_types(name:, partial:, c_module:, output_path:, includes: [], following_includes: [], include_guard: nil, second: nil)
+    log_partial_progress( 'Generating shared Partial types for', name, partial )
+
+    # The module's name, not the test's: two modules Partialed in the same test file must not
+    # collide on one shared types header filename
+    return @generator_partials.generate_types(
+      name: partial, c_module: c_module, output_path: output_path, includes: includes,
+      following_includes: following_includes, include_guard: include_guard, second: second
     )
-    @loginator.log( msg )
-
-    arg_hash = {
-      :name => partial, # Module name, not test name -- two modules Partialed in the same
-                        # test file must not collide on one shared types header filename
-      :c_module => c_module,
-      :output_path => output_path,
-      :includes => includes,
-      :include_guard => include_guard
-    }
-
-    return @generator_partials.generate_types( **arg_hash )
   end
 
-  def generate_partial_interface(test:, partial:, function_declarations:, includes:, c_module:, input_filepath:, output_path:, include_guard: nil)
-    msg = @reportinator.generate_module_progress(
-      operation: "Generating Partial mockable interface for",
-      module_name: test,
-      filename: partial # Partial module name, not filename
-    )
-    @loginator.log( msg )
+  # The mockable interface header for a Partial module. Everything but the test's name passes
+  # through to GeneratorPartials#generate_interface.
+  def generate_partial_interface(test:, partial:, **generation)
+    log_partial_progress( 'Generating Partial mockable interface for', test, partial )
 
-    arg_hash = {
-      :test => test,
-      :name => partial,
-      :function_declarations => function_declarations,
-      :includes => includes,
-      :c_module => c_module,
-      :output_path => output_path,
-      :include_guard => include_guard
-    }
-
-    return @generator_partials.generate_interface( **arg_hash )
+    return @generator_partials.generate_interface( name: partial, **generation )
   end
 
-  def generate_partial_implementation(
-      test:,
-      partial:,
-      function_definitions:,
-      source_includes:,
-      header_includes:,
-      c_module:,
-      input_filepath:,
-      output_path:,
-      include_guard: nil
-    )
+  # The implementation header and source for a Partial module, carry plan included. Everything
+  # but the test's name passes through to GeneratorPartials#generate_implementation.
+  def generate_partial_implementation(test:, partial:, **generation)
+    log_partial_progress( 'Generating Partial implementation for', test, partial )
 
-    msg = @reportinator.generate_module_progress(
-      operation: "Generating Partial implementation for",
-      module_name: test,
-      filename: partial # Partial module name, not filename
-    )
-    @loginator.log( msg )
-
-    arg_hash = {
-      :function_definitions => function_definitions,
-      :test => test,
-      :name => partial,
-      :source_includes => source_includes,
-      :header_includes => header_includes,
-      :c_module => c_module,
-      :output_path => output_path,
-      :include_guard => include_guard
-    }
-
-    return @generator_partials.generate_implementation( **arg_hash )
+    return @generator_partials.generate_implementation( name: partial, **generation )
   end
 
-  def generate_mock(context:, mock:, test:, input_filepath:, output_path:, folder: nil, overrides: {})
+  # The class that writes each mock, which a mock's delta build record holds
+  def mock_generator_name
+    return @generator_mocks.generator_name
+  end
+
+  def generate_mock(context:, mock:, test:, input_filepath:, output_path:, mock_root:, folder: nil, overrides: {})
     arg_hash = {
       :header_file => input_filepath,
       :test => test,
@@ -139,8 +97,7 @@ class Generator
       #  - Make CMock thread-safe
 
       # Get default config created by Ceedling and customize it
-      # CMock writes to its root plus `folder`. That folder always ends `output_path`.
-      mock_root = folder ? output_path.delete_suffix( File.join( '', folder ) ) : output_path
+      # CMock writes below `mock_root` at `folder`, which leads to `output_path`
       config = @generator_mocks.build_configuration( mock_root, overrides: overrides )
   
       # Generate mock
@@ -210,6 +167,10 @@ class Generator
   # `compile_source` is the file actually handed to the compiler when it differs from
   # `source`, such as an isolated copy. Plugins and logs still see `source`, and get
   # `:compile_source` too so a command naming the copy can be traced to the original.
+  #
+  # A failed compile raises ShellException. With `record_failure: false` it leaves the
+  # command's exit status alone, for a caller that may yet repair the compile. `verbosity`
+  # is the progress line's.
   def generate_object_file_c(
       tool:,
       module_name:,
@@ -222,7 +183,9 @@ class Generator
       list:'',
       dependencies:'',
       msg:nil,
-      compile_source:nil
+      compile_source:nil,
+      verbosity:Verbosity::NORMAL,
+      record_failure:true
     )
 
     shell_result = {}
@@ -249,7 +212,7 @@ class Generator
       module_name: module_name,
       filename: File.basename(arg_hash[:source])
       ) if msg.empty?
-    @loginator.log( msg )
+    @loginator.log( msg, verbosity )
 
     command =
       @tool_executor.build_command_line(
@@ -266,7 +229,7 @@ class Generator
       )
 
     begin
-      shell_result = @tool_executor.exec( command )
+      shell_result = record_failure ? @tool_executor.exec( command ) : exec_unrecorded( command )
     rescue ShellException => ex
       shell_result = ex.shell_result
       raise ex
@@ -353,7 +316,7 @@ class Generator
       @file_wrapper.write( manifest, TEST_EXECUTABLE_MANIFEST )
     end
 
-    note_installer_name( File.basename( test_filepath ) )
+    note_installer_name( test_filepath )
   end
 
   def generate_executable_file(tool, context, objects, flags, executable, map='', libraries=[], libpaths=[])
@@ -437,6 +400,17 @@ class Generator
 
   private
 
+  # Runs a command that sets no exit status for Ceedling when it fails. Running a tool with
+  # `:boom` true sets it, so the failure is found and raised here instead. The log, the message
+  # and the result a plugin receives match a `:boom` run's.
+  def exec_unrecorded(command)
+    command[:options].merge!( boom: false, relay_exit_code: true )
+    shell_result = @tool_executor.exec( command )
+    raise @tool_executor.failure( command, shell_result ) if @tool_executor.failed?( shell_result )
+
+    return shell_result
+  end
+
   def fixture_arg_hash(**fields)
     return fields.merge( msg: @reportinator.generate_progress( "Running #{File.basename( fields[:executable] )}" ) )
   end
@@ -480,6 +454,11 @@ class Generator
     return crash_results( backtrace, arg_hash, shell_result, test_cases, explanation )
   end
 
+  def log_partial_progress(operation, test, partial)
+    # `filename` is the Partial module's name, not a filename
+    @loginator.log( @reportinator.generate_module_progress( operation: operation, module_name: test, filename: partial ) )
+  end
+
   def log_crash(executable, shell_result, backtrace, explanation)
     return @helper.log_explained_crash( executable, explanation ) if explanation
 
@@ -505,7 +484,7 @@ class Generator
       @gdb_fallback_noted = true
     end
 
-    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ➡️ :gdb falls back to :simple", Verbosity::NORMAL )
+    @loginator.log( "Fixture tool `#{tool[:name]}` runs its own reruns, so :use_backtrace ⇒ :gdb falls back to :simple", Verbosity::NORMAL )
   end
 
   # The main run's explanation serves without backtraces; each :simple rerun has its own
@@ -514,19 +493,19 @@ class Generator
     explain = ->(result) { crash_message( crash_explanation( arg_hash, result ) ) }
 
     case backtrace
-    when :gdb    then @backtrace.do_gdb( filename, executable, shell_result, test_cases, context: context )
-    when :simple then @backtrace.do_simple( filename, executable, shell_result, test_cases, context: context, tool: arg_hash[:tool], explain: explain )
+    when :gdb    then @backtrace.do_gdb( filename, executable, shell_result, test_cases, context: context, test_name: arg_hash[:test_name] )
+    when :simple then @backtrace.do_simple( filename, executable, shell_result, test_cases, tool: arg_hash[:tool], explain: explain )
     # A crash is otherwise reported as a single failure
     else @generator_test_results.create_crash_failure( filename, shell_result, test_cases, message: crash_message( explanation ) || 'Test executable crashed' )
     end
   end
 
-  def note_installer_name(filename)
-    return unless filename.match?( WINDOWS_INSTALLER_KEYWORDS )
+  def note_installer_name(test_filepath)
+    return unless File.basename( test_filepath ).match?( WINDOWS_INSTALLER_KEYWORDS )
 
-    msg = "Test filename `#{filename}` includes a keyword Windows recognizes as an installer (install, setup, update, patch) " \
-          'when built as a test executable. As a defensive measure, Ceedling generated a manifest beside the test executable to run without ' \
-          'administrator privileges. Your toolchain may already embed a manifest that does the same.'
+    msg = "Ceedling wrote a manifest beside the test executable for '#{test_filepath}', so that it runs without administrator " \
+          'privileges. Windows takes an executable for an installer when its name holds install, setup, update or patch. ' \
+          'Your toolchain may already embed such a manifest.'
     @loginator.log( msg, Verbosity::COMPLAIN )
   end
 

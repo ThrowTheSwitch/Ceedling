@@ -1,0 +1,36 @@
+id: ISO-013
+title: A copied header's neighbor whose filename comes earlier on the search path
+modes: [tests]
+tree:
+  # Found first for the text "config.h" by the search paths alone
+  src/app/config.h: |
+    #define BUF 64
+  # Sits beside drv.h, so drv.h reads this one
+  src/drivers/config.h: |
+    #define BUF 256
+  src/hal/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    static inline int foo_twice(int x) { return 2 * x; }
+    int foo_read(void);
+    #endif
+  # Reaches the mocked header through a text that climbs from its own directory
+  src/drivers/drv.h: |
+    #include "config.h"
+    #include "../hal/foo.h"
+  test/test_a.c: |
+    #include "unity.h"
+    #include "drv.h"
+    #include "mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { TEST_ASSERT_EQUAL(256, BUF); foo_read_ExpectAndReturn(5); TEST_ASSERT_EQUAL(5, foo_read()); }
+project:
+  :paths:
+    :include: [src/**]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_a.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees

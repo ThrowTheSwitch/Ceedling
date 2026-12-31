@@ -7,6 +7,10 @@
 
 require 'ceedling/includes/includes'
 require 'ceedling/exceptions'
+require 'ceedling/filesystem/path_matcher'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
+require 'ceedling/reportinator'
 
 class Preprocessinator
 
@@ -59,7 +63,7 @@ class Preprocessinator
     result = run_preprocessor( @configurator.tools_test_file_directives_only_preprocessor, filepath, raw, **tool_args )
 
     if @tool_executor.failed?( result )
-      return log_failure( "Failed to generate directive-only preprocessor output (fallback methods will be used) for #{filepath}", Verbosity::OBNOXIOUS, LogLabels::ERROR )
+      return log_failure( "The preprocessor failed on '#{filepath}' with -fdirectives-only. Ceedling uses fallback preprocessing for it.", Verbosity::COMPLAIN )
     end
 
     strip_and_compact( filepath, test, raw )
@@ -75,40 +79,43 @@ class Preprocessinator
     result = run_preprocessor( @configurator.tools_test_file_full_preprocessor, filepath, output, **tool_args )
 
     if @tool_executor.failed?( result )
-      return log_failure( "Failed to generate fallback preprocessor expansion (text-scan #includes will be used) for #{filepath}", Verbosity::OBNOXIOUS, LogLabels::ERROR )
+      msg = "'#{filepath}' may build with the wrong headers. The preprocessor could not expand it, so Ceedling takes its #includes from its text."
+      return log_failure( msg, Verbosity::COMPLAIN )
     end
 
     return output
   end
 
+  # The line markers of one preprocessor run's output, for a caller asking several things of
+  # it. Each method below that takes `markers:` reads the output itself without them.
+  def line_markers(preprocessed_filepath:)
+    return @includes_handler.read_line_markers( preprocessed_filepath: preprocessed_filepath )
+  end
+
   # Extract user includes from a file using directives-only output (or text-only fallback).
   # Called externally and internally by `preprocess_file_includes_common`.
-  def preprocess_user_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [])
+  def preprocess_user_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [], markers: nil)
     _preprocess_includes( :user, name: name, filepath: filepath,
                           directives_only_filepath: directives_only_filepath,
-                          fallback: fallback, defines: defines )
+                          fallback: fallback, defines: defines, markers: markers )
   end
 
   # Extract system includes from a file using directives-only output (or text-only fallback).
   # Called externally and internally by `preprocess_file_includes_common`.
-  def preprocess_system_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [])
+  def preprocess_system_includes(name:, filepath:, directives_only_filepath:, fallback: false, defines: [], markers: nil)
     _preprocess_includes( :system, name: name, filepath: filepath,
                           directives_only_filepath: directives_only_filepath,
-                          fallback: fallback, defines: defines )
+                          fallback: fallback, defines: defines, markers: markers )
   end
 
-  # Persists `includes` under a cache file keyed by `test`/`filepath` so
-  # `load_includes_list` can recall it later. Independent callers share this
-  # pair of methods against different `filepath`s, each already knowing its
-  # target is stale before writing here:
-  #  - Stage 4's first pass (TestBareIncludesExtractinator), for a test file's own
-  #    bare-includes list.
-  #  - `preprocess_file_includes_common` below, for a mocked header's or a
-  #    Partial header/source file's includes -- called from stage 9 and
-  #    stages 6/7 (test_build_executor.rb) respectively, both of which
-  #    register their own DependencyTracker target and only call in once
-  #    they've determined it stale.
-  # This method itself performs no freshness check of its own.
+  # Persists `includes` under a cache file keyed by `test` and `filepath`, so
+  # `load_includes_list` can recall it later. Two callers share the pair, each already
+  # knowing its target is stale:
+  #  - Stage 4's first pass (TestBareIncludesExtractinator), for a test file's own bare
+  #    #includes.
+  #  - `preprocess_file_includes_common` below, for a mockable header's or a Partial
+  #    file's #includes, from stage 9 and stages 6 and 7.
+  # This method performs no freshness check of its own.
   def store_includes_list(test:, filepath:, includes:)
     _filepath = ensure_output_dir(
       @file_path_utils.form_preprocessed_includes_list_filepath( filepath, test )
@@ -143,6 +150,17 @@ class Preprocessinator
     end
   end
 
+  # CMock copies a mockable header beside the mock under :treat_inlines :include, so each of its
+  # #includes is written by a spelling the test's search paths reach its header by or, where no
+  # spelling reaches it, by its absolute path (see HeaderSearch on spellings). Fallback's text
+  # scan holds each as written, which names a header beside `filepath` first. Without a search
+  # they stay as reconciled.
+  def spelled(includes, search, filepath, fallback)
+    return includes unless search
+
+    return includes.map { |include| include.spelled_by( search, from: File.dirname( filepath ), resolved: !fallback ) }
+  end
+
   def preprocess_mockable_header_file(
       test:,
       filepath:,
@@ -152,7 +170,8 @@ class Preprocessinator
       include_paths:,
       vendor_paths:,
       defines:,
-      extras: false
+      extras: false,
+      include_search: nil
   )
     msg = @reportinator.generate_module_progress(
       operation: 'Preprocessing header file for follow-on mock handling',
@@ -181,7 +200,6 @@ class Preprocessinator
       directives_only_filepath:  directives_only_filepath,
       fallback:                  fallback,
       flags:                     flags,
-      include_paths:             include_paths,
       vendor_paths:              vendor_paths,
       defines:                   defines
     }
@@ -189,9 +207,11 @@ class Preprocessinator
     # Extract includes & log progress and details. stage_preprocess_mocks
     # (test_build_executor.rb) only ever calls this method once it has
     # already determined, via its own DependencyTracker target (antecedent +
-    # flags/defines/search_paths/extras meta), that this header's
-    # preprocessing is stale, so the extraction below always runs for real.
-    includes = preprocess_file_includes_common( **arg_hash )
+    # the headers its full expansion entered + flags/defines/search_paths/extras
+    # meta), that this header's preprocessing is stale, so the extraction below
+    # always runs for real.
+    includes = preprocess_file_includes_common( **arg_hash, include_search: include_search )
+    includes = spelled( includes, include_search, filepath, fallback )
 
     header = "Discovered #includes for mockable header from #{filepath}:"
     @loginator.log_list( includes, header, Verbosity::OBNOXIOUS )
@@ -231,126 +251,29 @@ class Preprocessinator
     return preprocessed_filepath
   end
 
-  def preprocess_partial_header_file_preserve_macros(
-      test:,
-      filepath:,
-      directives_only_filepath:,
-      fallback:,
-      flags:,
-      include_paths:,
-      vendor_paths:,
-      defines:
-  )
-    msg = @reportinator.generate_module_progress(
-      operation: 'Preprocessing header file for follow-on Partials handling',
-      module_name: test,
-      filename: File.basename( filepath )
+  # A Partial's header or source with its macros kept, reassembled with its reconciled
+  # #includes for extraction to parse. `kind` is :header or :source. Gives the assembled
+  # copy's path and the #includes. `directives_only_filepath` is the file's raw
+  # -fdirectives-only output, which fallback has none of.
+  def preprocess_partial_file(kind:, test:, filepath:, directives_only_filepath:, fallback:, **tool_args)
+    noun = kind.to_s
+    msg  = @reportinator.generate_module_progress(
+      operation: "Preprocessing #{noun} file for follow-on Partials handling", module_name: test, filename: File.basename( filepath )
     )
     @loginator.log( msg )
 
-    preprocessed_filepath = @file_path_utils.form_preprocessed_file_filepath( filepath, test )
-
-    arg_hash = {
-      test:                      test,
-      filepath:                  filepath,
-      directives_only_filepath:  directives_only_filepath,
-      fallback:                  fallback,
-      flags:                     flags,
-      include_paths:             include_paths,
-      vendor_paths:              vendor_paths,
-      defines:                   defines
-    }
-
-    # Extract includes & log progress and details
-    includes = preprocess_file_includes_common( **arg_hash )
-
-    header = "Discovered #includes for Partial header from #{filepath}:"
-    @loginator.log_list( includes, header, Verbosity::OBNOXIOUS )
-
-    contents =
-      if fallback
-        @file_assembler.collect_file_contents_fallback( source_filepath: filepath, defines: defines )
-      else
-        @file_assembler.collect_file_contents_from_directives_only_preprocessing( source_filepath: filepath, test: test )
-      end
-
-    # In fallback mode, #define macros are stripped from contents (all '#' lines skipped).
-    # Re-extract them so the CExtractor can see them when parsing the reconstituted file.
-    extras = fallback ? @file_assembler.collect_macros_and_pragmas_fallback( source_filepath: filepath, defines: defines ) : []
-
-    arg_hash = {
-      filepath:              @file_path_utils.preprocessed_file_subpath( filepath ),
-      preprocessed_filepath: preprocessed_filepath,
-      contents:              contents,
-      extras:                extras,
-      includes:              includes
-    }
-
-    # Create a reconstituted header file
-    @file_assembler.assemble_preprocessed_header_file( **arg_hash )
-
-    return preprocessed_filepath, includes
-  end
-
-  def preprocess_partial_source_file_preserve_macros(
-      test:,
-      filepath:,
-      directives_only_filepath:,
-      fallback:,
-      flags:,
-      include_paths:,
-      vendor_paths:,
-      defines:
-  )
-    msg = @reportinator.generate_module_progress(
-      operation: 'Preprocessing source file for follow-on Partials handling',
-      module_name: test,
-      filename: File.basename( filepath )
+    includes = preprocess_file_includes_common(
+      test: test, filepath: filepath, directives_only_filepath: directives_only_filepath, fallback: fallback,
+      **tool_args.except( :include_paths )
     )
-    @loginator.log( msg )
+    @loginator.log_list( includes, "Discovered #includes for Partial #{noun} from #{filepath}:", Verbosity::OBNOXIOUS )
 
-    preprocessed_filepath = @file_path_utils.form_preprocessed_file_filepath( filepath, test )
+    contents, extras = partial_file_contents( filepath, directives_only_filepath, fallback, tool_args[:defines] )
+    assembled        = @file_path_utils.form_preprocessed_file_filepath( filepath, test )
 
-    arg_hash = {
-      test:                      test,
-      filepath:                  filepath,
-      directives_only_filepath:  directives_only_filepath,
-      fallback:                  fallback,
-      flags:                     flags,
-      include_paths:             include_paths,
-      vendor_paths:              vendor_paths,
-      defines:                   defines
-    }
+    write_partial_file( kind, filepath, preprocessed_filepath: assembled, contents: contents, extras: extras, includes: includes )
 
-    # Extract includes & log progress and info
-    includes = preprocess_file_includes_common( **arg_hash )
-
-    header = "Discovered #includes for Partial source from #{filepath}:"
-    @loginator.log_list( includes, header, Verbosity::OBNOXIOUS )
-
-    contents =
-      if fallback
-        @file_assembler.collect_file_contents_fallback( source_filepath: filepath, defines: defines )
-      else
-        @file_assembler.collect_file_contents_from_directives_only_preprocessing( source_filepath: filepath, test: test )
-      end
-
-    # In fallback mode, #define macros are stripped from contents (all '#' lines skipped).
-    # Re-extract them so the CExtractor can see them when parsing the reconstituted file.
-    extras = fallback ? @file_assembler.collect_macros_and_pragmas_fallback( source_filepath: filepath, defines: defines ) : []
-
-    arg_hash = {
-      filename:              File.basename( filepath ),
-      preprocessed_filepath: preprocessed_filepath,
-      contents:              contents,
-      extras:                extras,
-      includes:              includes
-    }
-
-    # Create a reconstituted source file
-    @file_assembler.assemble_preprocessed_code_file( **arg_hash )
-
-    return preprocessed_filepath, includes
+    return assembled, includes
   end
 
   def preprocess_test_file(
@@ -361,7 +284,6 @@ class Preprocessinator
       includes:,
       flags:,
       include_paths:,
-      vendor_paths:,
       defines:
     )
     msg = @reportinator.generate_module_progress(
@@ -402,11 +324,10 @@ class Preprocessinator
     contents, extras = @file_assembler.collect_test_file_contents( **arg_hash )
 
     arg_hash = {
-      filename:              File.basename( filepath ),
       preprocessed_filepath: preprocessed_filepath,
       contents:              contents,
       extras:                extras,
-      includes:              includes                       
+      includes:              includes
     }
 
     # Create a reconstituted test file from preprocessing expansion and preserving any extras
@@ -418,26 +339,32 @@ class Preprocessinator
     return preprocessed_filepath
   end
 
-  def preprocess_partial_header_expand_macros(filepath:, test:, flags:, include_paths:, vendor_paths:, defines:)
-    _preprocess_partial_expand_macros(
-      filepath:      filepath,
-      test:          test,
-      flags:         flags,
-      include_paths: include_paths,
-      vendor_paths:  vendor_paths,
-      defines:       defines
-    )
-  end
+  # A Partial's header or source in full expansion, where a macro hiding a decorator or a
+  # call is visible. The expansion stays whole, since its line markers name every file it
+  # entered. The file's own lines are written beside it as plain code, which
+  # reconciliation parses. Gives that code's path.
+  #
+  # Nil when the preprocessor fails, so its caller reconciles nothing. A failure leaves
+  # neither file behind, so an earlier run's expansion never passes for this one's.
+  def generate_partial_expansion(filepath:, test:, **tool_args)
+    progress = { operation: 'Full-preprocessing for Partial reconciliation', module_name: test, filename: File.basename( filepath ) }
+    @loginator.log( @reportinator.generate_module_progress( **progress ) )
 
-  def preprocess_partial_source_expand_macros(filepath:, test:, flags:, include_paths:, vendor_paths:, defines:)
-    _preprocess_partial_expand_macros(
-      filepath:      filepath,
-      test:          test,
-      flags:         flags,
-      include_paths: include_paths,
-      vendor_paths:  vendor_paths,
-      defines:       defines
-    )
+    raw    = ensure_output_dir( @file_path_utils.form_preprocessed_file_full_expansion_filepath( filepath, test ) )
+    code   = @file_path_utils.form_preprocessed_file_expanded_code_filepath( filepath, test )
+    result = run_preprocessor( @configurator.tools_test_file_full_preprocessor, filepath, raw, **tool_args )
+
+    if @tool_executor.failed?( result )
+      [raw, code].each { |path| @file_wrapper.rm_f( path ) }
+      msg = "The Partial of '#{filepath}' may be wrong. The preprocessor could not expand that file, so Ceedling misses any " \
+            '`static` or `inline` that a macro supplies.'
+      return log_failure( msg, Verbosity::COMPLAIN )
+    end
+
+    contents = @file_assembler.collect_own_lines( source_filepath: filepath, preprocessed_filepath: raw )
+    @file_assembler.assemble_preprocessed_code_file( preprocessed_filepath: code, contents: contents, extras: [], includes: [] )
+
+    return code
   end
 
   ### Private ###
@@ -446,12 +373,36 @@ class Preprocessinator
   # Runs a preprocessor `tool` over `filepath` into `output`. A file's own search paths
   # come ahead of vendor paths, so a project header wins a name clash. `boom: false` keeps
   # a failing run from raising: ToolExecutor#exec would otherwise stop the build before the
-  # caller could fall back in its own way.
+  # caller could fall back in its own way. A failure here goes to no BuildStepDoctor
+  # diagnosis. Several of these runs are expected to fail and fall back, so their output
+  # yields little guidance (see diagnostics/DOCTOR.md).
   def run_preprocessor(tool, filepath, output, flags:, include_paths:, vendor_paths:, defines:)
     command = @tool_executor.build_command_line( tool, flags, filepath, output, defines, (include_paths + vendor_paths) )
     command[:options][:boom] = false
 
     return @tool_executor.exec( command )
+  end
+
+  # A Partial file's content lines and the extras written ahead of them. Fallback reads the
+  # original file's text. Its reader skips every `#` line, so the file's macros and
+  # pragmas are recovered separately as extras for extraction to see.
+  def partial_file_contents(filepath, directives_only_filepath, fallback, defines)
+    unless fallback
+      return @file_assembler.collect_own_lines( source_filepath: filepath, preprocessed_filepath: directives_only_filepath, rejoin: false ), []
+    end
+
+    return @file_assembler.collect_file_contents_fallback( source_filepath: filepath, defines: defines ),
+           @file_assembler.collect_macros_and_pragmas_fallback( source_filepath: filepath, defines: defines )
+  end
+
+  # A Partial's header is written with an include guard named for its path below its root,
+  # so two same-named headers differ. A source has no guard.
+  def write_partial_file(kind, filepath, **written)
+    if kind == :header
+      @file_assembler.assemble_preprocessed_header_file( filepath: @file_path_utils.preprocessed_file_subpath( filepath ), **written )
+    else
+      @file_assembler.assemble_preprocessed_code_file( **written )
+    end
   end
 
   # Logs why a preprocessor run failed and gives the nil its caller returns
@@ -466,7 +417,7 @@ class Preprocessinator
     compacted = ensure_output_dir( @file_path_utils.form_preprocessed_file_compacted_directives_only_filepath( filepath, test ) )
 
     @comment_stripper.strip_file( raw )
-    @reconstructor.compact_file_from_expansion( input_filepath: raw, source_filepath: filepath, output_filepath: compacted )
+    @reconstructor.compact_file_from_expansion( input_filepath: raw, source_filepath: filepath, output_filepath: compacted, rejoin: false )
   end
 
   # Creates a preprocessed artifact's own directory and hands the path back, so a caller
@@ -488,7 +439,7 @@ class Preprocessinator
   # User and system include extraction differ only in which handler pair they call and
   # one word in the debug log. `kind` is :user or :system; the accurate line-marker
   # extraction runs unless `fallback`, in which case the original file's text is scanned.
-  def _preprocess_includes(kind, name:, filepath:, directives_only_filepath:, fallback:, defines:)
+  def _preprocess_includes(kind, name:, filepath:, directives_only_filepath:, fallback:, defines:, markers:)
     includes =
       if fallback
         @includes_handler.public_send(
@@ -498,7 +449,7 @@ class Preprocessinator
       else
         @includes_handler.public_send(
           "extract_#{kind}_includes_preprocess",
-          name: name, filepath: filepath, preprocessed_filepath: directives_only_filepath
+          name: name, filepath: filepath, preprocessed_filepath: directives_only_filepath, markers: markers
         )
       end
 
@@ -506,44 +457,24 @@ class Preprocessinator
     includes
   end
 
-  # A Partial's file in full expansion, reassembled in place as plain code. Nil when the
-  # preprocessor fails, so its caller uses directives-only signatures instead.
-  def _preprocess_partial_expand_macros(filepath:, test:, **tool_args)
-    progress = { operation: 'Full-preprocessing for expanded Partial signature extraction', module_name: test, filename: File.basename( filepath ) }
-    @loginator.log( @reportinator.generate_module_progress( **progress ) )
-
-    output = ensure_output_dir( @file_path_utils.form_preprocessed_file_full_expansion_filepath( filepath, test ) )
-    result = run_preprocessor( @configurator.tools_test_file_full_preprocessor, filepath, output, **tool_args )
-
-    if @tool_executor.failed?( result )
-      return log_failure( "Failed to generate full expansion for Partial signature extraction (directives-only signatures will be used) for #{filepath}", Verbosity::COMPLAIN )
-    end
-
-    assemble_full_expansion( filepath, test, output )
-    return output
-  end
-
-  def assemble_full_expansion(filepath, test, output)
-    contents = @file_assembler.collect_file_contents_from_full_expansion( source_filepath: filepath, test: test )
-    @file_assembler.assemble_preprocessed_code_file(
-      filename: File.basename( filepath ), preprocessed_filepath: output, contents: contents, extras: [], includes: []
-    )
-  end
-
-  # Extracts, reconciles, and persists a header or source file's user/system
-  # includes. Called only once a caller has already determined, via its own
-  # DependencyTracker target, that this exact file/test pair is stale --
-  # see `preprocess_mockable_header_file` above and stages 6/7 in
-  # test_build_executor.rb -- so the extraction below always runs for real.
+  # Extracts, reconciles, and persists a header or source file's user/system #includes.
+  # Stage 9 calls it for mockable headers, and stages 6 and 7 for Partial files. Each
+  # calls only once its own DependencyTracker target is stale, so the extraction always
+  # runs for real.
+  #
+  # The file's own search paths take little part. The bare pass searches vendor paths alone,
+  # and the user and system lists come from output a preprocessor already wrote. Only the
+  # header behind an #include that output can't settle is searched for, through
+  # `include_search`, a HeaderSearch.
   def preprocess_file_includes_common(
       test:,
       filepath:,
       directives_only_filepath:,
       fallback:,
       flags:,
-      include_paths:,
       vendor_paths:,
-      defines:
+      defines:,
+      include_search: nil
   )
     msg = @reportinator.generate_module_progress(
       operation: "Extracting includes",
@@ -553,7 +484,7 @@ class Preprocessinator
     @loginator.log( msg, Verbosity::OBNOXIOUS )
 
     # Extract bare includes. The text scan below stands in for a failed run.
-    bare_includes = @includes_handler.extract_bare_includes(
+    live_includes = @includes_handler.extract_bare_includes(
       filepath:      filepath,
       test:          test,
       flags:         flags,
@@ -562,10 +493,12 @@ class Preprocessinator
     ) || []
 
     # Fallback has no directives-only output to resolve computed #includes from
-    bare_includes = supplement_with_text_includes( filepath: filepath, bare: bare_includes )
+    bare_includes = supplement_with_text_includes( filepath: filepath, bare: live_includes )
+    markers       = nil
     unless fallback
+      markers       = line_markers( preprocessed_filepath: directives_only_filepath )
       bare_includes = supplement_with_computed_includes(
-        filepath: filepath, bare: bare_includes, directives_only_filepath: directives_only_filepath
+        filepath: filepath, bare: bare_includes, directives_only_filepath: directives_only_filepath, markers: markers
       )
     end
 
@@ -575,7 +508,8 @@ class Preprocessinator
       filepath:                 filepath,
       directives_only_filepath: directives_only_filepath,
       fallback:                 fallback,
-      defines:                  defines
+      defines:                  defines,
+      markers:                  markers
     )
 
     # Extract system includes
@@ -584,11 +518,21 @@ class Preprocessinator
       filepath:                 filepath,
       directives_only_filepath: directives_only_filepath,
       fallback:                 fallback,
-      defines:                  defines
+      defines:                  defines,
+      markers:                  markers
     )
 
+    # Fallback has no line markers to say which header an #include entered
+    entered = {}
+    unless fallback
+      entered = entered_includes(
+        filepath: filepath, directives_only_filepath: directives_only_filepath, markers: markers,
+        user: user_includes, live: live_includes, search: include_search
+      )
+    end
+
     includes = reconcile_includes(
-      bare: bare_includes, user: user_includes, system: system_includes, test_filepath: filepath
+      bare: bare_includes, user: user_includes, system: system_includes, test_filepath: filepath, entered: entered, search: include_search
     )
 
     store_includes_list( filepath: filepath, test: test, includes: includes )
@@ -612,9 +556,17 @@ class Preprocessinator
   # resolved them. Neither bare pass sees one whose macro comes from another header: the
   # gcc pass can't open that header, and the text scan has no filename to find. The same
   # reconciliation safety applies. Without line-marker output there is nothing to add.
-  def supplement_with_computed_includes(filepath:, bare:, directives_only_filepath:)
-    computed = @includes_handler.extract_computed_includes( filepath: filepath, directives_only_filepath: directives_only_filepath )
+  def supplement_with_computed_includes(filepath:, bare:, directives_only_filepath:, markers: nil)
+    computed = @includes_handler.extract_computed_includes( filepath: filepath, directives_only_filepath: directives_only_filepath, markers: markers )
     return union_includes( bare, computed )
+  end
+
+  # The header each literal #include of a file entered, as { text => path }, where two headers
+  # share its filename (see PreprocessinatorIncludesHandler#extract_entered_includes)
+  def entered_includes(filepath:, directives_only_filepath:, markers:, user:, live:, search: nil)
+    return @includes_handler.extract_entered_includes(
+      filepath: filepath, preprocessed_filepath: directives_only_filepath, markers: markers, user: user, live: live, search: search
+    )
   end
 
   # The user files a preprocessor's output entered, which that output depends on
@@ -624,29 +576,82 @@ class Preprocessinator
 
   # The merge step every includes-reconciliation site shares: intersect a bare list
   # against the accurate user/system lists, log a NOTICE on any genuinely ambiguous
-  # `#include` (more than one file on the search path satisfies it), and -- for the
-  # mockable-header/Partial path -- drop a header whose mock is also present.
+  # `#include` (its text matches several headers, and `entered` names none of them), and --
+  # for the mockable-header/Partial path -- drop a header whose mock is also present.
   # `preprocess_file_includes_common` above and stage 4's third pass
   # (TestIncludesReconcilinator) build their own three lists and own their own caching;
-  # only this middle is common.
-  def reconcile_includes(bare:, user:, system:, test_filepath:, drop_mocked: true)
+  # only this middle is common. `search` is the HeaderSearch of the file's compile, or nil.
+  def reconcile_includes(bare:, user:, system:, test_filepath:, entered: {}, search: nil, drop_mocked: true)
     includes = Includes.reconcile(
-      bare: bare, user: user, system: system, test_filepath: test_filepath
-    ) do |bare_filepath, chosen, passed_over|
-      msg = "Multiple files satisfy #include '#{bare_filepath}' within #{test_filepath}; chose '#{chosen}' " \
-            "by search-path priority. Other candidates passed over: #{passed_over.join(', ')}. If this " \
-            "choice is wrong, add more path to that #include statement to select a different file -- or " \
-            "watch for a compilation error naming the real mismatch."
-      @loginator.log( msg, Verbosity::COMPLAIN, LogLabels::NOTICE )
+      bare: bare, user: user, system: system, test_filepath: test_filepath, entered: entered
+    ) do |text, chosen, passed_over|
+      read = user.map( &:filepath ) & [chosen, *passed_over]
+      msg  = ambiguous_include_guidance( test_filepath, text, chosen, read, search )
+      @loginator.log_once( msg, Verbosity::COMPLAIN, LogLabels::NOTICE, cause: [:ambiguous_include, test_filepath, text, chosen, read] )
     end
 
     if drop_mocked
       Includes.sanitize!( includes ) do |include, all|
-        all.include?( "#{@configurator.cmock_mock_prefix}#{include.filename}" )
+        all.include?( MockNaminator.mock_name( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix ) )
       end
     end
 
     includes
+  end
+
+  # Guidance for an #include whose text matches several headers. `read` lists them in the order
+  # the preprocessor read them. The first is chosen, unless the text is another's whole path.
+  def ambiguous_include_guidance(filepath, text, chosen, read, search)
+    written = @includes_handler.written_include( filepath, text )
+    reason  = (chosen == read.first) ? 'the first one read' : 'the one whose whole path it writes'
+    advice  = [longer_include_advice( written, text, chosen, read, search )]
+
+    # A header can be in a directory that doesn't lead Ceedling to its source. The directive works
+    # in a test file alone.
+    advice << "If the test then doesn't link that header's source file, name it with TEST_SOURCE_FILE()." if @configurator.collection_all_tests.include?( filepath )
+
+    return Reportinator.generate_guidance(
+      lead:     "'#{filepath}' may build with the wrong header. Its #include #{written} matches more than one header " \
+                "the preprocessor read, and Ceedling chose '#{chosen}', #{reason}.",
+      notes:    read.map { |header| "'#{header}'" },
+      options:  advice.join( ' ' ),
+      headings: { notes: 'HEADERS READ' }
+    )
+  end
+
+  # The example names one of the other headers alone. It is a path the compiler finds the
+  # header by, or else one it will find once the directory that path starts in is listed. With
+  # no `search`, the message can't tell which, so it doesn't mention the directory.
+  def longer_include_advice(written, text, chosen, read, search)
+    advice  = "If that's the wrong header, write more of its path in the #include"
+    paths   = (read - [chosen]).map { |header| [header, Includes.disambiguating_user_include_path( read, header )] }
+    reached = paths.map { |header, path| [header, reaching( search, header, path, read )] }
+
+    header, path = longer_include( reached, text ) || longer_include( paths, text )
+    return "#{advice}." if header.nil?
+
+    example = "#{advice}, as in #include #{written[0]}#{path}#{written[-1]}"
+    return "#{example}." if search.nil? || reached.include?( [header, path] )
+
+    return "#{example}, and add '#{start_directory( header, path )}' to :paths ↳ :include so the compiler finds it."
+  end
+
+  # A path that `search` finds `header` by, and that no other header read ends with, or nil.
+  # `path` is the one to prefer.
+  def reaching(search, header, path, read)
+    found = search&.spelling( header, preferring: path )
+    return found if !found.nil? && read.one? { |other| Matchinator.trailing?( other, found, key: Matchinator::EXACT ) }
+  end
+
+  # The first header whose path here is longer than `text`, with that path, or nil
+  def longer_include(paths, text)
+    return paths.find { |_header, path| !path.nil? && Matchinator.segments( path ).length > Matchinator.segments( text ).length }
+  end
+
+  # The directory that `path`, the end of a header's own path, starts in
+  def start_directory(header, path)
+    dir = PathMatcher.strip_tail( header, path )
+    return dir == '.' || dir.end_with?( '/' ) ? dir : "#{dir}/"
   end
 
   # Deduplicated by filepath, not filename: two entries sharing only a basename, such as
@@ -659,6 +664,6 @@ class Preprocessinator
   # These sit beside the orchestration that first used them, but each is self-contained.
   # Stage 4's passes call the supplements, reconciliation, and dependency extraction, and
   # the integration tier drives `preprocess_file_includes_common` against real GCC output.
-  public :preprocess_file_includes_common, :reconcile_includes, :supplement_with_text_includes, :supplement_with_computed_includes, :preprocessed_dependencies
+  public :preprocess_file_includes_common, :reconcile_includes, :supplement_with_text_includes, :supplement_with_computed_includes, :entered_includes, :preprocessed_dependencies
 
 end

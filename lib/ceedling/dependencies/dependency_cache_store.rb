@@ -11,9 +11,9 @@ require 'ceedling/dependencies/dependency_hasher'
 
 # Loads, validates, and persists DependencyTracker's on-disk cache file.
 #
-# The persisted shape is a single JSON object:
+# The persisted shape is a single JSON object (each version is recorded in CACHE_SCHEMA.md):
 #   {
-#     "schema_version": 1,
+#     "schema_version": 3,
 #     "hash_algorithm": "sha256",
 #     "entries": {
 #       "<target path>": {
@@ -55,40 +55,51 @@ require 'ceedling/dependencies/dependency_hasher'
 # only when it knows a run's registrations were comprehensive.
 class DependencyCacheStore
 
-  CACHE_SCHEMA_VERSION = 1 unless const_defined?(:CACHE_SCHEMA_VERSION, false)
+  # Cache keys are build paths, so a change to where a build puts its output changes the
+  # schema too. So does a change to what a build writes from the same inputs, since matching
+  # hashes would vouch for output this version would not make. A release build's layout
+  # changes apart from a test build's, so each kind of pipeline has a version of its own:
+  # CACHE_SCHEMA_VERSION for every test pipeline, and RELEASE_CACHE_SCHEMA_VERSION for a
+  # release build. CACHE_SCHEMA.md records each version and why it was raised.
+  CACHE_SCHEMA_VERSION         = 5 unless const_defined?(:CACHE_SCHEMA_VERSION, false)
+  RELEASE_CACHE_SCHEMA_VERSION = 3 unless const_defined?(:RELEASE_CACHE_SCHEMA_VERSION, false)
+
+  # The first version of a test build's cache whose build paths are the ones in use
+  CURRENT_LAYOUT_VERSION = 4 unless const_defined?(:CURRENT_LAYOUT_VERSION, false)
 
   constructor :file_wrapper, :loginator
 
-  # Loads and validates `store_path`, returning
+  # Loads and validates `store_path` against its pipeline's `schema_version`, returning
   # `{ 'schema_version', 'hash_algorithm', 'entries', 'pruned' }`. `entries`
   # is always a Hash of target path => entry Hash, with any invalid or
   # deleted-target entries dropped. `pruned` is the list of target paths
   # dropped this load (malformed or deleted) -- callers use it to also clean
   # up any DependencyDebugTree data for those same targets, so the debug
   # tree doesn't outlive the cache entries it exists to explain.
-  def load(store_path)
-    return empty_store unless @file_wrapper.exist?( store_path )
+  def load(store_path, schema_version: CACHE_SCHEMA_VERSION)
+    return empty_store( schema_version ) unless @file_wrapper.exist?( store_path )
 
     raw = @file_wrapper.read( store_path )
     parsed = JSON.parse( raw )
 
-    return degrade( store_path, "does not contain a JSON object" ) unless parsed.is_a?( Hash )
-    return degrade( store_path, "has an incompatible or missing schema_version" ) unless parsed['schema_version'] == CACHE_SCHEMA_VERSION
-    return degrade( store_path, "has an incompatible or missing hash_algorithm" ) unless parsed['hash_algorithm'] == DependencyHasher::HASH_ALGORITHM
-    return degrade( store_path, "is missing its entries object" ) unless parsed['entries'].is_a?( Hash )
+    return degrade( store_path, schema_version, "does not contain a JSON object" ) unless parsed.is_a?( Hash )
+    return upgrade( store_path, parsed['schema_version'], schema_version ) if earlier?( parsed['schema_version'], schema_version )
+    return degrade( store_path, schema_version, "has an incompatible or missing schema_version" ) unless parsed['schema_version'] == schema_version
+    return degrade( store_path, schema_version, "has an incompatible or missing hash_algorithm" ) unless parsed['hash_algorithm'] == DependencyHasher::HASH_ALGORITHM
+    return degrade( store_path, schema_version, "is missing its entries object" ) unless parsed['entries'].is_a?( Hash )
 
     valid_entries = {}
     pruned = []
     parsed['entries'].each do |target, entry|
       if !valid_entry?( entry )
         @loginator.log(
-          "Dependency cache entry for '#{target}' in #{store_path} is malformed -- dropping just that entry.",
-          Verbosity::COMPLAIN, LogLabels::WARNING
+          "The dependency cache '#{store_path}' holds a malformed entry for '#{target}'. Ceedling drops that entry.",
+          Verbosity::COMPLAIN
         )
         pruned << target
       elsif !@file_wrapper.exist?( target )
         @loginator.log(
-          "Dependency cache entry for '#{target}' in #{store_path} no longer exists on disk -- pruning it.",
+          "The dependency cache '#{store_path}' holds an entry for '#{target}', which no longer exists. Ceedling drops that entry.",
           Verbosity::OBNOXIOUS, LogLabels::AUTO
         )
         pruned << target
@@ -98,25 +109,26 @@ class DependencyCacheStore
     end
 
     {
-      'schema_version' => CACHE_SCHEMA_VERSION,
+      'schema_version' => schema_version,
       'hash_algorithm' => DependencyHasher::HASH_ALGORITHM,
       'entries'        => valid_entries,
       'pruned'         => pruned
     }
 
   rescue JSON::ParserError => e
-    degrade( store_path, "is not valid JSON (#{e.message})" )
+    degrade( store_path, schema_version, "is not valid JSON (#{e.message})" )
   end
 
-  # Persists `entries` (a Hash of target path => entry Hash) to `store_path`.
+  # Persists `entries` (a Hash of target path => entry Hash) to `store_path`, as of its
+  # pipeline's `schema_version`.
   # Writes to a temp file in the same directory and renames into place so a
   # reader never observes a partially-written cache file, even if two
   # Ceedling invocations somehow raced on the same project.
-  def persist(store_path, entries)
+  def persist(store_path, entries, schema_version: CACHE_SCHEMA_VERSION)
     @file_wrapper.mkdir( @file_wrapper.dirname( store_path ) )
 
     payload = {
-      'schema_version' => CACHE_SCHEMA_VERSION,
+      'schema_version' => schema_version,
       'hash_algorithm' => DependencyHasher::HASH_ALGORITHM,
       'entries'        => entries
     }
@@ -129,16 +141,34 @@ class DependencyCacheStore
   ### Private ###
   private
 
-  def empty_store
-    { 'schema_version' => CACHE_SCHEMA_VERSION, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => {}, 'pruned' => [] }
+  def empty_store(schema_version)
+    { 'schema_version' => schema_version, 'hash_algorithm' => DependencyHasher::HASH_ALGORITHM, 'entries' => {}, 'pruned' => [] }
   end
 
-  def degrade(store_path, reason)
+  def degrade(store_path, schema_version, reason)
     @loginator.log(
-      "Dependency cache #{store_path} #{reason} -- treating it as absent (full rebuild for tracked targets).",
-      Verbosity::COMPLAIN, LogLabels::WARNING
+      "The dependency cache '#{store_path}' #{reason}. Ceedling rebuilds everything it tracks.",
+      Verbosity::COMPLAIN
     )
-    empty_store
+    empty_store( schema_version )
+  end
+
+  def earlier?(version, schema_version)
+    return version.is_a?( Integer ) && version.between?( 1, schema_version - 1 )
+  end
+
+  # An earlier build layout leaves its output where this build no longer looks. Any earlier
+  # version can also have built a file this one doesn't.
+  def upgrade(store_path, version, schema_version)
+    message = "The dependency cache '#{store_path}' comes from an earlier version of Ceedling, so this build rebuilds everything once. " \
+              'Run `ceedling clobber` to remove any build output this version no longer uses.'
+    if version < CURRENT_LAYOUT_VERSION
+      message = "The dependency cache '#{store_path}' comes from an earlier Ceedling build layout, so this build rebuilds everything once. " \
+                'Run `ceedling clobber` to remove any orphaned build output left in the old layout.'
+    end
+
+    @loginator.log( message, Verbosity::COMPLAIN )
+    empty_store( schema_version )
   end
 
   def valid_entry?(entry)

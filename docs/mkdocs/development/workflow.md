@@ -18,6 +18,25 @@ The handoff from (1) to (2) involves:
    processing, validation, and plugin loading.
 2. Triggering the build/plugin task named at the command line.
 
+### Running your repository with Which Ceedling
+
+Depending on what you’re working on you may need to run Ceedling using
+a specialized approach.
+
+To run your local repository on a project, either:
+
+1. Point `:project` ↳ `:which_ceedling` or `WHICH_CEEDLING` at your
+   repository, then run the `ceedling` command you already have installed. It hands
+   each command off to your repository’s own `bin/ceedling`, so your changes
+   in both `bin/` and `lib/` run.
+1. Run your repository’s `bin/ceedling` directly. Do this for a command or
+   option only your repository knows, or to attach a debugger.
+
+See [Which Ceedling: Ceedling development][which-ceedling-dev] for the
+details and caveats.
+
+[which-ceedling-dev]: ../configuration/which-ceedling.md#ceedling-development
+
 ## Installation options
 
 ### Local installation
@@ -95,7 +114,8 @@ Two files declare Ceedling’s Ruby dependencies.
 - **`ceedling.gemspec`** is part of the Ceedling gem publication process —
   it declares the runtime dependencies that ship with every published
   `ceedling` gem, installed via `gem install ceedling` regardless of
-  Bundler.
+  Bundler. It also names the [self-test gems](#the-self-test-gems) as
+  development dependencies, which `gem install ceedling` does not install.
 - **`Gemfile`** declares dependencies for the development/contributor
   environment — running the self-test suite, generating docs, and so on.
   It duplicates `ceedling.gemspec`’s runtime dependencies by hand rather
@@ -103,7 +123,29 @@ Two files declare Ceedling’s Ruby dependencies.
   tools that real users never need.
 
 Because `Gemfile` duplicates rather than references `ceedling.gemspec`,
-keeping the two in sync for any shared runtime dependency is a manual step.
+keeping the two in sync for any shared dependency is a manual step.
+`spec/integration/gem_dependencies_spec.rb` fails when they disagree.
+
+### The self-test gems
+
+The self-test gems are the ones the packaged test suites need in order to run.
+The released gem carries Ceedling’s own specs along with the Unity and CMock
+suites, so that external tooling can validate an installation.
+
+`ceedling.gemspec` lists these gems with `add_development_dependency`. That list
+is the one place tooling can read them by machine. Exact versions come from
+`Gemfile.lock`, so a validated installation can use the versions CI tested.
+
+Where a gem belongs depends on who needs it.
+
+| A gem needed by… | `ceedling.gemspec` | `Gemfile` |
+|---|---|---|
+| Ceedling users | `add_dependency` | Yes |
+| The packaged test suites | `add_development_dependency` | Yes |
+| Contributors only, such as coverage, linting, and profiling | No | Yes |
+
+A gem the `Gemfile` gates with `install_if:` can never be a self-test gem. A
+development dependency has no equivalent gate, so the gate would be lost.
 
 ### When to change `Gemfile`
 
@@ -113,16 +155,23 @@ keeping the two in sync for any shared runtime dependency is a manual step.
   2. Mirror the same entry into `Gemfile`’s `# Ceedling dependencies` section
      so the development/contributor Bundler environment matches what real
      users get.
-- **Adding, removing, or updating a development/test-only tool** (e.g. an
-  RSpec helper) — change only `Gemfile`, under `# Testing tools`. These have
-  no bearing on the published gem’s dependencies and don’t belong in
-  `ceedling.gemspec`.
+- **Adding or changing a self-test gem** — a gem the packaged suites need:
+  1. Add or update it in `ceedling.gemspec` with `add_development_dependency`.
+  2. Mirror the same entry into `Gemfile` under `# Testing tools`, with a comment
+     saying which suite needs it.
+  3. Check that the version `Gemfile.lock` records installs on every Ruby
+     Ceedling supports. Bundler checks only the Ruby you run it with.
+  4. [Record its license](#recording-a-dependencys-license), and that of any
+     gem it newly brings, under `selftest`.
+- **Adding, removing, or updating a development-only tool** (e.g. a
+  profiler) — change only `Gemfile`. These have no bearing on the published
+  gem or its test suites and don’t belong in `ceedling.gemspec`.
 
 ### Choosing version constraints
 
 !!! note
-    Runtime dependency constraints declared in `ceedling.gemspec` and their
-    mirrored `Gemfile` entries should always match exactly.
+    Dependency constraints declared in `ceedling.gemspec` and their
+    mirrored `Gemfile` entries must always match exactly.
 
 This repository favors conservative version constraints.
 
@@ -220,10 +269,11 @@ instead of through a Rake task, prefix it with `bundle exec`:
 
 ### Recording a dependency’s license
 
-Changing a runtime dependency means recording its license. The generated
-[Software Bill of Materials][sbom] carries a license for every gem a user
-installs, and that comes from a curated list in `tools/sbom/gem_licenses.rb`
-rather than from `Gemfile.lock`.
+Changing a runtime dependency or a self-test gem means recording its license.
+The generated [Software Bill of Materials][sbom] carries a license for every
+gem it describes, and that comes from a curated list in
+`tools/sbom/gem_licenses.rb` rather than from `Gemfile.lock`. The list files
+each gem under one of [two groups][sbom-groups]: `runtime` or `selftest`.
 
 The list is curated because nothing else is accurate. `Gemfile.lock` records 
 no license at all. A gem’s own gemspec is unreliable, and project license 
@@ -244,10 +294,15 @@ or expression. `verified_for` is the version the license was read against.
 `rake sbom:build` refuses to run when the list and the resolved dependencies
 disagree. It reports three kinds of disagreement and names the remedy for each.
 
-- A dependency arrived with no entry. Read its license and add one.
-- An entry outlived its dependency. Remove it.
+- A dependency arrived with no entry. Read its license and add one under its
+  group.
+- An entry outlived its dependency. Remove it. A gem that moved between
+  groups shows up as both of these, so move its entry.
 - A version moved away from the one its entry was verified against. Read the
   license again, then update `license` and `verified_for` together.
+
+Both groups are checked on every generation, though Ceedling’s own
+documents list runtime gems only.
 
 That third check is why `verified_for` exists. A license cannot be re-read
 without reaching the network, so a version change stands in for “worth reading
@@ -277,6 +332,7 @@ kind upstream, and its lineage is recorded as constants in
 `tools/sbom/inventory.rb`. Changing either means updating those.
 
 [sbom]: ../project/sbom.md
+[sbom-groups]: sbom.md#the-license-list
 
 ## Running self-tests
 
@@ -298,7 +354,55 @@ local Ceedling repo, list those task like this:
  > rake -T
 ```
 
+### Test tiers
+
+Ceedling’s specs are split into three tiers, and a spec goes in the lowest tier that
+can show what it shows.
+
+- **Unit** (`spec/units/`, `rake specs:units`) specs test one object with its
+  collaborators replaced. They never touch the file system or run a command. Replace
+  `FileWrapper` with an `instance_double` or the in-memory `InMemoryFileWrapper`
+  fake, and `SystemWrapper` or `ToolExecutor` with doubles.
+- **Integration** (`spec/integration/`, `rake specs:integration`) specs compose
+  real objects that do real work in a temporary directory. Behavior only the
+  disk shows, objects cooperating on one outcome, and any spec that must run a
+  real command belong here.
+- **System** (`spec/system/`, `rake specs:system`) specs build real projects
+  with a deployed Ceedling and real tools.
+
+**Contract specs** (`spec/contract/`, `rake specs:contract`) are system specs with
+a directory and a task of their own. Like the others, each one runs Ceedling whole on
+a real project, and it counts as system coverage. It asks a narrower question: which
+file did each step of the build use, and does the compiler agree? Each one, called
+a row, is a small project in a YAML file that runs with the checkout’s own Ceedling.
+
+`rake specs:system` leaves the contract specs out. `rake specs:all` runs everything.
+
+[`spec/README.md`][spec-readme] in the repository gives the rules in full, the
+mechanisms for keeping a unit spec off the disk and the shell, and examples of
+one object specified across the unit and integration tiers.
+
+### Running the system tests offline
+
+Set `CEEDLING_SYSTEM_TEST_OFFLINE` to run the system tests with no network. Any
+value but an empty one works.
+
+```shell
+ > CEEDLING_SYSTEM_TEST_OFFLINE=1 rake specs:system
+```
+
+Without it, the tests reach rubygems.org once per run. Before the first spec, the
+harness runs `bundle install` for a small `Gemfile` that names this Ceedling, and
+Bundler asks rubygems.org for its index even when every gem is already installed.
+With it, the harness runs `bundle install --local`, which uses only installed gems.
+
+Every gem the tests need must then already be installed where Ruby finds it, for
+example by installing the Ceedling gem and its [self-test gems](#the-self-test-gems).
+If one is missing, the install fails with a message naming the setting.
+
 [RSpec]: https://rspec.info
+[spec-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/README.md
+[contract-readme]: https://github.com/ThrowTheSwitch/Ceedling/blob/master/spec/contract/README.md
 
 ## Troubleshooting system tests
 
@@ -306,6 +410,10 @@ System test failures are diagnosed from retained artifacts rather than from spec
 output alone. Each system spec deploys a real Ceedling installation into a
 temporary directory and runs real builds there. The RSpec failure reports which
 expectation failed. It does not report what the build under test actually did.
+
+This section covers the specs in `spec/system/`. A failing contract spec keeps its
+evidence elsewhere, as [`spec/contract/README.md`][contract-readme] explains under
+“What a run leaves behind”.
 
 Nothing is retained by default. A normal run deletes every temporary directory as
 it finishes, so a failure leaves no evidence behind.
@@ -342,7 +450,7 @@ Everything retained lands under `specout/` in the repository root.
 | `specout/fail.<description>.<pid>-<timestamp>.log` | Captured console output of a failing spec |
 | `specout/pass.<description>.<pid>-<timestamp>.log` | The same for passing specs, in `all` mode only |
 
-Each log opens with the command that produced it, followed by that command's
+Each log opens with the command that produced it, followed by that command’s
 combined stdout and stderr.
 
 Each retained project directory is a complete deployment, including the vendored
@@ -362,7 +470,7 @@ the failed and overall test summaries. Full output stays in the log file.
 ### Artifacts from a failed CI run
 
 CI uploads the same directory whenever a test job fails. Download it from the
-workflow run's summary page.
+workflow run’s summary page.
 
 Artifacts are named `specout-failures-<os>-ruby-<version>`. The two specialized
 jobs add `specout-failures-locale-ruby-3.3` and
@@ -378,7 +486,7 @@ avoidable allocations and slower idioms.
 
 Style, Layout, and Naming are deliberately not enforced. Those departments encode
 taste rather than defects, and applying them would rewrite nearly every call site
-in the project to no benefit. ThrowTheSwitch's house style is described in prose
+in the project to no benefit. ThrowTheSwitch’s house style is described in prose
 in the coding standard instead.
 
 Configuration lives in `.rubocop.yml` at the root of the repository. Every
@@ -558,6 +666,9 @@ into the gem it describes.
 A local document names a development version, for the same reason a locally built
 gem does. The release version is stamped during the release build.
 
+A build that packages Ceedling inside another gem describes that gem with a
+profile. See [The SBOM tooling](sbom.md), which also covers the specs.
+
 Unpack the result to inspect it.
 
 ```shell
@@ -565,7 +676,7 @@ Unpack the result to inspect it.
 ```
 
 The packaged gem deliberately carries `spec/`, `Gemfile`, `Gemfile.lock`, and
-`.rspec`. External tooling runs Ceedling's own suites against the released gem
+`.rspec`. External tooling runs Ceedling’s own suites against the released gem
 as part of validating installations and environments. These files make that 
 possible.
 
@@ -623,30 +734,5 @@ provides an **Open in Browser** button.
 [MkDocs]: https://www.mkdocs.org
 [Material theme]: https://squidfunk.github.io/mkdocs-material/
 [mike]: https://github.com/jimporter/mike
-
-## `bin/` vs. `lib/`
-
-Most of Ceedling’s functionality is contained in the application code residing 
-in `lib/`. Ceedling’s command line handling, startup configuration, project
-file loading, and mixin handling are contained in a “bootloader” in `bin/`.
-The code in `bin/` is the source of the `ceedling` command line tool and 
-launches the application from `lib/`.
-
-Depending on what you’re working on you may need to run Ceedling using
-a specialized approach.
-
-If you are only working in `lib/`, you can:
-
-1. Run Ceedling using the `ceedling` command line utility you already have 
-   installed. The code in `bin/` will run from your locally installed gem or 
-   from within your Docker container and launch the Ceedling application for 
-   you.
-1. Modify a project file by setting a path value for `:project` ↳ `:which_ceedling` 
-   that points to the local copy of Ceedling you cloned from the Git repository.
-
-If you are working in `bin/`, running `ceedling` at the command line will not
-call your modified code. Instead, you must execute the path to the executable
-`ceedling` in the `bin/` folder of the local Ceedling repository you are 
-working on.
 
 <br/><br/>

@@ -8,6 +8,8 @@
 require 'ceedling/constants'
 require 'ceedling/includes/includes'
 require 'ceedling/test_invoker/test_pipeline_helpers'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 # Stand-in headers: files placed where a test's mocks and Partials will be generated, so
 # the preprocessor finds something at each of their #includes before stage 8 or stage 10
@@ -42,11 +44,15 @@ class StandinHeaderinator
   # `complain` sets what a mock without a real header does: :error raises, and :ignore
   # places nothing for it.
   def place(testable, includes, complain: :error)
-    mocks     = Includes.filter( includes, /^#{@configurator.cmock_mock_prefix}/ )
+    # A mock's name is asked first, since a mocked Partial's begins as a Partial's does when
+    # mocks have no prefix
+    mocks, others = includes.partition do |include|
+      MockNaminator.mock_name?( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
+    end
     mock_dirs = place_mocks( testable, mocks, complain )
-    place_partials( testable, Includes.filter( includes, /^#{PARTIAL_FILENAME_PREFIX}/ ) )
+    place_partials( testable, Includes.filter( others, /^#{PARTIAL_FILENAME_PREFIX}/ ) )
 
-    return mock_dirs.uniq
+    return mock_dirs.flatten.uniq
   end
 
   private
@@ -55,7 +61,7 @@ class StandinHeaderinator
   # stand-in follows its own #include's path. An ordinary mock's stand-in mirrors its
   # real header's directory, as the real mock will.
   def place_mocks(testable, mocks, complain)
-    collection = @mock_locator.header_collection( testable.search_paths, testable.mock_search_paths )
+    collection = @mock_locator.header_search( testable )
 
     return mocks.filter_map do |include|
       if mock_partial?( include )
@@ -67,18 +73,26 @@ class StandinHeaderinator
     end
   end
 
-  # Gives the mock's mirrored directory, or nil when its missing header is tolerated or
-  # the test has no mock root
+  # Gives the search paths that reach the mock, or nil when its missing header is tolerated
+  # or the test has no mock root
   def place_mock(testable, include, collection, complain)
+    return nil if testable.paths[:mocks].nil?
+
     source, subdir = @mock_locator.locate( include, collection: collection, complain: complain )
     return nil if source.nil?
 
-    mock_dir = subdir.empty? ? testable.name : File.join( testable.name, subdir )
-    write_mock( testable.name, @file_path_utils.form_mock_header_filepath( mock_dir, include.filename ), include, source )
+    placement = @mock_locator.placement( mocks_root: testable.paths[:mocks], subdir: subdir, include_path: include.filepath )
+    write_placed_mock( testable.name, placement, include, @mock_locator.header_include( include, source, collection ) )
 
-    return nil if testable.paths[:mocks].nil?
+    return @mock_locator.search_directories( placement )
+  end
 
-    return @file_path_utils.form_mock_output_path( testable.paths[:mocks], subdir )
+  # The test's #include reaches a climbing folder's mock only from the directory it climbs
+  # from, so that is made too. `header_include` is the text the stand-in includes the mock's
+  # real header by (MockLocator#header_include).
+  def write_placed_mock(test, placement, include, header_include)
+    @file_wrapper.mkdir( placement.reach ) unless Matchinator.contains?( placement.reach, placement.directory )
+    write_mock( test, File.join( placement.directory, include.filename ), include, header_include )
   end
 
   # A Partial's generated #include names whatever directory its module was named by, and
@@ -97,20 +111,13 @@ class StandinHeaderinator
     @file_wrapper.write_blank_file( filepath )
   end
 
-  def write_mock(test, filepath, include, header)
-    contents = "#{MARKER}\n#{header_include( header )}\n"
+  def write_mock(test, filepath, include, header_include)
+    contents = "#{MARKER}\n#{@mock_locator.header_include_line( header_include )}\n"
     return if current?( filepath, contents )
 
     log_placement( test, include )
     @file_wrapper.mkdir( File.dirname( filepath ) )
     @file_wrapper.write( filepath, contents )
-  end
-
-  # The line CMock opens a mock with: its :orig_header_include_fmt around the header's name.
-  # Ceedling hands CMock no folder, so the name is the header's own.
-  def header_include( header )
-    format = @configurator.get_cmock_config[:orig_header_include_fmt] || '#include "%s"'
-    return format.gsub( '%s', File.basename( header ) )
   end
 
   # A file that is not a stand-in, such as a real mock, counts as current. Only its first

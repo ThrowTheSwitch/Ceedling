@@ -8,6 +8,7 @@
 require 'ceedling/plugins/plugin'
 require 'ceedling/exceptions'
 require 'ceedling/constants'
+require 'ceedling/framework_logging'
 require 'module_generator_request'
 require 'module_generator_options'
 require 'module_generator_project'
@@ -77,10 +78,11 @@ class ModuleGenerator < Plugin
     @ceedling[:loginator].log( "#{created ? 'Created' : 'Updated'} #{path} with #{result.added.size} test(s)" )
   end
 
+  # Unity's module generator, given the logging hook for the line it prints per file
   def unity_generator(request)
     require 'module_generator_unity'
 
-    return ModuleGeneratorUnity.new( options.unity( request ) )
+    return ModuleGeneratorUnity.new( options.unity( request ).merge( logger: FrameworkLogging.hook ) )
   end
 
   # Built once per run from configuration that does not change during it
@@ -109,8 +111,8 @@ class ModuleGenerator < Plugin
     return unless @ceedling[:configurator].project_config_hash.key?( :module_generator_update_svn )
 
     @ceedling[:loginator].log(
-      'Module Generator :update_svn is deprecated and ignored. Add generated files to source control with your own tools.',
-      Verbosity::COMPLAIN, LogLabels::WARNING
+      ':module_generator ↳ :update_svn is deprecated and ignored. Add generated files to source control with your own tools.',
+      Verbosity::COMPLAIN
     )
   end
 
@@ -118,8 +120,8 @@ class ModuleGenerator < Plugin
   def warn_same_named(files)
     project.same_named( files.map { |file| file[:path].to_s } ).each do |planned, existing|
       @ceedling[:loginator].log(
-        "Module file `#{planned}` shares its name with #{existing.map { |path| "`#{path}`" }.join( ', ' )}.",
-        Verbosity::COMPLAIN, LogLabels::WARNING
+        "The module file '#{planned}' shares its name with #{existing.map { |path| "'#{path}'" }.join( ', ' )}.",
+        Verbosity::COMPLAIN
       )
     end
   end
@@ -131,9 +133,9 @@ class ModuleGenerator < Plugin
 
     test_paths.reject { |path| project.test_defined?( define, path ) }.each do |path|
       @ceedling[:loginator].log(
-        "Generated test `#{path}` is wrapped in `##{options.test_guard} #{define}`, but its build does not " \
-        "define #{define}. Add it under :defines ↳ :test, or the test compiles to nothing.",
-        Verbosity::COMPLAIN, LogLabels::WARNING
+        "'#{path}' will compile to nothing. It is wrapped in `##{options.test_guard} #{define}`, but its build does not " \
+        "define #{define}. Add #{define} under :defines ↳ :test.",
+        Verbosity::COMPLAIN
       )
     end
   end

@@ -6,7 +6,6 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
 require 'mixinator'
 require 'path_validator'
 require 'ceedling/constants'
@@ -85,18 +84,16 @@ describe Mixinator do
     end
 
     it 'removes duplicate filepaths keeping the lower-numbered variable' do
-      Dir.mktmpdir do |dir|
-        shared_path = File.join(dir, 'shared.yml')
-        FileUtils.touch(shared_path)
+      # The file wrapper stand-in finds every path, as for a file on disk
+      shared_path = File.expand_path(File.join('/project', 'mixins', 'shared.yml'))
 
-        env = {
-          'CEEDLING_MIXIN_1' => shared_path,
-          'CEEDLING_MIXIN_5' => shared_path,
-        }
-        result = @mixinator.fetch_env_filepaths(env)
-        expect(result.length).to eq(1)
-        expect(result.first.keys.first).to eq('CEEDLING_MIXIN_1')
-      end
+      env = {
+        'CEEDLING_MIXIN_1' => shared_path,
+        'CEEDLING_MIXIN_5' => shared_path,
+      }
+      result = @mixinator.fetch_env_filepaths(env)
+      expect(result.length).to eq(1)
+      expect(result.first.keys.first).to eq('CEEDLING_MIXIN_1')
     end
 
     it 'treats a leading zero the same as no leading zero' do
@@ -313,18 +310,16 @@ describe Mixinator do
     end
 
     it 'deduplicates cmdline and config sharing the same absolute filepath, keeping cmdline entry' do
-      Dir.mktmpdir do |dir|
-        shared = File.join(dir, 'shared.yml')
-        FileUtils.touch(shared)
+      # The file wrapper stand-in finds every path, as for a file on disk
+      shared = File.expand_path(File.join('/project', 'mixins', 'shared.yml'))
 
-        result = @mixinator.assemble_mixins(
-          config:  [{'project configuration' => shared, :_input => File.basename(shared, '.yml')}],
-          env:     [],
-          cmdline: [{'command line' => shared}]
-        )
-        expect(result.length).to eq(1)
-        expect(result.first.keys.first).to eq('command line')
-      end
+      result = @mixinator.assemble_mixins(
+        config:  [{'project configuration' => shared, :_input => File.basename(shared, '.yml')}],
+        env:     [],
+        cmdline: [{'command line' => shared}]
+      )
+      expect(result.length).to eq(1)
+      expect(result.first.keys.first).to eq('command line')
     end
 
     it 'orders env vars so higher-numbered variable is merged last (wins) per documentation' do
@@ -524,16 +519,31 @@ describe Mixinator do
       mixin_filepath = 'path/to/mixin.yml'
       allow(@yaml_wrapper).to receive(:load).with(mixin_filepath).and_return({:foo => 'bar'})
       allow(@merginator).to receive(:merge) do |args|
-        args[:warnings] << 'Incompatible merge at :foo ==> Config has String, Mixin has Array'
+        args[:warnings] << 'At :foo, the project configuration has `"bar"` and the mixin has a list.'
         false
       end
 
-      expect(@loginator).to receive(:log).at_least(:twice)
+      expect(@loginator).to receive(:log).with(
+        "Values from the mixin 'path/to/mixin.yml' replace project configuration values they can't merge with.", Verbosity::COMPLAIN, LogLabels::NOTICE
+      ).ordered
+      expect(@loginator).to receive(:log).with(/\AAt :foo, /, Verbosity::COMPLAIN).ordered
 
       @mixinator.mixin(
         config:   base_config,
         mixins:   [{'command line' => mixin_filepath}]
       )
+    end
+
+    it 'shows an inline mixin as its text, and not as a file, when merge returns false' do
+      yaml = "cmock: {verbosity: 'x'}"
+      allow(@yaml_wrapper).to receive(:load_string).and_return({:cmock => {:verbosity => 'x'}})
+      allow(@merginator).to receive(:merge).and_return( false )
+
+      expect(@loginator).to receive(:log).with(
+        "Values from the inline mixin `#{yaml}` replace project configuration values they can't merge with.", Verbosity::COMPLAIN, LogLabels::NOTICE
+      )
+
+      @mixinator.mixin( config: base_config, mixins: [{'command line (inline)' => yaml}] )
     end
 
     it 'logs COMPLAIN notices emitted by smart_standardize' do

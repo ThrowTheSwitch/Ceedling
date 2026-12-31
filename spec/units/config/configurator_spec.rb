@@ -10,7 +10,7 @@ require 'ceedling/config/configurator'
 require 'ceedling/ruby_expandinator'
 require 'ceedling/exceptions'
 require 'ceedling/constants'
-require 'ceedling/tool_executor'
+require 'ceedling/tools/tool_executor'
 require 'ceedling/config/config_walkinator'
 require 'ceedling/config/configurator_builder'
 require 'ceedling/system_utils'
@@ -493,6 +493,32 @@ describe Configurator do
       expect( tools ).to include( :test_assembler, :test_backtrace_gdb, :release_compiler, :release_linker, :release_assembler )
     end
 
+    # Only the long path probe reads the registry, and only on Windows when a project asks for long paths
+    context "with the Windows registry query" do
+      def tools_with_limit(windows:, limit:)
+        allow( @system_wrapper ).to receive( :windows? ).and_return( windows )
+        return tools_for( limit.nil? ? ":project: {}\n" : ":project:\n  :win_path_limit: #{limit.inspect}\n" )
+      end
+
+      [:auto, :long_paths].each do |limit|
+        it "adds it on Windows when :win_path_limit is #{limit.inspect}" do
+          expect( tools_with_limit( windows: true, limit: limit ) ).to include( :windows_registry_query )
+        end
+      end
+
+      it "leaves it out on Windows when :win_path_limit is :classic" do
+        expect( tools_with_limit( windows: true, limit: :classic ) ).to_not include( :windows_registry_query )
+      end
+
+      it "leaves it out on Windows when :win_path_limit is not set" do
+        expect( tools_with_limit( windows: true, limit: nil ) ).to_not include( :windows_registry_query )
+      end
+
+      it "leaves it out off Windows, whatever :win_path_limit is" do
+        expect( tools_with_limit( windows: false, limit: :auto ) ).to_not include( :windows_registry_query )
+      end
+    end
+
     it "adds copies rather than the default tool definitions themselves" do
       defaults = { tools: {} }
       @configurator.merge_tools_defaults( { project: {} }, defaults )
@@ -606,17 +632,60 @@ describe Configurator do
       expect( @configurator.get_cmock_config[:plugins] ).to eq( ['ignore', :ignore, 'expect_any_args'] )
     end
 
-    it "normalizes plugins, helper paths, includes, and the mock prefix define when mocks are on" do
+    it "normalizes plugins and the mock prefix define when mocks are on" do
       config = cmock_config(true)
 
       @configurator.populate_cmock_config( config )
 
       expect( @configurator.get_cmock_config ).to include(
-        plugins:           [:ignore, :expect_any_args],
-        unity_helper_path: ['support/unity_helper.h'],
-        includes:          ['unity_helper.h'],
-        defines:           ['CMOCK_MOCK_PREFIX=mock_']
+        plugins: [:ignore, :expect_any_args],
+        defines: ['CMOCK_MOCK_PREFIX=mock_', 'CMOCK_MOCK_SUFFIX=']
       )
+    end
+
+    it "defines the mock suffix for test compilation beside the prefix" do
+      config = cmock_config(true)
+      config[:cmock][:mock_suffix] = '_sfx'
+
+      @configurator.populate_cmock_config( config )
+
+      expect( @configurator.get_cmock_config[:defines] ).to eq( ['CMOCK_MOCK_PREFIX=mock_', 'CMOCK_MOCK_SUFFIX=_sfx'] )
+    end
+
+    # YAML reads an unquoted 2 as a number, and names are built from text
+    [true, false].each do |use_mocks|
+      it "holds a prefix and suffix YAML reads as numbers as text when mocks are #{use_mocks ? 'on' : 'off'}" do
+        config = cmock_config(use_mocks)
+        config[:cmock].merge!( mock_prefix: 1, mock_suffix: 2 )
+
+        @configurator.populate_cmock_config( config )
+
+        expect( config[:cmock] ).to include( mock_prefix: '1', mock_suffix: '2' )
+      end
+    end
+  end
+
+  # The path handling audit around GH #1370: a helper's filename is taken from its path
+  # as standardized, so this runs after path standardizing
+  describe "#populate_cmock_helpers" do
+    def helper_config(use_mocks, helper)
+      { project: { use_mocks: use_mocks }, cmock: { unity_helper_path: helper, includes: ['unity_helper.h'] } }
+    end
+
+    it "lists a single helper path and includes each helper in every mock, once, by its filename" do
+      config = helper_config( true, 'support/unity_helper.h' )
+
+      @configurator.populate_cmock_helpers( config )
+
+      expect( config[:cmock] ).to include( unity_helper_path: ['support/unity_helper.h'], includes: ['unity_helper.h'] )
+    end
+
+    it "leaves the helpers alone when mocks are off" do
+      config = helper_config( false, 'support/unity_helper.h' )
+
+      @configurator.populate_cmock_helpers( config )
+
+      expect( config[:cmock][:unity_helper_path] ).to eq( 'support/unity_helper.h' )
     end
   end
 
@@ -902,11 +971,20 @@ describe Configurator do
       flattened = { flat_a: 1, flat_environment: [ { cc: 'gcc' } ] }
       expect( @configurator_setup ).to have_received(:build_project_config).with( 'lib', 'logs', flattened ).ordered
       expect( @configurator_setup ).to have_received(:build_directory_structure).with( flattened ).ordered
-      expect( @configurator_setup ).to have_received(:vendor_frameworks_and_support_files).with( 'lib', flattened ).ordered
+      expect( @configurator_setup ).to have_received(:vendor_frameworks_and_support_files).with( 'lib', flattened, test_build: false, release_build: false ).ordered
       expect( @configurator_setup ).to have_received(:build_project_collections).with( flattened ).ordered
       expect( @configurator_setup ).to have_received(:build_constants_and_accessors).with( flattened, anything ).ordered
       expect( @configurator_setup ).to have_received(:build_constants_and_accessors).with( { environment: [ { cc: 'gcc' } ] }, anything ).ordered
       expect( @configurator.project_config_hash ).to eq( flattened )
+    end
+
+    it "copies the vendor files the requested build tasks need" do
+      @configurator.test_build_tasks = true
+      @configurator.release_build_tasks = true
+
+      @configurator.build( 'lib', 'logs', { a: 1 } )
+
+      expect( @configurator_setup ).to have_received(:vendor_frameworks_and_support_files).with( 'lib', { flat_a: 1 }, test_build: true, release_build: true )
     end
 
     it "redefines an existing element and its constant" do

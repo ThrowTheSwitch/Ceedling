@@ -9,6 +9,8 @@ require 'spec_helper'
 require 'ceedling/config/configurator_setup'
 require 'ceedling/reportinator'
 require 'ceedling/config/configurator_validator'
+require 'ceedling/config/configurator'
+require 'ceedling/defaults'
 require 'config_yaml_helper'
 
 # Unit coverage for ConfiguratorSetup's validations and build steps through doubled
@@ -20,6 +22,7 @@ describe ConfiguratorSetup do
   before(:each) do
     @configurator_builder   = double('ConfiguratorBuilder')
     @configurator_validator = double('ConfiguratorValidator')
+    @paths_validator        = double('ConfiguratorPathsValidator')
     @loginator              = double('Loginator')
     @reportinator           = Reportinator.new
     @file_wrapper           = double('FileWrapper')
@@ -30,6 +33,7 @@ describe ConfiguratorSetup do
       {
         configurator_builder:   @configurator_builder,
         configurator_validator: @configurator_validator,
+        configurator_paths_validator: @paths_validator,
         loginator:              @loginator,
         reportinator:           @reportinator,
         file_wrapper:           @file_wrapper,
@@ -81,13 +85,48 @@ describe ConfiguratorSetup do
 
   context "#validate_partials" do
     it "accepts an integer at the minimum" do
-      config = { partials: { max_extraction_length: 10 } }
+      config = { partials: { max_extraction_length: 10, suppress_redundant_decls: true, extern_variables: :weak } }
       expect(@setup.validate_partials(config)).to be true
     end
 
     it "accepts an integer above the minimum" do
-      config = { partials: { max_extraction_length: 5000 } }
+      config = { partials: { max_extraction_length: 5000, suppress_redundant_decls: true, extern_variables: :weak } }
       expect(@setup.validate_partials(config)).to be true
+    end
+
+    it "accepts either boolean for :suppress_redundant_decls" do
+      [true, false].each do |value|
+        config = { partials: { max_extraction_length: 5000, suppress_redundant_decls: value, extern_variables: :weak } }
+        expect(@setup.validate_partials(config)).to be true
+      end
+    end
+
+    it "accepts either value for :extern_variables" do
+      [:weak, :test].each do |value|
+        config = { partials: { max_extraction_length: 5000, suppress_redundant_decls: true, extern_variables: value } }
+        expect(@setup.validate_partials(config)).to be true
+      end
+    end
+
+    it "shows a string :extern_variables as a string" do
+      config = { partials: { max_extraction_length: 5000, suppress_redundant_decls: true, extern_variables: 'weak' } }
+      expect(@loginator).to receive(:log)
+        .with(/:partials ↳ :extern_variables is "weak" but must be one of \{:weak, :test\}/, Verbosity::ERRORS)
+      expect(@setup.validate_partials(config)).to be false
+    end
+
+    it "rejects any other :extern_variables" do
+      config = { partials: { max_extraction_length: 5000, suppress_redundant_decls: true, extern_variables: :strong } }
+      expect(@loginator).to receive(:log)
+        .with(/:partials ↳ :extern_variables is ':strong' but must be one of \{:weak, :test\}/, Verbosity::ERRORS)
+      expect(@setup.validate_partials(config)).to be false
+    end
+
+    it "rejects a non-boolean :suppress_redundant_decls" do
+      config = { partials: { max_extraction_length: 5000, suppress_redundant_decls: 'yes' } }
+      expect(@loginator).to receive(:log)
+        .with(/:partials ↳ :suppress_redundant_decls is 'yes' but must be TRUE or FALSE/, Verbosity::ERRORS)
+      expect(@setup.validate_partials(config)).to be false
     end
 
     it "rejects a non-integer value" do
@@ -177,136 +216,96 @@ describe ConfiguratorSetup do
     end
   end
 
-  # Issue #1292: a vendor destination (build/vendor/unity/src, etc.) occasionally turns
-  # up as the wrong file/directory type, crashing the copy that populates it. These
-  # examples cover the two fixes: unconditional copying (never skipped just because the
-  # destination looks already populated -- an errant edit there must be overwritten, not
-  # left standing) and self-healing a wrong-typed destination before that copy runs.
-  context "#heal_vendor_path" do
-    it "does nothing when neither the destination nor the marker file exist yet" do
-      allow(@file_wrapper).to receive(:exist?).and_return(false)
-
-      @setup.heal_vendor_path('/build/vendor/unity/src', 'unity.c')
-
-      expect(@file_wrapper).to_not receive(:rm_rf)
-    end
-
-    it "does nothing when the destination is a directory and the marker is a plain file inside it" do
-      allow(@file_wrapper).to receive(:exist?).with('/build/vendor/unity/src').and_return(true)
-      allow(@file_wrapper).to receive(:directory?).with('/build/vendor/unity/src').and_return(true)
-      allow(@file_wrapper).to receive(:exist?).with('/build/vendor/unity/src/unity.c').and_return(true)
-      allow(@file_wrapper).to receive(:directory?).with('/build/vendor/unity/src/unity.c').and_return(false)
-
-      @setup.heal_vendor_path('/build/vendor/unity/src', 'unity.c')
-
-      expect(@file_wrapper).to_not receive(:rm_rf)
-    end
-
-    it "removes and logs a NOTICE when the destination itself is the wrong type (a file, not a directory)" do
-      allow(@file_wrapper).to receive(:exist?).with('/build/vendor/unity/src').and_return(true)
-      allow(@file_wrapper).to receive(:directory?).with('/build/vendor/unity/src').and_return(false)
-      expect(@file_wrapper).to receive(:rm_rf).with('/build/vendor/unity/src')
-      expect(@loginator).to receive(:log)
-        .with(a_string_including('/build/vendor/unity/src'), Verbosity::COMPLAIN, LogLabels::NOTICE)
-
-      @setup.heal_vendor_path('/build/vendor/unity/src', 'unity.c')
-    end
-
-    it "removes and logs a NOTICE when the marker file inside an otherwise-fine destination is the wrong type (Issue #1292's own reported shape: unity.c itself became a directory)" do
-      allow(@file_wrapper).to receive(:exist?).with('/build/vendor/unity/src').and_return(true)
-      allow(@file_wrapper).to receive(:directory?).with('/build/vendor/unity/src').and_return(true)
-      allow(@file_wrapper).to receive(:exist?).with('/build/vendor/unity/src/unity.c').and_return(true)
-      allow(@file_wrapper).to receive(:directory?).with('/build/vendor/unity/src/unity.c').and_return(true)
-      expect(@file_wrapper).to receive(:rm_rf).with('/build/vendor/unity/src')
-      expect(@loginator).to receive(:log)
-        .with(a_string_including('/build/vendor/unity/src'), Verbosity::COMPLAIN, LogLabels::NOTICE)
-
-      @setup.heal_vendor_path('/build/vendor/unity/src', 'unity.c')
-    end
-  end
-
+  # Only a build populates build/vendor, so a command that only reads the project, such as
+  # files:test or dumpconfig, leaves a concurrent build's files alone (GH #1361)
   context "#vendor_frameworks_and_support_files" do
     def flattened_config
       {
-        unity_vendor_path:                  '/gem/vendor/unity',
+        unity_vendor_path:                  '/gem/vendor',
         project_build_vendor_unity_path:    '/build/vendor/unity/src',
-        cmock_vendor_path:                  '/gem/vendor/cmock',
+        cmock_vendor_path:                  '/gem/vendor',
         project_build_vendor_cmock_path:    '/build/vendor/cmock/src',
-        cexception_vendor_path:             '/gem/vendor/c_exception',
+        cexception_vendor_path:             '/gem/vendor',
         project_build_vendor_cexception_path: '/build/vendor/c_exception/lib',
+        project_build_vendor_ceedling_path: '/build/vendor/ceedling',
+        project_build_tests_root:           '/build/test',
         project_use_mocks:                  true,
         project_use_exceptions:             true,
-        project_use_backtrace:              false,
-        project_use_partials:               false,
+        project_use_backtrace:              :gdb,
+        project_use_partials:               true,
       }
     end
 
     before(:each) do
       allow(@file_wrapper).to receive(:exist?).and_return(false)
       allow(@file_wrapper).to receive(:rm_rf)
-      allow(@file_wrapper).to receive(:cp_r_with_retry)
-    end
-
-    it "copies the gdb backtrace script and the Partials header when those features are in use" do
       allow(@file_wrapper).to receive(:mkdir)
-      allow(@file_wrapper).to receive(:cp_r)
-      config = flattened_config.merge(
-        project_use_backtrace: :gdb, project_build_tests_root: '/build/test',
-        project_use_partials: true, project_build_vendor_ceedling_path: '/build/vendor/ceedling'
-      )
+      allow(@file_wrapper).to receive(:sync_tree)
+      allow(@file_wrapper).to receive(:sync_file)
+    end
 
-      @setup.vendor_frameworks_and_support_files('/gem/lib', config)
+    def vendor(config = flattened_config, test_build: false, release_build: false)
+      @setup.vendor_frameworks_and_support_files( '/gem/lib', config, test_build: test_build, release_build: release_build )
+    end
 
+    def synced_trees
+      synced = []
+      allow(@file_wrapper).to receive(:sync_tree) { |source, destination| synced << [source, destination] }
+      yield
+      return synced
+    end
+
+    it "brings Unity, CMock, CException, the gdb backtrace script and the Partials header up to date for a test build" do
+      synced = synced_trees { vendor( test_build: true ) }
+
+      expect(synced).to eq( [
+        ['/gem/vendor/unity/src', '/build/vendor/unity/src'],
+        ['/gem/vendor/cmock/src', '/build/vendor/cmock/src'],
+        ['/gem/vendor/c_exception/lib', '/build/vendor/c_exception/lib']
+      ] )
       expect(@file_wrapper).to have_received(:mkdir).with('/build/test')
-      expect(@file_wrapper).to have_received(:cp_r).with(File.join('/gem/lib', BACKTRACE_GDB_SCRIPT_FILE), '/build/test')
-      expect(@file_wrapper).to have_received(:cp_r).with('/gem/lib/ceedling.h', '/build/vendor/ceedling')
+      expect(@file_wrapper).to have_received(:sync_file).with(File.join('/gem/lib', BACKTRACE_GDB_SCRIPT_FILE), '/build/test')
+      expect(@file_wrapper).to have_received(:sync_file).with('/gem/lib/ceedling.h', '/build/vendor/ceedling')
     end
 
-    it "always copies Unity, CMock, and CException, regardless of whether the destination looks already populated" do
-      # A prior run's destination "looking populated and uncorrupted" is exactly the
-      # state a skip-check would trust -- simulate it directly (dest is a real
-      # directory, its marker file is a real file, nothing corrupted) to prove there
-      # is no such skip.
-      allow(@file_wrapper).to receive(:exist?).and_return(true)
-      allow(@file_wrapper).to receive(:directory?) do |path|
-        !path.end_with?('.c') # marker files (unity.c, cmock.c, CException.c) are plain files; their parent dirs are directories
-      end
+    it "leaves out CMock, CException, the backtrace script and the Partials header when a test build doesn't use them" do
+      config = flattened_config.merge( project_use_mocks: false, project_use_exceptions: false, project_use_backtrace: :simple, project_use_partials: false )
 
-      @setup.vendor_frameworks_and_support_files('/gem/lib', flattened_config)
+      synced = synced_trees { vendor( config, test_build: true ) }
 
-      expect(@file_wrapper).to have_received(:cp_r_with_retry)
-        .with(a_string_including('/gem/vendor/unity'), '/build/vendor/unity/src')
-      expect(@file_wrapper).to have_received(:cp_r_with_retry)
-        .with(a_string_including('/gem/vendor/cmock'), '/build/vendor/cmock/src')
-      expect(@file_wrapper).to have_received(:cp_r_with_retry)
-        .with(a_string_including('/gem/vendor/c_exception'), '/build/vendor/c_exception/lib')
+      expect(synced).to eq( [['/gem/vendor/unity/src', '/build/vendor/unity/src']] )
+      expect(@file_wrapper).to_not have_received(:sync_file)
     end
 
-    it "skips CMock and CException copying when the project doesn't use them" do
-      config = flattened_config.merge(project_use_mocks: false, project_use_exceptions: false)
+    it "brings only CException up to date for a release build" do
+      synced = synced_trees { vendor( release_build: true ) }
 
-      @setup.vendor_frameworks_and_support_files('/gem/lib', config)
-
-      expect(@file_wrapper).to have_received(:cp_r_with_retry)
-        .with(a_string_including('/gem/vendor/unity'), '/build/vendor/unity/src')
-      expect(@file_wrapper).to_not have_received(:cp_r_with_retry)
-        .with(a_string_including('/gem/vendor/cmock'), anything)
-      expect(@file_wrapper).to_not have_received(:cp_r_with_retry)
-        .with(a_string_including('/gem/vendor/c_exception'), anything)
+      expect(synced).to eq( [['/gem/vendor/c_exception/lib', '/build/vendor/c_exception/lib']] )
+      expect(@file_wrapper).to_not have_received(:sync_file)
     end
 
-    it "heals a corrupted (wrong-typed) vendor destination before copying" do
-      allow(@file_wrapper).to receive(:exist?).with('/build/vendor/unity/src').and_return(true)
-      allow(@file_wrapper).to receive(:directory?).with('/build/vendor/unity/src').and_return(false)
-      allow(@loginator).to receive(:log)
+    it "copies nothing for a release build without exceptions" do
+      vendor( flattened_config.merge( project_use_exceptions: false ), release_build: true )
 
-      @setup.vendor_frameworks_and_support_files('/gem/lib', flattened_config)
+      expect(@file_wrapper).to_not have_received(:sync_tree)
+      expect(@file_wrapper).to_not have_received(:sync_file)
+    end
 
-      expect(@file_wrapper).to have_received(:rm_rf).with('/build/vendor/unity/src')
+    it "copies each framework once when a command builds both tests and a release" do
+      synced = synced_trees { vendor( test_build: true, release_build: true ) }
+
+      expect(synced.map( &:last )).to eq( ['/build/vendor/unity/src', '/build/vendor/cmock/src', '/build/vendor/c_exception/lib'] )
+    end
+
+    it "touches nothing beneath build/vendor for a command that builds nothing" do
+      vendor
+
+      expect(@file_wrapper).to_not have_received(:sync_tree)
+      expect(@file_wrapper).to_not have_received(:sync_file)
+      expect(@file_wrapper).to_not have_received(:rm_rf)
     end
   end
 
-  # The validations below log each problem they find and report overall validity
   context "configuration validation" do
     before(:each) do
       allow(@loginator).to receive(:log)
@@ -352,19 +351,19 @@ describe ConfiguratorSetup do
       end
 
       it "checks helper paths, plugin load paths, and every :paths and :files entry" do
-        allow(@configurator_validator).to receive_messages(
+        allow(@paths_validator).to receive_messages(
           validate_filepath_simple: true, validate_path_list: true, validate_paths_entries: true, validate_files_entries: true
         )
 
         expect(@setup.validate_paths( config )).to be true
-        expect(@configurator_validator).to have_received(:validate_filepath_simple).with('helper.h', :cmock, :unity_helper_path)
-        expect(@configurator_validator).to have_received(:validate_filepath_simple).with('plugins', :plugins, :load_paths)
-        expect(@configurator_validator).to have_received(:validate_paths_entries).with(config, :source)
-        expect(@configurator_validator).to have_received(:validate_files_entries).with(config, :support)
+        expect(@paths_validator).to have_received(:validate_filepath_simple).with('helper.h', :cmock, :unity_helper_path)
+        expect(@paths_validator).to have_received(:validate_filepath_simple).with('plugins', :plugins, :load_paths)
+        expect(@paths_validator).to have_received(:validate_paths_entries).with(config, :source)
+        expect(@paths_validator).to have_received(:validate_files_entries).with(config, :support)
       end
 
       it "fails when any check fails" do
-        allow(@configurator_validator).to receive_messages(
+        allow(@paths_validator).to receive_messages(
           validate_filepath_simple: true, validate_path_list: true, validate_paths_entries: true, validate_files_entries: false
         )
 
@@ -543,7 +542,7 @@ describe ConfiguratorSetup do
 
       it "warns that release preprocessing flags are unsupported" do
         expect(validate( ":flags:\n  :release:\n    :preprocess: [-E]\n" )).to be true
-        expect(@loginator).to have_received(:log).with(/only supported in the :test context/, Verbosity::ERRORS, LogLabels::WARNING)
+        expect(@loginator).to have_received(:log).with(/has no effect\. Ceedling preprocesses files only for test builds/, Verbosity::ERRORS, LogLabels::WARNING)
       end
 
       it "rejects a matcher hash outside :test" do
@@ -610,7 +609,72 @@ describe ConfiguratorSetup do
 
       it "names the backtrace options when rejecting another value" do
         expect(@setup.validate_backtrace( { project: { use_backtrace: true } } )).to be false
-        logged(/:project ↳ :use_backtrace is ':true' but must be one of \{:none, :simple, :gdb\}/)
+        logged(/:project ↳ :use_backtrace is true but must be one of \{:none, :simple, :gdb\}/)
+      end
+    end
+
+    # Windows has two path limits, so the setting names one of them, or asks for a probe.
+    # It is validated on every OS, so a shared project file is checked everywhere.
+    context "#validate_win_path_limit" do
+      it "accepts each Windows path limit option" do
+        [:classic, :long_paths, :auto].each do |option|
+          expect(@setup.validate_win_path_limit( { project: { win_path_limit: option } } )).to be true
+        end
+      end
+
+      { 260 => '260', true => 'true', :long => "':long'" }.each do |value, shown|
+        it "names the options when rejecting #{value.inspect}" do
+          expect(@setup.validate_win_path_limit( { project: { win_path_limit: value } } )).to be false
+          logged(/:project ↳ :win_path_limit is #{Regexp.escape( shown )} but must be one of \{:classic, :long_paths, :auto\}/)
+        end
+      end
+
+      # A string written without its colon would otherwise print as the symbol it resembles
+      it "shows a string value as a string" do
+        expect(@setup.validate_win_path_limit( { project: { win_path_limit: 'auto' } } )).to be false
+        logged(/:project ↳ :win_path_limit is "auto" but must be one of/)
+      end
+
+      it "runs among the final validations" do
+        expect(Configurator::FINAL_VALIDATIONS).to include( :validate_win_path_limit )
+      end
+
+      it "defaults to the classic limit" do
+        expect(DEFAULT_CEEDLING_PROJECT_CONFIG[:project][:win_path_limit]).to eq( :classic )
+      end
+    end
+
+    # Without either, a mock's name is its header's, so nothing tells a mock's #include apart
+    context "#validate_mock_names" do
+      def validate(use_mocks:, prefix:, suffix:)
+        @setup.validate_mock_names( { project: { use_mocks: use_mocks }, cmock: { mock_prefix: prefix, mock_suffix: suffix } } )
+      end
+
+      it "rejects an empty prefix with an empty suffix when mocks are on, and lists each way out" do
+        expect(validate( use_mocks: true, prefix: '', suffix: '' )).to be false
+        expect(@loginator).to have_received(:log).with( <<~MESSAGE, Verbosity::ERRORS )
+          :cmock ↳ :mock_prefix and :cmock ↳ :mock_suffix are both empty, so Ceedling can't tell a mock's #include from any other.
+
+          OPTIONS:
+          1. Remove :cmock ↳ :mock_prefix from your project file and any mixins to use its default, `Mock`.
+          2. Set :cmock ↳ :mock_prefix, such as `mock_`, in your project file, or in the mixin that sets it.
+          3. Set :cmock ↳ :mock_suffix, such as `_mock`, in your project file, or in the mixin that sets it.
+        MESSAGE
+      end
+
+      it "accepts either setting alone" do
+        expect(validate( use_mocks: true, prefix: 'mock_', suffix: '' )).to be true
+        expect(validate( use_mocks: true, prefix: '', suffix: '_mock' )).to be true
+        expect(@loginator).not_to have_received(:log)
+      end
+
+      it "accepts both empty when mocks are off" do
+        expect(validate( use_mocks: false, prefix: '', suffix: '' )).to be true
+        expect(@loginator).not_to have_received(:log)
+      end
+
+      it "runs among the final validations" do
+        expect(Configurator::FINAL_VALIDATIONS).to include( :validate_mock_names )
       end
     end
 
@@ -733,7 +797,7 @@ describe ConfiguratorSetup do
   context "#build_project_collections" do
     it "merges every path and file collection" do
       collections = [
-        :expand_all_path_globs, :collect_vendor_paths, :collect_source_and_include_paths, :collect_source_include_vendor_paths,
+        :expand_all_path_globs, :collect_mirror_roots, :collect_build_roots, :collect_vendor_paths, :collect_source_and_include_paths, :collect_source_include_vendor_paths,
         :collect_test_support_source_include_paths, :collect_test_support_source_include_vendor_paths, :collect_assembly,
         :collect_headers, :collect_release_build_input, :collect_existing_test_build_input,
         :collect_release_artifact_extra_link_objects, :collect_test_fixture_extra_link_objects, :collect_vendor_framework_sources

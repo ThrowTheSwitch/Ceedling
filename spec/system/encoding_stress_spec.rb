@@ -18,14 +18,7 @@ require 'spec_system_helper'
 ENCODING_STRESS_LOCALE = (ENV.fetch('LC_ALL', nil) || ENV.fetch('LANG', nil) || 'C').freeze
 
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before :all do
     skip "Default-encoding stress testing is only supported on Linux" unless RUBY_PLATFORM.include?('linux')
@@ -134,8 +127,8 @@ ceedling_system_tests do
           @c.merge_project_yml_for_test({ :test_build => { :preprocess_force_fallback => false } })
           output = @c.ceedling_build_exec("test:all")
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+71/)
-          expect(output).to match(/PASSED:\s+71/)
+          expect(output).to match(/TESTED:\s+80/)
+          expect(output).to match(/PASSED:\s+80/)
         end
       end
     end
@@ -147,8 +140,8 @@ ceedling_system_tests do
           @c.merge_project_yml_for_test({ :test_build => { :preprocess_force_fallback => true } })
           output = @c.ceedling_build_exec("test:all")
           expect(@c.last_exit_status).to eq(0)
-          expect(output).to match(/TESTED:\s+71/)
-          expect(output).to match(/PASSED:\s+71/)
+          expect(output).to match(/TESTED:\s+80/)
+          expect(output).to match(/PASSED:\s+80/)
         end
       end
     end

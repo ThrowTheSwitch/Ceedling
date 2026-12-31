@@ -11,9 +11,28 @@ require 'app_cfg'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/rake_app/rakefile_component_resolver'
+require 'ceedling/filesystem/project_paths'
+require 'ceedling/config/build_root_policy'
 require 'versionator' # Outside DIY context
+require 'build_info'
+require 'docs_reference'
 
 class CliHelper
+
+  # Where a documentation export writes the HTML bundle, within a project's docs/
+  DOCS_BUNDLE_DIR = 'ceedling'
+
+  # The documentation's Markdown source, which only a repository checkout holds
+  DOCS_SOURCE_PATH = File.join( 'docs', 'mkdocs' )
+
+  # Directories a documentation export writes into a project's docs/, beside Ceedling's license
+  EXPORTED_DOCS_DIRS = [DOCS_BUNDLE_DIR, 'unity', 'cmock', 'c_exception'].freeze
+
+  # What a 1.0.x export also wrote into docs/: Ceedling's own pages, and its plugins' pages
+  LEGACY_EXPORTED_DOCS = %w[
+    BreakingChanges.md CODE_OF_CONDUCT.md CONTRIBUTING.md CeedlingPacket.md CeedlingUpgrade.md
+    Changelog.md PluginDevelopmentGuide.md ReleaseNotes.md ThrowTheSwitchCodingStandard.md plugins
+  ].freeze
 
   constructor :file_wrapper, :actionator, :config_walkinator, :path_validator, :rake_task_registry, :loginator, :reportinator, :system_wrapper, :ruby_expandinator
 
@@ -44,13 +63,14 @@ class CliHelper
   end
 
 
-  def help_footer(ceedling_tag='master')
+  # The documentation is Ceedling's, so it is named Ceedling's in any product packaging it
+  def help_footer(docs)
     @loginator.console() # Blank line for spacing
 
-    # Documentation incorporating Ceedling version tag in URL
-    msg = "Ceedling Packet User Manual (v#{ceedling_tag})\n" +
-          "https://docs.throwtheswitch.org/Ceedling/#{ceedling_tag}/\n\n"
-    @loginator.console( msg, LogLabels::DOCUMENTATION )
+    @loginator.console( "Ceedling Packet (#{docs.label}) ➡️ #{docs.url}", LogLabels::DOCUMENTATION )
+    offline = docs.offline
+    @loginator.console( offline, LogLabels::NOTICE ) unless offline.nil?
+    @loginator.console() # Blank line for spacing
 
     # Ceedling Suite
     msg = "Ceedling Suite can help you do more ➡️ https://www.thingamabyte.com/ceedling\n\n"
@@ -106,84 +126,12 @@ class CliHelper
   end
 
 
-  # Returns two value: (1) symbol :gem or :path and (2) path for Ceedling installation
-  def which_ceedling?(env:, config:{}, app_cfg:)
-    # Determine which Ceedling we're running (in priority)
-    #  1. If there's an environment variable set, validate it, and return :gem or a path
-    #  2. If :project ↳ :which_ceedling exists in the config, validate it, and return :gem or a path
-    #  3. If there's a vendor/ceedling/ path in our working directory, return it as a path
-    #  4. If nothing is set, default to :gem and return it
-    #  5. Update app_cfg paths if not the gem
-
-    # Nil for prioritized case checking logic blocks that follow
-    which_ceedling = nil
-
-    # Environment variable
-    if !env['WHICH_CEEDLING'].nil?
-      @loginator.console( " > Set which Ceedling using environment variable WHICH_CEEDLING" ) 
-      which_ceedling = env['WHICH_CEEDLING'].strip()
-      which_ceedling = :gem if (which_ceedling.casecmp( 'gem' ) == 0)
-    end
-
-    # Configuration file
-    if which_ceedling.nil?
-      value, _ = @config_walkinator.fetch_value( :project, :which_ceedling, hash:config )
-      if !value.nil?
-        which_ceedling = value.strip()
-        @loginator.lazy( Verbosity::OBNOXIOUS ) { " > Set which Ceedling from config :project ↳ :which_ceedling => #{which_ceedling}" }
-        which_ceedling = :gem if (which_ceedling.casecmp( 'gem' ) == 0)
-      end
-    end
-
-    # Working directory
-    if which_ceedling.nil?
-      if @file_wrapper.directory?( 'vendor/ceedling' )
-        which_ceedling = 'vendor/ceedling'
-        @loginator.log( " > Set which Ceedling to be vendored installation", Verbosity::OBNOXIOUS )
-      end
-    end
-
-    # Default to gem
-    if which_ceedling.nil?
-      which_ceedling = :gem
-      @loginator.log( " > Defaulting to running Ceedling from Gem", Verbosity::OBNOXIOUS )
-    end
-
-    # If we're launching from the gem, return :gem and initial Rakefile path
-    if which_ceedling == :gem
-      @loginator.log( " > Launching Ceedling from #{app_cfg[:ceedling_root_path]}/", Verbosity::OBNOXIOUS )
-      return which_ceedling, app_cfg[:ceedling_rakefile_filepath]
-    end
-
-    # Otherwise, handle which_ceedling as a base path
-    ceedling_path = which_ceedling.dup()
-    @path_validator.standardize_paths( ceedling_path )
-    if !@file_wrapper.directory?( ceedling_path )
-      raise "Configured Ceedling launch path #{ceedling_path}/ does not exist"
-    end
-
-    # Update Ceedling installation paths
-    app_cfg.set_paths( ceedling_path )
-
-    # Check updated Ceedling paths
-    if !@file_wrapper.exist?( app_cfg[:ceedling_rakefile_filepath] )
-      raise "Configured Ceedling launch path #{ceedling_path}/ contains no Ceedling installation"
-    end
-
-    # Update variable to full application start path
-    ceedling_path = app_cfg[:ceedling_rakefile_filepath]
-    
-    @loginator.log( " > Launching Ceedling from #{app_cfg[:ceedling_root_path]}/", Verbosity::OBNOXIOUS )
-
-    return :path, ceedling_path
-  end
-
-
   def build_rake_task_registry(config:)
     paths = RakefileComponentResolver.resolve(
       config,
       CEEDLING_APPCFG[:ceedling_lib_path],
-      CEEDLING_APPCFG[:ceedling_plugins_path]
+      CEEDLING_APPCFG[:ceedling_plugins_path],
+      expand: ->(path) { @ruby_expandinator.expand( path, source: ":plugins ↳ :load_paths" ) }
     )
 
     @registry.register_test_tasks( paths )
@@ -276,6 +224,11 @@ class CliHelper
 
     return '' if build_root.nil?
 
+    # Read as configuration reads it, after inline Ruby string expansion. One that expands to
+    # nothing would put the logs at the filesystem root, so it is refused here already.
+    build_root = ProjectPaths.standardize( @ruby_expandinator.expand( build_root.to_s, source: ':project ↳ :build_root' ) )
+    raise CeedlingException.new( BuildRootPolicy.message( build_root, 'names no directory' ) ) if build_root.empty?
+
     return File.join( build_root, DEFAULT_BUILD_LOGS_PATH )
   end
 
@@ -303,7 +256,7 @@ class CliHelper
     dir = File.dirname( filepath )
 
     # Ensure logging directory path exists
-    if !File.exist?( dir )
+    if !@file_wrapper.exist?( dir )
       @file_wrapper.mkdir( dir )
     end
 
@@ -326,6 +279,11 @@ class CliHelper
 
   def build_task?(tasks:)
     return tasks.any? { |task| @registry.task_is?( task, RakeTaskRegistry::TAG_BUILD ) }
+  end
+
+
+  def release_task?(tasks:)
+    return tasks.any? { |task| @registry.task_is?( task, RakeTaskRegistry::TAG_RELEASE ) }
   end
 
 
@@ -475,10 +433,8 @@ class CliHelper
       # Skip anything that's not a directory
       next if !@file_wrapper.directory?( path )
 
-      # Split the directory path into elements, indexing the last one
-      project = (path.split( File::SEPARATOR ))[-1]
-
-      examples << project
+      # A listing's entry is named by its last path segment
+      examples << File.basename( path )
     end
 
     return examples
@@ -486,7 +442,7 @@ class CliHelper
 
 
   def copy_docs(ceedling_root, dest)
-    docs_path_ceedling = File.join( dest, 'ceedling' )
+    docs_path_ceedling = File.join( dest, DOCS_BUNDLE_DIR )
 
     # Hash that will hold documentation copy paths
     #  - Key: (modified) destination documentation path
@@ -532,11 +488,10 @@ class CliHelper
     end
 
     # If present copy internl HTML documentation bundle (site-local/) to docs/ceedling/
-    site_local_path = File.join( ceedling_root, DOCS_SITE_LOCAL_PATH )
-    if @file_wrapper.directory?( site_local_path )
-      @actions.copy_directory( site_local_path, docs_path_ceedling, force: true )
+    if docs_bundle?( ceedling_root )
+      @actions.copy_directory( File.join( ceedling_root, DOCS_SITE_LOCAL_PATH ), docs_path_ceedling, force: true )
     else
-      @loginator.console( "Internal HTML documentation bundle not found", LogLabels::WARNING )
+      @loginator.console( "Found no HTML documentation bundle in '#{File.join( ceedling_root, DOCS_SITE_LOCAL_PATH ).chomp( '/' )}/', so none was exported.", LogLabels::WARNING )
       return
     end
 
@@ -548,6 +503,45 @@ class CliHelper
     
     dest_abs = File.absolute_path( dest )
     @loginator.console( " > All other documentation available at #{dest_abs}/\n" )
+  end
+
+
+  # Where the running installation's documentation is, online and on this machine
+  def docs_reference(app_cfg)
+    root = app_cfg[:ceedling_root_path]
+    source_path = File.join( root, DOCS_SOURCE_PATH )
+
+    return DocsReference.new(
+      version: manufacture_app_version( app_cfg ).ceedling_version,
+      bundle: docs_bundle?( root ),
+      source_path: @file_wrapper.directory?( source_path ) ? File.join( File.absolute_path( source_path ), '' ) : nil
+    )
+  end
+
+
+  # Whether an installation holds the HTML documentation bundle. A `--local` copy carries none.
+  def docs_bundle?(ceedling_root)
+    return @file_wrapper.directory?( File.join( ceedling_root, DOCS_SITE_LOCAL_PATH ) )
+  end
+
+
+  # Whether a project's docs/ holds documentation an export wrote, in the layout of 1.1.0
+  # and later or of 1.0.x
+  def exported_docs?(docs_path)
+    return (EXPORTED_DOCS_DIRS + ['CeedlingPacket.md']).any? { |entry| @file_wrapper.exist?( File.join( docs_path, entry ) ) }
+  end
+
+
+  # Removes what an export wrote into a project's docs/, leaving everything else. An HTML
+  # bundle the source cannot replace is kept. The export overwrites its own license, so a
+  # license file here, which may be the project's, stays.
+  def remove_exported_docs(docs_path, keep_bundle:)
+    entries = EXPORTED_DOCS_DIRS + LEGACY_EXPORTED_DOCS
+    entries -= [DOCS_BUNDLE_DIR] if keep_bundle
+
+    entries.map { |entry| File.join( docs_path, entry ) }.each do |path|
+      @actions.remove_directory( path ) if @file_wrapper.exist?( path )
+    end
   end
 
 
@@ -575,6 +569,7 @@ class CliHelper
       'vendor/diy/lib/',         
       'vendor/unity/auto/',     
       'vendor/unity/src/',      
+      'vendor/unity/test/targets/', # Built-in mixins, which the vendored launcher validates
     ]
 
     # Copy necessary subcomponent dirs into project
@@ -613,11 +608,14 @@ class CliHelper
       @actions.copy_file( src, dest, force: true)
     end
 
-    # Silently copy Git SHA file for version #.#.#-build lookups if it exists
-    if @file_wrapper.exist?( File.join( ceedling_root, GIT_COMMIT_SHA_FILENAME) )
+    # Silently copy the files a release identifies itself by, whichever exist, so the
+    # vendored copy reports the same version as its source
+    [GIT_COMMIT_SHA_FILENAME, BuildInfo::FILENAME].each do |filename|
+      next unless @file_wrapper.exist?( File.join( ceedling_root, filename ) )
+
       @actions.copy_file(
-        GIT_COMMIT_SHA_FILENAME,
-        File.join( vendor_path, GIT_COMMIT_SHA_FILENAME ),
+        filename,
+        File.join( vendor_path, filename ),
         force: true, verbose: false
       )
     end

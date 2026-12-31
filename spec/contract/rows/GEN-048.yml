@@ -1,0 +1,40 @@
+id: GEN-048
+title: Runner and framework objects of a test under a shortened base, beside a source and a mock
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    #include "sensor.h"
+    int calc(void) { return sensor_read() + 1; }
+  src/drivers/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    int sensor_read(void);
+    #endif
+  ../shared/test/unit/test_calc.c: |
+    #include "unity.h"
+    #include "calc.h"
+    #include "mock_sensor.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc(void) { sensor_read_ExpectAndReturn(2); TEST_ASSERT_EQUAL_INT(3, calc()); }
+project:
+  :paths:
+    :test: ['../shared/test/**']
+    :include: [src/**]
+divergences:
+  - at: resolved ../shared/test/unit/test_calc.c "mock_sensor.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+  - placements:
+      objects:
+        _up_/shared/test/unit/test_calc build/test/runners/_up_/shared/test/unit/test_calc_runner.c: build/test/out/_up_/shared/test/unit/test_calc/_t_/_test_<hash>/unit/test_calc_runner.o
+        _up_/shared/test/unit/test_calc build/vendor/unity/src/unity.c: build/test/out/_up_/shared/test/unit/test_calc/_t_/_ceedling_/vendor/unity/src/unity.o
+        _up_/shared/test/unit/test_calc build/vendor/cmock/src/cmock.c: build/test/out/_up_/shared/test/unit/test_calc/_t_/_ceedling_/vendor/cmock/src/cmock.o

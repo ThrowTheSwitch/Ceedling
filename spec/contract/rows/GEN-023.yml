@@ -1,0 +1,83 @@
+id: GEN-023
+title: A Partial's include of a header beside its module, which an earlier search path shadows
+modes: [all]
+legs:
+  plain:
+    note: The directives-only pass preprocesses each file
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/hw/config.h: |
+    #ifndef HW_CONFIG_H
+    #define HW_CONFIG_H
+    typedef int hw_t;
+    #endif
+  lib/config.h: |
+    #ifndef LIB_CONFIG_H
+    #define LIB_CONFIG_H
+    #define LIB_K 1
+    typedef int lib_t;
+    #endif
+  lib/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "config.h"
+    int motor_run(int a);
+    #endif
+  lib/motor.c: |
+    #include "motor.h"
+    static int twice(int a) { return 2 * a + LIB_K; }
+    int motor_run(int a) { return twice( a ); }
+  lib/port.h: |
+    #ifndef PORT_H
+    #define PORT_H
+    #include "config.h"
+    lib_t port_read(void);
+    #endif
+  lib/port.c: |
+    #include "port.h"
+    lib_t port_read(void) { return 0; }
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include TEST_PARTIAL_ALL_MODULE(motor)
+    void test_twice(void) { TEST_ASSERT_EQUAL_INT(7, twice( 3 )); }
+  test/test_port.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include MOCK_PARTIAL_PUBLIC_MODULE(port)
+    void test_read(void) { port_read_ExpectAndReturn( 3 ); TEST_ASSERT_EQUAL_INT(3, port_read()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/hw/, lib/]
+    :source: [src/**, lib/]
+target:
+  all/fallback:
+    - placements:
+        partials:
+          - build/test/partials/test/test_motor/_t_/ceedling_partials_routes.h
+          - build/test/partials/test/test_motor/_t_/lib/ceedling_partial_motor_impl.c
+          - build/test/partials/test/test_motor/_t_/lib/ceedling_partial_motor_impl.h
+          - build/test/partials/test/test_port/_t_/ceedling_partials_routes.h
+          - build/test/partials/test/test_port/_t_/lib/ceedling_partial_port_interface.h
+          - build/test/partials/test/test_port/_t_/lib/mock_ceedling_partial_port_interface.c
+          - build/test/partials/test/test_port/_t_/lib/mock_ceedling_partial_port_interface.h
+  all/plain:
+    - placements:
+        partials:
+          - build/test/partials/test/test_motor/_t_/ceedling_partials_routes.h
+          - build/test/partials/test/test_motor/_t_/lib/ceedling_partial_motor_impl.c
+          - build/test/partials/test/test_motor/_t_/lib/ceedling_partial_motor_impl.h
+          - build/test/partials/test/test_port/_t_/ceedling_partials_routes.h
+          - build/test/partials/test/test_port/_t_/lib/ceedling_partial_port_interface.h
+          - build/test/partials/test/test_port/_t_/lib/mock_ceedling_partial_port_interface.c
+          - build/test/partials/test/test_port/_t_/lib/mock_ceedling_partial_port_interface.h

@@ -1,0 +1,31 @@
+﻿---
+# Project file kept on a Windows share: CRLF line endings and a byte order mark.
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+
+:project:
+  :build_root: build   # trailing comment survives a token edit
+  # The old boolean preprocessor switch
+  :use_test_preprocessor: :none
+  :use_exceptions: FALSE
+
+:paths:
+  :test:
+    - test/**   # tests
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+# Plugins, with a comment above the list
+:plugins:
+  :enabled:
+    # report to the console
+    - report_tests_pretty_stdout  # was the default
+    - report_tests_log_factory
+
+:report_tests_log_factory:
+  :cppunit:
+    # where the CI server picks it up
+    :filename: results.xml
+  :reports:
+    - cppunit

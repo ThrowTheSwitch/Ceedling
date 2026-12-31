@@ -25,13 +25,14 @@ require 'fileutils'
 
 require 'ceedling/constants'
 require 'ceedling/defaults'
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/yaml_wrapper'
 require 'ceedling/parsing_parcels'
 require 'ceedling/includes/includes'
 require 'ceedling/includes/include_factory'
+require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/preprocess/preprocessinator'
-require 'ceedling/tool_executor'
+require 'ceedling/tools/tool_executor'
 require 'ceedling/quote_include_isolator'
 require 'ceedling/preprocess/preprocessinator_includes_handler'
 require 'ceedling/preprocess/preprocessinator_bare_includes_extractor'
@@ -82,8 +83,17 @@ module IntegrationSpecHelpers
       'mock_'
     end
 
+    def cmock_mock_suffix
+      ''
+    end
+
     def cmock_mock_path
       'mocks'
+    end
+
+    # A test's mock root lies below the mock path (TestBuildLayout)
+    def project_use_mocks
+      true
     end
   end
 
@@ -168,7 +178,7 @@ module IntegrationSpecHelpers
       @tool_exec    = ShellingToolExecutor.new
       @fpu          = ScratchFilePathUtils.new(@root)
       @file_wrapper = FileWrapper.new(loginator: NULL, verbosinator: NULL)
-      factory       = IncludeFactory.new(configurator: @cfg)
+      factory       = IncludeFactory.new(configurator: @cfg, test_build_layout: TestBuildLayout.new(configurator: @cfg, file_wrapper: @file_wrapper))
       line_marker   = PreprocessinatorLineMarkerIncludesExtractor.new(
         include_factory: factory, file_wrapper: @file_wrapper
       )
@@ -220,7 +230,6 @@ module IntegrationSpecHelpers
         directives_only_filepath: donly,
         fallback: (fallback || donly.nil?),
         flags: [],
-        include_paths: search_paths,
         vendor_paths: [],
         defines: defines
       )

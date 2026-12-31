@@ -5,7 +5,8 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'ceedling/path_mirror'
+require 'ceedling/paths/matchinator'
+require 'ceedling/paths/mock_naminator'
 
 # Small helpers shared by more than one test pipeline stage class. Relies on
 # `@reportinator`/`@loginator` already being present via whichever including
@@ -56,23 +57,26 @@ module TestPipelineHelpers
   # between runs, with nothing else changed, should still invalidate whatever a
   # preprocessing pass produced.
   #
-  # `partials:` is left out of the returned hash entirely when not given, so a
-  # caller with nothing to do with Partials never carries a meaningless `nil`.
-  def dependency_meta(flags:, defines:, search_paths:, tools: [], preprocess_force_fallback: @configurator.test_build_preprocess_force_fallback, partials: nil)
+  # `partials:` and `isolated:` are left out of the returned hash entirely when not given,
+  # so a caller with nothing to do with Partials or header isolation never carries a
+  # meaningless `nil`.
+  def dependency_meta(flags:, defines:, search_paths:, tools: [], preprocess_force_fallback: @configurator.test_build_preprocess_force_fallback, partials: nil, isolated: nil)
     meta = { flags: flags, defines: defines, search_paths: search_paths, tools: tools, preprocess_force_fallback: preprocess_force_fallback }
     meta[:partials] = partials unless partials.nil?
+    meta[:isolated] = isolated unless isolated.nil?
     meta
   end
 
   # Registers the project files a preprocessor's output entered as `target`'s
-  # dependencies, as a compile registers its .d file. Files below the build root, such as
-  # stand-ins and generated mocks, derive from those project files and would only ever
-  # look changed. Relies on `@preprocessinator` and `@dependinator`.
-  def register_preprocessed_dependencies(target, output)
-    build_root = File.join( @configurator.project_build_root, '' )
-    files      = @preprocessinator.preprocessed_dependencies( preprocessed_filepath: output )
+  # dependencies, as a compile registers its .d file. Files Ceedling generates, such as
+  # stand-ins and mocks, derive from those project files and would only ever look changed.
+  # They sit below the build root or `testable`'s own mock root, which may be elsewhere.
+  # Relies on `@preprocessinator` and `@dependinator`.
+  def register_preprocessed_dependencies(target, output, testable)
+    generated_roots = [@configurator.project_build_root, testable.paths[:mocks]]
+    files           = @preprocessinator.preprocessed_dependencies( preprocessed_filepath: output )
 
-    @dependinator.register( target, files: files.reject { |file| file.start_with?( build_root ) } )
+    @dependinator.register( target, files: files.reject { |file| Matchinator.generated?( file, generated_roots ) } )
   end
 
   # A preprocessing pass falls back to plain, non-directives-only handling either when
@@ -86,36 +90,26 @@ module TestPipelineHelpers
   # A Partial mock is Ceedling's own generated content, identifiable by its own naming
   # convention rather than by any real header it corresponds to (it has none).
   def mock_partial?(include)
-    include.filename.start_with?( @configurator.cmock_mock_prefix + PARTIAL_FILENAME_PREFIX )
+    header = MockNaminator.mocked_header_text( include.filename, prefix: @configurator.cmock_mock_prefix, suffix: @configurator.cmock_mock_suffix )
+    return !header.nil? && header.start_with?( PARTIAL_FILENAME_PREFIX )
   end
 
-  # A Partial's own module name doubles as its generated source file's basename, so an
-  # object list built from #include-derived sources can end up carrying an object for a
-  # module that a Partial has already taken over -- this removes those, leaving the
-  # Partial's own separately-generated source as the module's only linked object.
+  # Whether a source is a Partialized module's own original.
   #
-  # The original module's own source is still compiled like every other source in the
-  # test's compile list (stage 15) -- only its membership among the objects handed to the
-  # linker (TestBuildExecutor#stage_build_executables, stage 16) is trimmed, right before
-  # linking. Compiling it unconditionally keeps that source's own dependency tracking (and,
-  # under coverage profiling -- gcov, Bullseye -- its #line-directive mapping of a Partial's
-  # generated code back to the original module's own lines) working the same way it does for
-  # every other source, rather than carving out a special case for whether the result of
-  # compiling it is ever actually linked.
-  # A Partialized module's own object must not reach the link, since the generated
-  # Partial already carries that module's functions.
+  # A Partial's own module name doubles as its generated source file's basename, so a list
+  # built from #include-derived sources can carry an original that a Partial has already
+  # taken over. The Partial's separately generated source is the only one of the two that
+  # links. The original's object is made only for a build that asks for originals, as a
+  # coverage build does, since a coverage report reads it.
   #
-  # An object's path mirrors its source's own directory below the configured roots, so
-  # a module is matched by the end of that path. Matching on basename alone would also
-  # take a same-named module's object from another directory, dropping a module the
-  # test never Partialized and losing its functions from the link.
-  def remove_partials_source_objects(objects, configs)
-    queries = configs.keys.map { |_module| PathMirror.path_segments( _module ) }
+  # A module is matched by the end of the source's path, in any letter case. Matching on
+  # basename alone would also take a same-named module from another directory. Only a
+  # source's path is asked, never an object's, since a shortened source root keeps an
+  # object's path from mirroring its source's.
+  def partials_source_object?(path, configs)
+    segments = Matchinator.segments( path.ext( '' ) )
 
-    objects.delete_if do |filepath|
-      segments = PathMirror.path_segments( filepath.ext( '' ) )
-      queries.any? { |query| segments.last( query.length ) == query }
-    end
+    return configs.keys.any? { |_module| Matchinator.ends_with?( segments, Matchinator.segments( _module ), key: Matchinator::FOLD ) }
   end
 
 end

@@ -12,6 +12,7 @@ require 'gcov_constants'
 require 'gcov_types'
 require 'gcov_reportinator'
 require 'console_reportinator'
+require 'gcovr_thresholds'
 require 'gcovr_reportinator'
 require 'reportgenerator_reportinator'
 
@@ -81,6 +82,7 @@ class Gcov < Plugin
     @tool_executor = @ceedling[:tool_executor]
     @plugin_manager = @ceedling[:plugin_manager]
     @dependinator = @ceedling[:dependinator]
+    @build_step_doctor = @ceedling[:build_step_doctor]
 
     # Cloned from the original, unflattened project config (project_config_hash
     # above has none of this -- flattening leaves no nested :gcov key) so the whole
@@ -140,8 +142,8 @@ class Gcov < Plugin
       end
 
       # Full filepaths (not basenames)
-      header = "Untested source files not in the coverage report (:untested_sources is :list):"
-      @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN, LogLabels::WARNING )
+      header = "Untested source files not in the coverage report (:gcov ↳ :untested_sources ⇒ `:list`):"
+      @loginator.log_list( untested_sources.sort, header, Verbosity::COMPLAIN )
 
     when GCOV_UNTESTED_SOURCES_COMPILE
       validate_mcdc_gcc_version!
@@ -163,7 +165,7 @@ class Gcov < Plugin
       untested_sources.each do |filepath|
         filename     = File.basename(filepath)
         object       = @file_path_utils.form_test_object_filepath( filepath, context:GCOV_SYM )
-        dependencies = @file_path_utils.form_test_dependencies_filepath( filepath, context:GCOV_SYM )
+        dependencies = @file_path_utils.form_test_dependencies_filepath( object, context:GCOV_SYM )
         search_paths = @configurator.collection_paths_include
         # Defines and flags resolve as a tested source's do, against this source's filepath
         defines      = @test_build_setup.context_defines( context:GCOV_SYM, filepath:filepath )
@@ -196,6 +198,9 @@ class Gcov < Plugin
           next
         end
 
+        @file_wrapper.mkdir( File.dirname( object ) )
+        @file_wrapper.mkdir( File.dirname( dependencies ) )
+
         begin
           @generator.generate_object_file_c(
             tool:         TOOLS_GCOV_COMPILER,
@@ -212,20 +217,13 @@ class Gcov < Plugin
           @dependinator.register_gcc_deps_file( dependencies ) if @file_wrapper.exist?( dependencies )
           @dependinator.mark_fresh( object )
         rescue ShellException => ex
-          # Log actionable guidance then re-raise immediately (omitted when `guidance` is false) --
-          # left un-marked-fresh, so the next run retries this same source.
+          # The object is not marked fresh, so the next build tries this source again
           if guidance
-            notice = "Compiling untested '#{filename}' with coverage failed.\n" \
-                     "NOTE: Compilation of an untested source for coverage (:gcov ↳ :untested_sources ➡️ :compile) " \
-                     "may require defines, flags, or platform symbols & headers not present in the test suite build.\n" \
-                     "OPTIONS:\n" \
-                     "  1) Provide needed compilation essentials using Ceedling features and/or code stand-ins.\n" \
-                     "  2) Switch :gcov ↳ :untested_sources to :list to log untested files without compiling them.\n" \
-                     "  3) Switch :gcov ↳ :untested_sources to :ignore to disable this feature entirely.\n" \
-                     "See Gcov plugin docs for more explanation and recommendations.\n\n"
-            @loginator.log( notice, Verbosity::COMPLAIN, LogLabels::NOTICE )
+            @build_step_doctor.diagnose(
+              step: :compile_untested, output: ex.shell_result[:output].to_s, inputs: { source: filepath, plugin: GCOV_SYM }
+            )
           end
-          raise ex
+          raise
         end
       end
 
@@ -246,6 +244,10 @@ class Gcov < Plugin
   # is what actually invalidates a gcov-context object's cache -- not the plain test
   # compiler this replaces. Compile all non-assembly files with coverage; gcovr
   # --exclude filters non-production files from reports.
+  #
+  # A Partial's original is compiled only so its coverage data can be read, and its
+  # object never links. Its warnings are noise, since the Partial's own compile reports any
+  # real one in the code it carries, so its compile adds -w.
   def pre_test_compile_register(arg_hash)
     return unless arg_hash[:context] == GCOV_SYM
     return if EXTENSION_ASSEMBLY.match?(arg_hash[:source])
@@ -254,6 +256,7 @@ class Gcov < Plugin
 
     arg_hash[:tool] = TOOLS_GCOV_COMPILER
     arg_hash[:flags] += ['-fcondition-coverage'] if @project_config[:gcov_mcdc]
+    arg_hash[:flags] += ['-w'] if arg_hash[:partial_original]
 
     # The whole :gcov config as meta, redundant alongside the :mcdc-derived flag
     # above -- belt-and-suspenders against a future :gcov key affecting a compile
@@ -382,6 +385,9 @@ class Gcov < Plugin
 
       begin
         reportinator.generate_reports( @configurator.project_config_hash )
+      rescue GcovrThresholdError => ex
+        # Each violated threshold is its own build failure
+        ex.violations.each { |violation| @ceedling[:plugin_manager].register_build_failure( GCOV_SYM, violation ) }
       rescue => ex
         # Register the exception as a build failure
         @ceedling[:plugin_manager].register_build_failure( GCOV_SYM, ex.message )
@@ -418,7 +424,7 @@ class Gcov < Plugin
     value = config[:gcov_untested_sources]
     if not GCOV_UNTESTED_SOURCES_OPTIONS.include?( value )
       options = GCOV_UNTESTED_SOURCES_OPTIONS.map{ |opt| "':#{opt}'" }.join(', ')
-      msg = "Plugin configuration :gcov ↳ :untested_sources ➡️ `#{value.inspect}` is not a recognized option {#{options}}."
+      msg = "Plugin configuration :gcov ↳ :untested_sources ⇒ `#{value.inspect}` is not a recognized option {#{options}}."
       raise CeedlingException.new(msg)
     end
   end
@@ -438,7 +444,7 @@ class Gcov < Plugin
     config.each do |reportinator|
       if not GCOV_UTILITY_NAMES.map(&:upcase).include?( reportinator.upcase )
         options = GCOV_UTILITY_NAMES.map{ |utility| "'#{utility}'" }.join(', ')
-        msg = "Plugin configuration :gcov ↳ :utilities ➡️ `#{reportinator}` is not a recognized option {#{options}}."
+        msg = "Plugin configuration :gcov ↳ :utilities ⇒ `#{reportinator}` is not a recognized option {#{options}}."
         raise CeedlingException.new(msg)
       end
     end

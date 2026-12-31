@@ -11,38 +11,45 @@
 # The stage objects are real: TestContextExtractor's text scan (stage 2), TestSearchPaths
 # (stage 3), and TestIncludesExtractinator's three passes with their StandinHeaderinator, MockLocator,
 # FileFinder, and the Preprocessinator graph from spec_integration_helper.rb (stage 4).
-# Thin stand-ins replace only what would drag in a whole build: a configurator holding
-# one small project's settings, a dependency tracker that always reports stale, a
-# sequential batchinator, an include pathinator that orders a directory's headers, and
-# a file path utility rooted in the scratch tree.
+# IncludePathinator is real too. Thin stand-ins replace only what would drag in a whole
+# build: a configurator holding one small project's settings, a dependency tracker that
+# always reports stale, a sequential batchinator, and a file path utility rooted in the
+# scratch tree.
 #
 # A harness works in the current directory, a project root holding `src/` and `test/`,
 # as a real build does.
 
 require 'spec_integration_helper'
 require 'ceedling/filename_extension'
-require 'ceedling/file_finder'
-require 'ceedling/file_finder_helper'
+require 'ceedling/filesystem/test_build_layout'
+require 'ceedling/includes/include_pathinator'
 require 'ceedling/test_context_extractor'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/test_search_paths'
 require 'ceedling/test_invoker/mock_locator'
+require 'ceedling/test_invoker/test_derived_search_paths'
 require 'ceedling/test_invoker/standin_headerinator'
 require 'ceedling/test_invoker/test_includes_extractinator'
 require 'ceedling/test_invoker/test_bare_includes_extractinator'
 require 'ceedling/test_invoker/test_includes_preprocessinator'
 require 'ceedling/test_invoker/test_includes_reconcilinator'
+require 'ceedling/test_invoker/test_include_pairinator'
+require 'file_finder_factory'
+require 'sequential_batchinator'
 
 module IntegrationSpecHelpers
 
   # One small project: sources and headers under src/, tests under test/, mocks named
-  # with a `mock_` prefix
+  # with a `mock_` prefix. `include_paths` and `all_headers`, when given, replace every
+  # directory below src/ and every header below it.
   class TestIncludesConfigurator < StubConfigurator
     attr_reader :test_build_preprocess_directives_only_available
 
-    def initialize(directives_only:, bare_tool: DEFAULT_TEST_BARE_INCLUDES_PREPROCESSOR_TOOL)
+    def initialize(directives_only:, bare_tool: DEFAULT_TEST_BARE_INCLUDES_PREPROCESSOR_TOOL, include_paths: nil, all_headers: nil)
       super( bare_tool: bare_tool )
       @test_build_preprocess_directives_only_available = directives_only
+      @include_paths = include_paths
+      @all_headers   = all_headers
     end
 
     def cmock_mock_path
@@ -51,6 +58,10 @@ module IntegrationSpecHelpers
 
     def get_cmock_config
       {}
+    end
+
+    def cmock_mock_name_include_folder
+      true
     end
     def project_use_mocks
       true
@@ -86,11 +97,21 @@ module IntegrationSpecHelpers
     def paths_include
       ['src']
     end
+    # The canonical roots configuration computes from the three above
+    def collection_mirror_roots_headers
+      ['test', 'src']
+    end
+    def collection_mirror_roots_include
+      ['src']
+    end
+    def collection_paths_test
+      ['test']
+    end
     def collection_paths_support
       []
     end
     def collection_paths_include
-      Dir.glob( 'src/**/' ).map { |dir| dir.chomp( '/' ) }.sort
+      @include_paths || Dir.glob( 'src/**/' ).map { |dir| dir.chomp( '/' ) }.sort
     end
     def collection_paths_libraries
       []
@@ -102,7 +123,7 @@ module IntegrationSpecHelpers
       []
     end
     def collection_all_headers
-      Dir.glob( 'src/**/*.h' ).sort
+      @all_headers || Dir.glob( 'src/**/*.h' ).sort
     end
   end
 
@@ -122,20 +143,6 @@ module IntegrationSpecHelpers
     end
   end
 
-  # Headers in search order, as IncludePathinator#ordered_header_files gives them
-  class OrderedHeaders
-    def ordered_header_files(paths)
-      return paths.flat_map { |path| Dir.glob( File.join( path, '*.h' ) ).sort }.uniq
-    end
-
-    def lookup_test_directive_include_paths(_filepath)
-      []
-    end
-    def collect_test_include_paths
-      []
-    end
-  end
-
   class StaleDependinator
     def register(_target, **_options); end
     def stale?(_target)
@@ -144,30 +151,38 @@ module IntegrationSpecHelpers
     def mark_fresh(_target); end
   end
 
-  class SequentialBatchinator
-    def exec(things:, **_options)
-      things.each { |key, value| yield key, value }
-    end
-  end
-
   # Runs stages 2 through 4 for one test file and reports what the build would use
   class TestIncludesHarness
     attr_reader :context_extractor
 
-    def initialize(directives_only:, bare_tool: DEFAULT_TEST_BARE_INCLUDES_PREPROCESSOR_TOOL)
-      @cfg          = TestIncludesConfigurator.new( directives_only: directives_only, bare_tool: bare_tool )
+    def initialize(directives_only:, bare_tool: DEFAULT_TEST_BARE_INCLUDES_PREPROCESSOR_TOOL, include_paths: nil, all_headers: nil)
+      @cfg = TestIncludesConfigurator.new(
+        directives_only: directives_only, bare_tool: bare_tool, include_paths: include_paths, all_headers: all_headers
+      )
       @file_wrapper = FileWrapper.new( loginator: NULL, verbosinator: NULL )
       @fpu          = TestIncludesFilePathUtils.new( 'build/scratch' )
-      @headers      = OrderedHeaders.new
+      @layout       = TestBuildLayout.new( configurator: @cfg, file_wrapper: @file_wrapper )
 
       @context_extractor = TestContextExtractor.new(
-        configurator: @cfg, parsing_parcels: ParsingParcels.new, include_factory: IncludeFactory.new( configurator: @cfg ),
+        configurator: @cfg, parsing_parcels: ParsingParcels.new, include_factory: IncludeFactory.new( configurator: @cfg, test_build_layout: @layout ),
         partializer_config: NULL, file_path_utils: @fpu, file_wrapper: @file_wrapper, yaml_wrapper: NULL, loginator: NULL
       )
       @context_extractor.setup
 
+      @headers = IncludePathinator.new(
+        configurator: @cfg, test_context_extractor: @context_extractor, loginator: NULL, file_wrapper: @file_wrapper
+      )
+      @headers.setup
+
       @search_paths = TestSearchPaths.new( configurator: @cfg, include_pathinator: @headers, test_context_extractor: @context_extractor )
-      @locator      = MockLocator.new( configurator: @cfg, include_pathinator: @headers, file_finder: file_finder, file_path_utils: @fpu )
+      @locator      = MockLocator.new(
+        configurator: @cfg, include_pathinator: @headers, test_search_paths: @search_paths, file_finder: file_finder, file_path_utils: @fpu
+      )
+      @derived = TestDerivedSearchPaths.new(
+        configurator: @cfg, include_pathinator: @headers, test_search_paths: @search_paths, test_context_extractor: @context_extractor,
+        file_finder: file_finder, file_wrapper: @file_wrapper, loginator: NULL
+      )
+      @derived.setup
       @extractinator = build_extractinator
     end
 
@@ -177,12 +192,13 @@ module IntegrationSpecHelpers
       testable = testable_for( filepath, defines, flags )
       @context_extractor.collect_simple_context_from_file( filepath, nil, TestContextExtractor::Context::INCLUDES )
 
-      # Stage 2's tolerant mock search paths and stage 3's search paths
-      collection = @locator.header_collection( @search_paths.compose( filepath, testable.paths ) )
+      # Stage 2's derived and tolerant mock search paths, and stage 3's search paths
+      testable.derived_search_paths, testable.search_path_refusals = @derived.collect( testable )
       testable.mock_search_paths = @locator.directories(
-        @context_extractor.lookup_mock_header_includes_list( filepath ), mocks_root: testable.paths[:mocks], collection: collection, complain: :silent
+        @context_extractor.lookup_mock_header_includes_list( filepath ), mocks_root: testable.paths[:mocks],
+        collection: @locator.header_search( testable ), complain: :silent
       )
-      testable.search_paths = @search_paths.compose( filepath, testable.paths, testable.mock_search_paths )
+      testable.search_paths = @search_paths.compose( testable )
 
       state = TestInvokerTypes::PipelineState.new( testables: { testable.name.to_sym => testable }, context: :test, options: [], lock: Mutex.new )
       @extractinator.stage_collect_preprocessor_context( state )
@@ -199,21 +215,31 @@ module IntegrationSpecHelpers
       @context_extractor.lookup_mock_header_includes_list( filepath ).map( &:filename )
     end
 
+    # The #includes the rest of the build names `filepath`'s mocks by, folders and all
+    def mock_filepaths(filepath)
+      @context_extractor.lookup_mock_header_includes_list( filepath ).map( &:filepath )
+    end
+
+    # How the later stages find `testable`'s real headers
+    def header_search(testable)
+      return @locator.header_search( testable )
+    end
+
     private
 
     def file_finder
-      finder = FileFinder.new(
-        configurator: @cfg, file_finder_helper: FileFinderHelper.new( loginator: NULL ),
-        file_path_utils: @fpu, file_wrapper: @file_wrapper, yaml_wrapper: NULL
+      finder = FileFinderFactory.build(
+        configurator: @cfg, loginator: NULL, file_wrapper: @file_wrapper, file_path_utils: @fpu,
+        test_build_layout: @layout, yaml_wrapper: NULL
       )
       return finder
     end
 
     def build_extractinator
       handler = PreprocessinatorIncludesHandler.new(
-        configurator: @cfg, include_factory: IncludeFactory.new( configurator: @cfg ),
+        configurator: @cfg, include_factory: IncludeFactory.new( configurator: @cfg, test_build_layout: @layout ),
         preprocessinator_line_marker_includes_extractor: PreprocessinatorLineMarkerIncludesExtractor.new(
-          include_factory: IncludeFactory.new( configurator: @cfg ), file_wrapper: @file_wrapper
+          include_factory: IncludeFactory.new( configurator: @cfg, test_build_layout: @layout ), file_wrapper: @file_wrapper
         ),
         tool_executor: ShellingToolExecutor.new, file_wrapper: @file_wrapper, file_path_utils: @fpu, yaml_wrapper: YamlWrapper.new( file_wrapper: @file_wrapper ),
         parsing_parcels: ParsingParcels.new, quote_include_isolator: QuoteIncludeIsolator.new( file_wrapper: @file_wrapper, loginator: NULL ),
@@ -235,13 +261,17 @@ module IntegrationSpecHelpers
       common = { configurator: @cfg, loginator: NULL, reportinator: NULL, batchinator: SequentialBatchinator.new, preprocessinator: preprocessinator }
       return TestIncludesExtractinator.new(
         test_bare_includes_extractinator: TestBareIncludesExtractinator.new(
-          **common, file_path_utils: @fpu, dependinator: StaleDependinator.new, test_search_paths: @search_paths, standin_headerinator: standins
+          **common, file_path_utils: @fpu, dependinator: StaleDependinator.new, test_search_paths: @search_paths, standin_headerinator: standins,
+          mock_locator: @locator
         ),
         test_includes_preprocessinator: TestIncludesPreprocessinator.new(
           **common, file_path_utils: @fpu, file_wrapper: @file_wrapper, dependinator: StaleDependinator.new
         ),
         test_includes_reconcilinator: TestIncludesReconcilinator.new(
-          **common, test_context_extractor: @context_extractor, test_search_paths: @search_paths, mock_locator: @locator
+          **common, test_context_extractor: @context_extractor, test_search_paths: @search_paths, mock_locator: @locator,
+          test_include_pairinator: TestIncludePairinator.new(
+            configurator: common[:configurator], preprocessinator: common[:preprocessinator], mock_locator: @locator, file_finder: file_finder
+          )
         )
       )
     end

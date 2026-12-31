@@ -6,14 +6,16 @@
 # =========================================================================
 
 require 'spec_helper'
+require 'sanitizer_reports'
 
 $: << File.expand_path('../../../../plugins/sanitize/lib', __FILE__)
 require 'sanitize_findings'
 
-# The reports are real output: GCC 14 on Linux and Apple Clang 15 on macOS
+# The reports are real output, GCC 14 on Linux and Apple Clang 15 on macOS, held in memory.
+# spec/integration/plugins/sanitize_findings_spec.rb parses the captured files whole.
 describe SanitizeFindings do
   def report(name)
-    File.read( File.expand_path( "../../../support/fixtures/sanitizer_reports/#{name}.txt", __FILE__ ) )
+    SanitizerReports.report( name )
   end
 
   def finding(name)

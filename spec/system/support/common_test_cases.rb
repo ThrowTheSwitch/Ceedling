@@ -6,7 +6,7 @@
 # =========================================================================
 
 require 'rbconfig'
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/yaml_wrapper'
 
 module CommonSystemTestCases
@@ -18,16 +18,44 @@ module CommonSystemTestCases
     YamlWrapper.new({ file_wrapper: file_wrapper })
   end
 
-  # The `(\.dev)?` is not optional decoration. lib/version.rb appends that marker
-  # to every build the release pipeline did not produce, and these specs deploy
-  # the in-tree gem, so the suite normally sees it. A release build clears the
-  # marker, and the assertion has to hold either way.
+  # A gem holding a product of another name ahead of Ceedling
+  BUILD_RECORD = <<~YAML
+    format_revision: "1"
+    products:
+      - { name: "Outer Product", version: "2.0.0", commit: "0123456789abcdef", license: { id: "", summary: "Commercial license" } }
+      - { name: "Ceedling", version: "1.2.0", commit: "fedcba9876543210", license: { id: "MIT", summary: "MIT License" } }
+  YAML
+
+  # Runs the block with this build record in the root of the Ceedling under test, or with
+  # none for nil, then puts back what was there. These specs also run from an installed
+  # release, whose own record must neither sway them nor be lost to them.
+  def with_build_record(content)
+    filepath = File.join( SystemContext::REPO_ROOT, 'build_info.yml' )
+    original = File.exist?( filepath ) ? File.binread( filepath ) : nil
+
+    FileUtils.rm_f( filepath )
+    File.binwrite( filepath, content ) unless content.nil?
+    yield
+  ensure
+    FileUtils.rm_f( filepath )
+    File.binwrite( filepath, original ) unless original.nil?
+  end
+
+  # VERSION_SUFFIX is not optional decoration. lib/version.rb appends `.dev` to every
+  # build the release pipeline did not produce, and these specs deploy the in-tree gem, so
+  # the suite normally sees it. The suite also runs from installed gems, where a release
+  # has no suffix and a prerelease has one such as `.pre.1`.
+  VERSION_SUFFIX = /(\.[0-9a-z]+)*/
+
   def can_report_version_no_git_commit_sha
-    @c.with_context do
-      # Version without Git commit short SHA file in project
-      output = @c.ceedling_appcmd_exec("version")
-      expect(@c.last_exit_status).to eq(0)
-      expect(output).to match(/Ceedling => \d+\.\d+\.\d+(\.dev)?\n/)
+    with_build_record( nil ) do
+      @c.with_context do
+        # Version without Git commit short SHA file in project
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to match(/Ceedling => \d+\.\d+\.\d+#{VERSION_SUFFIX}\n/)
+        expect(output).not_to include("Licenses")
+      end
     end
   end
 
@@ -38,10 +66,60 @@ module CommonSystemTestCases
       f << '---{-@'
     end
 
-    @c.with_context do
-      output = @c.ceedling_appcmd_exec("version")
-      expect(@c.last_exit_status).to eq(0)
-      expect(output).to match(/Ceedling => \d+\.\d+\.\d+(\.dev)?----{-@\n/)
+    with_build_record( nil ) do
+      @c.with_context do
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to match(/Ceedling => \d+\.\d+\.\d+#{VERSION_SUFFIX}----{-@\n/)
+      end
+    end
+  end
+
+  def can_report_version_from_build_record
+    with_build_record( BUILD_RECORD ) do
+      @c.with_context do
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to include("Welcome to Outer Product!")
+        expect(output).to match(/Outer Product => 2\.0\.0-01234567\n\s+Ceedling => 1\.2\.0-fedcba98\n/)
+        expect(output).to match(/Outer Product => Commercial license\n\s+Ceedling => MIT License\n\s+The SBOM for this release/)
+
+        output = @c.ceedling_appcmd_exec("help")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to include("Outer Product application")
+        # Linked by Ceedling's own version, never the packaging product's
+        # Without a terminal the arrow is plain text, or gone
+        expect(output).to match(%r{Ceedling Packet \(v1\.2\.x\)\W+https://docs\.throwtheswitch\.org/Ceedling/1\.2\.0/})
+      end
+    end
+  end
+
+  def can_report_version_despite_unknown_build_record
+    with_build_record( BUILD_RECORD.sub( '"1"', '"999"' ) ) do
+      @c.with_context do
+        output = @c.ceedling_appcmd_exec("version")
+        expect(@c.last_exit_status).to eq(0)
+        expect(output).to include("Welcome to Ceedling!")
+        expect(output).to match(/build_info\.yml' out of this report\. It uses format revision '999'/)
+      end
+    end
+  end
+
+  # A vendored copy stands in for the release it came from, so it carries the same record
+  def vendored_copy_carries_build_record
+    with_build_record( BUILD_RECORD ) do
+      @c.with_context do
+        @c.ceedling_appcmd_exec("new --local #{@proj_name}_record")
+        expect(@c.last_exit_status).to eq(0)
+
+        Dir.chdir "#{@proj_name}_record" do
+          expect(File.read("vendor/ceedling/build_info.yml")).to eq(BUILD_RECORD)
+
+          output = @c.ceedling_appcmd_exec("version")
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to match(/Outer Product App => 2\.0\.0-01234567\n\s+Ceedling => 1\.2\.0-fedcba98\n/)
+        end
+      end
     end
   end
 
@@ -188,8 +266,8 @@ module CommonSystemTestCases
 
         # Windows' Installer Detection reads a manifest beside each test executable
         if windows
-          manifests = Dir.glob('build/test/out/test_example_file_success/*.manifest')
-          expect(manifests).to eq(['build/test/out/test_example_file_success/test_example_file_success.exe.manifest'])
+          manifests = Dir.glob('build/test/out/test/test_example_file_success/_t_/*.manifest')
+          expect(manifests).to eq(['build/test/out/test/test_example_file_success/_t_/test_example_file_success.exe.manifest'])
         end
       end
     end
@@ -727,7 +805,7 @@ module CommonSystemTestCases
         expect(output).to match(/PASSED:\s+\d/)
         expect(output).to match(/FAILED:\s+\d/)
         expect(output).to match(/IGNORED:\s+\d/)
-        expect(File.exist?("build/artifacts/test/test_example_file_verbose.raw.log")).to eq true
+        expect(File.exist?("build/artifacts/test/test/test_example_file_verbose.raw.log")).to eq true
       end
     end
   end
@@ -880,7 +958,6 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
         expect(output).to match(/Test Executable Crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(!File.exist?('./build/test/results/test_add.fail'))
       end
     end
   end
@@ -901,9 +978,12 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
         expect(output).to match(/Test Executable Crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(File.exist?('./build/test/results/test_nosanitize_crash_sigsegv.fail')).to be(true)
-        output_rd = read_spec_file('./build/test/results/test_nosanitize_crash_sigsegv.fail')
-        expect(output_rd =~ /test_add_numbers_will_fail \(\) at test\/test_nosanitize_crash_sigsegv.c\:\d+/ )
+        expect(File.exist?('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')).to be(true)
+        # Without backtraces the whole executable crashed, so every case fails as a crash at its own line
+        results = yaml_wrapper_for_test.load('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')
+        crashed = results[:failures].find { |failure| failure[:test] == 'test_add_numbers_will_fail' }
+        expect(crashed).to include(message: 'Test executable crashed')
+        expect(crashed[:line]).to be > 0
       end
     end
   end
@@ -924,15 +1004,15 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
         expect(output).to match(/Test Case Crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(File.exist?('./build/test/results/test_nosanitize_crash_sigsegv.fail')).to be(true)
-        output_rd = read_spec_file('./build/test/results/test_nosanitize_crash_sigsegv.fail')
+        expect(File.exist?('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')).to be(true)
+        output_rd = read_spec_file('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')
         expect(output_rd).to match(/Test case crashed/)
         expect(output_rd).to match(/SIGSEGV/i)
         expect(output).to match(/TESTED:\s+2/)
         expect(output).to match(/PASSED:\s+(?:0|1)/)
         expect(output).to match(/FAILED:\s+(?:1|2)/)
         expect(output).to match(/IGNORED:\s+0/)
-        log_path = './build/logs/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log'
+        log_path = './build/logs/test/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log'
         expect(File.exist?(log_path)).to be(true)
         expect(read_spec_file(log_path)).to match(/SIGSEGV|Segmentation fault/i)
         expect(output).to match(/test_add_numbers_will_fail\.gdb\.log/)
@@ -955,15 +1035,15 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
         expect(output).to match(/Test Case Crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(File.exist?('./build/test/results/test_nosanitize_crash_sigsegv.fail')).to be(true)
-        output_rd = read_spec_file('./build/test/results/test_nosanitize_crash_sigsegv.fail')
+        expect(File.exist?('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')).to be(true)
+        output_rd = read_spec_file('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')
         expect(output_rd).to match(/Test case crashed/)
         expect(output_rd).to match(/SIGSEGV/i)
         expect(output).to match(/TESTED:\s+1/)
         expect(output).to match(/PASSED:\s+(?:0|1)/)
         expect(output).to match(/FAILED:\s+(?:1|2)/)
         expect(output).to match(/IGNORED:\s+0/)
-        log_path = './build/logs/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log'
+        log_path = './build/logs/test/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log'
         expect(File.exist?(log_path)).to be(true)
         expect(read_spec_file(log_path)).to match(/SIGSEGV|Segmentation fault/i)
         expect(output).to match(/test_add_numbers_will_fail\.gdb\.log/)
@@ -986,15 +1066,15 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
         expect(output).to match(/Test Case Crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(File.exist?('./build/test/results/test_nosanitize_crash_sigsegv.fail')).to be(true)
-        output_rd = read_spec_file('./build/test/results/test_nosanitize_crash_sigsegv.fail')
+        expect(File.exist?('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')).to be(true)
+        output_rd = read_spec_file('./build/test/results/test/test_nosanitize_crash_sigsegv.fail')
         expect(output_rd).to match(/Test case crashed/)
         expect(output_rd).to match(/SIGSEGV/i)
         expect(output).to match(/TESTED:\s+1/)
         expect(output).to match(/PASSED:\s+(?:0|1)/)
         expect(output).to match(/FAILED:\s+(?:1|2)/)
         expect(output).to match(/IGNORED:\s+0/)
-        log_path = './build/logs/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log'
+        log_path = './build/logs/test/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log'
         expect(File.exist?(log_path)).to be(true)
         expect(read_spec_file(log_path)).to match(/SIGSEGV|Segmentation fault/i)
         expect(output).to match(/test_add_numbers_will_fail\.gdb\.log/)
@@ -1021,7 +1101,7 @@ module CommonSystemTestCases
         expect(output).to match(/Unit test failures/)
         expect(output).to match(/SIGABRT/i)
         expect(output).to match(/Assertion/i)
-        log_path = './build/logs/test/test_nosanitize_crash_assert/test_add_numbers_triggers_assert.gdb.log'
+        log_path = './build/logs/test/test/test_nosanitize_crash_assert/test_add_numbers_triggers_assert.gdb.log'
         expect(File.exist?(log_path)).to be(true)
         # Windwos gdb output for an assertion failure can be quite different from Linux.
         # Windows gdb reports do not seem to cite the signal "SIGABRT" and may be quite brief,
@@ -1116,7 +1196,7 @@ module CommonSystemTestCases
         expect(output).to match(/FAILED:\s+1/)
         expect(output).to match(/IGNORED:\s+0/)
 
-        result_file = './build/test/results/test_nosanitize_crash_sigsegv_with_param.fail'
+        result_file = './build/test/results/test/test_nosanitize_crash_sigsegv_with_param.fail'
         expect(File.exist?(result_file)).to be(true)
         results = yaml_wrapper_for_test.load(result_file)
 
@@ -1158,7 +1238,7 @@ module CommonSystemTestCases
         expect(output).to match(/FAILED:\s+1/)
         expect(output).to match(/IGNORED:\s+0/)
 
-        result_file = './build/test/results/test_nosanitize_crash_sigsegv_with_param.fail'
+        result_file = './build/test/results/test/test_nosanitize_crash_sigsegv_with_param.fail'
         expect(File.exist?(result_file)).to be(true)
         results = yaml_wrapper_for_test.load(result_file)
 
@@ -1174,7 +1254,7 @@ module CommonSystemTestCases
           'test_difference_between_numbers_is_correct(0, 0, 0)'
         )
 
-        log_path = './build/logs/test/test_nosanitize_crash_sigsegv_with_param/test_add_numbers_will_fail.gdb.log'
+        log_path = './build/logs/test/test/test_nosanitize_crash_sigsegv_with_param/test_add_numbers_will_fail.gdb.log'
         expect(File.exist?(log_path)).to be(true)
         expect(read_spec_file(log_path)).to match(/SIGSEGV|Segmentation fault/i)
       end
@@ -1200,9 +1280,9 @@ module CommonSystemTestCases
         expect(@c.last_exit_status).to eq(1) # Test should fail because of crash
 
         # Ceedling detected the hobbled gdb and downgraded automatically
-        expect(output).to match(/:use_backtrace.*is ':gdb'/)
+        expect(output).to match(/:use_backtrace.*is `:gdb`/)
         expect(output).to match(/could not attach to a probe process/i)
-        expect(output).to match(/Falling back to ':simple'/i)
+        expect(output).to match(/Ceedling uses `:simple` for this run/)
 
         # The crash is reported the :simple way, not the :gdb way
         expect(output).to match(/Test Case Crashed/i)

@@ -90,10 +90,12 @@ PARTIAL_FILENAME_PREFIX  = 'ceedling_partial_'
 PARTIAL_SUFFIX_INTERFACE = '_interface'
 PARTIAL_SUFFIX_TYPES     = '_types'
 PARTIAL_SUFFIX_IMPL      = '_impl'
+PARTIAL_SUFFIX_EXTRAS    = '_extras'
 PARTIAL_FILENAME_SUFFIXES = [
   PARTIAL_SUFFIX_INTERFACE,
   PARTIAL_SUFFIX_TYPES,
-  PARTIAL_SUFFIX_IMPL
+  PARTIAL_SUFFIX_IMPL,
+  PARTIAL_SUFFIX_EXTRAS
 ].freeze
 
 class PATTERNS
@@ -110,8 +112,10 @@ class PATTERNS
 
   TEST_STDOUT_STATISTICS  = /\n-+\s*(\d+)\s+Tests\s+(\d+)\s+Failures\s+(\d+)\s+Ignored\s+(OK|FAIL)\s*/i
 
-  USER_INCLUDE_DIRECTIVE_FILENAME = /#\s*include\s+\"\s*([\/\w\.\-]+)\s*\"/
-  SYSTEM_INCLUDE_DIRECTIVE_FILENAME = /#\s*include\s+<\s*([\/\w\.\-]+)\s*>/
+  # A directive opens its line. The same text further along one is within a string, or the
+  # words of an #error.
+  USER_INCLUDE_DIRECTIVE_FILENAME = /^\s*#\s*include\s+\"\s*([\/\w\.\-]+)\s*\"/
+  SYSTEM_INCLUDE_DIRECTIVE_FILENAME = /^\s*#\s*include\s+<\s*([\/\w\.\-]+)\s*>/
 
   TEST_SOURCE_FILE  = /TEST_SOURCE_FILE\s*\(\s*\"\s*([^"]+)\s*\"\s*\)/
   TEST_INCLUDE_PATH = /TEST_INCLUDE_PATH\s*\(\s*\"\s*([^"]+)\s*\"\s*\)/
@@ -186,6 +190,7 @@ BACKTRACE_GDB_SCRIPT_FILE = 'backtrace.gdb'
 
 INPUT_CONFIGURATION_CACHE_FILE = 'input.yml'   unless defined?(INPUT_CONFIGURATION_CACHE_FILE)     # input configuration file dump
 DEFINES_DEPENDENCY_CACHE_FILE  = 'defines_dependency.yml' unless defined?(DEFINES_DEPENDENCY_CACHE_FILE) # preprocessor definitions for files
+BUILD_ROOTS_MAP_FILE           = "build_roots#{EXTENSION_CORE_YAML}" unless defined?(BUILD_ROOTS_MAP_FILE) # shortened build roots and their markers
 
 TEST_ROOT_NAME    = 'test'                unless defined?(TEST_ROOT_NAME)
 TEST_TASK_ROOT    = TEST_ROOT_NAME + ':'  unless defined?(TEST_TASK_ROOT)
@@ -213,6 +218,7 @@ OPERATION_LINK_SYM        = :link       unless defined?(OPERATION_LINK_SYM)
 
 PREPROCESS_STANDINS_DIR  = 'standins'
 PREPROCESS_FULL_EXPANSION_DIR  = 'full_expansion'
+PREPROCESS_EXPANDED_CODE_DIR   = 'expanded_code'
 PREPROCESS_DIRECTIVES_ONLY_DIR = 'directives_only'
 PREPROCESS_RAW_DIRECTIVES_ONLY_DIR = 'directives_only/raw'
 PREPROCESS_FALLBACK_EXPANSION_DIR = 'fallback_expansion'

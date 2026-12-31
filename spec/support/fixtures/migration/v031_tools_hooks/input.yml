@@ -1,0 +1,51 @@
+---
+:project:
+  :build_root: build
+  :use_exceptions: FALSE
+  :use_test_preprocessor: TRUE
+  :test_file_prefix: test_
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+:tools:
+  # Cross compiler for the host-side tests
+  :test_compiler:
+    :executable: C:\Program Files\ARM\bin\armcc.exe
+    :arguments:
+      - -c ${1}
+      - -I"$": COLLECTION_PATHS_TEST_SUPPORT_SOURCE_INCLUDE_VENDOR
+      - -I"$": COLLECTION_PATHS_TEST_TOOLCHAIN_INCLUDE
+      - -D$: COLLECTION_DEFINES_TEST_AND_VENDOR
+      - -o ${2}
+    :background_exec: :auto
+  :test_includes_preprocessor:
+    :executable: gcc
+    :arguments:
+      - -E
+      - -MM
+      - ${1}
+  :pre_test:
+    :executable: ruby
+    :arguments:
+      - scripts/prepare.rb
+      - ${1}
+  :beep_on_done: :bell
+  :beep_on_error: :tput
+
+:plugins:
+  :enabled:
+    - command_hooks
+    - beep
+    - module_generator
+    - fake_function_framework
+
+:module_generator:
+  :project_root: ./
+  :source_root: src/
+  :test_root: test/

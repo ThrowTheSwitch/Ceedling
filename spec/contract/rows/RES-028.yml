@@ -1,0 +1,108 @@
+id: RES-028
+title: A computed include of a header, guarded by a macro a sibling header defines
+modes: [none, mocks, tests, all]
+legs:
+  directives:
+    note: Test preprocessing runs a directives-only pass
+  fallback:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/device_config.h: |
+    #ifndef DEVICE_CONFIG_H
+    #define DEVICE_CONFIG_H
+    #define DEVICE_COUNT 2
+    #endif
+  src/device_extra.h: |
+    #ifndef DEVICE_EXTRA_H
+    #define DEVICE_EXTRA_H
+    #define DEVICE_EXTRA_MACRO (42)
+    #endif
+  src/solo_device.h: |
+    #ifndef SOLO_DEVICE_H
+    #define SOLO_DEVICE_H
+    #define SOLO_MACRO 1
+    #endif
+  src/dev_on.h: |
+    #ifndef DEV_ON_H
+    #define DEV_ON_H
+    #define DEV_ON_MACRO 1
+    #endif
+  src/dev_off.h: |
+    #ifndef DEV_OFF_H
+    #define DEV_OFF_H
+    #define DEV_OFF_MACRO 0
+    #endif
+  src/bracket_device.h: |
+    #ifndef BRACKET_DEVICE_H
+    #define BRACKET_DEVICE_H
+    #define BRACKET_DEVICE_MACRO 7
+    #endif
+  test/test_guard_on.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #if DEVICE_COUNT > 1
+    #include PICK(device_extra)
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_on(void) { TEST_PASS(); }
+  test/test_guard_off.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #if DEVICE_COUNT > 9
+    #include PICK(device_extra)
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_off(void) { TEST_PASS(); }
+  test/test_unguarded.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #include PICK(solo_device)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_unguarded(void) { TEST_PASS(); }
+  test/test_adjacent.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #if DEVICE_COUNT > 1
+    #include PICK(dev_on)
+    #endif
+    #if DEVICE_COUNT > 9
+    #include PICK(dev_off)
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_adjacent(void) { TEST_PASS(); }
+  test/test_bracket.c: |
+    #include "unity.h"
+    #include "device_config.h"
+    #define STR2(x) #x
+    #define STR(x) STR2(x)
+    #define PICK(name) STR(name.h)
+    #define BR(x) <x.h>
+    #if DEVICE_COUNT > 1
+    #include BR(bracket_device)
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_bracket(void) { TEST_PASS(); }
+project:
+  :paths:
+    :include: [src]
+target: ~

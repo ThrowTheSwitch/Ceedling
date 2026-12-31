@@ -8,8 +8,10 @@
 require 'spec_helper'
 require 'ceedling/filename_extension'
 require 'ceedling/exceptions'
+require 'ceedling/partials/partializer_config'
 require 'ceedling/test_invoker/test_file_preprocessinator'
 require 'ceedling/test_invoker/test_invoker_types'
+require 'sequential_batchinator'
 
 describe TestFilePreprocessinator do
   before(:each) do
@@ -20,9 +22,7 @@ describe TestFilePreprocessinator do
     @test_context_extractor = double( "TestContextExtractor" )
     @dependinator           = double( "Dependinator" )
 
-    allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
     allow(@configurator).to receive(:test_build_preprocess_force_fallback).and_return( false )
     allow(@configurator).to receive(:project_build_vendor_ceedling_path).and_return( 'build/vendor/ceedling' )
     allow(@reportinator).to receive(:generate_module_progress).and_return( '' )
@@ -70,6 +70,7 @@ describe TestFilePreprocessinator do
       @testable = TestInvokerTypes::Testable.new(
         :name               => 'a_test',
         :filepath           => 'test/TestFoo.c',
+        :paths              => {},
         :preprocess         => { :directives_only => { :filepath => nil } },
         :preprocess_flags   => [], :preprocess_defines => [], :search_paths => [],
         :runner             => TestInvokerTypes::RunnerInfo.new( :output_filepath => 'build/test/runners/TestFoo_runner.c', :input_filepath => nil )
@@ -156,48 +157,65 @@ describe TestFilePreprocessinator do
     it "validates a test's TEST_SOURCE_FILE() entries through the resolver, regardless of staleness" do
       allow(@dependinator).to receive(:stale?).and_return( false )
 
-      expect(@test_source_file_directive_resolver).to receive(:validate!).with( test: 'a_test', filepath: 'test/TestFoo.c' )
+      expect(@test_source_file_directive_resolver).to receive(:validate!).with( test: 'a_test', test_filepath: 'test/TestFoo.c', context: :test )
 
       @preprocessinator_stage.preprocess( @state )
+    end
+
+    # Each test checks its own entries, not every test's
+    it "validates each test's entries once, under that test's own name" do
+      allow(@dependinator).to receive(:stale?).and_return( false )
+      others = %w[b_test c_test].to_h do |name|
+        [name.to_sym, @testable.dup.tap { |testable| testable.name = name; testable.filepath = "test/#{name}.c" }]
+      end
+      @state.testables.merge!( others )
+
+      checked = []
+      allow(@test_source_file_directive_resolver).to receive(:validate!) { |test:, test_filepath:, context:| checked << [test, test_filepath, context] }
+
+      @preprocessinator_stage.preprocess( @state )
+
+      expect(checked).to contain_exactly( ['a_test', 'test/TestFoo.c', :test], ['b_test', 'test/b_test.c', :test], ['c_test', 'test/c_test.c', :test] )
     end
   end
 
   # The full expansion reads every header the test reaches, so a change to one of them
   # reruns the step, as a compile's .d file makes a compile rerun
   context "#preprocess (dependencies)" do
+    let(:entered) { ['test/TestFoo.c', 'build/test/mocks/a_test/mock_config.h', 'src/features.h'] }
+
     before(:each) do
-      allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-        things.each { |k, v| block.call(k, v) }
-      end
+      allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
       allow(@configurator).to receive(:test_build_preprocess_directives_only_available).and_return( false )
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return( 'build/preprocess/files/TestFoo.c' )
       allow(@test_context_extractor).to receive(:lookup_all_header_includes_list).and_return( [] )
       allow(@test_context_extractor).to receive(:collect_simple_context_from_file)
       allow(@preprocessinator).to receive(:preprocessed_dependencies).with( preprocessed_filepath: 'build/preprocess/full/TestFoo.c' )
-        .and_return( ['test/TestFoo.c', 'build/test/mocks/a_test/mock_config.h', 'src/features.h'] )
+        .and_return( entered )
 
       @testable = TestInvokerTypes::Testable.new(
-        :name => 'a_test', :filepath => 'test/TestFoo.c', :preprocess => { :directives_only => { :filepath => nil } },
+        :name => 'a_test', :filepath => 'test/TestFoo.c', :paths => {}, :preprocess => { :directives_only => { :filepath => nil } },
         :preprocess_flags => [], :preprocess_defines => [], :search_paths => [],
         :runner => TestInvokerTypes::RunnerInfo.new( :output_filepath => 'build/test/runners/TestFoo_runner.c', :input_filepath => nil )
       )
       @state = TestInvokerTypes::PipelineState.new( :testables => { :a_test => @testable }, :lock => Mutex.new, :context => :test, :options => [] )
     end
 
-    it "registers the project files its last expansion entered, before asking whether it is stale" do
+    # A generated file can hold the text of the header it replaces
+    it "registers the files its last expansion entered, generated ones among them, before asking whether it is stale" do
       allow(@file_wrapper).to receive(:exist?).with( 'build/preprocess/full/TestFoo.c' ).and_return( true )
 
-      expect(@dependinator).to receive(:register).with( 'build/preprocess/files/TestFoo.c', files: ['test/TestFoo.c', 'src/features.h'] ).ordered
+      expect(@dependinator).to receive(:register).with( 'build/preprocess/files/TestFoo.c', files: entered ).ordered
       expect(@dependinator).to receive(:stale?).with( 'build/preprocess/files/TestFoo.c' ).ordered.and_return( false )
 
       @preprocessinator_stage.preprocess( @state )
     end
 
-    it "registers the project files its new expansion entered before marking it fresh" do
+    it "registers the files its new expansion entered before marking it fresh" do
       allow(@dependinator).to receive(:stale?).and_return( true )
       allow(@preprocessinator).to receive(:preprocess_test_file).and_return( 'build/preprocess/files/TestFoo.c' )
 
-      expect(@dependinator).to receive(:register).with( 'build/preprocess/files/TestFoo.c', files: ['test/TestFoo.c', 'src/features.h'] ).ordered
+      expect(@dependinator).to receive(:register).with( 'build/preprocess/files/TestFoo.c', files: entered ).ordered
       expect(@dependinator).to receive(:mark_fresh).with( 'build/preprocess/files/TestFoo.c' ).ordered
 
       @preprocessinator_stage.preprocess( @state )

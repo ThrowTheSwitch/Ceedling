@@ -1,0 +1,65 @@
+id: GEN-010
+title: A long root far outside the project and one deep inside it shorten to markers in build paths
+modes: [none, all]
+tree:
+  src/main.c: |
+    #include "hal.h"
+    int main(void) { return hal_value() - 3; }
+  lib/vendor/acme/hal/hal.h: |
+    #ifndef HAL_H
+    #define HAL_H
+    int hal_value(void);
+    #endif
+  lib/vendor/acme/hal/hal.c: |
+    #include "hal.h"
+    #include "os/vendor_os.h"
+    int hal_value(void) { return VENDOR_OS_TICKS; }
+  '%{far}/inc/os/vendor_os.h': |
+    #ifndef VENDOR_OS_H
+    #define VENDOR_OS_H
+    #define VENDOR_OS_TICKS 3
+    #endif
+  '%{far}/inc/os/cmsis_os2.h': |
+    #ifndef CMSIS_OS2_H
+    #define CMSIS_OS2_H
+    int os_delay(int ticks);
+    #endif
+  test/test_hal.c: |
+    #include "unity.h"
+    #include "hal.h"
+    #include "os/mock_cmsis_os2.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_value(void) { os_delay_ExpectAndReturn(1, 2); TEST_ASSERT_EQUAL_INT(3, hal_value()); TEST_ASSERT_EQUAL_INT(2, os_delay(1)); }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: [src/**, lib/vendor/acme/hal/**]
+    :include: [src/**, lib/vendor/acme/hal/**, '%{far}/inc/**']
+steps:
+  - build: test:all
+  - build: test:all
+  - build: release
+  - build: release
+divergences:
+  - at: resolved test/test_hal.c "os/mock_cmsis_os2.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_hal/_t_/_inc_<hash>/os/mock_cmsis_os2.c
+          - build/test/mocks/test/test_hal/_t_/_inc_<hash>/os/mock_cmsis_os2.h
+    - {}
+    - {}
+    - {}
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_hal/_t_/_inc_<hash>/os/mock_cmsis_os2.c
+          - build/test/mocks/test/test_hal/_t_/_inc_<hash>/os/mock_cmsis_os2.h
+    - {}
+    - {}
+    - {}

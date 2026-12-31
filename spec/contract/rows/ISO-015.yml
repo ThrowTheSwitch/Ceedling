@@ -1,0 +1,42 @@
+id: ISO-015
+title: 'A header with "#pragma once" that a source beside it and a header elsewhere both include'
+modes: [tests]
+tree:
+  src/drivers/foo.h: |
+    #pragma once
+    static inline int foo_twice(int x) { return 2 * x; }
+  # Sits beside foo.h, so it needs a copy
+  src/drivers/helper.h: |
+    #pragma once
+    #include "foo.h"
+    typedef enum { RED, GREEN } color_t;
+    struct point { int x; };
+  # Searches for helper.h, and so reads its copy
+  src/board/board.h: |
+    #pragma once
+    #include "helper.h"
+  src/drivers/mod.h: |
+    int mod(void);
+  # Sits beside helper.h, so it reads the original there and the copy through board.h
+  src/drivers/mod.c: |
+    #include "mod.h"
+    #include "helper.h"
+    #include "board.h"
+    int mod(void) { return GREEN; }
+  test/test_a.c: |
+    #include "unity.h"
+    #include "mock_foo.h"
+    #include "helper.h"
+    #include "mod.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_a(void) { TEST_ASSERT_EQUAL(1, mod()); foo_twice_ExpectAndReturn(3, 100); TEST_ASSERT_EQUAL(100, foo_twice(3)); }
+project:
+  :paths:
+    :include: [src/drivers, src/board]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_a.c "mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees

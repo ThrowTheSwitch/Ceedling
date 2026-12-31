@@ -8,7 +8,9 @@
 require 'spec_helper'
 require 'ceedling/preprocess/preprocessinator'
 require 'ceedling/includes/includes'
-require 'ceedling/tool_executor'
+require 'ceedling/reportinator'
+require 'ceedling/includes/header_search'
+require 'ceedling/tools/tool_executor'
 
 RSpec.describe Preprocessinator do
 
@@ -29,6 +31,8 @@ RSpec.describe Preprocessinator do
     allow(@loginator).to receive(:log_list)
     allow(@reportinator).to receive(:generate_module_progress).and_return('')
     allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+    allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
+    allow(@configurator).to receive(:collection_all_tests).and_return([])
     # Whoever writes a preprocessed file creates its directory, since the path may mirror
     # a source's own namespace below the test's flat preprocess directories.
     allow(@file_wrapper).to receive(:mkdir)
@@ -72,7 +76,6 @@ RSpec.describe Preprocessinator do
         directives_only_filepath:  '/build/directives_only/module.c',
         fallback:                  false,
         flags:                     [],
-        include_paths:             [],
         vendor_paths:              [],
         defines:                   defines
       )
@@ -85,6 +88,8 @@ RSpec.describe Preprocessinator do
       # so extraction runs for real on every call here.
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.c.yml')
       allow(@includes_handler).to receive(:write_includes_list)
+      allow(@includes_handler).to receive(:read_line_markers).and_return([])
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return({})
 
       allow(@includes_handler).to receive(:extract_system_includes_preprocess).and_return([])
       # Computed-include supplement: off by default here; the dedicated cases below
@@ -177,6 +182,77 @@ RSpec.describe Preprocessinator do
       expect(result.map(&:filepath)).to contain_exactly('hw/config.h', 'app/config.h')
     end
 
+    # Reading a preprocessed file costs more than any question asked of it
+    it "reads the line markers of the preprocessed file once, for every extraction to share" do
+      allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
+      allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
+
+      expect(@includes_handler).to receive(:read_line_markers).with( preprocessed_filepath: '/build/directives_only/module.c' ).once.and_return( [:the_markers] )
+      expect(@includes_handler).to receive(:extract_computed_includes).with( hash_including( markers: [:the_markers] ) ).and_return([])
+      expect(@includes_handler).to receive(:extract_user_includes_preprocess).with( hash_including( markers: [:the_markers] ) ).and_return([])
+      expect(@includes_handler).to receive(:extract_system_includes_preprocess).with( hash_including( markers: [:the_markers] ) ).and_return([])
+
+      call_it()
+    end
+
+  end
+
+  # ===========================================================================
+  describe '#preprocess_file_includes_common, for two headers of one name' do
+  # ===========================================================================
+
+    let(:user)   { [UserInclude.new('src/config/sensor.h'), UserInclude.new('src/sensor/sensor.h')] }
+    let(:search) { double( 'HeaderSearch' ) }
+
+    before do
+      allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/sensor.c.yml')
+      allow(@includes_handler).to receive_messages(
+        write_includes_list: nil, read_line_markers: [:the_markers], extract_bare_includes: [Include.new('sensor.h')],
+        extract_bare_includes_from_text: [Include.new('sensor.h'), Include.new('off/sensor.h')], extract_computed_includes: [],
+        extract_user_includes_preprocess: user, extract_user_includes_from_text: user,
+        extract_system_includes_preprocess: [], extract_system_includes_from_text: [], written_include: '"sensor.h"'
+      )
+      allow(@loginator).to receive(:log_once)
+    end
+
+    def includes(**args)
+      return subject.preprocess_file_includes_common(
+        test: 'test', filepath: 'src/sensor/sensor.c', directives_only_filepath: 'build/do/sensor.c', fallback: false, flags: [], vendor_paths: [], defines: [], **args
+      )
+    end
+
+    it "pairs an #include with the header its own line entered" do
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return( { 'sensor.h' => 'src/sensor/sensor.h' } )
+
+      expect( includes.map( &:filepath ) ).to eq( ['src/sensor/sensor.h'] )
+    end
+
+    # The preprocessor's own list has evaluated each branch. The text's has not.
+    it "asks from the markers already read, with the preprocessor's own #includes as the live ones" do
+      expect(@includes_handler).to receive(:extract_entered_includes).with(
+        filepath: 'src/sensor/sensor.c', preprocessed_filepath: 'build/do/sensor.c', markers: [:the_markers], user: user,
+        live: [Include.new('sensor.h')], search: search
+      ).and_return( { 'sensor.h' => 'src/sensor/sensor.h' } )
+
+      includes( include_search: search )
+    end
+
+    it "pairs by name in fallback, which has no line markers" do
+      expect(@includes_handler).to_not receive(:extract_entered_includes)
+
+      expect( includes( fallback: true ).map( &:filepath ) ).to eq( ['src/config/sensor.h'] )
+    end
+  end
+
+  # ===========================================================================
+  describe '#line_markers' do
+  # ===========================================================================
+
+    it "gives the line markers of a preprocessor's output" do
+      allow(@includes_handler).to receive(:read_line_markers).with( preprocessed_filepath: 'build/do/test_a.c' ).and_return( [:the_markers] )
+
+      expect(subject.line_markers( preprocessed_filepath: 'build/do/test_a.c' )).to eq( [:the_markers] )
+    end
   end
 
   # ===========================================================================
@@ -206,11 +282,11 @@ RSpec.describe Preprocessinator do
 
     it "adds the #includes a macro names, as the directives-only output resolved them" do
       allow(@includes_handler).to receive(:extract_computed_includes)
-        .with( filepath: 'test/test_a.c', directives_only_filepath: 'build/do/test_a.c' )
+        .with( filepath: 'test/test_a.c', directives_only_filepath: 'build/do/test_a.c', markers: [:the_markers] )
         .and_return( [ Include.new('mock_widget.h'), Include.new('a.h') ] )
 
       result = subject.supplement_with_computed_includes(
-        filepath: 'test/test_a.c', bare: [ Include.new('a.h') ], directives_only_filepath: 'build/do/test_a.c'
+        filepath: 'test/test_a.c', bare: [ Include.new('a.h') ], directives_only_filepath: 'build/do/test_a.c', markers: [:the_markers]
       )
 
       expect(result.map(&:filepath)).to eq( ['a.h', 'mock_widget.h'] )
@@ -218,41 +294,34 @@ RSpec.describe Preprocessinator do
   end
 
   # ===========================================================================
-  describe '#preprocess_partial_header_expand_macros / #preprocess_partial_source_expand_macros' do
+  describe '#generate_partial_expansion' do
   # ===========================================================================
-  # Both public methods funnel through the same private _preprocess_partial_expand_macros.
 
     let(:filepath) { '/src/module.c' }
+    let(:raw)      { '/build/full_expansion/module.c' }
+    let(:code)     { '/build/expanded_code/module.c' }
 
-    def call_it(method: :preprocess_partial_header_expand_macros)
-      subject.send(
-        method,
-        filepath:      filepath,
-        test:          'test',
-        flags:         [],
-        include_paths: [],
-        vendor_paths:  [],
-        defines:       []
+    def call_it(**overrides)
+      subject.generate_partial_expansion(
+        filepath: filepath, test: 'test', flags: [], include_paths: [], vendor_paths: [], defines: [], **overrides
       )
     end
 
     before do
-      allow(@file_path_utils).to receive(:form_preprocessed_file_full_expansion_filepath).and_return('/build/full_expansion/module.c')
+      allow(@file_path_utils).to receive(:form_preprocessed_file_full_expansion_filepath).with(filepath, 'test').and_return(raw)
+      allow(@file_path_utils).to receive(:form_preprocessed_file_expanded_code_filepath).with(filepath, 'test').and_return(code)
       allow(@configurator).to receive(:tools_test_file_full_preprocessor).and_return({})
       allow(@tool_executor).to receive(:build_command_line).and_return({ options: {} })
+      allow(@file_assembler).to receive(:collect_own_lines).and_return([])
+      allow(@file_assembler).to receive(:assemble_preprocessed_code_file)
+      allow(@file_wrapper).to receive(:rm_f)
     end
 
-    # Without boom: false, the real ToolExecutor#exec (not this double) raises
-    # ShellException on a nonzero exit code before the fallback below it ever runs,
-    # crashing the build instead of gracefully degrading as documented.
-    it "sets boom: false on the command before invoking the full preprocessor" do
+    # Without boom: false, the real ToolExecutor#exec raises ShellException on a failed run
+    # before the caller can reconcile without the expansion
+    it 'sets boom: false on the command before invoking the full preprocessor' do
       captured_command = nil
-      allow(@tool_executor).to receive(:exec) do |command|
-        captured_command = command
-        { exit_code: 0 }
-      end
-      allow(@file_assembler).to receive(:collect_file_contents_from_full_expansion).and_return([])
-      allow(@file_assembler).to receive(:assemble_preprocessed_code_file)
+      allow(@tool_executor).to receive(:exec) { |command| captured_command = command; { exit_code: 0 } }
 
       call_it()
 
@@ -260,58 +329,61 @@ RSpec.describe Preprocessinator do
     end
 
     # Vendor paths follow the file's own search paths, so a project header wins a name clash
-    it "runs the full preprocessor tool on the file, its output, defines, and search paths ahead of vendor paths" do
+    it 'runs the full preprocessor tool into the raw expansion, with search paths ahead of vendor paths' do
       allow(@configurator).to receive(:tools_test_file_full_preprocessor).and_return( { name: 'full' } )
       allow(@tool_executor).to receive(:exec).and_return( failed_run )
 
-      subject.send( :preprocess_partial_header_expand_macros,
-        filepath: filepath, test: 'test', flags: ['-std=c99'], include_paths: ['inc'], vendor_paths: ['vendor'], defines: ['FOO']
-      )
+      call_it( flags: ['-std=c99'], include_paths: ['inc'], vendor_paths: ['vendor'], defines: ['FOO'] )
 
       expect(@tool_executor).to have_received(:build_command_line).with(
-        { name: 'full' }, ['-std=c99'], filepath, '/build/full_expansion/module.c', ['FOO'], ['inc', 'vendor']
+        { name: 'full' }, ['-std=c99'], filepath, raw, ['FOO'], ['inc', 'vendor']
       )
     end
 
-    it "returns nil without raising when the full preprocessor invocation fails" do
+    it 'keeps the raw expansion whole and writes the file\'s own lines beside it as plain code' do
+      allow(@tool_executor).to receive(:exec).and_return({ exit_code: 0 })
+      allow(@file_assembler).to receive(:collect_own_lines).with(source_filepath: filepath, preprocessed_filepath: raw).and_return(['expanded line'])
+
+      expect( call_it() ).to eq(code)
+      expect(@file_assembler).to have_received(:assemble_preprocessed_code_file).with(
+        preprocessed_filepath: code, contents: ['expanded line'], extras: [], includes: []
+      )
+      expect(@file_wrapper).to_not have_received(:rm_f)
+    end
+
+    # An earlier run's files would otherwise pass for this run's expansion
+    it 'returns nil without raising, and removes both files, when the preprocessor fails' do
       allow(@tool_executor).to receive(:exec).and_return( failed_run )
 
-      result = nil
+      result = :unset
       expect { result = call_it() }.to_not raise_error
+
       expect(result).to be_nil
+      expect(@file_wrapper).to have_received(:rm_f).with(raw)
+      expect(@file_wrapper).to have_received(:rm_f).with(code)
+      expect(@file_assembler).to_not have_received(:assemble_preprocessed_code_file)
     end
 
-    it "returns nil without raising via preprocess_partial_source_expand_macros too" do
+    it 'names reconciliation in its progress line' do
+      allow(@tool_executor).to receive(:exec).and_return({ exit_code: 0 })
+
+      call_it()
+
+      expect(@reportinator).to have_received(:generate_module_progress).with(
+        operation: 'Full-preprocessing for Partial reconciliation', module_name: 'test', filename: 'module.c'
+      )
+    end
+
+    it 'warns that macro-supplied decorators will be missed when the preprocessor fails' do
       allow(@tool_executor).to receive(:exec).and_return( failed_run )
 
-      result = nil
-      expect { result = call_it(method: :preprocess_partial_source_expand_macros) }.to_not raise_error
-      expect(result).to be_nil
-    end
+      call_it()
 
-    it "returns the full expansion filepath and assembles the code file on success" do
-      allow(@tool_executor).to receive(:exec).and_return({ exit_code: 0 })
-      allow(@file_assembler).to receive(:collect_file_contents_from_full_expansion).and_return(['expanded line'])
-
-      captured = nil
-      allow(@file_assembler).to receive(:assemble_preprocessed_code_file) { |**kwargs| captured = kwargs }
-
-      result = call_it()
-
-      expect(result).to eq('/build/full_expansion/module.c')
-      expect(captured[:contents]).to eq(['expanded line'])
-      expect(captured[:includes]).to eq([])
-      expect(captured[:extras]).to eq([])
-    end
-
-    it "reaches the same success behavior via preprocess_partial_source_expand_macros too" do
-      allow(@tool_executor).to receive(:exec).and_return({ exit_code: 0 })
-      allow(@file_assembler).to receive(:collect_file_contents_from_full_expansion).and_return(['expanded line'])
-      allow(@file_assembler).to receive(:assemble_preprocessed_code_file)
-
-      result = call_it(method: :preprocess_partial_source_expand_macros)
-
-      expect(result).to eq('/build/full_expansion/module.c')
+      expect(@loginator).to have_received(:log).with(
+        "The Partial of '/src/module.c' may be wrong. The preprocessor could not expand that file, so Ceedling misses any " \
+        '`static` or `inline` that a macro supplies.',
+        Verbosity::COMPLAIN
+      )
     end
 
   end
@@ -378,12 +450,15 @@ RSpec.describe Preprocessinator do
       )
     end
 
-    it "logs that the file falls back when the preprocessor fails" do
+    # Every stage that runs the pass reports a failure through this one warning
+    it "warns that the file falls back when the preprocessor fails" do
       allow(@tool_executor).to receive(:exec).and_return( failed_run )
 
       call_it()
 
-      expect(@loginator).to have_received(:log).with( /Failed to generate directive-only preprocessor output .* for \/src\/module\.c/, Verbosity::OBNOXIOUS, LogLabels::ERROR )
+      expect(@loginator).to have_received(:log).with(
+        "The preprocessor failed on '/src/module.c' with -fdirectives-only. Ceedling uses fallback preprocessing for it.", Verbosity::COMPLAIN
+      )
     end
 
     it "on success, strips comments, compacts the expansion, and returns the raw filepath" do
@@ -395,7 +470,8 @@ RSpec.describe Preprocessinator do
       expect(@reconstructor).to have_received(:compact_file_from_expansion).with(
         input_filepath:  '/build/directives_only/module.c',
         source_filepath: filepath,
-        output_filepath: '/build/directives_only/module_compacted.c'
+        output_filepath: '/build/directives_only/module_compacted.c',
+        rejoin:          false
       )
       expect(result).to eq('/build/directives_only/module.c')
     end
@@ -464,7 +540,7 @@ RSpec.describe Preprocessinator do
       expect(@reconstructor).to_not have_received(:compact_file_from_expansion)
     end
 
-    it 'returns nil without raising, and logs that text-scan #includes will be used, when the preprocessor fails' do
+    it 'returns nil without raising, and warns that text-scan #includes will be used, when the preprocessor fails' do
       allow(@tool_executor).to receive(:exec).and_return( failed_run )
 
       result = nil
@@ -472,7 +548,8 @@ RSpec.describe Preprocessinator do
 
       expect(result).to be_nil
       expect(@loginator).to have_received(:log).with(
-        'Failed to generate fallback preprocessor expansion (text-scan #includes will be used) for /src/test_module.c', Verbosity::OBNOXIOUS, LogLabels::ERROR
+        "'/src/test_module.c' may build with the wrong headers. The preprocessor could not expand it, so Ceedling takes its " \
+        '#includes from its text.', Verbosity::COMPLAIN
       )
     end
 
@@ -517,8 +594,8 @@ RSpec.describe Preprocessinator do
 
     it "uses the line-marker (preprocess) extraction when fallback: false" do
       expect(@includes_handler).to receive(:extract_user_includes_preprocess)
-        .with(name: 't', filepath: 'f.h', preprocessed_filepath: 'd.pp').and_return([])
-      subject.preprocess_user_includes(name: 't', filepath: 'f.h', directives_only_filepath: 'd.pp', fallback: false)
+        .with(name: 't', filepath: 'f.h', preprocessed_filepath: 'd.pp', markers: [:the_markers]).and_return([])
+      subject.preprocess_user_includes(name: 't', filepath: 'f.h', directives_only_filepath: 'd.pp', fallback: false, markers: [:the_markers])
     end
 
     it "uses the text-scan (fallback) extraction when fallback: true" do
@@ -546,10 +623,11 @@ RSpec.describe Preprocessinator do
     end
 
     it "logs an ℹ️ NOTICE naming the chosen file and the candidates passed over for an ambiguous #include" do
-      expect(@loginator).to receive(:log).with(
+      expect(@loginator).to receive(:log_once).with(
         a_string_matching(/foo\/bar\.h/).and(a_string_matching(/baz\/bar\.h/)).and(a_string_matching(%r{test/T\.c})),
-        Verbosity::COMPLAIN, LogLabels::NOTICE
+        Verbosity::COMPLAIN, LogLabels::NOTICE, cause: anything
       )
+      allow(@includes_handler).to receive(:written_include).and_return( '"bar.h"' )
       subject.reconcile_includes(
         bare:   [ Include.new('bar.h') ],
         user:   [ UserInclude.new('foo/bar.h'), UserInclude.new('baz/bar.h') ],
@@ -558,8 +636,115 @@ RSpec.describe Preprocessinator do
       )
     end
 
+    # What log_once received for one #include written as `text`, with `headers` in the order
+    # read. `paths` are the search paths, by default the project root, each header's own directory
+    # and the one above it. A Partial's file is reconciled with none, `searched: false`.
+    def ambiguity(text, headers, filepath: 'src/sensor.c', paths: nil, written: "\"#{text}\"", searched: true)
+      allow(@includes_handler).to receive(:written_include).with( filepath, text ).and_return( written )
+      paths ||= ['.', *headers.map { |header| File.dirname( header ) }.flat_map { |dir| [File.dirname( dir ), dir] }].uniq
+      search  = HeaderSearch.new( paths, ->(dir) { headers.select { |header| File.dirname( header ) == dir.delete_prefix( './' ) } } )
+      logged = []
+      allow(@loginator).to receive(:log_once) { |message, *, cause:| logged << [message, cause] }
+      subject.reconcile_includes( bare: [Include.new( text )], user: headers.map { |path| UserInclude.new( path ) }, system: [], test_filepath: filepath, search: (search if searched) )
+      return logged.first
+    end
+
+    it "opens with what may come out wrong, then lists the headers read and how to name another" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'src/sub/config.h'] ).first ).to eq( <<~TEXT )
+        'src/sensor.c' may build with the wrong header. Its #include "config.h" matches more than one header the preprocessor read, and Ceedling chose 'src/config.h', the first one read.
+
+        HEADERS READ:
+        • 'src/config.h'
+        • 'src/sub/config.h'
+
+        If that's the wrong header, write more of its path in the #include, as in #include "sub/config.h".
+      TEXT
+    end
+
+    it "suggests enough of a path to name one header alone" do
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'b/sub/config.h'] ).first ).to include( 'as in #include "b/sub/config.h".' )
+    end
+
+    it "suggests a header whose path has more to write, and none where no path has" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'lib/config.h', 'config.h'] ).first ).to end_with( "in the #include, as in #include \"src/config.h\".\n" )
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'config.h', 'b/sub/config.h'] ).first ).to include( 'as in #include "b/sub/config.h".' )
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'config.h'] ).first ).to_not include( 'as in' )
+    end
+
+    it "says which directory to list where the compiler could not find a header by a longer path yet" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'alt/config.h'], paths: ['src', 'alt'] ).first ).to end_with(
+        "write more of its path in the #include, as in #include \"alt/config.h\", and add '.' to :paths ↳ :include so the compiler finds it.\n"
+      )
+      expect( ambiguity( 'config.h', ['src/config.h', 'lib/hal/alt/config.h'], paths: ['src', 'lib/hal/alt'] ).first ).to end_with(
+        "as in #include \"alt/config.h\", and add 'lib/hal/' to :paths ↳ :include so the compiler finds it.\n"
+      )
+    end
+
+    it "prefers a longer path the compiler already finds to one that needs another directory" do
+      text = ambiguity( 'config.h', ['src/config.h', 'inc/hw/config.h'], paths: ['src', '.'] ).first
+      expect( text ).to end_with( "as in #include \"inc/hw/config.h\".\n" )
+    end
+
+    it "claims no directory is missing where the search paths aren't known" do
+      expect( ambiguity( 'config.h', ['src/config.h', 'src/alt/config.h'], searched: false ).first ).to end_with( "as in #include \"alt/config.h\".\n" )
+    end
+
+    # `src` leads the compiler to one of them by `hal/config.h`, which names the other as well
+    it "suggests no path that two of the headers share" do
+      text = ambiguity( 'config.h', ['inc/config.h', 'src/hal/config.h', 'lib/hal/config.h'], paths: ['inc', 'src', 'src/hal', 'lib/hal'] ).first
+      expect( text ).to end_with( "as in #include \"src/hal/config.h\", and add '.' to :paths ↳ :include so the compiler finds it.\n" )
+    end
+
+    it "gives only the general advice where no other header has more path to write" do
+      expect( ambiguity( 'sub/config.h', ['a/sub/config.h', 'config.h'], paths: [] ).first ).to end_with( "write more of its path in the #include.\n" )
+    end
+
+    it "tells a test file alone how to name the source the other header needs" do
+      allow(@configurator).to receive(:collection_all_tests).and_return(['test/test_sensor.c'])
+      headers = ['src/config.h', 'src/sub/config.h']
+
+      expect( ambiguity( 'config.h', headers, filepath: 'test/test_sensor.c' ).first ).to end_with(
+        "as in #include \"sub/config.h\". If the test then doesn't link that header's source file, name it with TEST_SOURCE_FILE().\n"
+      )
+      expect( ambiguity( 'config.h', headers ).first ).to_not include( 'TEST_SOURCE_FILE' )
+    end
+
+    it "quotes the #include as the file writes it, and its suggestion the same way" do
+      text = ambiguity( 'config.h', ['src/config.h', 'src/sub/config.h'], written: '<config.h>' ).first
+
+      expect( text ).to include( 'Its #include <config.h> matches' )
+      expect( text ).to include( 'as in #include <sub/config.h>.' )
+    end
+
+    it "says why it chose a header read later" do
+      expect( ambiguity( 'lib/config.h', ['x/lib/config.h', 'lib/config.h'] ).first )
+        .to include( "Ceedling chose 'lib/config.h', the one whose whole path it writes.\n\nHEADERS READ:\n• 'x/lib/config.h'\n• 'lib/config.h'\n" )
+    end
+
+    it "gives each file, #include and set of headers a cause of its own" do
+      headers = ['src/config.h', 'src/sub/config.h']
+      causes  = [
+        ambiguity( 'config.h', headers ), ambiguity( 'config.h', headers ), ambiguity( 'config.h', headers, filepath: 'src/b.c' ),
+        ambiguity( './config.h', headers ), ambiguity( 'config.h', headers.reverse ), ambiguity( 'config.h', headers + ['x/config.h'] )
+      ].map( &:last )
+
+      expect( causes[0] ).to eq( causes[1] )
+      expect( causes.uniq.length ).to eq( 5 )
+    end
+
+    it "pairs an #include with the header its line entered, and logs nothing" do
+      expect(@loginator).to_not receive(:log_once)
+
+      result = subject.reconcile_includes(
+        bare: [Include.new('bar.h')], user: [UserInclude.new('foo/bar.h'), UserInclude.new('baz/bar.h')], system: [],
+        test_filepath: 'test/T.c', entered: { 'bar.h' => 'baz/bar.h' }
+      )
+
+      expect( result.map( &:filepath ) ).to eq( ['baz/bar.h'] )
+    end
+
     it "logs no NOTICE when every bare #include resolves uniquely" do
-      expect(@loginator).to_not receive(:log).with(anything, Verbosity::COMPLAIN, LogLabels::NOTICE)
+      expect(@loginator).to_not receive(:log_once)
       subject.reconcile_includes(
         bare:   [ Include.new('bar.h') ],
         user:   [ UserInclude.new('foo/bar.h') ],
@@ -576,6 +761,17 @@ RSpec.describe Preprocessinator do
         test_filepath: 'test/T.c'
       )
       expect(result.map(&:filename)).to eq(['Mocksensor.h'])
+    end
+
+    it "drops a header whose mock is named with a suffix" do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('_sfx')
+      result = subject.reconcile_includes(
+        bare:   [ Include.new('sensor.h'), Include.new('Mocksensor_sfx.h') ],
+        user:   [ UserInclude.new('sensor.h'), UserInclude.new('Mocksensor_sfx.h') ],
+        system: [],
+        test_filepath: 'test/T.c'
+      )
+      expect(result.map(&:filename)).to eq(['Mocksensor_sfx.h'])
     end
 
     it "keeps a header alongside its mock when drop_mocked is false" do
@@ -614,6 +810,8 @@ RSpec.describe Preprocessinator do
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return('/build/preprocessed/module.h')
       allow(@file_path_utils).to receive(:preprocessed_file_subpath).and_return('drivers/uart/module.h')
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.h.yml')
+      allow(@includes_handler).to receive(:read_line_markers).and_return([])
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return({})
       allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:extract_computed_includes).and_return([])
@@ -628,6 +826,59 @@ RSpec.describe Preprocessinator do
 
     it "returns the preprocessed filepath" do
       expect(call_it()).to eq('/build/preprocessed/module.h')
+    end
+
+    # A real search over `tree`, a list of header paths, as IncludePathinator lists a directory
+    def header_search_over(paths, tree)
+      return HeaderSearch.new( paths, ->(dir) { tree.select { |header| File.dirname( header ) == dir }.sort } )
+    end
+
+    # The #includes the assembled header writes, from a header preprocessed with `fallback`
+    def assembled_includes(includes, search, fallback: false, header: filepath)
+      allow(subject).to receive(:preprocess_file_includes_common).and_return( includes )
+      written = nil
+      allow(@file_assembler).to receive(:assemble_preprocessed_header_file) { |includes:, **| written = includes.map( &:to_s ) }
+
+      subject.preprocess_mockable_header_file(
+        test: 'test', filepath: header, directives_only_filepath: nil, fallback: fallback, flags: [], include_paths: [],
+        vendor_paths: [], defines: [], include_search: search
+      )
+      return written
+    end
+
+    # CMock copies the header beside the mock under :treat_inlines :include, so its #includes
+    # are written as the test's search paths reach each header
+    it "spells the header's #includes through the test's search before assembling" do
+      search = header_search_over( ['/src'], ['/src/drivers/foo.h'] )
+
+      expect( assembled_includes( [UserInclude.new( '/src/drivers/foo.h' ), SystemInclude.new( 'stdint.h' )], search ) )
+        .to eq( ['#include "drivers/foo.h"', '#include <stdint.h>'] )
+    end
+
+    it "hands the test's search to the extraction, which pairs same-named headers by it" do
+      search = header_search_over( ['/src'], [] )
+      expect(subject).to receive(:preprocess_file_includes_common).with( hash_including( include_search: search ) ).and_return( [] )
+
+      subject.preprocess_mockable_header_file(
+        test: 'test', filepath: filepath, directives_only_filepath: nil, fallback: false, flags: [], include_paths: [],
+        vendor_paths: [], defines: [], include_search: search
+      )
+    end
+
+    # A preprocessor's #include holds the path the compiler found its header by
+    it "spells a preprocessed #include by the header the compiler found" do
+      search = header_search_over( ['include', 'lib'], ['include/config.h', 'lib/include/config.h'] )
+
+      expect( assembled_includes( [UserInclude.new( 'include/config.h' )], search ) ).to eq( ['#include "config.h"'] )
+    end
+
+    # Fallback's text scan holds an #include as written, which the compiler looks for beside the
+    # header holding it before any search path
+    it "spells a fallback #include by the header beside the mockable header" do
+      search   = header_search_over( ['/src', '/src/drivers'], ['/src/config.h', '/src/drivers/config.h'] )
+      includes = assembled_includes( [UserInclude.new( 'config.h' )], search, fallback: true, header: '/src/drivers/module.h' )
+
+      expect( includes ).to eq( ['#include "drivers/config.h"'] )
     end
 
     it "fires pre_mock_preprocess before assembling and post_mock_preprocess after" do
@@ -668,29 +919,31 @@ RSpec.describe Preprocessinator do
   end
 
   # ===========================================================================
-  describe '#preprocess_partial_header_file_preserve_macros / #preprocess_partial_source_file_preserve_macros' do
+  describe '#preprocess_partial_file' do
   # ===========================================================================
 
-    let(:filepath) { '/src/module.h' }
+    let(:raw) { '/build/directives_only/raw/module.h' }
 
-    def call_it(method:, fallback:)
-      subject.send(
-        method,
+    def call_it(kind:, fallback:, filepath: '/src/module.h')
+      subject.preprocess_partial_file(
+        kind:                      kind,
         test:                      'test',
         filepath:                  filepath,
-        directives_only_filepath:  '/build/directives_only/module.h',
+        directives_only_filepath:  raw,
         fallback:                  fallback,
         flags:                     [],
         include_paths:             [],
         vendor_paths:              [],
-        defines:                   []
+        defines:                   ['FOO']
       )
     end
 
     before do
-      allow(@file_path_utils).to receive(:preprocessed_file_subpath) { |path| File.basename(path) }
+      allow(@file_path_utils).to receive(:preprocessed_file_subpath) { |path| "sub/#{File.basename(path)}" }
       allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).and_return('/build/preprocessed/module.h')
       allow(@file_path_utils).to receive(:form_preprocessed_includes_list_filepath).and_return('/build/includes/module.h.yml')
+      allow(@includes_handler).to receive(:read_line_markers).and_return([])
+      allow(@includes_handler).to receive(:extract_entered_includes).and_return({})
       allow(@includes_handler).to receive(:extract_bare_includes).and_return([])
       allow(@includes_handler).to receive(:extract_bare_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:extract_computed_includes).and_return([])
@@ -700,50 +953,70 @@ RSpec.describe Preprocessinator do
       allow(@includes_handler).to receive(:extract_system_includes_from_text).and_return([])
       allow(@includes_handler).to receive(:write_includes_list)
       allow(@file_assembler).to receive(:collect_file_contents_fallback).and_return(['fallback content'])
-      allow(@file_assembler).to receive(:collect_file_contents_from_directives_only_preprocessing).and_return(['directives content'])
+      allow(@file_assembler).to receive(:collect_own_lines).and_return(['directives content'])
       allow(@file_assembler).to receive(:collect_macros_and_pragmas_fallback).and_return(['macro'])
       allow(@file_assembler).to receive(:assemble_preprocessed_header_file)
       allow(@file_assembler).to receive(:assemble_preprocessed_code_file)
     end
 
-    it "uses the fallback content-source and re-extracts macros/pragmas when fallback: true (header)" do
-      captured = nil
-      allow(@file_assembler).to receive(:assemble_preprocessed_header_file) { |**kwargs| captured = kwargs }
+    # Fallback drops every `#` line from the content, so macros and pragmas come back as extras
+    it 'reads the original file\'s text and recovers its macros in fallback' do
+      expect(@includes_handler).to_not receive(:read_line_markers)
 
-      call_it(method: :preprocess_partial_header_file_preserve_macros, fallback: true)
+      call_it( kind: :header, fallback: true )
 
-      expect(@file_assembler).to have_received(:collect_file_contents_fallback)
-      expect(@file_assembler).to_not have_received(:collect_file_contents_from_directives_only_preprocessing)
-      expect(captured[:contents]).to eq(['fallback content'])
-      expect(captured[:extras]).to eq(['macro'])
+      expect(@file_assembler).to have_received(:collect_file_contents_fallback).with(source_filepath: '/src/module.h', defines: ['FOO'])
+      expect(@file_assembler).to_not have_received(:collect_own_lines)
+      expect(@file_assembler).to have_received(:assemble_preprocessed_header_file).with(
+        hash_including( contents: ['fallback content'], extras: ['macro'] )
+      )
     end
 
-    it "uses directives-only content and empty extras when fallback: false (header)" do
-      captured = nil
-      allow(@file_assembler).to receive(:assemble_preprocessed_header_file) { |**kwargs| captured = kwargs }
+    # Directives-only output expands no macros, so nothing in it is rejoined
+    it 'reads the file\'s own lines from its raw directives-only output, unjoined, when accurate' do
+      call_it( kind: :header, fallback: false )
 
-      call_it(method: :preprocess_partial_header_file_preserve_macros, fallback: false)
-
-      expect(@file_assembler).to have_received(:collect_file_contents_from_directives_only_preprocessing)
+      expect(@file_assembler).to have_received(:collect_own_lines).with(source_filepath: '/src/module.h', preprocessed_filepath: raw, rejoin: false)
       expect(@file_assembler).to_not have_received(:collect_file_contents_fallback)
-      expect(captured[:contents]).to eq(['directives content'])
-      expect(captured[:extras]).to eq([])
+      expect(@file_assembler).to have_received(:assemble_preprocessed_header_file).with(
+        hash_including( contents: ['directives content'], extras: [] )
+      )
     end
 
-    it "uses the fallback content-source for the source-file variant too" do
-      captured = nil
-      allow(@file_assembler).to receive(:assemble_preprocessed_code_file) { |**kwargs| captured = kwargs }
+    # The guard is derived from the header's path below its root, so two same-named headers differ
+    it 'writes a header with a guard named for its path below its root' do
+      call_it( kind: :header, fallback: false )
 
-      call_it(method: :preprocess_partial_source_file_preserve_macros, fallback: true)
-
-      expect(captured[:contents]).to eq(['fallback content'])
-      expect(captured[:extras]).to eq(['macro'])
+      expect(@file_assembler).to have_received(:assemble_preprocessed_header_file).with(
+        hash_including( filepath: 'sub/module.h', preprocessed_filepath: '/build/preprocessed/module.h' )
+      )
+      expect(@file_assembler).to_not have_received(:assemble_preprocessed_code_file)
     end
 
-    it "returns the preprocessed filepath and the discovered includes" do
-      preprocessed_filepath, includes = call_it(method: :preprocess_partial_header_file_preserve_macros, fallback: false)
+    it 'writes a source without a guard' do
+      allow(@file_path_utils).to receive(:form_preprocessed_file_filepath).with('/src/module.c', 'test').and_return('/build/preprocessed/module.c')
 
-      expect(preprocessed_filepath).to eq('/build/preprocessed/module.h')
+      call_it( kind: :source, fallback: true, filepath: '/src/module.c' )
+
+      expect(@file_assembler).to have_received(:assemble_preprocessed_code_file).with(
+        hash_including( preprocessed_filepath: '/build/preprocessed/module.c', contents: ['fallback content'], extras: ['macro'] )
+      )
+      expect(@file_assembler).to_not have_received(:assemble_preprocessed_header_file)
+    end
+
+    it 'names the file\'s kind in its progress and #includes logs' do
+      call_it( kind: :source, fallback: false, filepath: '/src/module.c' )
+
+      expect(@reportinator).to have_received(:generate_module_progress).with(
+        operation: 'Preprocessing source file for follow-on Partials handling', module_name: 'test', filename: 'module.c'
+      )
+      expect(@loginator).to have_received(:log_list).with( [], 'Discovered #includes for Partial source from /src/module.c:', Verbosity::OBNOXIOUS )
+    end
+
+    it 'returns the assembled copy\'s path and the discovered #includes' do
+      assembled, includes = call_it( kind: :header, fallback: false )
+
+      expect(assembled).to eq('/build/preprocessed/module.h')
       expect(includes).to eq([])
     end
 
@@ -764,7 +1037,6 @@ RSpec.describe Preprocessinator do
         includes:                  [],
         flags:                     [],
         include_paths:             [],
-        vendor_paths:              [],
         defines:                   []
       )
     end
@@ -812,7 +1084,6 @@ RSpec.describe Preprocessinator do
         includes:                  given_includes,
         flags:                     [],
         include_paths:             [],
-        vendor_paths:              [],
         defines:                   []
       )
 

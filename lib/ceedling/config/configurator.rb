@@ -7,16 +7,17 @@
 
 require 'ceedling/defaults'
 require 'ceedling/constants'
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/file_path_utils'
 require 'ceedling/exceptions'
 require 'ceedling/rake_app/rakefile_component_resolver'
-require 'ceedling/tool_executor'
+require 'ceedling/tools/tool_executor'
 require 'deep_merge'
 
 class Configurator
 
   attr_reader :project_config_hash, :programmatic_plugins, :rake_plugins
-  attr_accessor :project_logging, :sanity_checks, :include_test_case, :exclude_test_case, :force_test_rerun
+  attr_accessor :project_logging, :sanity_checks, :include_test_case, :exclude_test_case, :force_test_rerun,
+                :test_build_tasks, :release_build_tasks
 
   constructor :configurator_setup, :configurator_builder, :configurator_plugins, :config_walkinator, :yaml_wrapper, :system_wrapper, :loginator, :reportinator, :ruby_expandinator
 
@@ -26,8 +27,9 @@ class Configurator
 
   # Validations of the completed configuration
   FINAL_VALIDATIONS = [
-    :validate_paths, :validate_tools, :validate_defines, :validate_flags, :validate_line_markers,
-    :validate_test_preprocessor, :validate_backtrace, :validate_threads, :validate_partials, :validate_plugins
+    :validate_build_root, :validate_paths, :validate_tools, :validate_defines, :validate_flags, :validate_line_markers,
+    :validate_test_preprocessor, :validate_backtrace, :validate_win_path_limit, :validate_threads, :validate_mock_names, :validate_partials,
+    :validate_plugins
   ].freeze
 
   # CMock and Unity options that test runner generation also reads
@@ -150,18 +152,11 @@ class Configurator
 
 
   def prepare_plugins_load_paths(plugins_load_path, config)
-    # Plugins must be loaded before generic path evaluation & magic that happen later.
-    # So, perform path magic here as discrete step.
-    # (String replacement and standardization require DI objects not available in bin/ scope.)
-    config[:plugins][:load_paths].each do |path|
-      path.replace( @ruby_expandinator.expand( path, source: ":plugins ↳ :load_paths" ) )
-      FilePathUtils::standardize_in_place( path )
-    end
-
-    # Delegate list construction to the shared helper (user paths first, built-in last).
-    # This mirrors what RakefileComponentResolver.resolve() does in the bin/ CLI scope,
-    # ensuring both scopes search plugins in the same priority order.
-    config[:plugins][:load_paths] = RakefileComponentResolver.prepare_plugin_load_paths( config, plugins_load_path )
+    # Plugins must be loaded before generic path evaluation & magic that happen later, so
+    # their load paths are expanded and standardized here, by the helper bin/ shares (user
+    # paths first, built-in last), so both scopes search plugins alike.
+    expand = ->(path) { @ruby_expandinator.expand( path, source: ":plugins ↳ :load_paths" ) }
+    config[:plugins][:load_paths] = RakefileComponentResolver.prepare_plugin_load_paths( config, plugins_load_path, expand: expand )
 
     return @configurator_plugins.process_aux_load_paths( config )
   end
@@ -218,10 +213,13 @@ class Configurator
   end
 
 
-  # CMock needs no preparation when mocks are off
+  # CMock needs no further preparation when mocks are off
   def populate_cmock_config(config)
     # Save CMock config reference
     @cmock_config = config[:cmock]
+
+    # Mock names are built and matched as text, and YAML reads a prefix or suffix such as 2 as a number
+    [:mock_prefix, :mock_suffix].each { |setting| @cmock_config[setting] = @cmock_config[setting].to_s }
 
     if config[:project][:use_mocks]
       progress( 'Processing CMock configuration' )
@@ -229,6 +227,13 @@ class Configurator
     end
 
     debug { "CMock configuration >> #{config[:cmock]}" }
+  end
+
+
+  # Each Unity helper's header is included in every mock by its filename, so this follows
+  # path standardizing, which a helper written with backslashes needs to have a filename
+  def populate_cmock_helpers(config)
+    include_unity_helpers( config[:cmock] ) if config[:project][:use_mocks]
   end
 
 
@@ -431,7 +436,9 @@ class Configurator
     @configurator_setup.build_directory_structure( flattened_config )
 
     # Copy Unity, CMock, CException into vendor directory within build directory
-    @configurator_setup.vendor_frameworks_and_support_files( ceedling_lib_path, flattened_config )
+    @configurator_setup.vendor_frameworks_and_support_files(
+      ceedling_lib_path, flattened_config, test_build: @test_build_tasks == true, release_build: @release_build_tasks == true
+    )
     @configurator_setup.build_project_collections( flattened_config )
 
     @project_config_hash = flattened_config.clone
@@ -535,7 +542,8 @@ class Configurator
       [DEFAULT_TOOLS_TEST_ASSEMBLER,     setting( config, :test_build, :use_assembly )],
       [DEFAULT_TOOLS_TEST_GDB_BACKTRACE, setting( config, :project, :use_backtrace ) == :gdb],
       [DEFAULT_TOOLS_RELEASE,            release],
-      [DEFAULT_TOOLS_RELEASE_ASSEMBLER,  release && setting( config, :release_build, :use_assembly )]
+      [DEFAULT_TOOLS_RELEASE_ASSEMBLER,  release && setting( config, :release_build, :use_assembly )],
+      [DEFAULT_TOOLS_WINDOWS_REGISTRY_QUERY, @system_wrapper.windows? && setting( config, :project, :win_path_limit ) != :classic]
     ].select { |_, needed| needed }.map( &:first )
   end
 
@@ -570,10 +578,8 @@ class Configurator
     # Plugins housekeeping
     cmock[:plugins].map! { |plugin| plugin.to_sym() }.uniq!
 
-    include_unity_helpers( cmock )
-
-    # Add mocking prefix symbol for all test compilation
-    cmock[:defines] << "CMOCK_MOCK_PREFIX=#{cmock[:mock_prefix]}"
+    # Add the symbols ceedling.h forms a mocked Partial's name from, for all test compilation
+    cmock[:defines] << "CMOCK_MOCK_PREFIX=#{cmock[:mock_prefix]}" << "CMOCK_MOCK_SUFFIX=#{cmock[:mock_suffix]}"
   end
 
   # A Unity helper path may be a single string. Each helper's header is included in every mock.

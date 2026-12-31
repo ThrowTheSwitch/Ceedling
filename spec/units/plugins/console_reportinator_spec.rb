@@ -6,11 +6,13 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'ceedling/tool_executor'
+require 'ceedling/filename_extension'
+require 'ceedling/tools/tool_executor'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
-require 'ceedling/path_mirror'
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/path_mirror'
+require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/filesystem/test_build_layout'
 
 PROJECT_BUILD_ROOT           = 'build'     unless defined?(PROJECT_BUILD_ROOT)
 PROJECT_BUILD_ARTIFACTS_ROOT = 'artifacts' unless defined?(PROJECT_BUILD_ARTIFACTS_ROOT)
@@ -30,12 +32,21 @@ describe ConsoleReportinator do
   let(:test_invoker)        { double('test_invoker') }
   let(:tool_executor)       { double('tool_executor') }
   let(:configurator) do
-    double('configurator', paths_source: ['src'], paths_support: ['support'], cmock_mock_prefix: 'mock_')
+    double(
+      'configurator',
+      paths_source: ['src'], paths_support: ['support'], cmock_mock_prefix: 'mock_', cmock_mock_suffix: '',
+      project_build_root: 'build', extension_object: FilenameExtension.new('.o'),
+      project_use_partials: true, project_use_mocks: true,
+      project_test_partials_path: 'build/test/partials', cmock_mock_path: 'build/test/mocks',
+      collection_build_roots: []
+    )
   end
-  # Real, so reversing a generated Partial filename here exercises the same code that
-  # builds those filenames rather than a restatement of it. Touches no filesystem.
+  # Real, so reversing a generated Partial filename, or placing an object, exercises the
+  # same code the build uses rather than a restatement of it. Touches no filesystem.
   let(:file_path_utils) do
-    FilePathUtils.new({ configurator: configurator, file_wrapper: double('file_wrapper') })
+    file_wrapper = double('file_wrapper', check_path_length: nil)
+    layout       = TestBuildLayout.new({ configurator: configurator, file_wrapper: file_wrapper })
+    FilePathUtils.new({ configurator: configurator, file_wrapper: file_wrapper, test_build_layout: layout })
   end
   let(:system_objects) do
     {
@@ -107,6 +118,18 @@ describe ConsoleReportinator do
     end
   end
 
+  describe '#partial_replacements' do
+    it 'keys each Partial to the original source it replaces' do
+      sources = ['src/foo.c', 'src/bar.c', 'src/ceedling_partial_foo_impl.c']
+      result = reportinator.send(:partial_replacements, sources)
+      expect(result).to eq({ 'src/ceedling_partial_foo_impl.c' => ['src/foo.c'] })
+    end
+
+    it 'keys nothing when there are no Partials' do
+      expect( reportinator.send(:partial_replacements, ['src/foo.c']) ).to eq({})
+    end
+  end
+
   describe '#extract_gcov_source_path' do
     it 'matches the File header for the queried source filename among several' do
       results = "File '/proj/src/stdio_stub.h'\nLines executed:10.00% of 1\nFile '/proj/src/foo.c'\nLines executed:80.00% of 5\n"
@@ -118,6 +141,25 @@ describe ConsoleReportinator do
       results = "File '/proj/src/foo.c'\nLines executed:80.00% of 5\n"
       path = reportinator.send(:extract_gcov_source_path, results, 'test_foo', 'src/ceedling_partial_foo_impl.c')
       expect(path).to eq(File.expand_path('/proj/src/foo.c'))
+    end
+
+    # A carried helper or inline function body puts its header's coverage ahead of the module's
+    it 'prefers the original a Partial replaces over headers its carried code came from' do
+      results = "File 'src/ForestUnits.h'\nLines executed:100.00% of 2\n" \
+                "File 'src/RainGauge.c'\nLines executed:100.00% of 20\n" \
+                "File 'src/RainGauge.h'\nLines executed:100.00% of 2\n"
+      path = reportinator.send(
+        :extract_gcov_source_path, results, 'test_rain', 'build/ceedling_partial_RainGauge_impl.c', original: 'src/RainGauge.c'
+      )
+      expect(path).to eq(File.expand_path('src/RainGauge.c'))
+    end
+
+    it 'does not take a longer filename ending in the original\'s filename' do
+      results = "File 'src/MyRainGauge.c'\nLines executed:50.00% of 4\nFile 'src/RainGauge.c'\nLines executed:100.00% of 20\n"
+      path = reportinator.send(
+        :extract_gcov_source_path, results, 'test_rain', 'build/ceedling_partial_RainGauge_impl.c', original: 'src/RainGauge.c'
+      )
+      expect(path).to eq(File.expand_path('src/RainGauge.c'))
     end
 
     it 'returns an empty string and logs when no File header can be parsed at all' do
@@ -195,62 +237,54 @@ describe ConsoleReportinator do
       reportinator.send(:run_gcov_summary, 'test_foo', 'src/foo.c', {})
     end
 
-    it 'searches a nested source\'s mirrored subdirectory, not the flat test-output root' do
-      allow(configurator).to receive(:paths_source).and_return(['src'])
-      allow(configurator).to receive(:paths_support).and_return([])
+    # The test's build placed the object, and its coverage data, at the source's path from
+    # the project root
+    it 'searches the directory its test\'s build placed the source\'s object in' do
       stub_exec(exit_code: 0, output: 'coverage text')
       expect(tool_executor).to receive(:build_command_line)
-        .with(TOOLS_GCOV_SUMMARY, [], 'foo.c', File.join('build/gcov/out/test_foo', 'nested'))
+        .with(TOOLS_GCOV_SUMMARY, [], 'foo.c', 'build/gcov/out/test_foo/_t_/src/nested')
         .and_return({ options: {} })
       reportinator.send(:run_gcov_summary, 'test_foo', 'src/nested/foo.c', {})
     end
 
-    it 'searches the flat test-output root for a source directly under a configured path' do
-      allow(configurator).to receive(:paths_source).and_return(['src'])
-      allow(configurator).to receive(:paths_support).and_return([])
+    it 'searches the test-output root for a source at the project root' do
       stub_exec(exit_code: 0, output: 'coverage text')
       expect(tool_executor).to receive(:build_command_line)
-        .with(TOOLS_GCOV_SUMMARY, [], 'foo.c', 'build/gcov/out/test_foo')
+        .with(TOOLS_GCOV_SUMMARY, [], 'foo.c', 'build/gcov/out/test_foo/_t_')
         .and_return({ options: {} })
-      reportinator.send(:run_gcov_summary, 'test_foo', 'src/foo.c', {})
+      reportinator.send(:run_gcov_summary, 'test_foo', 'foo.c', {})
     end
 
     # A generated Partial sits below its own test's Partials build root, not a configured
     # source root, so measuring against the source roots yields no subdirectory at all and
     # gcov is pointed at the flat root while the coverage data sits one level down.
     it 'searches a generated Partial\'s own mirrored subdirectory' do
-      allow(configurator).to receive(:paths_source).and_return(['src'])
-      allow(configurator).to receive(:paths_support).and_return([])
-      allow(configurator).to receive(:project_test_partials_path).and_return('build/test/partials')
       stub_exec(exit_code: 0, output: 'coverage text')
 
       expect(tool_executor).to receive(:build_command_line)
         .with(TOOLS_GCOV_SUMMARY, [], 'ceedling_partial_config_impl.c',
-              File.join('build/gcov/out/test_foo', 'drivers/uart'))
+              File.join('build/gcov/out/test_foo/_t_', 'drivers/uart'))
         .and_return({ options: {} })
 
       reportinator.send(
         :run_gcov_summary,
         'test_foo',
-        'build/test/partials/test_foo/drivers/uart/ceedling_partial_config_impl.c',
+        'build/test/partials/test_foo/_t_/drivers/uart/ceedling_partial_config_impl.c',
         {}
       )
     end
 
     it 'searches the flat root for a Partial of a module named without a directory' do
-      allow(configurator).to receive(:paths_source).and_return(['src'])
-      allow(configurator).to receive(:paths_support).and_return([])
-      allow(configurator).to receive(:project_test_partials_path).and_return('build/test/partials')
       stub_exec(exit_code: 0, output: 'coverage text')
 
       expect(tool_executor).to receive(:build_command_line)
-        .with(TOOLS_GCOV_SUMMARY, [], 'ceedling_partial_config_impl.c', 'build/gcov/out/test_foo')
+        .with(TOOLS_GCOV_SUMMARY, [], 'ceedling_partial_config_impl.c', 'build/gcov/out/test_foo/_t_')
         .and_return({ options: {} })
 
       reportinator.send(
         :run_gcov_summary,
         'test_foo',
-        'build/test/partials/test_foo/ceedling_partial_config_impl.c',
+        'build/test/partials/test_foo/_t_/ceedling_partial_config_impl.c',
         {}
       )
     end
@@ -295,6 +329,10 @@ describe ConsoleReportinator do
   # indistinguishable in the summary. Only a label that carries enough trailing path tells
   # the reader which module a line belongs to.
   describe '#disambiguated_labels' do
+    it 'splits a path written with backslashes into its segments' do
+      expect( reportinator.send(:display_segments, 'src\\uart\\config.c') ).to eq( ['src', 'uart', 'config.c'] )
+    end
+
     it 'labels a unique basename by basename alone' do
       labels = reportinator.send(:disambiguated_labels, ['src/foo.c', 'src/bar.c'])
 
@@ -351,6 +389,19 @@ describe ConsoleReportinator do
       allow(reportinator).to receive(:run_gcov_summary).and_return(nil)
       expect(reportinator).to_not receive(:extract_gcov_source_path)
       expect(reportinator).to_not receive(:log_coverage_report)
+
+      reportinator.generate_reports({})
+    end
+
+    it 'reports a Partial under the module source it replaces' do
+      partial = 'build/test/partials/test_rain/ceedling_partial_RainGauge_impl.c'
+      allow(test_invoker).to receive(:each_test_with_sources).and_yield('test_rain', ['src/RainGauge.c', partial])
+      allow(reportinator).to receive(:run_gcov_summary).with('test_rain', partial, {}).and_return(
+        "File 'src/ForestUnits.h'\nLines executed:100.00% of 2\n" \
+        "File 'src/RainGauge.c'\nLines executed:100.00% of 20\n"
+      )
+
+      expect(loginator).to receive(:log).with("RainGauge.c | Lines executed:100.00% of 20\n")
 
       reportinator.generate_reports({})
     end

@@ -26,7 +26,7 @@ describe ModuleGenerator do
 
   let(:config) do
     { collection_paths_source: ['src', 'src/lab'], collection_paths_include: ['inc'], collection_paths_test: ['test'],
-      project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_' }
+      project_test_file_prefix: 'test_', cmock_mock_prefix: 'mock_', cmock_mock_suffix: '' }
   end
 
   let(:configurator)       { double( 'configurator', project_config_hash: config, get_cmock_config: { mock_prefix: 'mock_' } ) }
@@ -70,6 +70,19 @@ describe ModuleGenerator do
     plugin.create( request( 'Lair', pattern: 'mch' ) )
   end
 
+  # Unity's module generator prints a line for each file it writes. Those lines reach
+  # Ceedling's logger, through the hook once Unity takes it and its routed puts until then.
+  it "hands Unity's module generator the logging hook" do
+    expect(ModuleGeneratorUnity).to receive(:new).with( hash_including( pattern: 'mch', logger: FrameworkLogging.hook ) ).and_return( unity )
+    expect(unity).to receive(:generate).with( 'Lair' )
+
+    plugin.create( request( 'Lair', pattern: 'mch' ) )
+  end
+
+  it "routes Unity's module generator's own puts to the logger" do
+    expect( UnityModuleGenerator.ancestors ).to include( FrameworkLogging::Puts )
+  end
+
   it 'destroys a module with the options built for its request' do
     expect(ModuleGeneratorUnity).to receive(:new).with( hash_including( path_src: 'src' ) ).and_return( unity )
     expect(unity).to receive(:destroy).with( 'Lair' )
@@ -105,7 +118,7 @@ describe ModuleGenerator do
     config[:module_generator_update_svn] = true
     allow(ModuleGeneratorUnity).to receive(:new).and_return( unity )
     allow(unity).to receive(:generate)
-    expect(loginator).to receive(:log).with( /:update_svn.*deprecated/, Verbosity::COMPLAIN, LogLabels::WARNING )
+    expect(loginator).to receive(:log).with( /:update_svn.*deprecated/, Verbosity::COMPLAIN )
 
     plugin.create( request( 'Lair' ) )
   end
@@ -127,7 +140,7 @@ describe ModuleGenerator do
     allow(ModuleGeneratorUnity).to receive(:new).and_return( unity )
     allow(unity).to receive(:files_to_operate_on).with( 'Lair' ).and_return( [{ path: Pathname.new( 'src/Lair.c' ) }, planned_test( 'test/test_Lair.c' )] )
     allow(unity).to receive(:generate)
-    expect(loginator).to receive(:log).with( /`test\/test_Lair.c`.*`#ifdef TEST`.*:defines/m, Verbosity::COMPLAIN, LogLabels::WARNING ).once
+    expect(loginator).to receive(:log).with( /'test\/test_Lair.c' will compile to nothing.*`#ifdef TEST`.*:defines/m, Verbosity::COMPLAIN ).once
 
     plugin.create( request( 'Lair' ) )
   end
@@ -138,7 +151,7 @@ describe ModuleGenerator do
     allow(ModuleGeneratorUnity).to receive(:new).and_return( unity )
     allow(unity).to receive(:files_to_operate_on).and_return( [planned_test( 'test/test_Lair.c' )] )
     allow(unity).to receive(:generate)
-    expect(loginator).to receive(:log).with( /`#if TEST`/, Verbosity::COMPLAIN, LogLabels::WARNING )
+    expect(loginator).to receive(:log).with( /`#if TEST`/, Verbosity::COMPLAIN )
 
     plugin.create( request( 'Lair' ) )
   end
@@ -156,7 +169,7 @@ describe ModuleGenerator do
     config.merge!( collection_all_source: ['lib/Lair.c'], collection_all_headers: [], collection_all_tests: [] )
     allow(ModuleGeneratorUnity).to receive(:new).and_return( unity )
     allow(unity).to receive(:files_to_operate_on).with( 'Lair' ).and_return( [{ path: Pathname.new( 'src/Lair.c' ) }] )
-    expect(loginator).to receive(:log).with( /`src\/Lair.c`.*`lib\/Lair.c`/, Verbosity::COMPLAIN, LogLabels::WARNING )
+    expect(loginator).to receive(:log).with( /'src\/Lair.c'.*'lib\/Lair.c'/, Verbosity::COMPLAIN )
     expect(unity).to receive(:generate).with( 'Lair' )
 
     plugin.create( request( 'Lair' ) )
@@ -192,7 +205,7 @@ describe ModuleGenerator do
       resolved_defines['test/test_widget.c'] = []
       allow(file_wrapper).to receive(:exist?).with( 'test/test_widget.c' ).and_return( false )
       allow(file_wrapper).to receive(:write)
-      expect(loginator).to receive(:log).with( /`test\/test_widget.c`.*`#ifdef TEST`/m, Verbosity::COMPLAIN, LogLabels::WARNING )
+      expect(loginator).to receive(:log).with( /'test\/test_widget.c'.*`#ifdef TEST`/m, Verbosity::COMPLAIN )
 
       plugin.test( request( 'widget' ) )
     end

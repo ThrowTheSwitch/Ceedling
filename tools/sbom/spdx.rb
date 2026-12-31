@@ -6,6 +6,7 @@
 # =========================================================================
 
 require 'json'
+require 'stringio'
 
 # Renders the component model as SPDX, for consumers whose compliance processes ask for
 # it specifically.
@@ -19,8 +20,16 @@ require 'json'
 module Sbom
   class SPDX
 
+    class Error < RuntimeError; end
+
     SPDX_VERSION = 'SPDX-2.3'
     DATA_LICENSE = 'CC0-1.0'
+
+    # Said only of the kinds a profile adds, the rest predating it and saying nothing
+    PURPOSES = { 'plugin' => 'LIBRARY', 'helper' => 'APPLICATION', 'module' => 'LIBRARY', 'binary' => 'FILE' }.freeze
+
+    # CycloneDX's algorithm names, which the model uses, to SPDX's
+    ALGORITHMS = { 'SHA-256' => 'SHA256' }.freeze
 
     def initialize(document, timestamp:, serial_number:)
       @document = document
@@ -38,37 +47,70 @@ module Sbom
     def spdx
       packages = [package( @document.root )] + @document.all_components.map { |c| package( c ) }
       ancestors = ancestor_packages
+      unique!( packages + ancestors )
 
       {
         'spdxVersion' => SPDX_VERSION,
         'dataLicense' => DATA_LICENSE,
         'SPDXID' => 'SPDXRef-DOCUMENT',
-        'name' => "ceedling-#{@document.root.version}",
+        'name' => "#{@document.root.name}-#{@document.root.version}",
         'documentNamespace' => document_namespace,
         'creationInfo' => {
           'created' => @timestamp,
-          'creators' => ['Tool: ceedling-sbom', 'Organization: ThrowTheSwitch.org']
+          'creators' => ['Tool: ceedling-sbom', "Organization: #{@document.organization}"]
         },
         'comment' => @document.properties.map { |name, value| "#{name}: #{value}" }.join( "\n" ),
         'packages' => packages + ancestors,
         'relationships' => relationships
-      }
+      }.merge( extracted_licenses( packages + ancestors ) )
+    end
+
+    # A LicenseRef- names a license that is on no list, so SPDX wants its words in the
+    # document. Only a document that uses one carries the field.
+    def extracted_licenses(packages)
+      refs = packages.flat_map { |p| p['licenseDeclared'].scan( /LicenseRef-[A-Za-z0-9.-]+/ ) }.uniq.sort
+      return {} if refs.empty?
+
+      infos = refs.map do |ref|
+        text = @document.license_texts.fetch( ref ) do
+          raise Error, "#{ref} is used, but nothing gives its text"
+        end
+        { 'licenseId' => ref, 'name' => text, 'extractedText' => text }
+      end
+
+      { 'hasExtractedLicensingInfos' => infos }
     end
 
     # Derived from the caller's serial number so the namespace is as reproducible as the
     # rest of the document. SPDX requires it to be unique per document. The `urn:uuid:`
     # prefix comes off, a URN being awkward inside a URL path.
     def document_namespace
-      "https://throwtheswitch.org/spdx/ceedling-#{@document.root.version}-" \
+      "#{@document.namespace}/#{@document.root.name}-#{@document.root.version}-" \
         "#{@serial_number.delete_prefix( 'urn:uuid:' )}"
     end
 
-    # The root carries a fixed identifier rather than a derived one, being the single
-    # package every DESCRIBES relationship points at.
+    # The root's identifier comes from its name alone, being the single package every
+    # DESCRIBES relationship points at.
     def spdx_id(entry)
-      return 'SPDXRef-Package-ceedling' if entry.kind == 'root'
+      return "SPDXRef-Package-#{idstring( entry.name )}" if entry.kind == 'root'
 
-      "SPDXRef-Package-#{entry.ref}"
+      "SPDXRef-Package-#{idstring( entry.ref )}"
+    end
+
+    # SPDX allows only letters, digits, `.` and `-` after `SPDXRef-`. The JSON schema
+    # does not check this, but SPDX's own validator does, and a gem name or a path with
+    # an underscore in it is common: deep_merge, vendor/c_exception.
+    def idstring(text)
+      text.gsub( /[^A-Za-z0-9.-]/, '-' )
+    end
+
+    # Replacing characters can make two identifiers one, as foo_bar and foo-bar would.
+    # Better to stop than to publish relationships that point at the wrong package.
+    def unique!(packages)
+      repeated = packages.map { |p| p['SPDXID'] }.tally.select { |_id, count| count > 1 }.keys
+      return if repeated.empty?
+
+      raise Error, "SPDX identifiers would collide: #{repeated.join( ', ' )}"
     end
 
     # NOASSERTION rather than an omission or a guess. SPDX distinguishes "no claim made"
@@ -85,16 +127,31 @@ module Sbom
     def package(entry)
       optional = {
         'versionInfo' => entry.version,
-        'sourceInfo' => entry.path.nil? ? nil : "Vendored at #{entry.path}",
-        'comment' => entry.notes,
-        'externalRefs' => entry.purl.nil? ? nil : [external_ref( entry.purl )]
+        'sourceInfo' => source_info( entry ),
+        'comment' => [entry.notes, entry.platform && "Built for #{entry.platform}."].compact.join( ' ' ),
+        'externalRefs' => entry.purl.nil? ? nil : [external_ref( entry.purl )],
+        'primaryPackagePurpose' => PURPOSES[entry.kind],
+        'checksums' => entry.hashes.empty? ? nil : checksums( entry.hashes )
       }
+      optional.delete( 'comment' ) if optional['comment'].empty?
 
       {
         'SPDXID' => spdx_id( entry ),
         'name' => entry.name,
         'licenseDeclared' => entry.license || 'NOASSERTION'
       }.merge( UNASSERTED ).merge( optional.compact )
+    end
+
+    # Ceedling's own pathed components are vendored source. What a profile adds was built
+    # for the gem rather than vendored into it.
+    def source_info(entry)
+      return nil if entry.path.nil?
+
+      PURPOSES.key?( entry.kind ) ? "Packaged at #{entry.path}" : "Vendored at #{entry.path}"
+    end
+
+    def checksums(hashes)
+      hashes.map { |alg, value| { 'algorithm' => ALGORITHMS.fetch( alg ), 'checksumValue' => value } }
     end
 
     def external_ref(purl)
@@ -117,15 +174,16 @@ module Sbom
       end
     end
 
+    # The root's own included, for a gem built from another product's source
     def lineages
-      @document.all_components.reject { |c| c.pedigree.nil? }.map { |c| [c, c.pedigree] }
+      ([@document.root] + @document.all_components).reject { |c| c.pedigree.nil? }.map { |c| [c, c.pedigree] }
     end
 
     # Indexed by position rather than derived from the identifier. `String#hash` is
     # seeded per process, so hashing the PURL would give the same ancestor a different
     # SPDXID on every run and make two builds of one commit differ.
     def ancestor_id(entry, index)
-      "SPDXRef-Package-#{entry.ref}-ancestor-#{index + 1}"
+      "#{spdx_id( entry )}-ancestor-#{index + 1}"
     end
 
     # Three kinds, each its own method. SPDX states as a relationship what CycloneDX

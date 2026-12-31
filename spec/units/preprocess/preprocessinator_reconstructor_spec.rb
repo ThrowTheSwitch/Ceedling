@@ -8,6 +8,7 @@
 require 'spec_helper'
 require 'ceedling/preprocess/preprocessinator_reconstructor'
 require 'ceedling/parsing_parcels'
+require 'fuzz'
 
 describe PreprocessinatorReconstructor do
   before(:each) do
@@ -325,6 +326,220 @@ describe PreprocessinatorReconstructor do
       expect( @extractor.extract_file_as_array_from_expansion( input, filepath ) ).to eq expected
     end
 
+    # A marker naming a line the scanner has already counted puts the next line at the same
+    # count as the line before the marker, which is how a wrapped expansion reads
+    [true, false].each do |rejoin|
+      it "never joins a declaration onto a #define behind a marker for a line already counted (rejoin: #{rejoin})" do
+        filepath = "stub/cmsis_gcc.h"
+
+        file_contents = [
+          '# 1 "stub/cmsis_gcc.h"',
+          '',
+          '',
+          '    #define CMSIS_DEPRECATED',
+          '# 2 "stub/cmsis_gcc.h"',
+          '',
+          'void __enable_irq(void);',
+          'void __disable_irq(void);',
+        ]
+
+        expected = [
+          '    #define CMSIS_DEPRECATED',
+          '',
+          'void __enable_irq(void);',
+          'void __disable_irq(void);',
+        ]
+
+        input = StringIO.new( file_contents.join( "\n" ) )
+
+        expect( @extractor.extract_file_as_array_from_expansion( input, filepath, rejoin: rejoin ) ).to eq expected
+      end
+    end
+
+    # GCC 14's full expansion of a CMSIS stub under -std=c99, as written on Linux. Returning from
+    # <stdint.h>, it pads with blank lines around the #define it keeps, then names line 19 again.
+    [true, false].each do |rejoin|
+      it "keeps a declaration apart from an empty #define in GCC's output for a CMSIS stub (rejoin: #{rejoin})" do
+        file_contents = [
+          '# 13 "stubs/cmsis_gcc.h" 2',
+          '', '', '',
+          '#define CMSIS_DEPRECATED ',
+          '', '', '',
+          '# 19 "stubs/cmsis_gcc.h"',
+          'void __enable_irq(void);',
+          'void __disable_irq(void);',
+          '',
+          'uint32_t __get_PRIMASK(void);',
+          '',
+          'void __DSB(void);'
+        ]
+
+        expected = [
+          '#define CMSIS_DEPRECATED', '', '', '',
+          'void __enable_irq(void);',
+          'void __disable_irq(void);',
+          '',
+          'uint32_t __get_PRIMASK(void);',
+          '',
+          'void __DSB(void);'
+        ]
+
+        input = StringIO.new( file_contents.join( "\n" ) + "\n" )
+
+        expect( @extractor.extract_file_as_array_from_expansion( input, 'stubs/cmsis_gcc.h', rejoin: rejoin ) ).to eq expected
+      end
+    end
+
+    # GCC and clang both give a mid-line _Pragma() a line of its own between two markers
+    # for the source line it sat on
+    it "keeps a #pragma on its own line between markers for the same source line" do
+      filepath = "path/f.c"
+
+      file_contents = [
+        '# 1 "path/f.c"',
+        'int a;',
+        '# 1 "path/f.c"',
+        '#pragma pack(1)',
+        '# 1 "path/f.c"',
+        ' int b;',
+        'int c;',
+      ]
+
+      expected = [
+        'int a;',
+        '#pragma pack(1)',
+        ' int b;',
+        'int c;',
+      ]
+
+      input = StringIO.new( file_contents.join( "\n" ) )
+
+      expect( @extractor.extract_file_as_array_from_expansion( input, filepath ) ).to eq expected
+    end
+
+    it "joins code lines a marker puts at the same count only when rejoining" do
+      filepath = "path/f.c"
+
+      file_contents = [
+        '# 1 "path/f.c"',
+        'int a = WRAPPED(1,',
+        '# 1 "path/f.c"',
+        '2);',
+      ]
+
+      rejoined = StringIO.new( file_contents.join( "\n" ) )
+      apart    = StringIO.new( file_contents.join( "\n" ) )
+
+      expect( @extractor.extract_file_as_array_from_expansion( rejoined, filepath ) ).to eq ['int a = WRAPPED(1, 2);']
+      expect( @extractor.extract_file_as_array_from_expansion( apart, filepath, rejoin: false ) ).to eq ['int a = WRAPPED(1,', '2);']
+    end
+
+    # A preprocessor writes one marker in place of a longer run of lines that hold no code, such
+    # as an #ifdef block that is off
+    context 'when a marker skips lines within the file' do
+      let(:filepath) { 'path/f.c' }
+
+      def lines_of(*expansion, **options)
+        return @extractor.extract_file_as_array_from_expansion( StringIO.new( expansion.join( "\n" ) ), filepath, **options )
+      end
+
+      it 'leaves a blank line for each line skipped when not rejoining' do
+        lines = lines_of( '# 3 "path/f.c"', 'int f(void) {', '  int r = 1;', '# 9 "path/f.c"', '  return r;', '}', rejoin: false )
+
+        expect( lines ).to eq ['int f(void) {', '  int r = 1;', '', '', '', '', '  return r;', '}']
+      end
+
+      it 'counts the blank lines already ahead of the marker' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '', '', '# 8 "path/f.c"', '', 'int b;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', '', '', '', '', '', 'int b;']
+      end
+
+      it 'leaves none when rejoining, since a full expansion counts lines in its own way' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 9 "path/f.c"', 'int b;' )
+
+        expect( lines ).to eq ['int a;', 'int b;']
+      end
+
+      it 'leaves none for a marker that names the next line or an earlier one' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 4 "path/f.c"', 'int b;', '# 2 "path/f.c"', 'int c;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', 'int b;', 'int c;']
+      end
+
+      it 'leaves none ahead of the first line of code' do
+        lines = lines_of( '# 1 "path/f.c"', '# 9 "path/f.c"', 'int a;', rejoin: false )
+
+        expect( lines ).to eq ['int a;']
+      end
+
+      it 'leaves one for the line of an #include, and none for the lines of the file it brings in' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 1 "path/g.h" 1', 'int g;', '# 40 "path/g.h"', 'int h;', '# 5 "path/f.c" 2', 'int b;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', '', 'int b;']
+      end
+
+      it 'leaves one for each #include in a row, and for the lines skipped around them' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 1 "path/g.h" 1', '# 5 "path/f.c" 2', '# 1 "path/h.h" 1', '# 9 "path/f.c" 2', 'int b;', rejoin: false )
+
+        expect( lines ).to eq ['int a;', '', '', '', '', '', 'int b;']
+      end
+
+      it 'leaves none on the way back from an included file when rejoining' do
+        lines = lines_of( '# 3 "path/f.c"', 'int a;', '# 1 "path/g.h" 1', 'int g;', '# 9 "path/f.c" 2', 'int b;' )
+
+        expect( lines ).to eq ['int a;', 'int b;']
+      end
+
+      it 'leaves none for a jump longer than any skipped block, as a #line directive can make' do
+        most = described_class::MOST_LINES_SKIPPED
+        at_most  = lines_of( '# 1 "path/f.c"', 'int a;', "# #{most + 2} \"path/f.c\"", 'int b;', rejoin: false )
+        too_many = lines_of( '# 1 "path/f.c"', 'int a;', "# #{most + 3} \"path/f.c\"", 'int b;', rejoin: false )
+
+        expect( at_most.size ).to eq( most + 2 )
+        expect( too_many ).to eq ['int a;', 'int b;']
+      end
+
+      context 'with random runs of skipped lines' do
+        let(:fuzz)   { Fuzz.new( seed_var: 'SKIPPED_LINES_FUZZ_SEED', seed: 1472, runs_var: 'SKIPPED_LINES_FUZZ_RUNS', runs: 300 ) }
+        let(:random) { fuzz.random }
+
+        it 'keeps every line of code as far below the first as it is in the source' do
+          fuzz.each_run do
+            code, expansion = {}, []
+            at = random.rand( 1..30 )
+            expansion << "# #{at} \"path/f.c\""
+
+            random.rand( 1..12 ).times do
+              code[at] = "#{' ' * random.rand( 3 )}int v#{at};"
+              expansion << code[at]
+              skipped = random.rand( 0..20 )
+              at += 1 + skipped
+
+              # An #include takes the first line of the run. Its own lines and markers count for nothing
+              if skipped.positive? and random.rand( 3 ).zero?
+                expansion << '# 1 "path/g.h" 1'
+                random.rand( 0..3 ).times { expansion << ['int g;', '', "# #{random.rand( 1..90 )} \"path/g.h\""].sample( random: random ) }
+                expansion << "# #{at} \"path/f.c\" 2"
+                next
+              end
+
+              # Blank lines may stand for some of the run, and a marker for the whole of it
+              blanks = random.rand( 0..skipped )
+              expansion.concat( [''] * blanks )
+              expansion << "#{' ' * random.rand( 2 )}# #{at} \"path/f.c\"" if blanks < skipped
+            end
+
+            first = code.keys.first
+            lines = lines_of( *expansion, rejoin: false )
+            found = lines.each_with_index.reject { |line, _| line.empty? }.to_h { |line, index| [first + index, line] }
+
+            expect( found ).to eq code
+          end
+        end
+      end
+    end
+
     it "should extract text of original file from staggered system include expansions" do
       filepath = "path/system_header_expansion.c"
       
@@ -528,6 +743,22 @@ describe PreprocessinatorReconstructor do
       # extract_file_as_string_from_expansion uses join("\n") with no trailing newline
       expect( output.string ).to eq( string_result + "\n" )
     end
+
+    it "keeps code lines a marker puts at the same count apart when not rejoining" do
+      file_contents = [
+        '# 1 "path/f.c"',
+        'first();',
+        '# 1 "path/f.c"',
+        'second();',
+      ]
+
+      output = StringIO.new
+      @extractor.compact_from_expansion(
+        input: StringIO.new( file_contents.join( "\n" ) ), filepath: 'path/f.c', output: output, rejoin: false
+      )
+
+      expect( output.string ).to eq( "first();\nsecond();\n" )
+    end
   end
 
   context "#extract_test_directive_macro_calls" do
@@ -552,6 +783,18 @@ describe PreprocessinatorReconstructor do
   end
 
   context "#extract_test_directive_macro_calls" do
+    it "should extract calls beside comments, and paths that look like one" do
+      file_text = <<~FILE_TEXT
+        /* http://a.b */ TEST_INCLUDE_PATH("inc//dir")
+        TEST_SOURCE_FILE("src//file.c") /* the "real" one */
+        /* TEST_SOURCE_FILE("gone.c") // */ TEST_SOURCE_FILE("kept.c")
+      FILE_TEXT
+
+      expect( @extractor.extract_test_directive_macro_calls( file_text ) ).to eq(
+        ['TEST_SOURCE_FILE("src//file.c")', 'TEST_SOURCE_FILE("kept.c")', 'TEST_INCLUDE_PATH("inc//dir")']
+      )
+    end
+
     it "should extract only uncommented calls" do
       file_text = <<~FILE_TEXT
         TEST_SOURCE_FILE("foo/bar/file.c")//TEST_SOURCE_FILE("yo/data.c")
@@ -754,7 +997,27 @@ describe PreprocessinatorReconstructor do
     end
   end
 
+  context "#pragma_once?" do
+    it "finds `#pragma once` in a header's leading code" do
+      expect( @extractor.pragma_once?( "#pragma once\nint x;\n" ) ).to be( true )
+      expect( @extractor.pragma_once?( "/* License */\n\n  #  pragma   once\nint x;\n" ) ).to be( true )
+    end
+
+    it "finds none in a guarded header, another pragma, or a comment" do
+      expect( @extractor.pragma_once?( "#ifndef X_H\n#define X_H\nint x;\n#endif\n" ) ).to be( false )
+      expect( @extractor.pragma_once?( "#pragma pack(1)\nint x;\n" ) ).to be( false )
+      expect( @extractor.pragma_once?( "// #pragma once\n/* #pragma once */\nint x;\n" ) ).to be( false )
+      expect( @extractor.pragma_once?( "#pragma onceler\n" ) ).to be( false )
+    end
+  end
+
   context "#extract_include_guard" do
+    it "finds the guard beside comments, and none within" do
+      file_text = "/* http://a.b\n#ifndef GONE_H\n#define GONE_H */\n/* http://c.d */\n#ifndef REAL_H // the \"guard\"\n#define REAL_H\n#endif\n"
+
+      expect( @extractor.extract_include_guard( file_text ) ).to eq( 'REAL_H' )
+    end
+
     it "should extract a simple include guard from among file text" do
       file_text = <<~FILE_TEXT
         #ifndef _HEADER_INCLUDE_GUARD_
@@ -794,6 +1057,51 @@ describe PreprocessinatorReconstructor do
         #endif // SOME_GUARD_NAME
       FILE_TEXT
 
+      expect( @extractor.extract_include_guard( file_text ) ).to eq nil
+    end
+
+    # A license comment longer than the scan window is ordinary in vendor headers
+    it "should extract an include guard behind a leading comment longer than the scan window" do
+      license = "/*\n" + (" * Licensed under the Apache License, Version 2.0 (the \"License\");\n" * 60) + " */\n"
+      file_text = license + <<~FILE_TEXT
+
+        // A line comment between the license and the guard
+
+        #ifndef __CMSIS_GCC_H
+        #define __CMSIS_GCC_H
+
+        #endif
+      FILE_TEXT
+
+      expect( license.bytesize ).to be > PreprocessinatorReconstructor::INCLUDE_GUARD_SCAN_BYTES
+      expect( @extractor.extract_include_guard( file_text ) ).to eq '__CMSIS_GCC_H'
+    end
+
+    it "should not extract an include guard from inside a comment" do
+      file_text = <<~FILE_TEXT
+        /* Usage:
+        #ifndef EXAMPLE_H
+        #define EXAMPLE_H
+        */
+        #ifndef REAL_H
+        #define REAL_H
+        #endif
+      FILE_TEXT
+
+      expect( @extractor.extract_include_guard( file_text ) ).to eq 'REAL_H'
+    end
+
+    # A header guarded by #pragma once has no guard, and a configuration default deep in it
+    # has the same shape as one
+    it "should not extract an include guard from beyond the scan window of code" do
+      declarations = (1..200).map { |n| "int some_function_#{n}(void);\n" }.join
+      file_text = "#pragma once\n" + declarations + <<~FILE_TEXT
+        #ifndef BUFFER_SIZE
+        #define BUFFER_SIZE 64
+        #endif
+      FILE_TEXT
+
+      expect( declarations.bytesize ).to be > PreprocessinatorReconstructor::INCLUDE_GUARD_SCAN_BYTES
       expect( @extractor.extract_include_guard( file_text ) ).to eq nil
     end
   end
@@ -913,6 +1221,19 @@ describe PreprocessinatorReconstructor do
       expect( @extractor.extract_macro_defs( file_text, 'RTC_H' ) ).to eq expected
     end
 
+    it "takes no directive in a string for a macro or a pragma" do
+      file_text = %(  # define A 1\nchar* a = "// b\\n#define A 2\\n#pragma c\\n";\n/* d */ #pragma e\n)
+
+      expect( @extractor.extract_macro_defs( file_text, nil ) ).to eq( ['# define A 1'] )
+      expect( @extractor.extract_pragmas( file_text ) ).to eq( ['#pragma e'] )
+    end
+
+    it "keeps a macro's string that holds comment markers" do
+      file_text = %(#define URL "http://a.b/*c" /* d */\n#define DAYS 7 // "e"\n)
+
+      expect( @extractor.extract_macro_defs( file_text, nil ) ).to eq( ['#define URL "http://a.b/*c"', '#define DAYS 7'] )
+    end
+
     it "still rejects the include guard when it appears with trailing whitespace instead of a value" do
       file_text = <<~FILE_TEXT
         #ifndef RTC_H
@@ -972,6 +1293,20 @@ describe PreprocessinatorReconstructor do
       )
 
       expect( crlf_output.string ).to eq( lf_output.string )
+    end
+
+    it "keeps code lines a marker puts at the same count apart when not rejoining" do
+      input_handle  = StringIO.new( [ '# 1 "WANT.c"', 'first();', '# 1 "WANT.c"', 'second();' ].join( "\n" ) )
+      output_handle = StringIO.new
+
+      allow(@file_wrapper).to receive(:open_with_retry).with( 'input.c', 'rb' ).and_yield( input_handle )
+      allow(@file_wrapper).to receive(:open).with( 'output.c', 'wb' ).and_yield( output_handle )
+
+      @extractor.compact_file_from_expansion(
+        input_filepath: 'input.c', source_filepath: 'WANT.c', output_filepath: 'output.c', rejoin: false
+      )
+
+      expect( output_handle.string ).to eq( "first();\nsecond();\n" )
     end
   end
 

@@ -6,11 +6,10 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'yaml'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
-require 'ceedling/path_mirror'
+require 'ceedling/filesystem/path_mirror'
 require 'ceedling/filename_extension'
 
 PROJECT_BUILD_ROOT           = 'build'     unless defined?(PROJECT_BUILD_ROOT)
@@ -92,13 +91,6 @@ describe Gcov do
     end
   end
 
-  # Core validation learns from plugin defaults which contexts are peers of :test
-  it 'declares :gcov a test build context in its defaults' do
-    defaults = YAML.safe_load( File.read( File.expand_path( '../../../../plugins/gcov/config/defaults.yml', __FILE__ ) ), permitted_classes: [Symbol] )
-
-    expect(defaults[:plugins][:test_build_contexts]).to eq( [:gcov] )
-  end
-
   describe '#validate_untested_sources' do
     it 'passes for every recognized :untested_sources mode' do
       gcov = build_gcov({})
@@ -176,7 +168,8 @@ describe Gcov do
     let(:test_build_setup) { double('test_build_setup', context_defines: [], flags: []) }
     let(:dependinator)    { double('dependinator', register: nil, register_gcc_deps_file: nil, flush: nil, mark_fresh: nil) }
     let(:generator)       { double('generator', generate_object_file_c: nil) }
-    let(:file_wrapper)    { double('file_wrapper', exist?: false) }
+    let(:build_step_doctor) { double('build_step_doctor') }
+    let(:file_wrapper)    { double('file_wrapper', exist?: false, mkdir: nil) }
     let(:test_invoker)    { double('test_invoker') }
 
     def build_process_gcov(project_config, ivars = {})
@@ -190,7 +183,7 @@ describe Gcov do
         project_config,
         {
           file_path_utils: file_path_utils, configurator: configurator,
-          test_build_setup: test_build_setup, dependinator: dependinator, generator: generator,
+          test_build_setup: test_build_setup, dependinator: dependinator, generator: generator, build_step_doctor: build_step_doctor,
           file_wrapper: file_wrapper, test_invoker: test_invoker, mcdc_gcc_checked: true,
           gcov_config: {},
         }.merge(ivars)
@@ -215,7 +208,7 @@ describe Gcov do
 
       it 'logs the full, sorted filepath list and records @untested_sources without compiling' do
         gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_LIST })
-        expect(loginator).to receive(:log_list).with(['src/a.c', 'src/b.c'], kind_of(String), Verbosity::COMPLAIN, LogLabels::WARNING)
+        expect(loginator).to receive(:log_list).with(['src/a.c', 'src/b.c'], kind_of(String), Verbosity::COMPLAIN)
         expect(generator).to_not receive(:generate_object_file_c)
         gcov.process_untested_sources(sources: ['src/b.c', 'src/a.c'])
         expect(gcov.instance_variable_get(:@untested_sources)).to eq(['src/b.c', 'src/a.c'])
@@ -240,6 +233,16 @@ describe Gcov do
         gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
         expect(generator).to_not receive(:generate_object_file_c)
         expect(dependinator).to_not receive(:mark_fresh)
+        gcov.process_untested_sources(sources: ['src/a.c'])
+      end
+
+      # An untested source's object sits at its path below the output root, in a
+      # directory no test build made
+      it 'makes the object\'s and dependencies file\'s directories before compiling' do
+        allow(dependinator).to receive(:stale?).and_return(true)
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
+        expect(file_wrapper).to receive(:mkdir).with('build/gcov/out/src').twice.ordered
+        expect(generator).to receive(:generate_object_file_c).ordered
         gcov.process_untested_sources(sources: ['src/a.c'])
       end
 
@@ -280,22 +283,34 @@ describe Gcov do
         gcov.process_untested_sources(sources: ['src/a.c'])
       end
 
-      it 're-raises a ShellException and logs guidance when guidance: true (the default)' do
+      it 'asks the doctor to explain a failed compile, and raises the same failure' do
+        failure = ShellException.new(shell_result: { exit_code: 1, output: 'a.c:1:1: error: boom' }, name: 'compile')
         allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c)
-          .and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
-        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
-        expect(loginator).to receive(:log).with(/Compiling untested/, Verbosity::COMPLAIN, LogLabels::NOTICE)
+        allow(generator).to receive(:generate_object_file_c).and_raise(failure)
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE })
+
+        expect(build_step_doctor).to receive(:diagnose).once.with(
+          step: :compile_untested, output: 'a.c:1:1: error: boom', inputs: { source: 'src/a.c', plugin: :gcov }
+        )
         expect(dependinator).to_not receive(:mark_fresh)
+        expect { gcov.process_untested_sources(sources: ['src/a.c']) }.to raise_error(failure)
+      end
+
+      it 'asks for an explanation of a compile that failed with no output' do
+        allow(dependinator).to receive(:stale?).and_return(true)
+        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE })
+
+        expect(build_step_doctor).to receive(:diagnose).once.with(hash_including(output: ''))
         expect { gcov.process_untested_sources(sources: ['src/a.c']) }.to raise_error(ShellException)
       end
 
-      it 're-raises a ShellException without logging guidance when guidance: false' do
+      it 'raises the failure without an explanation when guidance: false' do
         allow(dependinator).to receive(:stale?).and_return(true)
-        allow(generator).to receive(:generate_object_file_c)
-          .and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
-        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE, gcov_mcdc: false })
-        expect(loginator).to_not receive(:log).with(/Compiling untested/, any_args)
+        allow(generator).to receive(:generate_object_file_c).and_raise(ShellException.new(name: 'compile', message: 'compile failed'))
+        gcov = build_process_gcov({ gcov_untested_sources: GCOV_UNTESTED_SOURCES_COMPILE })
+
+        expect(build_step_doctor).to_not receive(:diagnose)
         expect { gcov.process_untested_sources(sources: ['src/a.c'], guidance: false) }.to raise_error(ShellException)
       end
 
@@ -339,6 +354,21 @@ describe Gcov do
 
       gcov.generate_coverage_reports
       expect(succeeding).to have_received(:generate_reports)
+    end
+
+    # GH #1366: every violated coverage threshold is its own entry, so each gets its own bullet
+    it 'registers each coverage threshold violation as its own build failure' do
+      failing = double('failing_reportinator', artifacts_path: nil, name: 'Gcovr', summary: '')
+      allow(failing).to receive(:generate_reports).and_raise(GcovrThresholdError.new(['line low', 'condition low']))
+
+      plugin_manager = double('plugin_manager')
+      expect(plugin_manager).to receive(:register_build_failure).with(GCOV_SYM, 'line low').ordered
+      expect(plugin_manager).to receive(:register_build_failure).with(GCOV_SYM, 'condition low').ordered
+
+      gcov = build_gcov({}, reports_enabled: true, configurator: configurator, ceedling: { plugin_manager: plugin_manager })
+      allow(gcov).to receive(:build_reportinators).and_return([failing])
+
+      gcov.generate_coverage_reports
     end
 
     it 'logs the reportinator summary only when non-empty' do
@@ -483,6 +513,52 @@ describe Gcov do
       arg_hash = { context: GCOV_SYM, source: 'foo.c', tool: :original, flags: [], object: 'foo.o' }
       gcov.pre_test_compile_register(arg_hash)
       expect(arg_hash[:flags]).to_not include('-fcondition-coverage')
+    end
+  end
+
+  # A Partial's original compiles only so coverage can read it, and its object never links.
+  # Its warnings are noise, since the Partial's own compile of the same code reports any real one.
+  describe '#pre_test_compile_register for a Partial original' do
+    let(:dependinator) { double('dependinator', register: nil) }
+
+    def register(partial_original:, flags: ['-g'], context: GCOV_SYM, source: 'foo.c')
+      gcov = build_gcov({}, dependinator: dependinator, mcdc_gcc_checked: true, gcov_config: {})
+      arg_hash = { context: context, source: source, tool: :original, flags: flags, object: 'foo.o', partial_original: partial_original }
+      gcov.pre_test_compile_register(arg_hash)
+      return arg_hash
+    end
+
+    it 'appends -w to the flags of an original' do
+      expect(register(partial_original: true)[:flags]).to eq(['-g', '-w'])
+    end
+
+    it 'leaves the flags of any other source without -w' do
+      expect(register(partial_original: false)[:flags]).to eq(['-g'])
+    end
+
+    it 'leaves the flags without -w when the hook is given no partial_original' do
+      gcov = build_gcov({}, dependinator: dependinator, mcdc_gcc_checked: true, gcov_config: {})
+      arg_hash = { context: GCOV_SYM, source: 'foo.c', tool: :original, flags: ['-g'], object: 'foo.o' }
+      gcov.pre_test_compile_register(arg_hash)
+      expect(arg_hash[:flags]).to eq(['-g'])
+    end
+
+    it 'leaves the flags of a non-gcov compile without -w' do
+      expect(register(partial_original: true, context: :test)[:flags]).to eq(['-g'])
+    end
+
+    it 'keeps -fcondition-coverage beside -w' do
+      gcov = build_gcov({ gcov_mcdc: true }, dependinator: dependinator, mcdc_gcc_checked: true, gcov_config: {})
+      arg_hash = { context: GCOV_SYM, source: 'foo.c', tool: :original, flags: [], object: 'foo.o', partial_original: true }
+      gcov.pre_test_compile_register(arg_hash)
+      expect(arg_hash[:flags]).to include('-fcondition-coverage', '-w')
+    end
+
+    # The hook runs before the staleness check, so -w joins the object's tracked flags
+    it 'does not touch the caller\'s flags array' do
+      flags = ['-g']
+      register(partial_original: true, flags: flags)
+      expect(flags).to eq(['-g'])
     end
   end
 

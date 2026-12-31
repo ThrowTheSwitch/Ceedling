@@ -9,6 +9,7 @@ require 'stringio'
 require 'strscan'
 require 'ceedling/partials/partials'
 require 'ceedling/exceptions'
+require 'ceedling/paths/matchinator'
 require 'ceedling/c_extractor/c_extractor_preprocessing'
 require 'ceedling/encodinator'
 
@@ -74,13 +75,20 @@ class PartializerConfig
   end unless const_defined?(:PartialFunctions, false)
 
   # Top-level Partial configuration for a single C module.
-  Config = Struct.new(:module, :tests, :mocks, :header, :source, keyword_init: true) do
+  # `test_filepath` is the test file the Partial belongs to, which messages about it name
+  Config = Struct.new(:module, :tests, :mocks, :header, :source, :test_filepath, keyword_init: true) do
     def initialize(module:,
                    tests:  PartializerConfig::PartialFunctions.new,
                    mocks:  PartializerConfig::PartialFunctions.new,
                    header: Partials::ConfigFileInfo.new,
-                   source: Partials::ConfigFileInfo.new)
+                   source: Partials::ConfigFileInfo.new,
+                   test_filepath: nil)
       super
+    end
+
+    # Whether fallback preprocessing produced any file the module is extracted from
+    def fallback?
+      return [header, source].any? { |file| file.assembled_filepath and file.fallback }
     end
   end unless const_defined?(:Config, false)
 
@@ -105,7 +113,7 @@ class PartializerConfig
     calls   = @c_extractor_preprocessing.try_extract_macro_calls(scanner, MACRO_NAMES)
 
     configs      = {}  # module_name => Config
-    config_calls = []  # deferred: [macro_name, params] for CONFIG macros
+    config_calls = []  # deferred: [call_str, macro_name, params] for CONFIG macros
 
     # --- Pass 1: MODULE macros ---
     calls.each do |call_str|
@@ -118,7 +126,7 @@ class PartializerConfig
       base_macro = _unqualified_name(macro_name)
 
       if base_macro.end_with?('_CONFIG')
-        config_calls << [macro_name, params]
+        config_calls << [call_str, macro_name, params]
         next
       end
 
@@ -154,8 +162,13 @@ class PartializerConfig
     end
 
     # --- Pass 2: CONFIG macros ---
-    config_calls.each do |macro_name, params|
+    config_calls.each do |call_str, macro_name, params|
       mod = _module_key(macro_name, params)
+
+      # Ahead of the MODULE pairing: a call whose lone argument is a function lacks its
+      # module, and the form this error shows names both
+      names = _function_names!( call_str, macro_name, params )
+
       unless configs.key?(mod)
         raise CeedlingException.new(
           "#{macro_name} references module '#{mod}' but no corresponding MODULE Partial macro directive for that module was found"
@@ -164,8 +177,7 @@ class PartializerConfig
 
       target = macro_name.start_with?('TEST_') ? configs[mod].tests : configs[mod].mocks
 
-      _function_params(macro_name, params).each do |raw|
-        name = _strip_quotes(raw)
+      names.each do |name|
         if name.start_with?('-')
           target.subtractions << name[1..]
         else
@@ -259,7 +271,8 @@ class PartializerConfig
     _validate_qualifier!( dir, macro_name )
     _validate_module!( params[1], macro_name, dir: dir )
 
-    File.join( dir, params[1] )
+    # A `.` segment names nothing, so `./drv` and `drv` name one module
+    File.join( *Matchinator.segments( dir ), params[1] )
   end
 
   # The module argument names one file's stem and nothing more. The preprocessor emits it
@@ -304,9 +317,24 @@ class PartializerConfig
            "(#{qualifier}, #{File.basename( normalized )})"
   end
 
-  # Function names follow every leading parameter the macro declares.
-  def _function_params(macro_name, params)
-    _qualified?( macro_name ) ? params[2..] : params[1..]
+  # A config macro's function names, unquoted, each with any `+` or `-` still ahead of it.
+  # They follow every leading parameter the macro declares. An empty argument, as a trailing
+  # comma leaves, is no name.
+  #
+  # Raises when nothing is named: no argument at all, or only empty ones, bare signs and
+  # empty quotes. ceedling.h lets such a call compile.
+  def _function_names!(call_str, macro_name, params)
+    arguments = _qualified?( macro_name ) ? params[2..] : params[1..]
+    names     = arguments.reject( &:empty? ).map { |argument| _strip_quotes( argument ) }
+
+    return names if names.any? { |name| !name.sub( /\A[+-]/, '' ).empty? }
+
+    module_form = _qualified?( macro_name ) ? 'path/to/module, module' : 'module'
+
+    raise CeedlingException.new(
+      "#{call_str} names no function. " \
+      "Name at least one after the module, as in #{macro_name}(#{module_form}, function)."
+    )
   end
 
   # The preprocessor emits the directory verbatim into the generated #include, so a
@@ -324,7 +352,7 @@ class PartializerConfig
     # A Partial is written below its test's own generated directory, while the emitted
     # #include resolves against the including file. A climbing segment makes those two
     # different places.
-    if dir.split( %r{[\\/]} ).include?( '..' )
+    if Matchinator.segments( dir ).include?( '..' )
       raise CeedlingException.new(
         "#{macro_name}() directory '#{dir}' must not contain '..'. " \
         "A Partial is generated relative to the project root, so its directory cannot " \

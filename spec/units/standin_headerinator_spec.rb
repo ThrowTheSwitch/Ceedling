@@ -10,10 +10,11 @@ require 'ceedling/constants'
 require 'ceedling/includes/includes'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/test_invoker/standin_headerinator'
+require 'ceedling/test_invoker/mock_locator'
 
 describe StandinHeaderinator do
   before(:each) do
-    @configurator    = double( "Configurator", cmock_mock_prefix: 'Mock', get_cmock_config: {} )
+    @configurator    = double( "Configurator", cmock_mock_prefix: 'Mock', cmock_mock_suffix: '', get_cmock_config: {} )
     @loginator       = double( "Loginator" )
     @reportinator    = double( "Reportinator" )
     @file_wrapper    = double( "FileWrapper" )
@@ -31,8 +32,15 @@ describe StandinHeaderinator do
     allow(@file_path_utils).to receive(:form_mock_output_path) do |root, subdir|
       subdir.nil? || subdir.empty? ? root : File.join( root, subdir )
     end
-    allow(@mock_locator).to receive(:header_collection).and_return( ['src/drivers/foo.h'] )
+    allow(@mock_locator).to receive(:header_search).and_return( :search )
     allow(@mock_locator).to receive(:locate).and_return( ['src/drivers/foo.h', 'drivers'] )
+    allow(@mock_locator).to receive(:placement) do |mocks_root:, subdir:, **|
+      dir = subdir.empty? ? mocks_root : File.join( mocks_root, subdir )
+      MockLocator::MockPlacement.new( folder: nil, directory: dir, root: dir, reach: dir )
+    end
+    allow(@mock_locator).to receive(:search_directories) { |placement| [placement.directory] }
+    allow(@mock_locator).to receive(:header_include) { |_include, header, _search| File.basename( header ) }
+    allow(@mock_locator).to receive(:header_include_line) { |text| "#include \"#{text}\"" }
 
     @standins = described_class.new(
       configurator: @configurator, loginator: @loginator, reportinator: @reportinator,
@@ -57,8 +65,22 @@ describe StandinHeaderinator do
       @standins.place( @testable, [Include.new( 'MockFoo.h' )] )
     end
 
-    it "includes the header in the project's CMock :orig_header_include_fmt" do
-      allow(@configurator).to receive(:get_cmock_config).and_return( { orig_header_include_fmt: '#include <%s>' } )
+    # CMock names a mock's header with the header's own extension, which the test's #include repeats
+    it "writes a stand-in with the extension its mock's #include names" do
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo.hpp', anything )
+      expect(@file_wrapper).to_not receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo.h', anything )
+
+      @standins.place( @testable, [Include.new( 'MockFoo.hpp' )] )
+    end
+
+    it "keeps the dots of a mock's name in its stand-in's path" do
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/drivers/MockSensor.44.hpp', anything )
+
+      @standins.place( @testable, [Include.new( 'MockSensor.44.hpp' )] )
+    end
+
+    it "includes the header by the line the real mock opens with" do
+      allow(@mock_locator).to receive(:header_include_line).with( 'foo.h' ).and_return( '#include <foo.h>' )
 
       expect(@file_wrapper).to receive(:write).with( anything, "#{StandinHeaderinator::MARKER}\n#include <foo.h>\n" )
 
@@ -94,11 +116,9 @@ describe StandinHeaderinator do
       @standins.place( @testable, [Include.new( 'MockFoo.h' )] )
     end
 
-    it "resolves a mock's header against the test's search paths without its mock directories" do
-      expect(@mock_locator).to receive(:header_collection)
-        .with( ['build/test/mocks/a_test', 'build/test/mocks/a_test/hw', 'src'], ['build/test/mocks/a_test/hw'] )
-        .and_return( ['src/drivers/foo.h'] )
-      expect(@mock_locator).to receive(:locate).with( Include.new( 'MockFoo.h' ), collection: ['src/drivers/foo.h'], complain: :error )
+    it "resolves a mock's header through the test's header search" do
+      expect(@mock_locator).to receive(:header_search).with( @testable ).and_return( :search )
+      expect(@mock_locator).to receive(:locate).with( Include.new( 'MockFoo.h' ), collection: :search, complain: :error )
         .and_return( ['src/drivers/foo.h', 'drivers'] )
 
       @standins.place( @testable, [Include.new( 'MockFoo.h' )] )
@@ -110,9 +130,35 @@ describe StandinHeaderinator do
       expect(dirs).to eq( ['build/test/mocks/a_test/drivers'] )
     end
 
-    it "gives no directories when the test has no mock root" do
+    # The test's #include reaches the stand-in only from the directory the folder climbs from, so it must exist
+    it "writes a climbing folder's stand-in where its mock will be, giving and making the directory it is reached from" do
+      climbing = MockLocator::MockPlacement.new( folder: '../x', directory: 'build/test/mocks/a_test/_up_/x', root: 'build/test/mocks/a_test/_up_/_up_', reach: 'build/test/mocks/a_test/_up_/_up_' )
+      allow(@mock_locator).to receive(:placement).with( mocks_root: 'build/test/mocks/a_test', subdir: 'drivers', include_path: '../x/MockFoo.h' ).and_return( climbing )
+      allow(@mock_locator).to receive(:search_directories).with( climbing ).and_return( [climbing.directory, climbing.root] )
+
+      expect(@file_wrapper).to receive(:mkdir).with( 'build/test/mocks/a_test/_up_/_up_' )
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/_up_/x/MockFoo.h', anything )
+
+      expect(@standins.place( @testable, [Include.new( '../x/MockFoo.h' )] ))
+        .to eq( ['build/test/mocks/a_test/_up_/x', 'build/test/mocks/a_test/_up_/_up_'] )
+    end
+
+    # The real mock opens with the header by the text the test's search paths reach it by,
+    # which a search path listing the header's own directory gives without the folder
+    it "includes the header by the text its mock includes it by" do
+      named = MockLocator::MockPlacement.new( folder: 'drivers', directory: 'build/test/mocks/a_test/drivers', root: 'build/test/mocks/a_test', reach: 'build/test/mocks/a_test' )
+      allow(@mock_locator).to receive(:placement).and_return( named )
+      allow(@mock_locator).to receive(:header_include).with( Include.new( 'drivers/MockFoo.h' ), 'src/drivers/foo.h', :search ).and_return( 'foo.h' )
+
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo.h', "#{StandinHeaderinator::MARKER}\n#include \"foo.h\"\n" )
+
+      @standins.place( @testable, [Include.new( 'drivers/MockFoo.h' )] )
+    end
+
+    it "places no stand-in and gives no directories when the test has no mock root" do
       @testable.paths = {}
 
+      expect(@file_wrapper).to_not receive(:write)
       expect(@standins.place( @testable, [Include.new( 'MockFoo.h' )] )).to eq( [] )
     end
 
@@ -157,6 +203,24 @@ describe StandinHeaderinator do
       expect(@file_wrapper).to_not receive(:write)
 
       expect(@standins.place( @testable, [Include.new( 'MockGone.h' )], complain: :ignore )).to eq( [] )
+    end
+
+    it "writes a stand-in only for a name with both the mock prefix and suffix" do
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return( '_sfx' )
+
+      expect(@file_wrapper).to receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo_sfx.h', anything )
+      expect(@file_wrapper).to_not receive(:write).with( 'build/test/mocks/a_test/drivers/MockFoo.h', anything )
+
+      @standins.place( @testable, [Include.new( 'MockFoo_sfx.h' ), Include.new( 'MockFoo.h' )] )
+    end
+
+    # With no prefix, a mocked Partial's name begins as a Partial's own does
+    it "places a mocked Partial below the mock root alone when mocks have no prefix" do
+      allow(@configurator).to receive_messages( cmock_mock_prefix: '', cmock_mock_suffix: '_mock' )
+      expect(@file_path_utils).to_not receive(:form_partial_header_filepath)
+      expect(@file_wrapper).to receive(:write_blank_file).once.with( "build/test/mocks/a_test/#{PARTIAL_FILENAME_PREFIX}config_interface_mock.h" )
+
+      @standins.place( @testable, [Include.new( "#{PARTIAL_FILENAME_PREFIX}config_interface_mock.h" )] )
     end
 
     it "places nothing for an ordinary header" do

@@ -1,0 +1,18 @@
+id: GEN-055
+title: A source file under test named as test runners are
+modes: [none]
+tree:
+  src/test_case_runner.h: |
+    int test_case_count(void);
+  src/test_case_runner.c: |
+    #include "test_case_runner.h"
+    int test_case_count(void) { return 3; }
+  test/test_cases.c: |
+    #include "unity.h"
+    #include "test_case_runner.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_count(void) { TEST_ASSERT_EQUAL(3, test_case_count()); }
+project:
+  :paths:
+    :include: [src]

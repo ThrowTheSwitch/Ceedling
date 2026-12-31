@@ -1,0 +1,8 @@
+---
+# Board-specific flags for every product on this board
+# Migrated by Ceedling 1.2.3 from board.yml on 2026-12-17 (ceedling migrate, beta)
+:flags:
+  :test:
+    :compile:
+      - -m32
+      - -DBOARD_REV_C

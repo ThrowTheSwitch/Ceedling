@@ -1,0 +1,22 @@
+id: LINK-010
+title: A bare TEST_SOURCE_FILE() entry that names two same-named sources with no header
+modes: [none, tests, all]
+tree:
+  test/common.h: |
+    #define COMMON_BASE 100
+  src/alpha/calc.c: |
+    int calc_value(void) { return 111; }
+  src/beta/calc.c: |
+    int calc_value(void) { return 222; }
+  test/test_calc_ambiguous.c: |
+    #include "unity.h"
+    #include "common.h"
+    TEST_SOURCE_FILE("calc.c")
+    extern int calc_value(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc_value(void) { TEST_ASSERT_EQUAL_INT(111, calc_value()); }
+steps:
+  - build: test:all
+    messages: true
+target: ~

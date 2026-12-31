@@ -1,0 +1,336 @@
+---
+id: LINK-017
+compiler:
+- src/calc.c "calc.h": src/calc.h
+  test/test_calc.c "calc.h": src/calc.h
+current:
+  linux:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: File ''clac.c'' specified with TEST_SOURCE_FILE() in test/test_calc cannot be found in the source file collection'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+        tests:
+      resolved:
+        test/test_calc.c "calc.h" source: []
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Preprocessing Test Files
+        error: 'EXCEPTION: File ''clac.c'' specified with TEST_SOURCE_FILE() in test/test_calc cannot be found in the source file collection'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_calc.c for include path build directive macros...
+          - Parsing test_calc.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_calc.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_calc.c...
+          - Parsing test_calc.c for test source directive macros...
+        tests:
+      resolved:
+        test/test_calc.c "calc.h" source: []
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_calc/_t_/directives_only/raw/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/directives_only/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/full_expansion/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/test/test_calc.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_calc:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+        mocks_read: {}
+  macos:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: File ''clac.c'' specified with TEST_SOURCE_FILE() in test/test_calc cannot be found in the source file collection'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+        tests:
+      resolved:
+        test/test_calc.c "calc.h" source: []
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Preprocessing Test Files
+        error: 'EXCEPTION: File ''clac.c'' specified with TEST_SOURCE_FILE() in test/test_calc cannot be found in the source file collection'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_calc.c for include path build directive macros...
+          - Parsing test_calc.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_calc.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_calc.c...
+          - Parsing test_calc.c for test source directive macros...
+        tests:
+      resolved:
+        test/test_calc.c "calc.h" source: []
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_calc/_t_/directives_only/raw/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/directives_only/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/full_expansion/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/test/test_calc.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_calc:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+        mocks_read: {}
+  windows:
+    none:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Collecting Essential Test Context
+        error: 'EXCEPTION: File ''clac.c'' specified with TEST_SOURCE_FILE() in test/test_calc cannot be found in the source file collection'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes...'
+          - Parsing test_calc.c for build directive macros...
+          - Parsing test_calc.c for test case names...
+        tests:
+      resolved:
+        test/test_calc.c "calc.h" source: []
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test: []
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed: []
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Preprocessing Test Files
+        error: 'EXCEPTION: File ''clac.c'' specified with TEST_SOURCE_FILE() in test/test_calc cannot be found in the source file collection'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_calc.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_calc.c for include path build directive macros...
+          - Parsing test_calc.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_calc.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_calc.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_calc.c...
+          - Parsing test_calc.c for test source directive macros...
+        tests:
+      resolved:
+        test/test_calc.c "calc.h" source: []
+      search_paths:
+        tests:
+          test/test_calc:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_calc/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners: []
+        preprocessed:
+        - build/test/preprocess/files/test/test_calc/_t_/directives_only/raw/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/directives_only/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/full_expansion/test/test_calc.c
+        - build/test/preprocess/files/test/test_calc/_t_/test/test_calc.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_calc:
+          - raw: test/test_calc.c
+            path: test/test_calc.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/calc.h
+            path: src/calc.h
+        mocks_read: {}

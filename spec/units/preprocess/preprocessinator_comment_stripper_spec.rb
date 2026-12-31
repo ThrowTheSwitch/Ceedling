@@ -9,7 +9,7 @@ require 'spec_helper'
 require 'ceedling/preprocess/c_comment_scanner'
 require 'ceedling/preprocess/preprocessinator_comment_stripper'
 require 'ceedling/preprocess/preprocessinator_code_finder'
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 
 RSpec.describe PreprocessinatorCommentStripper do
 
@@ -51,6 +51,13 @@ RSpec.describe PreprocessinatorCommentStripper do
         expect(result).to eq(content)
       end
 
+    end
+
+
+    it 'strips the comments after a lone apostrophe, and none that a string holds' do
+      content = %(int a = 1'000; // it's\nchar* b = "http://c"; /* d\n*/ int e;\n)
+
+      expect(@stripper.strip_string(content)).to eq(%(int a = 1'000;  \nchar* b = "http://c"; \n int e;\n))
     end
 
 

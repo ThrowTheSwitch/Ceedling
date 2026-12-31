@@ -8,6 +8,7 @@
 require 'set'
 require 'spec_helper'
 require 'ceedling/includes/includes'
+require 'fuzz'
 require 'ceedling/exceptions'
 
 describe "Includes serialization" do
@@ -531,7 +532,8 @@ describe "Includes sorting" do
 end
 
 describe "Includes sanitization" do
-  describe "sanitize!()" do
+  # A list that mixes an unresolved text with resolved headers, as a Partial's does
+  describe "drop_shadowed!()" do
     # An unresolved include carries only the text as written, so its filepath has no
     # directory of its own. Beside a resolved entry for the same basename it can only
     # ever reach a file by search-path accident, and which file that is depends on
@@ -546,7 +548,7 @@ describe "Includes sanitization" do
         UserInclude.new('include/drivers/spi/config.h', include_path: 'spi/config.h')
       ]
 
-      result = Includes.sanitize!(includes)
+      result = Includes.drop_shadowed!(includes)
 
       expect( result.map(&:filepath) )
         .to eq(['include/drivers/uart/config.h', 'include/drivers/spi/config.h'])
@@ -558,7 +560,7 @@ describe "Includes sanitization" do
         UserInclude.new('include/drivers/uart/config.h', include_path: 'uart/config.h')
       ]
 
-      result = Includes.sanitize!(includes)
+      result = Includes.drop_shadowed!(includes)
 
       expect( result.map(&:filepath) )
         .to eq(['include/config.h', 'include/drivers/uart/config.h'])
@@ -570,9 +572,31 @@ describe "Includes sanitization" do
         UserInclude.new('include/drivers/uart/other.h', include_path: 'uart/other.h')
       ]
 
-      result = Includes.sanitize!(includes)
+      result = Includes.drop_shadowed!(includes)
 
       expect( result.map(&:filepath) ).to include('config.h')
+    end
+  end
+
+  describe "sanitize!()" do
+    # Every entry of a bare or scanned list is an #include as written, and a pathless one
+    # can name a different header than a same-named one with a folder
+    it "keeps a pathless #include beside a same-named one with a folder" do
+      includes = [Include.new('config.h'), Include.new('app/config.h')]
+
+      expect( Includes.sanitize!(includes).map(&:filepath) ).to eq(['config.h', 'app/config.h'])
+    end
+
+    it "keeps a pathless mock beside a same-named mock with a folder" do
+      includes = [MockInclude.new('mock_task.h'), MockInclude.new('other/mock_task.h')]
+
+      expect( Includes.sanitize!(includes).map(&:filepath) ).to eq(['mock_task.h', 'other/mock_task.h'])
+    end
+
+    it "keeps a user #include beside a same-named system #include" do
+      includes = [SystemInclude.new('sys/types.h'), UserInclude.new('types.h')]
+
+      expect( Includes.sanitize!(includes).map(&:filepath) ).to eq(['sys/types.h', 'types.h'])
     end
 
     it "removes duplicate includes" do
@@ -1273,6 +1297,89 @@ describe "Includes reconciliation" do
       expect(calls).to be_empty
     end
 
+    # A pathless #include matches every same-named header. The #include naming a folder
+    # takes its own header first, in whatever order the preprocessor entered them (#1426).
+    [['src/hw/config.h', 'lib/app/config.h'], ['lib/app/config.h', 'src/hw/config.h']].each do |order|
+      it "pairs a pathless #include with the same-named header a folder's #include leaves, with candidates #{order.join(', ')}" do
+        bare = [Include.new("config.h"), Include.new("app/config.h")]
+        user = order.map { |filepath| UserInclude.new(filepath) }
+
+        result = Includes.reconcile(bare: bare, user: user, system: [])
+
+        expect(result.map(&:filepath)).to eq(['src/hw/config.h', 'lib/app/config.h'])
+      end
+    end
+
+    [['include/mock_task.h', 'other/mock_task.h'], ['other/mock_task.h', 'include/mock_task.h']].each do |order|
+      it "keeps a pathless mock beside a same-named mock its folder names, with candidates #{order.join(', ')}" do
+        bare = [Include.new("mock_task.h"), Include.new("other/mock_task.h")]
+        user = order.map { |filepath| MockInclude.new(filepath) }
+
+        result = Includes.reconcile(bare: bare, user: user, system: [])
+
+        expect(result.map(&:filepath)).to eq(['mock_task.h', 'other/mock_task.h'])
+      end
+    end
+
+    # GCC lists `./drivers/foo.h` as `drivers/foo.h`, and the text scan adds it as written
+    it "pairs a repeat of an earlier #include's path with nothing, even beside another same-named header" do
+      bare = [Include.new("config.h"), Include.new("./config.h")]
+      user = [UserInclude.new("test/config.h"), UserInclude.new("src/config.h")]
+
+      result = Includes.reconcile(bare: bare, user: user, system: [])
+
+      expect(result.map(&:filepath)).to eq(['test/config.h'])
+    end
+
+    # A mock named by its #include's own place keeps that text, not a shorter candidate's
+    it "pairs an #include with the candidate its whole path names before one it only ends" do
+      bare = [Include.new("drivers/mock_task.h"), Include.new("src/drivers/mock_task.h")]
+      user = [MockInclude.new("drivers/mock_task.h"), MockInclude.new("src/drivers/mock_task.h")]
+
+      result = Includes.reconcile(bare: bare, user: user, system: [])
+
+      expect(result.map(&:filepath)).to eq(['drivers/mock_task.h', 'src/drivers/mock_task.h'])
+    end
+
+    it "pairs one #include alone with the candidate its whole path names" do
+      bare = [Include.new("src/drivers/mock_task.h")]
+      user = [MockInclude.new("drivers/mock_task.h"), MockInclude.new("src/drivers/mock_task.h")]
+
+      expect(Includes.reconcile(bare: bare, user: user, system: []).map(&:filepath)).to eq(['src/drivers/mock_task.h'])
+    end
+
+    # A preprocessor can name one file two ways, as `drivers/./mock_task.h`
+    it "counts candidates naming one path once" do
+      bare = [Include.new("drivers/mock_task.h")]
+      user = [MockInclude.new("build/m/drivers/mock_task.h"), MockInclude.new("build/m/drivers/./mock_task.h")]
+
+      calls = []
+      Includes.reconcile(bare: bare, user: user, system: []) { |*args| calls << args }
+
+      expect(calls).to be_empty
+    end
+
+    # A header another #include took was not passed over
+    it "does not call on_ambiguous for a same-named header another #include took" do
+      bare = [Include.new("config.h"), Include.new("app/config.h")]
+      user = [UserInclude.new("src/hw/config.h"), UserInclude.new("lib/app/config.h")]
+
+      calls = []
+      Includes.reconcile(bare: bare, user: user, system: []) { |*args| calls << args }
+
+      expect(calls).to be_empty
+    end
+
+    it "names only the candidates no #include took as passed over" do
+      bare = [Include.new("config.h"), Include.new("app/config.h")]
+      user = [UserInclude.new("src/hw/config.h"), UserInclude.new("lib/app/config.h"), UserInclude.new("vendor/config.h")]
+
+      calls = []
+      Includes.reconcile(bare: bare, user: user, system: []) { |*args| calls << args }
+
+      expect(calls).to eq([["config.h", "src/hw/config.h", ["vendor/config.h"]]])
+    end
+
     it "preserves a system include directive's original directory components instead of collapsing to its bare filename" do
       bare = [Include.new("sys/stat.h")]
       user = []
@@ -1307,6 +1414,16 @@ describe "Includes reconciliation" do
       expect("#{result[0]}").to eq("#include <sys/stat.h>")
     end
 
+    # A `.` segment names no directory, so `./stat.h` carries no more path than `stat.h`
+    it "prefers a system header's own path over a same-named header written with a leading ./" do
+      bare   = [Include.new("./stat.h"), Include.new("sys/stat.h")]
+      system = [SystemInclude.new("/usr/include/sys/stat.h")]
+
+      result = Includes.reconcile(bare: bare, user: [], system: system)
+
+      expect(result.map(&:to_s)).to eq(["#include <sys/stat.h>"])
+    end
+
     it "falls back to a same-filename bare entry when nothing corresponds by path" do
       # The compiler's real search-path structure can diverge from a directive's own
       # literal spelling (a symlinked or vendored include root, for instance), so a
@@ -1329,7 +1446,8 @@ describe "Includes reconciliation" do
       # search even under -nostdinc, so an ordinary bare entry's own text can't be
       # trusted as "the literal, as-written spelling" the way a system include's can.
       # A bare entry carrying `include_path` (see the tests below) is a different,
-      # known-literal case -- this one stays untagged.
+      # known-literal case -- this one stays untagged. A file generated from the
+      # reconciled list spells the header for itself (Include#spelled_by).
       bare = [Include.new("drivers/gpio.h")]
       user = [UserInclude.new("drivers/gpio.h")]
       system = []
@@ -1385,6 +1503,15 @@ describe "Includes reconciliation" do
       )
     end
 
+    it "distinguishes same-named headers by directories, never by a . segment" do
+      bare = [Include.new("foo.h"), Include.new("sub/foo.h")]
+      user = [UserInclude.new("test/./foo.h"), UserInclude.new("src/sub/foo.h")]
+
+      result = Includes.reconcile(bare: bare, user: user, system: [])
+
+      expect(result.map(&:to_s)).to contain_exactly('#include "test/foo.h"', '#include "sub/foo.h"')
+    end
+
     it "disambiguates three colliding basenames at once, each needing only its own minimal suffix" do
       bare = [
         Include.new("drivers/config.h"),
@@ -1423,22 +1550,60 @@ describe "Includes reconciliation" do
       expect("#{result[0]}").to eq('#include "Types.h"')
     end
 
-    it "renders a matched MockInclude the same way regardless of the include_path fix, since MockInclude#to_s never consults it" do
-      bare = [Include.new("mock_module.h")]
-      user = [MockInclude.new("mocks/subdir/mock_module.h")]
-      system = []
+    # A mock's #include names it for CMock and the runner. Its candidate holds its place below
+    # its mirror root, which can carry folders the test never wrote.
+    context "for a mock" do
+      it "keeps the #include the test wrote, not the mock's place below its mirror root" do
+        result = Includes.reconcile(bare: [Include.new("mock_task.h")], user: [MockInclude.new("include/mock_task.h")], system: [])
 
-      result = Includes.reconcile(bare: bare, user: user, system: system)
+        expect(result.length).to eq(1)
+        expect(result[0]).to be_a(MockInclude)
+        expect("#{result[0]}").to eq('#include "mock_task.h"')
+      end
 
-      expect(result.length).to eq(1)
-      expect(result[0]).to be_a(MockInclude)
-      expect("#{result[0]}").to eq('#include "mocks/subdir/mock_module.h"')
+      # As the text scan records it, so the mock keeps one name in every preprocessing mode
+      it "keeps a climbing #include anchored to the test file's directory" do
+        result = Includes.reconcile(
+          bare: [Include.new("../x/mock_foo.h")], user: [MockInclude.new("_up_/x/mock_foo.h")], system: [], test_filepath: "test/test_c.c"
+        )
+
+        expect(result[0].filepath).to eq("x/mock_foo.h")
+        expect(result[0]).to be_directory_relative
+      end
+
+      # A computed #include's bare entry is the path its line marker names, which carries the
+      # mock root ahead of the mock's place
+      it "keeps the mock's place for a computed #include, whose bare entry is its line-marker path" do
+        result = Includes.reconcile(
+          bare: [Include.new("build/test/mocks/test_t/include/mock_task.h")], user: [MockInclude.new("include/mock_task.h")], system: []
+        )
+
+        expect("#{result[0]}").to eq('#include "include/mock_task.h"')
+      end
+
+      it "keeps the #include the test wrote when a computed #include's line-marker path names the same mock" do
+        bare = [Include.new("mock_task.h"), Include.new("build/test/mocks/test_t/include/mock_task.h")]
+        result = Includes.reconcile(bare: bare, user: [MockInclude.new("include/mock_task.h")], system: [])
+
+        expect(result.map(&:to_s)).to eq(['#include "mock_task.h"'])
+      end
+
+      it "keeps two same-named mocks apart by the folders the test wrote" do
+        bare = [Include.new("a/mock_foo.h"), Include.new("b/mock_foo.h")]
+        user = [MockInclude.new("x/a/mock_foo.h"), MockInclude.new("y/b/mock_foo.h")]
+
+        result = Includes.reconcile(bare: bare, user: user, system: [])
+
+        expect(result.map(&:to_s)).to contain_exactly('#include "a/mock_foo.h"', '#include "b/mock_foo.h"')
+        expect(result).to all( be_a(MockInclude) )
+      end
     end
 
-    it "does not hard-error over two same-named system headers, a normal toolchain wrapper-chain pattern rather than a project-file conflict" do
+    it "keeps one of two same-named system headers, a normal toolchain wrapper-chain pattern rather than a project-file conflict" do
       # e.g. a compiler-provided stdint.h #include_next-ing its libc counterpart --
       # both real, both legitimately entered, both sharing a basename, neither a
-      # project file whose identity is actually in question.
+      # project file whose identity is actually in question. Both would be written
+      # as the same #include line, so only the first, the one the file named, is kept.
       bare = [Include.new("stdint.h")]
 
       user = []
@@ -1452,10 +1617,22 @@ describe "Includes reconciliation" do
         result = Includes.reconcile(bare: bare, user: user, system: system)
       }.not_to raise_error
 
-      expect(result.length).to eq(2)
-      expect(result.map(&:filepath)).to include(
-        "/usr/lib/gcc/x86_64-linux-gnu/14/include/stdint.h", "/usr/include/stdint.h"
-      )
+      expect(result.map(&:filepath)).to eq(["/usr/lib/gcc/x86_64-linux-gnu/14/include/stdint.h"])
+      expect(result.map(&:to_s)).to eq(["#include <stdint.h>"])
+    end
+
+    it "keeps same-named system headers that are written as different #include lines" do
+      bare = [Include.new("stat.h"), Include.new("sys/stat.h")]
+
+      user = []
+      system = [
+        SystemInclude.new("/usr/include/sys/stat.h"),
+        SystemInclude.new("/opt/compat/include/stat.h")
+      ]
+
+      result = Includes.reconcile(bare: bare, user: user, system: system)
+
+      expect(result.map(&:to_s)).to contain_exactly("#include <sys/stat.h>", "#include <stat.h>")
     end
 
     it "resolves a .. in a bare entry's literal text against test_filepath's own directory to match a clean candidate" do
@@ -1480,6 +1657,141 @@ describe "Includes reconciliation" do
       expect {
         Includes.reconcile(bare: bare, user: user, system: system)
       }.to raise_error(CeedlingException, /\.\.\/common\/helper\.h/)
+    end
+
+    context "with an accurate #include that already carries its include path" do
+      it "takes a system header" do
+        result = Includes.reconcile(bare: [Include.new('sys/stat.h')], user: [], system: [SystemInclude.new('/usr/include/sys/stat.h', include_path: 'sys/stat.h')])
+        expect(result.map(&:to_s)).to eq(['#include <sys/stat.h>'])
+      end
+
+      it "takes a user header" do
+        result = Includes.reconcile(bare: [Include.new('sys/foo.h')], user: [UserInclude.new('inc/sys/foo.h', include_path: 'sys/foo.h')], system: [])
+        expect(result.map(&:filepath)).to eq(['inc/sys/foo.h'])
+      end
+    end
+
+    # The preprocessor says which header an #include line entered, which its text alone can't
+    context "with the header an #include's line entered" do
+      let(:user) { [UserInclude.new('src/sub/config.h'), UserInclude.new('src/config.h')] }
+
+      # The headers paired, and each call to on_ambiguous
+      def reconciled(bare, user, entered)
+        noted  = []
+        result = Includes.reconcile(
+          bare: bare.map { |text| Include.new( text ) }, user: user, system: [], test_filepath: 'test/unit/test_a.c', entered: entered
+        ) { |*args| noted << args }
+        return result.map( &:filepath ), noted
+      end
+
+      it "pairs the entry with that header, and calls no choice ambiguous" do
+        expect( reconciled( ['config.h'], user, { 'config.h' => 'src/config.h' } ) ).to eq( [['src/config.h'], []] )
+      end
+
+      it "pairs any other entry by name" do
+        paths, noted = reconciled( ['config.h', 'types.h'], user + [UserInclude.new('src/types.h')], { 'types.h' => 'src/types.h' } )
+
+        expect( paths ).to eq( ['src/sub/config.h', 'src/types.h'] )
+        expect( noted ).to eq( [['config.h', 'src/sub/config.h', ['src/config.h']]] )
+      end
+
+      it "never gives the entry a second header when another entry names the same one" do
+        expect( reconciled( ['src/config.h', 'config.h'], user, { 'config.h' => 'src/config.h' } ) ).to eq( [['src/config.h'], []] )
+      end
+
+      it "matches the entry's text by the place it names, however it is spelled" do
+        headers = [UserInclude.new('lib/test/common/a.h'), UserInclude.new('test/common/a.h'), *user]
+
+        expect( reconciled( ['../common/a.h', './config.h'], headers, { '../common/a.h' => 'lib/test/common/a.h', 'config.h' => 'src/./config.h' } ).first )
+          .to eq( ['lib/test/common/a.h', 'src/config.h'] )
+      end
+
+      # A stand-in header is passed over on purpose, so there is nothing to warn of
+      it "pairs an entry given no header by name, and calls no choice ambiguous" do
+        expect( reconciled( ['./config.h'], user, { 'config.h' => nil } ) ).to eq( [['src/sub/config.h'], []] )
+      end
+
+      it "pairs by name where the header entered is no candidate" do
+        expect( reconciled( ['config.h'], user, { 'config.h' => 'vendor/config.h' } ).first ).to eq( ['src/sub/config.h'] )
+      end
+
+      # The line of a mock's #include enters its stand-in, which says nothing of the mock
+      it "pairs a mock by name" do
+        mocks = [MockInclude.new('a/mock_config.h'), MockInclude.new('b/mock_config.h')]
+        _, noted = reconciled( ['mock_config.h'], mocks, { 'mock_config.h' => 'b/mock_config.h' } )
+
+        expect( noted ).to eq( [['mock_config.h', 'a/mock_config.h', ['b/mock_config.h']]] )
+      end
+    end
+
+    # A plain reading of the rules. An entry the map names has that one candidate, unless it is
+    # a mock's. Any other has each header that its text and the header's path agree on, as far
+    # as the shorter goes back. The text's own path comes first, and then the first read. The
+    # entry with the fewest candidates picks first, and one with more path than any candidate
+    # picks last. None picks a header already taken.
+    describe "fuzz" do
+      let(:fuzz)   { Fuzz.new( seed_var: 'RECONCILE_FUZZ_SEED', seed: 1225, runs_var: 'RECONCILE_FUZZ_RUNS', runs: 600 ) }
+      let(:random) { fuzz.random }
+
+      def header_paths
+        dirs  = ['', 'src/', 'src/sub/', 'lib/', 'lib/sub/', '../shared/']
+        names = ['config.h', 'types.h', 'mock_config.h']
+        return dirs.product( names ).map( &:join ).sample( random.rand( 1..9 ), random: random )
+      end
+
+      # The last few directories and the name of a path the test read, or of one it didn't
+      def text_of(path)
+        parts = path.delete_prefix( '../' ).split( '/' )
+        return parts.last( random.rand( 1..parts.length ) ).join( '/' )
+      end
+
+      def mock?(path)
+        return File.basename( path ).start_with?( 'mock_' )
+      end
+
+      def agree?(path, text)
+        return "/#{path}".end_with?( "/#{text}" ) || "/#{text}".end_with?( "/#{path}" )
+      end
+
+      def longer?(text, path)
+        return text.count( '/' ) > path.count( '/' )
+      end
+
+      def candidates(text, paths, entered)
+        header = entered[text]
+        return [header] if paths.include?( header ) && agree?( header, text ) && !mock?( header )
+
+        return paths.select { |path| agree?( path, text ) }.sort_by.with_index { |path, index| [path == text ? 0 : 1, index] }
+      end
+
+      # The header each text pairs with
+      def plain_pairs(texts, paths, entered)
+        options = texts.to_h { |text| [text, candidates( text, paths, entered )] }
+        order   = texts.sort_by.with_index { |text, index| [options[text].all? { |path| longer?( text, path ) } ? 1 : 0, options[text].length, index] }
+        return order.each_with_object( {} ) { |text, pairs| pairs[text] = options[text].find { |path| !pairs.value?( path ) } }
+      end
+
+      it "pairs an entry in the map with its header alone, and every other by name" do
+        fuzz.each_run do
+          paths   = header_paths
+          texts   = Array.new( random.rand( 1..5 ) ) { text_of( random.rand < 0.9 ? paths.sample( random: random ) : 'other/types.h' ) }.uniq
+          entered = texts.select { random.rand < 0.5 }.to_h { |text| [text, (paths + ['far/config.h']).sample( random: random )] }
+          noted   = []
+
+          result = Includes.reconcile(
+            bare: texts.map { |text| Include.new( text ) }, user: paths.map { |path| (mock?( path ) ? MockInclude : UserInclude).new( path ) },
+            system: [], test_filepath: 'test/test_a.c', entered: entered
+          ) { |text, *| noted << text }
+
+          pairs    = plain_pairs( texts, paths, entered )
+          leftover = ->(text) { candidates( text, paths, entered ) - pairs.values }
+
+          # A mock keeps its own text, unless that has more path than the mock
+          written = texts.filter_map { |text| pairs[text] && mock?( text ) && !longer?( text, pairs[text] ) ? text : pairs[text] }
+          expect( result.map( &:filepath ) ).to eq( written )
+          expect( noted ).to eq( texts.select { |text| pairs[text] && leftover.( text ).any? } )
+        end
+      end
     end
   end
 end

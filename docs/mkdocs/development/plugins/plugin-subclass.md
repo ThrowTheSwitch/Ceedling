@@ -141,8 +141,9 @@ whose associated value is itself a hash with the following contents:
 These methods are called before and after execution of preprocessing for header
 files to be mocked (see [Conventions & Behaviors][preprocessing] for preprocessing details). If a
 project does not enable preprocessing or a build does not include tests, these
-are not called. This pair of methods is called a number of times equal to the
-number of mocks in a test build.
+are not called. This pair of methods is called once for each mocked header in a
+test build. A mocked Partial’s generated header is never preprocessed, so it
+draws no call.
 
 The argument `arg_hash` follows the structure below:
 
@@ -269,15 +270,28 @@ arg_hash = {
   :source => "<filepath>",
   :object => "<filepath>",
   :flags => [<flags>],
-  :defines => [<defines>]
+  :defines => [<defines>],
+  # True for the original source of a module a Partial replaces, false otherwise
+  :partial_original => <boolean>
 }
 ```
 
+This hook receives a Partial’s original source only in a build that asks for it with
+`:partial_originals`. See
+[Running a test build from a Rake task](rake-tasks.md#running-a-test-build-from-a-rake-task).
+A plugin may adjust the flags of an original, as the gcov plugin does to add `-w`,
+since the original’s object
+[never links](../../testing-guide/partials/overview.md#what-becomes-of-the-original-source).
+
 ## `Plugin` hook methods `pre_compile_execute(arg_hash)` and `post_compile_execute(arg_hash)`
 
-These methods are called before and after source file compilation. These are
-called in both test and release builds. This pair of methods is called a number
-of times equal to the number of C files in a test or release build.
+These methods are called before and after each compile in a test or release build.
+
+A test build can compile one C file more than once. It does so when it tries the
+file with and without
+[copies of its headers](../../configuration/reference/cmock.md#treat_inlines), or
+tries another form of a Partial’s header. Expect a pair of calls for each try. A
+failed compile leaves no file at `:object`.
 
 The argument `arg_hash` follows the structure below:
 
@@ -447,8 +461,8 @@ generic crash notice and its backtrace advice.
 
 Two optional keys shape the notice:
 
-- `:explanation_heading` completes its first line, “Test executable `x` …”.
-  Without it, the line ends “crashed.”
+- `:explanation_heading` completes its first line, which opens with the test
+  executable’s path in quotes. Without it, the line ends “crashed.”
 - `:explanation_details` lists lines that follow the cause, such as where a
   log is. The failure message adds them in parentheses.
 
@@ -466,7 +480,7 @@ arg_hash = {
   :shell_result => { ... },
   # Set by a plugin that recognizes the cause; nil otherwise
   :explanation => nil,
-  # True for the crash's main run, whose explanation reaches the crash notice;
+  # True for the crash’s main run, whose explanation reaches the crash notice;
   # false for a backtrace rerun
   :crash_notice => true,
   # Optional, set alongside :explanation

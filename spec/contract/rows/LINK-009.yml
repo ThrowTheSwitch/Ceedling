@@ -1,0 +1,24 @@
+id: LINK-009
+title: The source of a header the test both includes and mocks stays out of the link
+modes: [none]
+tree:
+  src/drivers/foo.h: |
+    int foo_read(void);
+  src/drivers/foo.c: |
+    #include "foo.h"
+    int foo_read(void) { return 5; }
+  test/test_c.c: |
+    #include "unity.h"
+    #include "drivers/foo.h"
+    #include "drivers/mock_foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_k(void) { foo_read_ExpectAndReturn(3); TEST_ASSERT_EQUAL_INT(3, foo_read()); }
+project:
+  :paths:
+    :include: ['src/**']
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

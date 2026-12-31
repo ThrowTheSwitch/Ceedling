@@ -1,0 +1,44 @@
+id: LINK-015
+title: 'A -: TEST_SOURCE_FILE() entry removes the source a header pairs, or a source the test never had'
+modes: [none, tests, all]
+tree:
+  src/alpha/dup.h: |
+    #ifndef DUP_H
+    #define DUP_H
+    int dup_value(void);
+    #endif
+  src/alpha/dup.c: |
+    #include "dup.h"
+    int dup_value(void) { return 111; }
+  src/beta/dup.h: |
+    #ifndef DUP_H
+    #define DUP_H
+    int dup_value(void);
+    #endif
+  src/beta/dup.c: |
+    #include "dup.h"
+    int dup_value(void) { return 222; }
+  src/gamma/dup_gamma.c: |
+    int dup_value(void) { return 333; }
+  test/test_dup_subtractive.c: |
+    #include "unity.h"
+    #include "alpha/dup.h"
+    TEST_SOURCE_FILE("-:alpha/dup.c")
+    TEST_SOURCE_FILE("gamma/dup_gamma.c")
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_subtracted(void) { TEST_ASSERT_EQUAL_INT(333, dup_value()); }
+  test/test_dup_subtractive_noop.c: |
+    #include "unity.h"
+    #include "alpha/dup.h"
+    TEST_SOURCE_FILE("-:beta/dup.c")
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_noop(void) { TEST_ASSERT_EQUAL_INT(111, dup_value()); }
+project:
+  :paths:
+    :include: ['src/**']
+steps:
+  - build: test:all
+    messages: true
+target: ~

@@ -8,6 +8,32 @@ These release notes are complemented by three other documents:
 
 ---
 
+# 1.2.4 — Prerelease
+
+## 🏗️ Fixes and the first phase of a refactoring
+
+1. **1.2.4 holds a number of fixes and changes that have impacts in rare project layouts, breaking changes included.** See the [Changelog](Changelog.md) for the fixes, [Breaking Changes](BreakingChanges.md) for what a project may need to update, and [Known Issues](KnownIssues.md) for the problems that remain.
+1. **1.2.4 contains the initial phase of a significant refactoring.** Its goal is a better internal architecture. The next minor release continues the work and addresses more functional gaps and bugs.
+
+## 📣 Shout-outs and Special Thank-You’s
+
+Thank you, basil-k-aji-dev, for your PR contribution.
+
+---
+
+# 1.2.2 — October 31, 2026
+
+## ⚠️ Breaking changes in a patch release
+
+1.2.2 is a patch release, yet [Breaking Changes](BreakingChanges.md) lists several entries for 1.2.2. Each entry is a bug fix that changes a behavior that a project might rely on and is, therefore, technically a breaking change. Despite this, we decided to maintain 1.2.2 as only a patch version for a few reasons:
+
+1. **Core builds are unaffected.** A correctly configured project builds and tests as before. The first test build after upgrading rebuilds everything once via a full delta build because of changes to how ephemeral build directory output is organized.
+1. **Plugin changes are limited to artifact paths.** Plugins that write per-test logs and reports, such as Valgrind, Sanitize, and Raw Output Log, write them to new paths because of build directory output fixes (see [1]). In a Ceedling build, every plugin is optional, and these changes do not impact test suites or release builds.
+1. **The fixes resolve latent bugs.** Nobody reported these bugs and some persisted across several versions: complete diambiguation of same-named tests, `TEST_SOURCE_FILE()` checking, [Which Ceedling](https://docs.throwtheswitch.org/Ceedling/1.2.0/configuration/which-ceedling/), CLI `--local` vendoring, `ceedling upgrade`, and `ceedling version`. With the fixes, these features now do what they were meant to do.
+1. **Path configuration changes reach only unusual layouts.** A `-:` `:paths` entry now also removes the directories below the one it names. A build root that is the project directory or a directory above it is now refused, because `clobber` could delete the project’s own files. A `:paths` or `:files` entry within the build root now logs a warning, and no entry collects from the directories Ceedling creates there. See [Breaking Changes](BreakingChanges.md).
+
+---
+
 # 1.2.0 — October 21, 2026
 
 ## 👀 Highlights
@@ -362,11 +388,11 @@ The following is not a complete project configuration. But, for those already fa
 
   # The Gcov plugin now offers options for processing coverage for all sources in the project.
   # Untested sources can be optionally compiled with coverage for 0% coverage entries in the final report.
-  # - :warn (default) logs all untested sources that are not in a coverage report.
+  # - :list (default) logs all untested sources that are not in a coverage report.
   # - :ignore entirely omits any handling of untested sources.
   # - :compile attempts to compile all untested sources for coverage tracking.
   #   Note: Compilation may require additional defines, flags, and stand-in headers/symbols.
-  :untested_sources: :warn
+  :untested_sources: :list
 
 ```
 
@@ -375,7 +401,7 @@ The following is not a complete project configuration. But, for those already fa
 ### Sponsors
 
 - [ThingamaByte, LLC](https://thingamabyte.com) — For continuing to nurture these projects and community with so much of their time.
-- [Infineon Technologies AG](https://www.infineon.com/) — For sponsoring the long-awaited [Partials][partials-doc] features.
+- [Infineon Technologies AG](https://www.infineon.com/) — For sponsoring the long-awaited [Partials][partials-docs] features.
 
 ### Major Code/Doc Contributors
 

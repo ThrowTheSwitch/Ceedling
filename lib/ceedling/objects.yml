@@ -14,6 +14,12 @@ file_wrapper:
     - loginator
     - verbosinator
 
+win_path_prober:
+  compose:
+    - configurator
+    - tool_executor
+    - loginator
+
 file_system_wrapper:
 
 rake_wrapper:
@@ -39,6 +45,12 @@ system_utils:
     - system_wrapper
 
 file_path_utils:
+  compose:
+    - configurator
+    - file_wrapper
+    - test_build_layout
+
+test_build_layout:
   compose:
     - configurator
     - file_wrapper
@@ -87,6 +99,7 @@ configurator_setup:
   compose:
     - configurator_builder
     - configurator_validator
+    - configurator_paths_validator
     - loginator
     - reportinator
     - file_wrapper
@@ -101,10 +114,16 @@ configurator_plugins:
 configurator_validator:
   compose:
     - config_walkinator
-    - file_wrapper
     - loginator
     - reportinator
     - tool_validator
+
+configurator_paths_validator:
+  compose:
+    - config_walkinator
+    - file_wrapper
+    - loginator
+    - reportinator
 
 configurator_builder:
   compose:
@@ -148,6 +167,10 @@ plugin_reportinator_helper:
 
 verbosinator:
 
+build_log_writer:
+  compose:
+    - file_wrapper
+
 file_finder:
   compose:
     - configurator
@@ -155,6 +178,7 @@ file_finder:
     - file_path_utils
     - file_wrapper
     - yaml_wrapper
+    - test_build_layout
 
 file_finder_helper:
   compose: loginator
@@ -164,6 +188,7 @@ parsing_parcels:
 include_factory:
   compose:
     - configurator
+    - test_build_layout
 
 test_context_extractor:
   compose:
@@ -247,7 +272,7 @@ generator_test_results_backtrace:
      - generator_test_results
      - generator_helper
      - file_path_utils
-     - file_wrapper
+     - build_log_writer
      - loginator
 
 generator_test_results_sanity_checker:
@@ -324,6 +349,7 @@ preprocessinator_file_assembler:
     - parsing_parcels
     - loginator
     - reportinator
+    - build_step_doctor
 
 preprocessinator_code_finder:
   compose:
@@ -367,12 +393,15 @@ partializer_utils:
     - preprocessinator_code_finder
     - loginator
 
+partializer_reconciler:
+  compose:
+    - c_extractor
+    - loginator
+
 partializer_helper:
   compose:
     - partializer_utils
-    - c_extractor
     - c_extractor_declarations
-    - file_path_utils
     - parsing_parcels
     - loginator
 
@@ -380,6 +409,7 @@ partializer:
   compose:
     - configurator
     - partializer_helper
+    - partializer_reconciler
     - file_finder
     - c_extractor
     - file_path_utils
@@ -402,12 +432,14 @@ test_invoker:
     - loginator
     - verbosinator
     - test_pipeline_manager
+    - include_pathinator
 
 test_pipeline_manager:
   compose:
     - test_build_setup
     - test_includes_extractinator
     - test_build_planner
+    - partial_files_preprocessinator
     - partials_manager
     - test_build_executor
     - test_file_preprocessinator
@@ -434,6 +466,8 @@ test_build_setup:
     - dependinator
     - test_search_paths
     - mock_locator
+    - test_derived_search_paths
+    - test_source_file_directive_resolver
 
 test_includes_extractinator:
   compose:
@@ -452,6 +486,7 @@ test_bare_includes_extractinator:
     - dependinator
     - test_search_paths
     - standin_headerinator
+    - mock_locator
 
 test_includes_preprocessinator:
   compose:
@@ -474,6 +509,14 @@ test_includes_reconcilinator:
     - preprocessinator
     - test_search_paths
     - mock_locator
+    - test_include_pairinator
+
+test_include_pairinator:
+  compose:
+    - configurator
+    - preprocessinator
+    - mock_locator
+    - file_finder
 
 standin_headerinator:
   compose:
@@ -490,10 +533,34 @@ test_search_paths:
     - include_pathinator
     - test_context_extractor
 
+test_source_file_answers:
+  compose:
+    - file_finder
+    - configurator
+
+test_source_file_advice:
+  compose:
+    - file_finder
+    - configurator
+    - test_source_file_answers
+
+test_source_file_notices:
+  compose:
+    - configurator
+    - test_source_file_answers
+    - test_source_file_advice
+
+test_source_file_locator:
+  compose:
+    - file_finder
+    - test_source_file_answers
+    - test_source_file_notices
+    - loginator
+
 test_source_file_directive_resolver:
   compose:
     - test_context_extractor
-    - file_finder
+    - test_source_file_locator
     - configurator
     - loginator
 
@@ -513,10 +580,21 @@ test_build_planner:
     - test_source_file_directive_resolver
     - mock_locator
 
+test_derived_search_paths:
+  compose:
+    - configurator
+    - include_pathinator
+    - test_search_paths
+    - test_context_extractor
+    - file_finder
+    - file_wrapper
+    - loginator
+
 mock_locator:
   compose:
     - configurator
     - include_pathinator
+    - test_search_paths
     - file_finder
     - file_path_utils
 
@@ -542,6 +620,7 @@ test_runner_generatinator:
     - generator
     - test_context_extractor
     - dependinator
+    - mock_locator
 
 test_build_executor:
   compose:
@@ -558,7 +637,27 @@ test_build_executor:
     - dependinator
     - gcc_dependency_parser
     - quote_include_isolator
-    - generator_helper
+    - compilation_retryinator
+    - test_substitutions
+    - build_step_doctor
+    - library_resolver
+    - mock_locator
+    - test_search_paths
+
+compilation_retryinator:
+  compose:
+    - generator
+
+partial_files_preprocessinator:
+  compose:
+    - configurator
+    - loginator
+    - reportinator
+    - batchinator
+    - preprocessinator
+    - file_path_utils
+    - file_wrapper
+    - dependinator
 
 partials_manager:
   compose:
@@ -566,11 +665,12 @@ partials_manager:
     - loginator
     - reportinator
     - batchinator
-    - preprocessinator
     - partializer
     - generator
     - dependinator
     - file_path_utils
+    - file_wrapper
+    - mock_locator
 
 release_invoker:
   compose:
@@ -603,8 +703,66 @@ release_build_executor:
     - file_wrapper
     - file_path_utils
     - dependinator
+    - library_resolver
+
+library_resolver:
+  compose:
+    - file_wrapper
+    - file_path_collection_utils
 
 gcc_dependency_parser:
+
+test_substitutions:
+  compose:
+    - configurator
+
+build_step_doctor:
+  compose:
+    - loginator
+    - header_collision_specialist
+    - missing_symbol_specialist
+    - duplicate_symbol_specialist
+    - partial_name_specialist
+    - include_depth_specialist
+    - prerequisite_header_specialist
+    - assembly_header_specialist
+    - untested_source_specialist
+
+untested_source_specialist:
+
+assembly_header_specialist:
+  compose:
+    - test_substitutions
+    - file_wrapper
+
+header_collision_specialist:
+  compose:
+    - configurator
+    - test_substitutions
+    - gcc_dependency_parser
+    - file_wrapper
+
+missing_symbol_specialist:
+  compose:
+    - configurator
+    - file_wrapper
+
+duplicate_symbol_specialist:
+  compose:
+    - configurator
+
+partial_name_specialist:
+  compose:
+    - configurator
+    - file_wrapper
+
+include_depth_specialist:
+  compose:
+    - file_wrapper
+
+prerequisite_header_specialist:
+  compose:
+    - configurator
 
 quote_include_isolator:
   compose:

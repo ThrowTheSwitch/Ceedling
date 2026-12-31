@@ -7,6 +7,7 @@
 
 require 'thor'
 require 'ceedling/constants' # From Ceedling application
+require 'build_info'
 require 'cli_options_transform'
 
 ##
@@ -170,7 +171,8 @@ module CeedlingTasks
       @loginator = options[:objects][:loginator]
 
       # Set the name for labelling CLI interactions
-      CLI::package_name( @loginator.decorate( 'Ceedling application', LogLabels::TITLE ) )
+      product_name = BuildInfo.product_name( @app_cfg[:ceedling_root_path] )
+      CLI::package_name( @loginator.decorate( "#{product_name} application", LogLabels::TITLE ) )
     end
 
 
@@ -297,6 +299,71 @@ module CeedlingTasks
       CliOptionsTransform.apply_debug_flag( _options )
 
       @handler.upgrade_project( ENV, @app_cfg, _options, path )
+    end
+    # simplecov:enable line
+
+
+    # Hidden and in beta: every option is hidden too, so making `migrate` public means only
+    # removing `hide`
+    # simplecov:disable line
+    desc "migrate [FILE]", "Migrate an older project configuration file to current syntax (beta)", hide: true
+    method_option :output, :type => :string, :default => nil, :lazy_default => CLI_MISSING_PARAMETER_DEFAULT, :aliases => ['-o'], :hide => true
+    method_option :in_place, :type => :boolean, :default => false, :hide => true
+    method_option :force, :type => :boolean, :default => false, :hide => true
+    method_option :dry_run, :type => :boolean, :default => false, :hide => true
+    method_option :follow, :type => :boolean, :default => false, :hide => true
+    method_option :yes, :type => :boolean, :default => false, :hide => true
+    method_option :report, :type => :string, :default => nil, :lazy_default => '', :hide => true
+    method_option :from, :type => :string, :default => nil, :hide => true
+    method_option :verbose, :type => :boolean, :default => false, :hide => true
+    method_option :debug, :type => :boolean, :default => false, :hide => true
+    long_desc( CEEDLING_HANDOFF_OBJECTS[:loginator].sanitize(
+      <<-LONGDESC
+      `ceedling migrate` rewrites a project configuration file written for an older
+      Ceedling (0.31.x onward) in the syntax this Ceedling expects. Comments and
+      formatting are kept. Every change is logged with its line number, and anything
+      that cannot be migrated is left as it is and listed for you to finish.
+
+      FILE defaults to ./#{DEFAULT_PROJECT_FILENAME}. The result is written beside it,
+      named for this Ceedling's release (project.<version>.yml), unless `--output` or
+      `--in-place` says otherwise.
+
+      Notes on Optional Flags:
+
+      • `--output` / `-o` writes the migrated file to the given path.
+
+      • `--in-place` overwrites FILE, keeping the original as FILE.bak.
+
+      • `--force` overwrites an existing output file without asking.
+
+      • `--dry-run` migrates, verifies and reports, but writes nothing.
+
+      • `--follow` also migrates the files FILE references through Mixins.
+
+      • `--yes` asks no questions; each takes its cautious default.
+
+      • `--report [PATH]` also writes the log and summary to a file.
+
+      • `--from VERSION` sets the Ceedling version FILE was written for.
+
+      • `--verbose` also reports the detected source era, unchanged lines, and
+        new settings left to their defaults.
+      LONGDESC
+    ) )
+    def migrate(filepath=DEFAULT_PROJECT_FILENAME)
+      @handler.validate_string_param(
+        options[:output],
+        CLI_MISSING_PARAMETER_DEFAULT,
+        "--output is missing a required filepath parameter"
+      )
+
+      # Get an unfrozen copy so we can add / modify
+      _options = options.dup()
+
+      _options[:verbosity] = options[:verbose] ? Verbosity::OBNOXIOUS : Verbosity::NORMAL
+      CliOptionsTransform.apply_debug_flag( _options )
+
+      @handler.migrate( ENV, @app_cfg, _options, filepath )
     end
     # simplecov:enable line
 
@@ -462,6 +529,7 @@ module CeedlingTasks
     method_option :project, :type => :string, :default => nil, :lazy_default => CLI_MISSING_PARAMETER_DEFAULT, :aliases => ['-p'], :desc => DOC_PROJECT_FLAG
     method_option :mixin, :type => :string, :default => [], :repeatable => true, :aliases => ['-m'], :desc => DOC_MIXIN_FLAG
     method_option :ruby_replacement, :type => :boolean, :default => false, :desc => DOC_RUBY_REPLACEMENT_FLAG
+    method_option :skip_tool_checks, :type => :boolean, :default => false, :hide => true
     method_option :debug, :type => :boolean, :default => false, :hide => true
     long_desc( CEEDLING_HANDOFF_OBJECTS[:loginator].sanitize(
       <<-LONGDESC
@@ -603,13 +671,16 @@ module CeedlingTasks
     ) )
     def docs(dest=nil)
       _dest = dest.dup() if !dest.nil?
-      @handler.docs( @app_cfg, _dest )
+      @handler.docs( ENV, @app_cfg, _dest )
     end
     # simplecov:enable line
 
 
     # simplecov:disable line
     desc "version", "Display version details of Ceedling components"
+    method_option :project, :type => :string, :default => nil, :lazy_default => CLI_MISSING_PARAMETER_DEFAULT, :aliases => ['-p'], :desc => DOC_PROJECT_FLAG
+    method_option :mixin, :type => :string, :default => [], :repeatable => true, :aliases => ['-m'], :desc => DOC_MIXIN_FLAG
+    method_option :debug, :type => :boolean, :default => false, :hide => true
     long_desc( CEEDLING_HANDOFF_OBJECTS[:loginator].sanitize(
       <<-LONGDESC
       `ceedling version` displays the version details of Ceedling and its supporting
@@ -620,9 +691,9 @@ module CeedlingTasks
       command line. The application runs your build and plugin tasks. The
       launcher hands off to the application. The two components are not
       necessarily from the same installation or of the same version. Local
-      vendoring options, the WHICH_CEEDLING environment variable, and more can
-      cause the Ceedling launcher to load a Ceedling application that is run
-      from a different path than the launcher.
+      vendoring options, the WHICH_CEEDLING environment variable, your project
+      configuration's :project ↳ :which_ceedling, and more can select a Ceedling
+      application at a different path than the launcher.
 
       If the launcher and application are from different locations, the version
       output lists details for both. If they are from the same location, only a 
@@ -630,14 +701,30 @@ module CeedlingTasks
 
       NOTES:
 
-      • `version` does not load your project file.
+      • `version` reads your project file, when one is available, to find the
+      Ceedling application it selects. A project file that cannot be loaded is
+      skipped unless you name it with --project.
+
+      • #{LONGDOC_MIXIN_FLAG}
 
       • The build frameworks Unity, CMock, and CException are always sourced from
       the Ceedling application.
       LONGDESC
     ) )
     def version()
-      @handler.version( ENV, @app_cfg )
+      @handler.validate_string_param(
+        options[:project],
+        CLI_MISSING_PARAMETER_DEFAULT,
+        "--project is missing a required filepath parameter"
+      )
+
+      # Get an unfrozen copy so we can add / modify
+      _options = options.dup()
+
+      _options[:verbosity] = Verbosity::ERRORS
+      CliOptionsTransform.apply_debug_flag( _options )
+
+      @handler.version( ENV, @app_cfg, _options )
     end
     # simplecov:enable line
 

@@ -1,0 +1,42 @@
+---
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_exceptions: TRUE
+  :use_test_preprocessor: :all
+  :release_build: TRUE
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - src/**
+
+:defines:
+  :test:
+    - TEST
+    - UNIT_TESTING
+  :test_main:
+    - TEST_MAIN_ONLY
+  :release:
+    - NDEBUG
+    - FIRMWARE_VERSION=3
+
+:flags:
+  :release:
+    # [migrated from line 29] every release file
+    :compile:
+      - -O2
+      - -Wall
+    :link:
+      - -Wl,--gc-sections
+  :test:
+    :compile:
+      :test_main:    # the one test that needs its own flags
+        - -O0
+        - -DSLOW_PATH
+      :*:
+        - -O0
+        - -g

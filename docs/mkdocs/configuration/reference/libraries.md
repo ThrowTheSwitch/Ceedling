@@ -69,10 +69,23 @@ Command line argument format for specifying a library.
 Command line argument format for adding a library search path.
 
 Library search paths may be added to your project with `:paths` ↳ `:libraries`.
+Each directory those entries collect becomes one argument, as for any `:paths` 
+entry. A glob names each directory it matches, and a `-:` entry removes 
+directories. An entry that collects no existing directory adds no argument.
 
 **Default**: `-L "${1}"` (GCC format)
 
 ## `:libraries` notes
+
+* A [delta build](../../getting-started/builds.md#delta-build-special-cases)
+  relinks when a library file entry in `:libraries` changes names or paths.
+  A library Ceedling cannot find, such as one internal to your toolchain’s
+  search paths, is not tracked. Ceedling looks for named libraries within 
+  `:paths` ↳ `:libraries`:
+    * A bare name such as `m` as `libm.a`, `libm.so`, and the other typical 
+      names toolchains use.
+    * An entry such as `:libm.a` as that exact filename.
+    * And a full filepath as itself.
 
 * If you've specified your own link step, you are going to want to add `${4}` to
   your argument list in the position where library files should be added to the

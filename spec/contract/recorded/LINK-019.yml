@@ -1,0 +1,1315 @@
+---
+id: LINK-019
+compiler:
+- test/test_spellings.c "a.h": include/dir/a.h
+  test/test_spellings.c "b.h": include/other/b.h
+  test/test_spellings.c "c.h": inc/c.h
+current:
+  linux:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_spellings.c for include path build directive macros...
+          - Parsing test_spellings.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_spellings.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_spellings.c...
+          - Parsing test_spellings.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_spellings.c...
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.out...
+          Executing:
+          - Running test_spellings.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h": include/dir/a.h
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h": include/other/b.h
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h": inc/c.h
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/raw/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/full_expansion/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/test/test_spellings.c
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.out:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_spellings:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes...'
+          - Parsing test_spellings.c for build directive macros...
+          - Parsing test_spellings.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.out...
+          Executing:
+          - Running test_spellings.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed: []
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.out:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_spellings.c for include path build directive macros...
+          - Parsing test_spellings.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_spellings.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_spellings.c...
+          - Parsing test_spellings.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_spellings.c...
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.out...
+          Executing:
+          - Running test_spellings.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h": include/dir/a.h
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h": include/other/b.h
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h": inc/c.h
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/raw/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/full_expansion/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/test/test_spellings.c
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.out:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_spellings:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+        mocks_read: {}
+  macos:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_spellings.c for include path build directive macros...
+          - Parsing test_spellings.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_spellings.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_spellings.c...
+          - Parsing test_spellings.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_spellings.c...
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.out...
+          Executing:
+          - Running test_spellings.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h": include/dir/a.h
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h": include/other/b.h
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h": inc/c.h
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/raw/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/full_expansion/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/test/test_spellings.c
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.out:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_spellings:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes...'
+          - Parsing test_spellings.c for build directive macros...
+          - Parsing test_spellings.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.out...
+          Executing:
+          - Running test_spellings.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed: []
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.out:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_spellings.c for include path build directive macros...
+          - Parsing test_spellings.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_spellings.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_spellings.c...
+          - Parsing test_spellings.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_spellings.c...
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.out...
+          Executing:
+          - Running test_spellings.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h": include/dir/a.h
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h": include/other/b.h
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h": inc/c.h
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/raw/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/full_expansion/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/test/test_spellings.c
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.out:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_spellings:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+        mocks_read: {}
+  windows:
+    all:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_spellings.c for include path build directive macros...
+          - Parsing test_spellings.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_spellings.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_spellings.c...
+          - Parsing test_spellings.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_spellings.c...
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.exe...
+          Executing:
+          - Running test_spellings.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h": include/dir/a.h
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h": include/other/b.h
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h": inc/c.h
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/raw/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/full_expansion/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/test/test_spellings.c
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.exe:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_spellings:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+        mocks_read: {}
+    none:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes...'
+          - Parsing test_spellings.c for build directive macros...
+          - Parsing test_spellings.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.exe...
+          Executing:
+          - Running test_spellings.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed: []
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.exe:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_spellings.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_spellings.c for include path build directive macros...
+          - Parsing test_spellings.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_spellings.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_spellings.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_spellings.c...
+          - Parsing test_spellings.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_spellings.c...
+          Test Runners:
+          - Generating runner for test_spellings.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_spellings.c...
+          - Compiling test/test_spellings::test_spellings_runner.c...
+          - Compiling test/test_spellings::unity.c...
+          Building Test Executables:
+          - Linking test_spellings.exe...
+          Executing:
+          - Running test_spellings.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_spellings.c "a.h": include/dir/a.h
+        test/test_spellings.c "a.h" source: []
+        test/test_spellings.c "b.h": include/other/b.h
+        test/test_spellings.c "b.h" source: []
+        test/test_spellings.c "c.h": inc/c.h
+        test/test_spellings.c "c.h" source: []
+      search_paths:
+        tests:
+          test/test_spellings:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_spellings/_t_
+            - include/dir
+            - include/other
+            - inc
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_spellings test/test_spellings.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - build/test/mocks/test/test_spellings/_t_
+          - include/dir
+          - include/other
+          - inc
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_spellings/_t_/test_spellings.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_spellings_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/raw/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/directives_only/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/full_expansion/test/test_spellings.c
+        - build/test/preprocess/files/test/test_spellings/_t_/test/test_spellings.c
+        objects:
+          test/test_spellings build/test/runners/test/test_spellings_runner.c: build/test/out/test/test_spellings/_t_/test_spellings_runner.o
+          test/test_spellings build/vendor/unity/src/unity.c: build/test/out/test/test_spellings/_t_/unity.o
+          test/test_spellings test/test_spellings.c: build/test/out/test/test_spellings/_t_/test/test_spellings.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_spellings_runner.c
+      link_set:
+        build/test/out/test/test_spellings/_t_/test_spellings.exe:
+        - test/test_spellings.c
+        - build/test/runners/test/test_spellings_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_spellings test/test_spellings.c:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/test/runners/test/test_spellings_runner.c:
+          - raw: build/test/runners/test/test_spellings_runner.c
+            path: build/test/runners/test/test_spellings_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+          test/test_spellings build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_spellings:
+          - raw: test/test_spellings.c
+            path: test/test_spellings.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: include/dir/a.h
+            path: include/dir/a.h
+          - raw: include/other/b.h
+            path: include/other/b.h
+          - raw: inc/c.h
+            path: inc/c.h
+        mocks_read: {}

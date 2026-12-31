@@ -1,0 +1,32 @@
+id: CLI-008
+title: A test task named with .. looks outside the project and the failure names the test
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  test/common/helper.h: |
+    #ifndef HELPER_H
+    #define HELPER_H
+    int helper_value(void);
+    #endif
+  test/common/helper.c: |
+    #include "helper.h"
+    int helper_value(void) { return 111; }
+  test/unit/test_dotdot_include.c: |
+    #include "unity.h"
+    #include "../common/helper.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_helper(void) { TEST_ASSERT_EQUAL( 111, helper_value() ); }
+project:
+  :paths:
+    :include: [src/**]
+steps:
+  - build: test:../unit/test_dotdot_include
+target: ~

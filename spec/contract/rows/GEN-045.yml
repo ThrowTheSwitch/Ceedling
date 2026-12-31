@@ -1,0 +1,29 @@
+id: GEN-045
+title: Tests outside the project build inside the build directory, named by a climb marker
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  ../shared/test/unit/test_s.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+  ../other/test_o.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+project:
+  :paths:
+    :test: ['../shared/test/**']
+    :include: [src/**]
+  :files:
+    :test: ['../other/test_o.c']
+target: ~

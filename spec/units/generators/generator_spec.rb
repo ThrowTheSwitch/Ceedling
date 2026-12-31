@@ -7,10 +7,14 @@
 
 require 'spec_helper'
 require 'ceedling/generators/generator'
+require 'ceedling/tools/tool_executor'
+require 'ceedling/exceptions'
+require 'ceedling/c_extractor/c_extractor_types'
+require 'ceedling/partials/carry_plan'
 require 'ceedling/constants'
 
-# Scoped to Generator#generate_object_file_c's choice of which file the compiler receives,
-# and to where Generator#generate_mock has CMock write a mock.
+# Scoped to Generator#generate_object_file_c's choice of which file the compiler receives and how
+# it reports a failure, and to where Generator#generate_mock has CMock write a mock.
 describe Generator do
   before(:each) do
     @tool_executor  = double('tool_executor')
@@ -47,6 +51,14 @@ describe Generator do
     )
   end
 
+  describe '#mock_generator_name' do
+    it 'names the class that writes each mock' do
+      allow(@generator_mocks).to receive(:generator_name).and_return( 'CMock' )
+
+      expect( @generator.mock_generator_name ).to eq( 'CMock' )
+    end
+  end
+
   describe '#generate_object_file_c' do
     it 'hands the compiler the source itself by default' do
       compile()
@@ -61,6 +73,123 @@ describe Generator do
       expect(@tool_executor).to have_received(:build_command_line).with( :compiler, [], 'build/tmp1/gpio.c', any_args )
       expect(@plugin_manager).to have_received(:pre_compile_execute).with( hash_including( source: 'src/gpio.c' ) )
       expect(@plugin_manager).to have_received(:post_compile_execute).with( hash_including( source: 'src/gpio.c' ) )
+    end
+
+    it 'logs its progress line at NORMAL verbosity by default, and at the verbosity asked for' do
+      allow(@collaborators[:reportinator]).to receive(:generate_module_progress).and_return( 'Compiling gpio.c...' )
+      compile()
+      compile( verbosity: Verbosity::OBNOXIOUS )
+
+      expect(@collaborators[:loginator]).to have_received(:log).with( 'Compiling gpio.c...', Verbosity::NORMAL ).ordered
+      expect(@collaborators[:loginator]).to have_received(:log).with( 'Compiling gpio.c...', Verbosity::OBNOXIOUS ).ordered
+    end
+  end
+
+  # A compile whose failure may not stand must differ from an ordinary one in nothing but the
+  # exit status. A real ToolExecutor runs over a doubled shell, so the two can be compared.
+  describe '#generate_object_file_c with record_failure: false' do
+    let(:shell)    { double( 'system_wrapper' ) }
+    let(:logged)   { [] }
+    let(:hooked)   { [] }
+    let(:tool)     { { name: 'default_test_compiler', executable: 'gcc', arguments: ['-c', '${1}', '-o', '${2}'] } }
+    let(:compiler) do
+      helper = double( 'tool_executor_helper', osify_path_separators: 'gcc', stderr_redirect_cmdline_append: nil )
+      allow(helper).to receive(:log_results) { |line, result| logged << [line, result[:exit_code]] }
+      executor = ToolExecutor.new(
+        tool_executor_helper: helper, loginator: double( 'loginator' ).as_null_object, verbosinator: double( 'verbosinator' ),
+        system_wrapper: shell, ruby_expandinator: double( 'ruby_expandinator' ).tap { |ruby| allow(ruby).to receive(:expand) { |text, **| text } }
+      )
+      described_class.new( @collaborators.merge( tool_executor: executor, plugin_manager: @plugin_manager, generator_mocks: @generator_mocks ) )
+    end
+
+    before(:each) do
+      allow(@plugin_manager).to receive(:post_compile_execute) { |arg_hash| hooked << arg_hash.dup }
+    end
+
+    # Reports a process that ended with `status`, as SystemWrapper#shell_capture3 does. A nil status is a signal's.
+    def process_ends_with(status)
+      process = double( 'status', exitstatus: status, success?: status.nil? ? nil : status.zero? )
+      allow(shell).to receive(:shell_capture3) do |boom:, **|
+        { output: +'gpio.c:1: error', stdout: 'out', stderr: 'err', status: process, exit_code: boom ? status : 0 }
+      end
+    end
+
+    def run_compiler(**extra)
+      compiler.generate_object_file_c(
+        tool: tool, module_name: 'test_gpio', context: :test, source: 'src/gpio.c', object: 'build/gpio.o', **extra
+      )
+      return nil
+    rescue ShellException => e
+      return e
+    end
+
+    def untimed(shell_result)
+      return shell_result.reject { |key, _| key == :time }
+    end
+
+    { 'an ordinary failure' => 1, 'an unusual status' => 42, 'a signal' => nil }.each do |ending, status|
+      it "raises, logs and tells the plugins what an ordinary compile does after #{ending}" do
+        process_ends_with( status )
+        ordinary, unrecorded = run_compiler, run_compiler( record_failure: false )
+
+        expect(ordinary.message).to include( "exit code [#{status}]", "'Default Test Compiler' (gcc)", 'Executed Command: gcc -c src/gpio.c -o build/gpio.o' )
+        expect(unrecorded.message).to eq( ordinary.message )
+        expect(untimed( unrecorded.shell_result )).to eq( untimed( ordinary.shell_result ) )
+        expect(logged).to eq( [['gcc -c src/gpio.c -o build/gpio.o', status]] * 2 )
+        expect(hooked.map { |arg_hash| arg_hash[:shell_result][:exit_code] }).to eq( [status, status] )
+      end
+    end
+
+    it 'does the same for a compiler that cannot be started' do
+      allow(shell).to receive(:shell_capture3).and_raise( Errno::ENOENT, 'gcc' )
+      ordinary, unrecorded = run_compiler, run_compiler( record_failure: false )
+
+      expect(ordinary.message).to include( 'No such file or directory' )
+      expect(unrecorded.message).to eq( ordinary.message )
+      expect(unrecorded.shell_result).to eq( {} )
+      expect(hooked.map { |arg_hash| arg_hash[:shell_result] }).to eq( [{}, {}] )
+    end
+
+    it 'raises nothing when the compiler succeeds' do
+      process_ends_with( 0 )
+
+      expect(run_compiler( record_failure: false )).to be_nil
+      expect(hooked.first[:shell_result]).to include( exit_code: 0 )
+    end
+
+    # `boom` is what has SystemWrapper set the command's exit status
+    it 'runs the shell without boom, where an ordinary compile runs it with' do
+      process_ends_with( 1 )
+      run_compiler
+      run_compiler( record_failure: false )
+
+      expect(shell).to have_received(:shell_capture3).with( hash_including( boom: true ) ).ordered
+      expect(shell).to have_received(:shell_capture3).with( hash_including( boom: false ) ).ordered
+    end
+
+    it 'tells the plugins nothing of either option' do
+      process_ends_with( 0 )
+      run_compiler
+      run_compiler( record_failure: false, verbosity: Verbosity::OBNOXIOUS )
+
+      expect(hooked[1].keys).to eq( hooked[0].keys )
+      expect(hooked[1].keys).not_to include( :record_failure, :verbosity )
+    end
+  end
+
+  describe '#generate_partial_implementation' do
+    it 'hands the carry plan and both Partials settings to Partial generation' do
+      plan = Partials::CarryPlan.new
+
+      @generator.generate_partial_implementation(
+        test: 'test_engine', partial: 'engine', function_definitions: [], source_includes: [],
+        header_includes: [], c_module: CExtractorTypes::CModule.new,
+        output_path: 'build/partials', carry: plan, suppress_redundant_decls: false, extern_variables: :test
+      )
+
+      expect(@collaborators[:generator_partials]).to have_received(:generate_implementation).with(
+        hash_including( carry: plan, suppress_redundant_decls: false, extern_variables: :test )
+      )
     end
   end
 
@@ -155,7 +284,13 @@ describe Generator do
 
     it 'has each simple backtrace rerun explained by the plugins' do
       run( use_backtrace: :simple )
-      expect(backtrace).to have_received(:do_simple).with( 'test_a.c', 'build/test_a.out', anything, [], context: :test, tool: :fixture, explain: kind_of(Proc) )
+      expect(backtrace).to have_received(:do_simple).with( 'test_a.c', 'build/test_a.out', anything, [], tool: :fixture, explain: kind_of(Proc) )
+    end
+
+    # GH #1364: same-named tests keep separate gdb logs
+    it 'places gdb backtraces by the test name' do
+      run( use_backtrace: :gdb )
+      expect(backtrace).to have_received(:do_gdb).with( 'test_a.c', 'build/test_a.out', anything, [], context: :test, test_name: 'test_a' )
     end
 
     # A tool that runs the reruns itself can't run under gdb
@@ -235,7 +370,7 @@ describe Generator do
     def generate(**extra)
       @generator.generate_mock(
         context: :test, mock: :mock_config, test: 'test_both', input_filepath: 'src/drivers/uart/config.h',
-        output_path: 'build/test/mocks/test_both/drivers/uart', **extra
+        output_path: 'build/test/mocks/test_both/drivers/uart', mock_root: 'build/test/mocks/test_both/drivers/uart', **extra
       )
     end
 
@@ -246,16 +381,16 @@ describe Generator do
       expect(@cmock).to have_received(:setup_mocks).with( 'src/drivers/uart/config.h', nil )
     end
 
-    # CMock writes below its root at the folder, so the root is the directory less the folder
-    it 'roots CMock above the folder and hands it the folder, which names the mock' do
-      generate( folder: 'drivers/uart' )
+    # CMock writes below its root at the folder
+    it 'roots CMock where it is told and hands it the folder, which names the mock' do
+      generate( folder: 'drivers/uart', mock_root: 'build/test/mocks/test_both' )
 
       expect(@generator_mocks).to have_received(:build_configuration).with( 'build/test/mocks/test_both', overrides: {} )
       expect(@cmock).to have_received(:setup_mocks).with( 'src/drivers/uart/config.h', 'drivers/uart' )
     end
 
     it 'still reports the mock\'s own directory to plugins' do
-      generate( folder: 'drivers/uart' )
+      generate( folder: 'drivers/uart', mock_root: 'build/test/mocks/test_both' )
 
       expect(@plugin_manager).to have_received(:pre_mock_generate).with( hash_including( output_path: 'build/test/mocks/test_both/drivers/uart' ) )
     end
@@ -297,9 +432,9 @@ describe Generator do
     it 'notes a test filename Windows recognizes as an installer' do
       generate( test_filepath: 'test/test_SetUp_parser.c' )
       expect(loginator).to have_received(:log).with(
-        'Test filename `test_SetUp_parser.c` includes a keyword Windows recognizes as an installer (install, setup, update, patch) ' \
-        'when built as a test executable. As a defensive measure, Ceedling generated a manifest beside the test executable to run without ' \
-        'administrator privileges. Your toolchain may already embed a manifest that does the same.',
+        "Ceedling wrote a manifest beside the test executable for 'test/test_SetUp_parser.c', so that it runs without administrator " \
+        'privileges. Windows takes an executable for an installer when its name holds install, setup, update or patch. ' \
+        'Your toolchain may already embed such a manifest.',
         Verbosity::COMPLAIN
       )
     end

@@ -9,6 +9,8 @@ require 'spec_helper'
 require 'ceedling/test_invoker/test_runner_generatinator'
 require 'ceedling/test_invoker/test_invoker_types'
 require 'ceedling/includes/includes'
+require 'ceedling/includes/header_search'
+require 'sequential_batchinator'
 
 describe TestRunnerGeneratinator do
   before(:each) do
@@ -19,9 +21,7 @@ describe TestRunnerGeneratinator do
     @test_context_extractor = double( "TestContextExtractor" )
     @dependinator           = double( "Dependinator" )
 
-    allow(@batchinator).to receive(:exec) do |things:, **_options, &block|
-      things.each { |k, v| block.call(k, v) }
-    end
+    allow(@batchinator).to receive(:exec) { |**options, &block| SequentialBatchinator.new.exec( **options, &block ) }
     allow(@configurator).to receive(:test_build_preprocess_force_fallback).and_return( false )
     allow(@configurator).to receive(:project_build_vendor_ceedling_path).and_return( 'build/vendor/ceedling' )
     allow(@reportinator).to receive(:generate_module_progress).and_return( '' )
@@ -32,10 +32,12 @@ describe TestRunnerGeneratinator do
     allow(@dependinator).to receive(:stale?).and_return( true )
     allow(@dependinator).to receive(:mark_fresh)
     @generator = double( "Generator" )
+    @mock_locator = double( "MockLocator" )
+    allow(@mock_locator).to receive(:header_search).and_return( HeaderSearch.new( [], ->(_dir) { [] } ) )
 
     @runners = described_class.new(
       configurator: @configurator, loginator: @loginator, reportinator: @reportinator, batchinator: @batchinator,
-      generator: @generator, test_context_extractor: @test_context_extractor, dependinator: @dependinator
+      generator: @generator, test_context_extractor: @test_context_extractor, dependinator: @dependinator, mock_locator: @mock_locator
     )
   end
 
@@ -208,6 +210,95 @@ describe TestRunnerGeneratinator do
       @testable.runner.input_filepath = 'test/TestFoo.c'
 
       expect(@dependinator).to receive(:register).with( 'build/test/runners/TestFoo_runner.c', files: ['test/TestFoo.c'], meta: anything )
+
+      @runners.generate( @state )
+    end
+  end
+
+  # The runner compiles with the test's search paths, so it includes each of the test's
+  # headers by the text those paths find it through
+  context "runner #includes" do
+    before(:each) do
+      allow(@configurator).to receive(:get_runner_config).and_return( {} )
+      allow(@configurator).to receive(:get_unity_config).and_return( {} )
+      allow(@configurator).to receive(:project_use_test_preprocessor_tests).and_return( true )
+      allow(@test_context_extractor).to receive(:lookup_mock_header_includes_list).and_return( [] )
+
+      tree = ['src/top.h', 'src/drivers/foo.h']
+      allow(@mock_locator).to receive(:header_search).and_return(
+        HeaderSearch.new( ['src'], ->(dir) { tree.select { |header| File.dirname( header ) == dir } } )
+      )
+
+      @testable = TestInvokerTypes::Testable.new(
+        :name => 'a_test', :filepath => 'test/TestFoo.c',
+        :runner => TestInvokerTypes::RunnerInfo.new( :output_filepath => 'build/test/runners/TestFoo_runner.c', :input_filepath => 'test/TestFoo.c' )
+      )
+      @state = TestInvokerTypes::PipelineState.new( :testables => { :a_test => @testable }, :lock => Mutex.new, :context => :test, :options => [] )
+    end
+
+    # Without test preprocessing a test's #includes are as written. With it, each holds the path
+    # the compiler found its header by.
+    def generated_includes(includes, preprocessed: false)
+      allow(@configurator).to receive(:project_use_test_preprocessor_tests).and_return( preprocessed )
+      allow(@test_context_extractor).to receive(:lookup_nonmock_header_includes_list).and_return( includes )
+      rendered = nil
+      expect(@generator).to receive(:generate_test_runner) { |includes:, **| rendered = includes.map { |include| include.include_path || include.filename } }
+
+      @runners.generate( @state )
+      return rendered
+    end
+
+    it "includes a header by its filename when the search paths find it by that" do
+      expect(generated_includes( [UserInclude.new( 'top.h' )] )).to eq( ['top.h'] )
+    end
+
+    it "includes a header below a search path by its path below that search path" do
+      expect(generated_includes( [UserInclude.new( 'drivers/foo.h' )] )).to eq( ['drivers/foo.h'] )
+    end
+
+    # With test preprocessing, an #include carries the path GCC found the header by
+    it "includes a header named by its resolved path by the text the search paths find it through" do
+      expect(generated_includes( [UserInclude.new( 'src/drivers/foo.h' )], preprocessed: true )).to eq( ['drivers/foo.h'] )
+    end
+
+    it "includes the header a resolved path names, never one a later search path joins that path to" do
+      tree = ['include/config.h', 'third_party/mylib/include/config.h']
+      allow(@mock_locator).to receive(:header_search).and_return(
+        HeaderSearch.new( ['include', 'third_party/mylib'], ->(dir) { tree.select { |header| File.dirname( header ) == dir } } )
+      )
+
+      expect(generated_includes( [UserInclude.new( 'include/config.h' )], preprocessed: true )).to eq( ['config.h'] )
+    end
+
+    # A quoted #include as written looks beside the test file before any search path
+    it "includes the header beside the test file that an #include as written names" do
+      tree = ['src/drivers/foo.h', 'test/drivers/foo.h']
+      allow(@mock_locator).to receive(:header_search).and_return(
+        HeaderSearch.new( ['src', '.'], ->(dir) { tree.select { |header| File.dirname( header ) == dir.delete_prefix( './' ) } } )
+      )
+
+      expect(generated_includes( [UserInclude.new( 'drivers/foo.h' )] )).to eq( ['test/drivers/foo.h'] )
+    end
+
+    it "keeps the filename of a header no search path reaches" do
+      expect(generated_includes( [UserInclude.new( 'gone/missing.h' )] )).to eq( ['missing.h'] )
+    end
+
+    it "spells a test's #includes once for both stages and the runner" do
+      allow(@test_context_extractor).to receive(:lookup_nonmock_header_includes_list).and_return( [UserInclude.new( 'top.h' )] )
+      allow(@test_context_extractor).to receive(:collect_test_runner_details)
+      allow(@generator).to receive(:generate_test_runner)
+      expect(@mock_locator).to receive(:header_search).once.and_return( HeaderSearch.new( ['src'], ->(_dir) { ['src/top.h'] } ) )
+
+      @runners.collect_details( @state )
+      @runners.generate( @state )
+    end
+
+    it "carries the spelled #includes in its meta" do
+      allow(@test_context_extractor).to receive(:lookup_nonmock_header_includes_list).and_return( [UserInclude.new( 'drivers/foo.h' )] )
+      allow(@generator).to receive(:generate_test_runner)
+
+      expect(@dependinator).to receive(:register).with( anything, files: anything, meta: hash_including( includes: ['drivers/foo.h'] ) )
 
       @runners.generate( @state )
     end

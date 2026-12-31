@@ -784,20 +784,22 @@ describe CExtractorCodeText do
         expect(rest).to eq("")
       end
 
-      it "handles only semicolons and whitespace" do
+      # The text may be a buffer that ends early, so deadspace running to its end may go on past
+      # it. That deadspace stays for the next read, which sees all of it.
+      it "leaves trailing whitespace after the last semicolon" do
         content = "; ; ; "
         pos, rest = skip_semicolons.call(content)
-        
-        expect(pos).to eq(6)
-        expect(rest).to eq("")
+
+        expect(pos).to eq(5)
+        expect(rest).to eq(" ")
       end
 
-      it "handles semicolons with unterminated comment" do
+      it "leaves a comment the text cuts short" do
         content = "; /* unterminated"
         pos, rest = skip_semicolons.call(content)
-        
-        expect(pos).to eq(17)
-        expect(rest).to eq("")
+
+        expect(pos).to eq(1)
+        expect(rest).to eq(" /* unterminated")
       end
 
     end
@@ -864,6 +866,20 @@ describe CExtractorCodeText do
         code_text = CExtractorCodeText.new()
         bytes_skipped = code_text.skip_deadspace( scanner )
         return [bytes_skipped, scanner.pos, scanner.rest]
+      end
+    end
+
+    # A stray ';' declares nothing, so ahead of a statement it can count as space
+    context "stray semicolons" do
+      it "stops at a ';' by default" do
+        _bytes, _pos, rest = skip_deadspace.call( " ; int x;" )
+        expect( rest ).to eq( "; int x;" )
+      end
+
+      it "skips each ';' among the space when asked" do
+        scanner = StringScanner.new( " ;; /* c */ ;\n int x;" )
+        CExtractorCodeText.new().skip_deadspace( scanner, semicolons: true )
+        expect( scanner.rest ).to eq( "int x;" )
       end
     end
 
@@ -2016,6 +2032,19 @@ describe CExtractorCodeText do
   end
 
   ###
+  ### strip_c23_attributes()
+  ###
+  describe "#strip_c23_attributes" do
+    it "removes C23 attributes and keeps everything else as written" do
+      expect(CExtractorCodeText.new.strip_c23_attributes('[[maybe_unused]] static int  buf [[x("]]")]] [4]')).to eq(' static int  buf  [4]')
+    end
+
+    it "keeps nested array subscripts and GCC attributes" do
+      expect(CExtractorCodeText.new.strip_c23_attributes('int a[b[1]] __attribute__((unused))')).to eq('int a[b[1]] __attribute__((unused))')
+    end
+  end
+
+  ###
   ### strip_compiler_extensions()
   ###
   describe "#strip_compiler_extensions" do
@@ -2047,6 +2076,22 @@ describe CExtractorCodeText do
       expect(strip_ext.call("__attribute__((format(printf,1,2))) int foo(char *fmt, ...)")).to eq("int foo(char *fmt, ...)")
     end
 
+    it "strips a leading C23 attribute" do
+      expect(strip_ext.call("[[maybe_unused]] int count")).to eq("int count")
+    end
+
+    it "strips a C23 attribute after a name, keeping the array size" do
+      expect(strip_ext.call("int buf [[maybe_unused]] [4]")).to eq("int buf [4]")
+    end
+
+    it "strips a C23 attribute whose argument holds brackets" do
+      expect(strip_ext.call("[[deprecated(\"a]]b\")]] [[gnu::aligned(8)]] int x")).to eq("int x")
+    end
+
+    it "keeps nested array subscripts" do
+      expect(strip_ext.call("int a[b[1]]")).to eq("int a[b[1]]")
+    end
+
     it "strips __cdecl calling convention" do
       expect(strip_ext.call("int __cdecl foo(void)")).to eq("int foo(void)")
     end
@@ -2067,8 +2112,20 @@ describe CExtractorCodeText do
       expect(strip_ext.call("_Noreturn void exit_prog(int code)")).to eq("void exit_prog(int code)")
     end
 
-    it "strips _Thread_local C11 specifier" do
-      expect(strip_ext.call("_Thread_local int counter")).to eq("int counter")
+    # A variable's type is read from this text, and its extern must agree with its definition
+    [
+      '_Thread_local int counter',
+      '_Atomic int counter',
+      '_Atomic(int) counter',
+      '_Bool ready',
+      'double _Complex z',
+      'double _Imaginary y',
+      '__typeof__(int) counter',
+      'typeof(*p) q'
+    ].each do |text|
+      it "keeps the type in `#{text}`" do
+        expect(strip_ext.call(text)).to eq(text)
+      end
     end
 
     it "strips multiple extensions in one signature" do

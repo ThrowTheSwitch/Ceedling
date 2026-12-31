@@ -1,0 +1,47 @@
+id: GEN-002
+title: Two same-named modules below one root link in one test and release
+modes: [none, tests, all]
+tree:
+  include/drivers/uart/config.h: |
+    #ifndef DRIVERS_UART_CONFIG_H
+    #define DRIVERS_UART_CONFIG_H
+    int uart_config_baud(void);
+    #endif
+  include/drivers/spi/config.h: |
+    #ifndef DRIVERS_SPI_CONFIG_H
+    #define DRIVERS_SPI_CONFIG_H
+    int spi_config_clock_div(void);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "drivers/uart/config.h"
+    static int uart_adjust(int value) { return value + 10; }
+    static int uart_only(void) { return 1; }
+    int uart_config_baud(void) { return uart_adjust(1152) + uart_only(); }
+  src/drivers/spi/config.c: |
+    #include "drivers/spi/config.h"
+    static int spi_adjust(int value) { return value * 2; }
+    static int spi_only(void) { return 2; }
+    int spi_config_clock_div(void) { return spi_adjust(8) + spi_only(); }
+  src/main.c: |
+    #include "drivers/uart/config.h"
+    #include "drivers/spi/config.h"
+    int main(void) { return uart_config_baud() - 1163 + spi_config_clock_div() - 18; }
+  test/test_both_modules.c: |
+    #include "unity.h"
+    #include "drivers/uart/config.h"
+    #include "drivers/spi/config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_each_module_computes_its_own_result(void)
+    {
+      TEST_ASSERT_EQUAL_INT(1163, uart_config_baud());
+      TEST_ASSERT_EQUAL_INT(18, spi_config_clock_div());
+    }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :include: [include/**]
+steps:
+  - build: test:all
+  - build: release

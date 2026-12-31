@@ -20,7 +20,7 @@ describe 'Configurator validation (integration)' do
   include ConfigYamlHelper
   include ConfiguratorIntegrationHelpers
 
-  let(:validator) { configurator_objects( quiet_loginator )[:configurator_validator] }
+  let(:validator) { configurator_objects( quiet_loginator )[:configurator_paths_validator] }
 
   let(:files) do
     {
@@ -58,7 +58,7 @@ describe 'Configurator validation (integration)' do
   it 'warns about and ignores a :paths entry naming a file' do
     in_temp_project( files ) do
       expect(validator.validate_paths_entries( paths_config( 'src/a.c' ), :source )).to be true
-      expect(logged.join).to include("'src/a.c' is a filepath and will be ignored")
+      expect(logged.join).to include("'src/a.c' is a file, so Ceedling ignores it")
     end
   end
 
@@ -78,7 +78,7 @@ describe 'Configurator validation (integration)' do
   it 'warns about and ignores a :files entry naming a directory' do
     in_temp_project( files ) do
       expect(validator.validate_files_entries( files_config( 'src/drivers' ), :source )).to be true
-      expect(logged.join).to include("'src/drivers' is a directory path and will be ignored")
+      expect(logged.join).to include("'src/drivers/' is a directory, so Ceedling ignores it")
     end
   end
 

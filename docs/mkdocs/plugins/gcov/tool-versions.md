@@ -1,6 +1,6 @@
 # Supported tool versions
 
-_**Last updated:**_ October 13, 2026
+_**Last updated:**_ December 11, 2026
 
 At the time of the last major updates to the Gcov plugin, the following notes
 on version compatibility were known to be accurate.
@@ -48,7 +48,7 @@ plugin processes coverage.
 
 ## `gcovr`
 
-The Gcov plugin is known to work with `gcovr` 5.2 through `gcovr` 8.x. The
+The Gcov plugin is known to work with `gcovr` 5.2 through `gcovr` 8.9. The
 Gcov plugin supports `gcovr` command line conventions since version 4.2 and
 attempts to support `gcovr` command lines before version 4.2. We recommend 
 using `gcovr` 5 and later.
@@ -65,6 +65,12 @@ option's own details):
 | `JaCoCo` report | 7.0 |
 | `lcov` report | 7.0 (gcovr only; ReportGenerator has no minimum) |
 | `:mcdc` | 8.0 |
+
+`gcovr` 8.9 stops with an error when a source lies outside its `--root`, where
+earlier versions silently left such a source out of every report. The plugin’s
+default [`:report_root`](gcovr.md#report_root) of `:auto` chooses a root that
+holds every source directory, so this works with any `gcovr` version. See
+[`:report_root`](gcovr.md#report_root) for an explicitly set root.
 
 `gcovr` 7.0 also deprecated `:branches`, `:sort_uncovered`, and
 `:sort_percentage`'s underlying flags in favor of renamed equivalents; the

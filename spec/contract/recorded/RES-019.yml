@@ -1,0 +1,3736 @@
+---
+id: RES-019
+compiler:
+- src/Gpt.c "Gpt.h": src/Gpt.h
+  test/test_Mixed.c "Gpt.h": src/Gpt.h
+  test/test_Mixed.c "mock_Gpt.h": missing
+current:
+  linux:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Mixed:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/fallback_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Mixed::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Mixed::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed: []
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed: []
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Mixed:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/fallback_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Mixed:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/fallback_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Mixed::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Mixed::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed: []
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed: []
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Mixed:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.out...
+          Executing:
+          - Running test_Mixed.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.out: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/fallback_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.out:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Mixed:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/fallback_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Mixed::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Preprocessing for Mocks:
+          - Preprocessing header file for follow-on mock handling test/test_Mixed::Gpt.h...
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/src/Gpt.h
+        - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - build/test/preprocess/files/test/test_Mixed/_t_/src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed: []
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Executing
+        error: test_Mixed.c:8:test_real_timer:FAIL:Function Gpt_StartTimer:Called more times than expected.
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes...'
+          - Parsing test_Mixed.c for build directive macros...
+          - Parsing test_Mixed.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Determining Files to Be Generated...: []
+          Mocking:
+          - Generating mock for test/test_Mixed::Gpt.h...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::mock_Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          - Compiling test/test_Mixed::cmock.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 0
+          failed: 1
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+        test/test_Mixed.c "mock_Gpt.h": src/Gpt.h
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks:
+            - build/test/mocks/test/test_Mixed/_t_
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed: []
+        objects:
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c: build/test/out/test/test_Mixed/_t_/mock_Gpt.o
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/cmock/src/cmock.c: build/test/out/test/test_Mixed/_t_/cmock.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers:
+          mock_Gpt.h: src/Gpt.h
+        isolation: {}
+        generated:
+          mocks:
+          - src/Gpt.h
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+        - build/vendor/cmock/src/cmock.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c:
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          - raw: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+            path: build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_Mixed build/vendor/cmock/src/cmock.c:
+          - raw: build/vendor/cmock/src/cmock.c
+            path: build/vendor/cmock/src/cmock.c
+          - raw: build/vendor/cmock/src/cmock.h
+            path: build/vendor/cmock/src/cmock.h
+          - raw: build/vendor/cmock/src/cmock_internals.h
+            path: build/vendor/cmock/src/cmock_internals.h
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/raw/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/directives_only/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_Mixed:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_Mixed.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_Mixed.c for include path build directive macros...
+          - Parsing test_Mixed.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_Mixed.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_Mixed.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_Mixed.c...
+          - Parsing test_Mixed.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_Mixed.c...
+          Test Runners:
+          - Generating runner for test_Mixed.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_Mixed.c...
+          - Compiling test/test_Mixed::Gpt.c...
+          - Compiling test/test_Mixed::test_Mixed_runner.c...
+          - Compiling test/test_Mixed::unity.c...
+          Building Test Executables:
+          - Linking test_Mixed.exe...
+          Executing:
+          - Running test_Mixed.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_Mixed.c "Gpt.h": src/Gpt.h
+        test/test_Mixed.c "Gpt.h" source:
+        - src/Gpt.c
+      search_paths:
+        tests:
+          test/test_Mixed:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_Mixed/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_Mixed test/test_Mixed.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed src/Gpt.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - build/test/mocks/test/test_Mixed/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_Mixed/_t_/test_Mixed.exe: []
+      placements:
+        mocks: []
+        standins:
+        - build/test/mocks/test/test_Mixed/_t_/mock_Gpt.h
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_Mixed_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_Mixed/_t_/fallback_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/full_expansion/test/test_Mixed.c
+        - build/test/preprocess/files/test/test_Mixed/_t_/test/test_Mixed.c
+        objects:
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c: build/test/out/test/test_Mixed/_t_/test_Mixed_runner.o
+          test/test_Mixed build/vendor/unity/src/unity.c: build/test/out/test/test_Mixed/_t_/unity.o
+          test/test_Mixed src/Gpt.c: build/test/out/test/test_Mixed/_t_/src/Gpt.o
+          test/test_Mixed test/test_Mixed.c: build/test/out/test/test_Mixed/_t_/test/test_Mixed.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_Mixed_runner.c
+      link_set:
+        build/test/out/test/test_Mixed/_t_/test_Mixed.exe:
+        - test/test_Mixed.c
+        - src/Gpt.c
+        - build/test/runners/test/test_Mixed_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_Mixed test/test_Mixed.c:
+          - raw: test/test_Mixed.c
+            path: test/test_Mixed.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed src/Gpt.c:
+          - raw: src/Gpt.c
+            path: src/Gpt.c
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/test/runners/test/test_Mixed_runner.c:
+          - raw: build/test/runners/test/test_Mixed_runner.c
+            path: build/test/runners/test/test_Mixed_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/Gpt.h
+            path: src/Gpt.h
+          test/test_Mixed build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

@@ -24,14 +24,16 @@ require 'ceedling/constants'
 require 'ceedling/defaults'
 require 'ceedling/system_utils'
 require 'ceedling/system_wrapper'
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/yaml_wrapper'
 require 'ceedling/reportinator'
 require 'ceedling/ruby_expandinator'
-require 'ceedling/file_path_collection_utils'
-require 'ceedling/tool_validator'
-require 'ceedling/tool_executor'
-require 'ceedling/tool_executor_helper'
+require 'ceedling/filesystem/file_path_collection_utils'
+require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/filesystem/test_build_layout'
+require 'ceedling/tools/tool_validator'
+require 'ceedling/tools/tool_executor'
+require 'ceedling/tools/tool_executor_helper'
 require 'ceedling/setupinator'
 require 'ceedling/config/config_walkinator'
 require 'ceedling/config/configurator'
@@ -39,6 +41,7 @@ require 'ceedling/config/configurator_setup'
 require 'ceedling/config/configurator_builder'
 require 'ceedling/config/configurator_plugins'
 require 'ceedling/config/configurator_validator'
+require 'ceedling/config/configurator_paths_validator'
 
 module ConfiguratorIntegrationHelpers
 
@@ -58,17 +61,19 @@ module ConfiguratorIntegrationHelpers
 
     o[:configurator_plugins]   = ConfiguratorPlugins.new( o.slice( :file_wrapper, :system_wrapper ) )
     o[:configurator_builder]   = ConfiguratorBuilder.new( o.slice( :file_path_collection_utils, :loginator, :file_wrapper, :system_wrapper ) )
-    o[:configurator_validator] = ConfiguratorValidator.new(
-      o.slice( :config_walkinator, :file_wrapper, :loginator, :reportinator, :tool_validator )
-    )
+    o[:configurator_validator] = ConfiguratorValidator.new( o.slice( :config_walkinator, :loginator, :reportinator, :tool_validator ) )
+    o[:configurator_paths_validator] = ConfiguratorPathsValidator.new( o.slice( :config_walkinator, :file_wrapper, :loginator, :reportinator ) )
     o[:configurator_setup] = ConfiguratorSetup.new(
-      o.slice( :configurator_builder, :configurator_validator, :loginator, :reportinator,
+      o.slice( :configurator_builder, :configurator_validator, :configurator_paths_validator, :loginator, :reportinator,
                :file_wrapper, :system_wrapper, :tool_executor )
     )
     o[:configurator] = Configurator.new(
       o.slice( :configurator_setup, :configurator_builder, :configurator_plugins, :config_walkinator, :yaml_wrapper,
                :system_wrapper, :loginator, :reportinator, :ruby_expandinator )
     )
+    # Setup publishes the shortened build roots once the configuration is built
+    o[:test_build_layout] = TestBuildLayout.new( o.slice( :configurator, :file_wrapper ) )
+    o[:file_path_utils]   = FilePathUtils.new( o.slice( :configurator, :file_wrapper, :test_build_layout ) )
 
     return o
   end
@@ -100,7 +105,8 @@ module ConfiguratorIntegrationHelpers
   end
 
   # Processes `yaml` as a build's setup would and returns the object graph
-  def configure(yaml, include_test_case: '', exclude_test_case: '', plugins_path: File.join( CEEDLING_ROOT_PATH, 'plugins' ))
+  # `test_build:` stands for the requested tasks building tests, which populates build/vendor
+  def configure(yaml, include_test_case: '', exclude_test_case: '', test_build: true, plugins_path: File.join( CEEDLING_ROOT_PATH, 'plugins' ))
     objects = configurator_objects( quiet_loginator )
     objects[:configurator_builder].constants_namespace = constants
 
@@ -121,6 +127,8 @@ module ConfiguratorIntegrationHelpers
       include_test_case:     include_test_case,
       exclude_test_case:     exclude_test_case,
       force_test_rerun:      false,
+      test_build_tasks?:     test_build,
+      release_build_tasks?:  false,
       log_filepath:          nil,
       ceedling_plugins_path: plugins_path,
       ceedling_lib_path:     File.join( CEEDLING_ROOT_PATH, 'lib', 'ceedling' ),

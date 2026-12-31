@@ -1,0 +1,37 @@
+id: GEN-027
+title: A runner includes the header beside the test, never one of its name a search path finds
+modes: [none]
+tree:
+  test/drivers/foo.h: |
+    #ifndef TFOO_H
+    #define TFOO_H
+    #define WHICH 1
+    #endif
+  src/drivers/foo.h: |
+    #ifndef SFOO_H
+    #define SFOO_H
+    #define WHICH 2
+    #endif
+  src/other.h: |
+    int other_read(void);
+  test/test_b.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "drivers/foo.h"
+    #include "mock_other.h"
+    void test_b(void) { TEST_ASSERT_EQUAL_INT(1, WHICH); }
+project:
+  :paths:
+    :include: [src/]
+    :test: [test/]
+divergences:
+  - at: resolved test/test_b.c "mock_other.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_b/_t_/src/mock_other.c
+          - build/test/mocks/test/test_b/_t_/src/mock_other.h

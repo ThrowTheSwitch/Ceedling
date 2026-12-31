@@ -1,0 +1,41 @@
+---
+:project:
+  :build_root: build
+  :use_test_preprocessor: TRUE
+  :test_file_prefix: test_
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+  :include:
+    - include/**
+
+:plugins:
+  :enabled:
+    - gcov
+    - stdout_gtestlike_tests_report
+
+:gcov:
+  # Both reports go to the CI coverage dashboard
+  :html_report: TRUE
+  :html_report_type: detailed
+  :xml_report: TRUE
+  :abort_on_uncovered: TRUE
+  :gcovr:
+    :xml_pretty: TRUE
+    :xml_artifact_filename: coverage/cobertura.xml
+    :html_medium_threshold: 75
+    :html_high_threshold: 90
+    :report_include: "^src"
+
+:tools:
+  :gcov_report:
+    :executable: gcov
+    :arguments:
+      - -n
+      - -p
+      - -b
+      - -o "$": GCOV_BUILD_OUTPUT_PATH
+      - "\"${1}\""

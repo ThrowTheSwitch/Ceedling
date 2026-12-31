@@ -5,7 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/file_path_utils'
 
 # A configured filename-extension setting for one file type (source, header,
 # assembly, and so on). A project may name a file type with a single
@@ -49,6 +49,12 @@ class FilenameExtension
   # file? an assembly file?) rather than when producing a new one.
   def match?(filepath)
     @extensions.include?(File.extname(filepath))
+  end
+
+  # A regex source matching any one of this type's extensions, each escaped, as one
+  # non-capturing group, for a pattern naming a file of this type by its ending
+  def pattern
+    return "(?:#{@extensions.map { |ext| Regexp.escape( ext ) }.join( '|' )})"
   end
 
   # Every filename `basename` could take on under this type, one per

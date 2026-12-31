@@ -1,0 +1,50 @@
+id: GEN-030
+title: A mock or FFF fake includes its header through its folder where a search path lists only the header's own directory
+modes: [none, all]
+legs:
+  cmock:
+    note: CMock writes the mock
+  fff:
+    plugins: [fff]
+    note: The FFF plugin writes the mock as a fake
+tree:
+  src/drivers/foo.h: |
+    #ifndef FOO_H
+    #define FOO_H
+    typedef int foo_t;
+    int foo_read(void);
+    #endif
+  test/test_c.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "drivers/mock_foo.h"
+    void test_reads(void) { int (*reader)(void) = foo_read; TEST_ASSERT_NOT_NULL(reader); }
+project:
+  :paths:
+    :include: [src/drivers/**]
+divergences:
+  - at: resolved test/test_c.c "drivers/mock_foo.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all/cmock:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+  all/fff:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+  none/cmock:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h
+  none/fff:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.c
+          - build/test/mocks/test/test_c/_t_/src/drivers/mock_foo.h

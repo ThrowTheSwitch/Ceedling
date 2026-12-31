@@ -1,0 +1,56 @@
+id: PART-007
+title: Two same-named modules Partialized in one test, each named by its directory
+modes: [all]
+tree:
+  include/drivers/uart/config.h: |
+    #ifndef DRIVERS_UART_CONFIG_H
+    #define DRIVERS_UART_CONFIG_H
+    int uart_config_baud(void);
+    #endif
+  include/drivers/spi/config.h: |
+    #ifndef DRIVERS_SPI_CONFIG_H
+    #define DRIVERS_SPI_CONFIG_H
+    int spi_config_clock_div(void);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "drivers/uart/config.h"
+    static int uart_adjust(int value) { return value + 10; }
+    static int uart_only(void) { return 1; }
+    int uart_config_baud(void) { return uart_adjust(1152) + uart_only(); }
+  src/drivers/spi/config.c: |
+    #include "drivers/spi/config.h"
+    static int spi_adjust(int value) { return value * 2; }
+    static int spi_only(void) { return 2; }
+    int spi_config_clock_div(void) { return spi_adjust(8) + spi_only(); }
+  test/test_both_configs.c: |
+    #include "ceedling.h"
+    #include "unity.h"
+    #include TEST_PARTIAL_PRIVATE_MODULE_AT(drivers/uart, config)
+    #include TEST_PARTIAL_PRIVATE_MODULE_AT(drivers/spi, config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_each_module_contributes_its_own_private_function(void) { TEST_ASSERT_EQUAL_INT(1, uart_only()); TEST_ASSERT_EQUAL_INT(2, spi_only()); }
+    void test_each_module_applies_its_own_arithmetic(void) { TEST_ASSERT_EQUAL_INT(15, uart_adjust(5)); TEST_ASSERT_EQUAL_INT(10, spi_adjust(5)); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [include/**]
+legs:
+  preprocessed: {}
+  fallback:
+    note: Fallback preprocessing builds each Partial's include from the module name
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+target:
+  all/preprocessed:
+    - placements:
+        objects:
+          test/test_both_configs build/test/partials/test/test_both_configs/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.c: build/test/out/test/test_both_configs/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.o
+          test/test_both_configs build/test/partials/test/test_both_configs/_t_/include/drivers/spi/ceedling_partial_drivers_spi_config_impl.c: build/test/out/test/test_both_configs/_t_/include/drivers/spi/ceedling_partial_drivers_spi_config_impl.o
+  all/fallback:
+    - placements:
+        objects:
+          test/test_both_configs build/test/partials/test/test_both_configs/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.c: build/test/out/test/test_both_configs/_t_/include/drivers/uart/ceedling_partial_drivers_uart_config_impl.o
+          test/test_both_configs build/test/partials/test/test_both_configs/_t_/include/drivers/spi/ceedling_partial_drivers_spi_config_impl.c: build/test/out/test/test_both_configs/_t_/include/drivers/spi/ceedling_partial_drivers_spi_config_impl.o

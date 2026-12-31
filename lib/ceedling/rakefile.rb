@@ -5,6 +5,18 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+# A launcher before 1.2.2 loads this application into its own process, where its code
+# mixes with this installation's. Before anything else loads, restart in this
+# installation's own process. require_relative, because such a launcher's load path
+# cannot reach files newer than itself.
+require_relative 'handoff'
+Handoff.complete_in_process(
+  app_root: File.expand_path( File.join( __dir__, '..', '..' ) ),
+  app_cfg: CEEDLING_APPCFG,
+  handoff_objects: CEEDLING_HANDOFF_OBJECTS,
+  env: ENV
+)
+
 require 'fileutils'
 
 # Add Unity and CMock's Ruby code paths to $LOAD_PATH for runner generation and mocking
@@ -23,6 +35,7 @@ Rake::TaskManager.record_task_metadata = true
 
 require 'ceedling/system_wrapper'
 require 'ceedling/reportinator'
+require 'ceedling/rake_app/test_task_name'
 
 # Operation duration logging
 def log_runtime(run, start_time_s, end_time_s, enabled)
@@ -48,7 +61,9 @@ begin
   #  1. Add full path to $LOAD_PATH to simplify objects.yml
   #  2. Perform object construction + dependency injection
   #  3. Remove full path from $LOAD_PATH
-  $LOAD_PATH.unshift( CEEDLING_APPCFG[:ceedling_lib_path] )
+  # The full path comes last, behind its subdirectories, so a file an older Ceedling left
+  # directly in lib/ceedling/ never stands in for one that has moved below it
+  $LOAD_PATH.push( CEEDLING_APPCFG[:ceedling_lib_path] )
   objects_filepath = File.join( CEEDLING_APPCFG[:ceedling_lib_path], 'objects.yml' )
   
   # Create object hash and dependency injection context
@@ -60,6 +75,10 @@ begin
 
   # Build Ceedling application's objects
   @ceedling.build_everything()
+
+  # Only `ceedling check --skip-tool-checks` skips looking for tools' executables, so a
+  # build always looks. Set before setup, whose validation and plugins validate tools.
+  @ceedling[:tool_validator].skip_executable_checks = (CEEDLING_APPCFG[:skip_tool_checks] == true)
 
   # Simplify load path after construction
   $LOAD_PATH.delete( CEEDLING_APPCFG[:ceedling_lib_path] )

@@ -78,8 +78,45 @@ Modify the (optional) collection of assembly files used in release builds.
 
 ## `:files` ↳ `:include`
 
-Modify the collection of all source header files used in unit test builds
-(e.g. for mocking) and release builds.
+Modify the collection of header files available to unit test builds, such as
+headers to mock.
+
+A header added here need not sit in a search path’s directory. When a test’s
+`#include` names such a header, Ceedling adds the directory that `#include`
+implies to that test’s search paths. That directory is the header’s path with
+the `#include`’s own path taken off its end. It follows every other search
+path, so it never takes the place of a header your configured paths reach.
+Ceedling logs each directory it adds, once a build.
+
+```yaml
+:paths:
+  :include:
+    - inc/
+:files:
+  :include:
+    - +:src/path/to/sensor.h
+```
+
+| Test file `#include` | Search path added |
+|---|---|
+| `#include "mock_sensor.h"` | `src/path/to` |
+| `#include "path/to/mock_sensor.h"` | `src` |
+| `#include "src/path/to/mock_sensor.h"` | `.` |
+
+With [`:cmock` ↳ `:mock_name_include_folder`](cmock.md#mock_name_include_folder)
+disabled, a mock includes its header by filename alone, so each row adds
+`src/path/to`.
+
+A header outside the working directory, such as one in a system include
+directory, is an exception. A bare name like `"mock_socket.h"` would need the
+header’s own directory as a search path, but this could bring about problems
+including shadowing other headers. Ceedling doesn’t add this full search path.
+A build that needs the header stops with an error that suggests referencing
+the parent folder instead, as in `#include "sys/mock_socket.h"`. Ceedling
+then adds the shallower search path, one subdirectory up. With
+`:mock_name_include_folder` disabled, the error also suggests enabling it.
+
+Release builds find headers through `:paths` ↳ `:include` alone.
 
 **Default**: `[]` (empty)
 
@@ -97,8 +134,13 @@ Add a collection of library paths to be included when linking.
 
 ## `:files` options & notes
 
-1. A path can be absolute (fully qualified) or relative.
-1. A path can include a glob matcher (more on this below).
+1. A path can be absolute (fully qualified) or relative. A relative path is relative to
+   the working directory, where you run `ceedling`.
+1. `~` at the start of a path names your home directory.
+1. A path can include a glob matcher (more on this below). A glob based above the build
+   root, such as `+:**/*.c`, adds nothing from it.
+1. An entry within the build root adds from it with a warning, but no entry adds a file
+   from the directories Ceedling and its plugins create there, or from the mocks directory.
 1. A path can use [inline Ruby string expansion][inline-ruby-string-expansion].
 1. Subtractive paths prepended with a `-:` decorator are possible and useful.
    See the documentation below.
@@ -138,6 +180,7 @@ Tailoring a file collection includes adding to it but also subtracting from it.
 
 Put simply, with an optional preceding decorator `-:`, you can instruct Ceedling
 to remove certain file paths from a collection after it builds that collection.
+A subtractive entry that names no file logs a warning, except below the build root.
 
 By default, paths are additive. For pretty alignment in your YAML, you may also
 use `+:`, but strictly speaking, it’s not necessary.

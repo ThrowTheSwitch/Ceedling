@@ -1,0 +1,39 @@
+id: PART-028
+title: Two same-named module headers, one the compiler joins and one Ceedling matches
+modes: [all]
+tree:
+  lib/drivers/sensor.h: |
+    #ifndef SENSOR_H
+    #define SENSOR_H
+    typedef struct { int v; } sensor_val_t;
+    #define SENSOR_WHO 1
+    int sensor_read(void);
+    #endif
+  lib/drivers/sensor.c: |
+    #include "sensor.h"
+    int sensor_read(void) { sensor_val_t v = { SENSOR_WHO }; return v.v; }
+  src/drivers/sensor.h: |
+    #ifndef SRC_SENSOR_H
+    #define SRC_SENSOR_H
+    #define SENSOR_WHO 2
+    int sensor_poll(void);
+    #endif
+  test/test_sensor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE_AT(drivers, sensor)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_read(void) { sensor_val_t v = { 1 }; TEST_ASSERT_EQUAL(v.v, sensor_read()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [lib/drivers, src]
+    :source: [lib/**]
+divergences:
+  - at: resolved test/test_sensor.c TEST_PARTIAL_PUBLIC_MODULE_AT(drivers, sensor)
+    kind: defect
+    note: >-
+      The module header is looked up by trailing match, which takes lib/drivers/sensor.h.
+      The compiler joins drivers/sensor.h to src and enters src/drivers/sensor.h

@@ -38,7 +38,7 @@ Ceedling’s features support all types of C development from low-level embedded
 to enterprise systems. No tool is perfect, but Ceedling can do a whole lot to 
 help you and your team produce quality software.
 
-## Ceedling 1.2.0 is the latest and greatest
+## Ceedling 1.2.3 is the latest and greatest
 
 See [_Changelog_](docs/Changelog.md), [_Release Notes_][release-notes], [_Breaking Changes_][breaking-changes], and [_Known Issues_][known-issues].
 
@@ -47,11 +47,12 @@ See [_Changelog_](docs/Changelog.md), [_Release Notes_][release-notes], [_Breaki
 * **`#include` relative paths & duplicate filename disambiguation**. Ceedling now fully supports [relative paths in `#include` directives][same-named-files] and [`TEST_SOURCE_FILE()` build directive macros][test-source-file]. Ceedling is now also able to distinguish files of the same name using paths in the preceding and [at the command line][test-path-task] to distinguish test files of the same name (e.g. `ceedling test:foo/file` vs. `ceedling test:bar/file`).
 * **Multiple file extensions per file type.** You may now provide a list of file types via [`:extensions`][extension-config] to gather files into your project’s build. For instance, the extensions `.c` and `.cc` can now both be used together to collect all source file in your project.
 * **Shuffled test order.** Ceedling now supports [Unity’s][unity-framework] randomized test case ordering (via a [`:unity` configuration setting][shuffle-tests]). [Delta builds][delta-builds] automatically adjust to always rerun test executables so test case ordering is shuffled.
-* The [`TEST_SOURCE_FILE()` build directive macro][test-source-file-subtractive] can now be used to remove source files from a test executable build. This can be handy in overriding [Ceedling’s conventions][header-source-convention] for associating source files with a test executable if your project structure does not match up with [Ceedling’s conventions][header-source-convention].
-* The [build warnings], [JUnit report], [IDE integration], [GoogleTest report], [module generator], and [dependencies] plugins all received numerous bug fixes and feature expansions.
-* [Bullseye code coverage plugin][bullseye-plugin] re-enabled and modernized (disabled since 1.0.0).
+* The **[`TEST_SOURCE_FILE()` build directive macro][test-source-file-subtractive]** can now be used to remove source files from a test executable build. This can be handy in overriding [Ceedling’s conventions][header-source-convention] for associating source files with a test executable if your project structure does not match up with Ceedling’s conventions.
+* The **new [Sanitize plugin][sanitize-plugin]** builds and runs tests with ASan, UBSan, and LeakSanitizer, naming each finding where a test fails and writing text, JSON, and SARIF reports.
+* The **[build warnings]**, **[JUnit report]**, **[IDE integration]**, **[GoogleTest report]**, **[module generator]**, and **[dependencies]** plugins all received numerous bug fixes and feature expansions.
+* **[Bullseye code coverage plugin][bullseye-plugin]** re-enabled and modernized (disabled since 1.0.0).
 * **Dedicated mocks and test runner generation build tasks.** It is now possible to run the test build pipeline only up through generating mocks or test runners without running the rest of a build using `ceedling gen:mocks:<test>` and `ceedling gen:test_runner:<test>` mirroring the convention of `test:` tasks.
-* Ceedling prerelease and release builds now automatically [generate Software Bills of Material][sbom-docs] (SBOMs) and attach them to GitHub pre/releases along with the final Ruby gem.
+* Ceedling prerelease and release builds now automatically **[generate Software Bills of Material][sbom-docs]** (SBOMs) and attach them to GitHub pre/releases along with the final Ruby gem.
 
 **Goodness introduced in 1.1.0:**
 * A [Partial][partials-docs] allows a test to mix mocked and real functions 
@@ -80,6 +81,7 @@ from the same source module in a single test file and enables testing of
 [GoogleTest report]: https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/report-tests-gtestlike-stdout/
 [module generator]: https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/module-generator/
 [dependencies]: https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/dependencies/
+[sanitize-plugin]: https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/sanitize/
 [bullseye-plugin]: https://docs.throwtheswitch.org/Ceedling/1.2.0/plugins/bullseye/
 [sbom-docs]: https://docs.throwtheswitch.org/Ceedling/latest/project/sbom/
 [partials-docs]: https://docs.throwtheswitch.org/Ceedling/1.1.0/testing-guide/partials/
@@ -669,11 +671,9 @@ of your choosing.
 #### Attaching a Ceedling version to your project
 
 Ceedling can be installed as a globally available Ruby gem. Ceedling can 
-also deploy all its guts into your project instead. This allows it to 
-be used without worrying about external dependencies. More importantly, 
-you don’t have to worry about Ceedling changing outside of your project 
-just because you updated your gems. No need to worry about changes in 
-Unity or CMock breaking your build in the future.
+also deploy all its guts into your project instead. Your project then keeps
+its own copy of Ceedling, Unity, and CMock, which updating your gems leaves
+alone. Ceedling itself still needs Ruby and the gems Ceedling depends on.
 
 To use Ceedling this way, tell it you want a local copy when you create
 your project:
@@ -686,6 +686,10 @@ This will install all of Unity, CMock, and Ceedling itself
 into a new folder `vendor/` inside your project `YourNewProjectName/`.
 It will create the same simple empty directory structure for you with
 `src/` and `test/` folders as the standard `new` command.
+
+Run your project with `./ceedling` from its root (`.\ceedling.cmd` on
+Windows), or with the gem’s `ceedling` command. Either way, your project’s copy
+runs every command. The gem’s `ceedling` command hands off to it.
 
 ### Running build & plugin tasks
 
@@ -726,11 +730,11 @@ If you want to force a vendored version of Ceedling inside your project to
 upgrade to match your latest gem, no problem. Just do the following…
 
 ```shell
- > ceedling upgrade --local YourNewProjectName
+ > ceedling upgrade YourProjectName
 ```
 
-Just like with the `new` command, an `upgrade` should be executed from 
-within the root directory of your project.
+`upgrade` takes the path to your project and copies the Ceedling you run
+into it, along with Unity and CMock.
 
 ### Git integration
 

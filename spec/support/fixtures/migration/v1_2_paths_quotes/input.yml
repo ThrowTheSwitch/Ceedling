@@ -1,0 +1,34 @@
+---
+:project:
+  :build_root: ./          # build beside the sources
+  :use_mocks: TRUE
+  :use_test_preprocessor: :none
+  :release_build: TRUE
+  :ceedling_version: 1.2.1
+
+:paths:
+  :test:
+    - test/**
+  :source:
+    - src/**
+    - ../shared/src/**
+  :include:
+    - ~/sdk/include
+  :libraries:
+    - lib/**
+
+:release_build:
+  :output: /opt/images/firmware.elf
+
+:plugins:
+  :enabled:
+    - gcov
+
+:tools:
+  :release_compiler:
+    :executable: arm-none-eabi-gcc
+    :arguments:
+      - -c "${1}"
+      - -DBANNER="Motor
+      - controller"
+      - -o "${2}"

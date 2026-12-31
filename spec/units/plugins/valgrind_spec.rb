@@ -42,7 +42,7 @@ describe Valgrind do
   let(:plugin_manager)      { double('plugin_manager', register_build_failure: nil) }
   let(:plugin_reportinator) { double('plugin_reportinator') }
   let(:dependinator)        { double('dependinator', register: nil) }
-  let(:file_wrapper)        { double('file_wrapper', exist?: true, read: '', mkdir: nil) }
+  let(:file_wrapper)        { double('file_wrapper', exist_with_retry?: true, read: '', mkdir: nil) }
   let(:system_wrapper)      { double('system_wrapper', windows?: false) }
   let(:ceedling) do
     {
@@ -207,11 +207,26 @@ describe Valgrind do
   end
 
   describe '#pre_test_fixture_register' do
-    def register(project_config, context: VALGRIND_SYM)
+    before(:each) do
+      allow(file_wrapper).to receive(:mkdir_for) { |path| path }
+    end
+
+    def register(project_config, context: VALGRIND_SYM, test_name: 'test_thing')
       valgrind = build_valgrind(project_config)
-      arg_hash = { context: context, test_name: 'test_thing', target: 'build/out/test_thing.out', tool: { name: 'original' } }
+      arg_hash = { context: context, test_name: test_name, target: 'build/out/test_thing.out', tool: { name: 'original' } }
       valgrind.pre_test_fixture_register(arg_hash)
       [valgrind, arg_hash]
+    end
+
+    # GH #1364: Valgrind writes its reports but makes no directories of its own
+    it "makes the directories a nested test's reports go in" do
+      expect(file_wrapper).to receive(:mkdir_for).with('artifacts/valgrind/test/unit/test_thing.log')
+      expect(file_wrapper).to receive(:mkdir_for).with('artifacts/valgrind/test/unit/test_thing.xml')
+
+      _valgrind, arg_hash = register({ valgrind_xml_report: true }, test_name: 'test/unit/test_thing')
+
+      expect(arg_hash[:tool][:arguments]).to include('--log-file="artifacts/valgrind/test/unit/test_thing.log"')
+      expect(arg_hash[:tool][:arguments]).to include('--xml-file="artifacts/valgrind/test/unit/test_thing.xml"')
     end
 
     it 'leaves a non-valgrind context untouched' do
@@ -232,10 +247,10 @@ describe Valgrind do
       expect(arg_hash[:tool][:arguments]).to include('--log-file="artifacts/valgrind/test_thing.log"')
     end
 
-    it 'appends the executable substitution token last' do
+    it 'appends the executable substitution token last, quoted as a path' do
       _valgrind, arg_hash = register({ valgrind_arguments: ['--leak-check=full'] })
 
-      expect(arg_hash[:tool][:arguments].last).to eq('${1}')
+      expect(arg_hash[:tool][:arguments].last).to eq('"${1}"')
     end
 
     it 'places user arguments after the plugin-managed ones' do
@@ -310,12 +325,97 @@ describe Valgrind do
 
   # Running under Valgrind is a controlled termination, named by the first memory error
   describe '#explain_test_crash' do
+    # Real Valgrind 3.24 output for a test that dereferences NULL, trimmed to what the plugin
+    # reads: its header, first error, termination notice, and summary, and in XML the two
+    # errors with fewer frames. spec/integration/plugins/valgrind_spec.rb reads the captured
+    # reports in spec/support/fixtures/valgrind_reports/ whole.
     def fixture(name)
-      File.read( File.expand_path( "../../../support/fixtures/valgrind_reports/#{name}", __FILE__ ) )
+      return { 'sigsegv.log' => sigsegv_log, 'sigsegv.xml' => sigsegv_xml }.fetch( name )
+    end
+
+    def sigsegv_log
+      return <<~'LOG'
+        ==319== Memcheck, a memory error detector
+        ==319== Copyright (C) 2002-2024, and GNU GPL'd, by Julian Seward et al.
+        ==319== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+        ==319== Command: build/valgrind/out/test_nosanitize_crash_sigsegv/test_nosanitize_crash_sigsegv.out
+        ==319== Parent PID: 315
+        ==319== 
+        ==319== Invalid read of size 4
+        ==319==    at 0x1091B0: test_add_numbers_will_fail (test_nosanitize_crash_sigsegv.c:32)
+        ==319==    by 0x1092E9: run_test (test_nosanitize_crash_sigsegv_runner.c:76)
+        ==319==    by 0x10945A: main (test_nosanitize_crash_sigsegv_runner.c:123)
+        ==319==  Address 0x0 is not stack'd, malloc'd or (recently) free'd
+        ==319== 
+        ==319== 
+        ==319== Process terminating with default action of signal 11 (SIGSEGV)
+        ==319==  Access not within mapped region at address 0x0
+        ==319==    at 0x1091B0: test_add_numbers_will_fail (test_nosanitize_crash_sigsegv.c:32)
+        ==319==    by 0x1092E9: run_test (test_nosanitize_crash_sigsegv_runner.c:76)
+        ==319==    by 0x10945A: main (test_nosanitize_crash_sigsegv_runner.c:123)
+        ==319== 
+        ==319== ERROR SUMMARY: 2 errors from 2 contexts (suppressed: 0 from 0)
+      LOG
+    end
+
+    def sigsegv_xml
+      return <<~'XML'
+        <?xml version="1.0"?>
+
+        <valgrindoutput>
+
+        <protocolversion>4</protocolversion>
+        <protocoltool>memcheck</protocoltool>
+
+        <error>
+          <unique>0x0</unique>
+          <tid>1</tid>
+          <kind>InvalidRead</kind>
+          <what>Invalid read of size 4</what>
+          <stack>
+            <frame>
+              <ip>0x1091B0</ip>
+              <fn>test_add_numbers_will_fail</fn>
+              <dir>/project/test</dir>
+              <file>test_nosanitize_crash_sigsegv.c</file>
+              <line>32</line>
+            </frame>
+            <frame>
+              <ip>0x1092E9</ip>
+              <fn>run_test</fn>
+              <dir>/project/build/test/runners</dir>
+              <file>test_nosanitize_crash_sigsegv_runner.c</file>
+              <line>76</line>
+            </frame>
+          </stack>
+          <auxwhat>Address 0x0 is not stack'd, malloc'd or (recently) free'd</auxwhat>
+        </error>
+        <error>
+          <unique>0x1</unique>
+          <tid>1</tid>
+          <kind>Leak_StillReachable</kind>
+          <xwhat>
+            <text>4,096 bytes in 1 blocks are still reachable in loss record 1 of 1</text>
+            <leakedbytes>4096</leakedbytes>
+            <leakedblocks>1</leakedblocks>
+          </xwhat>
+          <stack>
+            <frame>
+              <ip>0x4844818</ip>
+              <fn>malloc</fn>
+              <dir>./coregrind/m_replacemalloc</dir>
+              <file>vg_replace_malloc.c</file>
+              <line>446</line>
+            </frame>
+          </stack>
+        </error>
+
+        </valgrindoutput>
+      XML
     end
 
     def explain(report, project_config: {}, context: VALGRIND_SYM, crash_notice: true, exists: true)
-      wrapper  = double('file_wrapper', exist?: exists, read: report)
+      wrapper  = double('file_wrapper', exist_with_retry?: exists, read: report)
       valgrind = build_valgrind(project_config, file_wrapper: wrapper)
       arg_hash = { context: context, test_name: 'test_thing', crash_notice: crash_notice, explanation: nil }
       valgrind.explain_test_crash( arg_hash )
@@ -384,7 +484,7 @@ describe Valgrind do
 
   describe '#post_test_fixture_execute' do
     def execute(project_config, log_contents, exists: true, result_file: File.join('build', 'valgrind', 'results', 'test_thing.pass'))
-      wrapper  = double('file_wrapper', exist?: exists, read: log_contents)
+      wrapper  = double('file_wrapper', exist_with_retry?: exists, read: log_contents)
       valgrind = build_valgrind(project_config, file_wrapper: wrapper)
       valgrind.post_test_fixture_execute(
         { context: VALGRIND_SYM, test_name: 'test_thing', result_file: result_file }
@@ -451,7 +551,7 @@ describe Valgrind do
 
     # A silent skip reads exactly like a clean result. It is not one.
     it 'warns and records nothing when no report was written' do
-      expect(loginator).to receive(:log).with(/wrote no report for test_thing/, anything, anything)
+      expect(loginator).to receive(:log).with(/\Atest_thing may have memory errors\. Valgrind wrote no report for it at '.+'/, Verbosity::COMPLAIN)
 
       valgrind = execute({}, '', exists: false)
 

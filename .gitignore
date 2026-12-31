@@ -35,8 +35,9 @@ ceedling.sublime-workspace
 /.vscode
 /.claude
 
-# Generated commit hash file for `--version` output
+# Generated commit hash file and build record for `--version` output
 /GIT_COMMIT_SHA
+/build_info.yml
 
 # macOS junk
 .DS_Store

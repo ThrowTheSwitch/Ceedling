@@ -51,6 +51,13 @@ module Sbom
       found.sort.to_h
     end
 
+    # Roots the lockfile resolves no version for. #closure skips them, so a caller
+    # describing a whole gem asks for these and refuses to go on if there are any: a root
+    # missing here would otherwise vanish from the document with nothing said.
+    def missing(root_names)
+      (root_names - @specs.keys).uniq.sort
+    end
+
     # Everything locked but outside the closure: the development and test gems, plus
     # whatever only they reach. Named rather than merely absent so the document can
     # state what it leaves out.

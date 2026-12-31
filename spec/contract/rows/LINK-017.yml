@@ -1,0 +1,23 @@
+id: LINK-017
+title: 'A misspelled -: TEST_SOURCE_FILE() entry'
+modes: [none, tests]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  test/test_calc.c: |
+    #include "unity.h"
+    #include "calc.h"
+    TEST_SOURCE_FILE("-:clac.c")
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_calc(void) { TEST_ASSERT_EQUAL_INT(1, calc()); }
+project:
+  :paths:
+    :include: ['src/**']
+target: ~

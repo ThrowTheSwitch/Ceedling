@@ -1,0 +1,1531 @@
+---
+id: GEN-041
+compiler:
+- src/test_x/qux.c "qux.h": src/test_x/qux.h
+  test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+- src/test_x/qux.c "qux.h": src/test_x/qux.h
+  test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+- src/test_x/qux.c "qux.h": src/test_x/qux.h
+  test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+current:
+  linux:
+    all:
+    - task: test:test_c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_c::qux.h...
+          - Preprocessing header file for follow-on Partials handling test/test_c::qux.h...
+          - Full-preprocessing for Partial reconciliation test/test_c::qux.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_c::qux.c...
+          - Preprocessing source file for follow-on Partials handling test/test_c::qux.c...
+          - Full-preprocessing for Partial reconciliation test/test_c::qux.c...
+          Partials:
+          - Generating Partial implementation for test/test_c::test_x/qux...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::ceedling_partial_qux_impl.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c: build/test/out/test/test_c/_t_/test_x/ceedling_partial_qux_impl.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c:
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        mocks_read: {}
+    - task: test:test_c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 4 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for Partials directive macros...
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Generating runner for test_x.c...
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_c/test_x::test_x_runner.c...
+          - Compiling test/test_c/test_x::unity.c...
+          - Skipping compilation for 4 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_x.out...
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Running test_x.out...
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+          test/test_c/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/test_x/_t_
+            - build/test/partials/test/test_c/test_x/_t_
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_c/test_x test/test_c/test_x.c:
+          - build/test/mocks/test/test_c/test_x/_t_
+          - build/test/partials/test/test_c/test_x/_t_
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c:
+          - build/test/mocks/test/test_c/test_x/_t_
+          - build/test/partials/test/test_c/test_x/_t_
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_c/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c/test_x_runner.c
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/raw/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/full_expansion/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/test/test_c/test_x.c
+        objects:
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c: build/test/out/test/test_c/test_x/_t_/test_x_runner.o
+          test/test_c/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_c/test_x/_t_/unity.o
+          test/test_c/test_x test/test_c/test_x.c: build/test/out/test/test_c/test_x/_t_/test/test_c/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_c/test_x_runner.c
+      link_set:
+        build/test/out/test/test_c/test_x/_t_/test_x.out:
+        - test/test_c/test_x.c
+        - build/test/runners/test/test_c/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_c/test_x test/test_c/test_x.c:
+          - raw: test/test_c/test_x.c
+            path: test/test_c/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c:
+          - raw: build/test/runners/test/test_c/test_x_runner.c
+            path: build/test/runners/test/test_c/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c/test_x:
+          - raw: test/test_c/test_x.c
+            path: test/test_c/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+  macos:
+    all:
+    - task: test:test_c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_c::qux.h...
+          - Preprocessing header file for follow-on Partials handling test/test_c::qux.h...
+          - Full-preprocessing for Partial reconciliation test/test_c::qux.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_c::qux.c...
+          - Preprocessing source file for follow-on Partials handling test/test_c::qux.c...
+          - Full-preprocessing for Partial reconciliation test/test_c::qux.c...
+          Partials:
+          - Generating Partial implementation for test/test_c::test_x/qux...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::ceedling_partial_qux_impl.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          Building Test Executables:
+          - Linking test_c.out...
+          Executing:
+          - Running test_c.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c: build/test/out/test/test_c/_t_/test_x/ceedling_partial_qux_impl.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.out:
+        - test/test_c.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c:
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        mocks_read: {}
+    - task: test:test_c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 4 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for Partials directive macros...
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Generating runner for test_x.c...
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_c/test_x::test_x_runner.c...
+          - Compiling test/test_c/test_x::unity.c...
+          - Skipping compilation for 4 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_x.out...
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Running test_x.out...
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+          test/test_c/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/test_x/_t_
+            - build/test/partials/test/test_c/test_x/_t_
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_c/test_x test/test_c/test_x.c:
+          - build/test/mocks/test/test_c/test_x/_t_
+          - build/test/partials/test/test_c/test_x/_t_
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c:
+          - build/test/mocks/test/test_c/test_x/_t_
+          - build/test/partials/test/test_c/test_x/_t_
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_c/test_x/_t_/test_x.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c/test_x_runner.c
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/raw/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/full_expansion/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/test/test_c/test_x.c
+        objects:
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c: build/test/out/test/test_c/test_x/_t_/test_x_runner.o
+          test/test_c/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_c/test_x/_t_/unity.o
+          test/test_c/test_x test/test_c/test_x.c: build/test/out/test/test_c/test_x/_t_/test/test_c/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_c/test_x_runner.c
+      link_set:
+        build/test/out/test/test_c/test_x/_t_/test_x.out:
+        - test/test_c/test_x.c
+        - build/test/runners/test/test_c/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_c/test_x test/test_c/test_x.c:
+          - raw: test/test_c/test_x.c
+            path: test/test_c/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c:
+          - raw: build/test/runners/test/test_c/test_x_runner.c
+            path: build/test/runners/test/test_c/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c/test_x:
+          - raw: test/test_c/test_x.c
+            path: test/test_c/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+  windows:
+    all:
+    - task: test:test_c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for include path build directive macros...
+          - Parsing test_c.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_c.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Preprocessing partial header for test/test_c::qux.h...
+          - Preprocessing header file for follow-on Partials handling test/test_c::qux.h...
+          - Full-preprocessing for Partial reconciliation test/test_c::qux.h...
+          Preprocessing for Testing Partials:
+          - Preprocessing partial source for test/test_c::qux.c...
+          - Preprocessing source file for follow-on Partials handling test/test_c::qux.c...
+          - Full-preprocessing for Partial reconciliation test/test_c::qux.c...
+          Partials:
+          - Generating Partial implementation for test/test_c::test_x/qux...
+          Preprocessing Test Files:
+          - Preprocessing test file test_c.c...
+          - Parsing test_c.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_c.c...
+          Test Runners:
+          - Generating runner for test_c.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_c.c...
+          - Compiling test/test_c::ceedling_partial_qux_impl.c...
+          - Compiling test/test_c::test_c_runner.c...
+          - Compiling test/test_c::unity.c...
+          Building Test Executables:
+          - Linking test_c.exe...
+          Executing:
+          - Running test_c.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_c test/test_c.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - build/test/mocks/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_
+          - build/test/partials/test/test_c/_t_/test_x
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_c/_t_/test_c.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects:
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c: build/test/out/test/test_c/_t_/test_x/ceedling_partial_qux_impl.o
+          test/test_c build/test/runners/test/test_c_runner.c: build/test/out/test/test_c/_t_/test_c_runner.o
+          test/test_c build/vendor/unity/src/unity.c: build/test/out/test/test_c/_t_/unity.o
+          test/test_c test/test_c.c: build/test/out/test/test_c/_t_/test/test_c.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_c_runner.c
+      link_set:
+        build/test/out/test/test_c/_t_/test_c.exe:
+        - test/test_c.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/runners/test/test_c_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_c test/test_c.c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c:
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/test/runners/test/test_c_runner.c:
+          - raw: build/test/runners/test/test_c_runner.c
+            path: build/test/runners/test/test_c_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        mocks_read: {}
+    - task: test:test_c
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          Collecting More Test Context:
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Skipping compilation for 4 objects (nothing changed)...
+          Building Test Executables:
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile: {}
+        link: {}
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        objects: {}
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners: []
+      link_set: {}
+      entered:
+        dependencies: {}
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_c.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_c.c for Partials directive macros...
+          - 'Parsing test_x.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_x.c for include path build directive macros...
+          - Parsing test_x.c for Partials directive macros...
+          - Skipping build directive macro scanning for 1 test file (nothing changed)...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_c.c...
+          - Collecting search paths, flags, and defines for test_x.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_x.c...'
+          - 'Skipping #include extraction for 1 test file (nothing changed)...'
+          - Skipping directives-only preprocessing for 1 test file (nothing changed)...
+          Determining Files to Be Generated...: []
+          Preprocessing for Testing & Mocking Partials:
+          - Skipping partial header preprocessing for 1 header (nothing changed)...
+          Preprocessing for Testing Partials:
+          - Skipping partial source preprocessing for 1 source (nothing changed)...
+          Partials:
+          - Skipping Partial implementation generation for 1 implementation (nothing changed)...
+          Preprocessing Test Files:
+          - Preprocessing test file test_x.c...
+          - Parsing test_x.c for test source directive macros...
+          - Skipping test file preprocessing for 1 test file (nothing changed)...
+          Collecting Test Runner Details:
+          - Parsing test case names test_x.c...
+          - Skipping test case name parsing for 1 test file (nothing changed)...
+          Test Runners:
+          - Generating runner for test_x.c...
+          - Skipping test runner generation for 1 test runner (nothing changed)...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_x.c...
+          - Compiling test/test_c/test_x::test_x_runner.c...
+          - Compiling test/test_c/test_x::unity.c...
+          - Skipping compilation for 4 objects (nothing changed)...
+          Building Test Executables:
+          - Linking test_x.exe...
+          - Skipping linking for 1 executable (nothing changed)...
+          Executing:
+          - Running test_x.exe...
+          - Skipping test execution for 1 test (reusing cached results)...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux): src/test_x/qux.h
+        test/test_c.c TEST_PARTIAL_PRIVATE_MODULE_AT(test_x, qux) source: src/test_x/qux.c
+      search_paths:
+        tests:
+          test/test_c:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_
+            - build/test/partials/test/test_c/_t_/test_x
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+          test/test_c/test_x:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_c/test_x/_t_
+            - build/test/partials/test/test_c/test_x/_t_
+            - src
+            - src/test_x
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            - build/vendor/ceedling
+            mocks: []
+        compile:
+          test/test_c/test_x test/test_c/test_x.c:
+          - build/test/mocks/test/test_c/test_x/_t_
+          - build/test/partials/test/test_c/test_x/_t_
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c:
+          - build/test/mocks/test/test_c/test_x/_t_
+          - build/test/partials/test/test_c/test_x/_t_
+          - src
+          - src/test_x
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          - build/vendor/ceedling
+          test/test_c/test_x build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_c/test_x/_t_/test_x.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials:
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.c
+        - build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+        runners:
+        - build/test/runners/test/test_c/test_x_runner.c
+        - build/test/runners/test/test_c_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/raw/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/directives_only/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/expanded_code/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/full_expansion/test/test_c.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.c
+        - build/test/preprocess/files/test/test_c/_t_/src/test_x/qux.h
+        - build/test/preprocess/files/test/test_c/_t_/test/test_c.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/raw/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/directives_only/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/full_expansion/test/test_c/test_x.c
+        - build/test/preprocess/files/test/test_c/test_x/_t_/test/test_c/test_x.c
+        objects:
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c: build/test/out/test/test_c/test_x/_t_/test_x_runner.o
+          test/test_c/test_x build/vendor/unity/src/unity.c: build/test/out/test/test_c/test_x/_t_/unity.o
+          test/test_c/test_x test/test_c/test_x.c: build/test/out/test/test_c/test_x/_t_/test/test_c/test_x.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_c/test_x_runner.c
+      link_set:
+        build/test/out/test/test_c/test_x/_t_/test_x.exe:
+        - test/test_c/test_x.c
+        - build/test/runners/test/test_c/test_x_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_c/test_x test/test_c/test_x.c:
+          - raw: test/test_c/test_x.c
+            path: test/test_c/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c/test_x build/test/runners/test/test_c/test_x_runner.c:
+          - raw: build/test/runners/test/test_c/test_x_runner.c
+            path: build/test/runners/test/test_c/test_x_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          test/test_c/test_x build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_c:
+          - raw: test/test_c.c
+            path: test/test_c.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: build/vendor/ceedling/ceedling.h
+            path: build/vendor/ceedling/ceedling.h
+          - raw: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+            path: build/test/partials/test/test_c/_t_/test_x/ceedling_partial_qux_impl.h
+          test/test_c/test_x:
+          - raw: test/test_c/test_x.c
+            path: test/test_c/test_x.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        mocks_read: {}
+      results:
+        test/test_c:
+          file: build/test/results/test/test_c.pass
+          execution: reused
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+        test/test_c/test_x:
+          file: build/test/results/test/test_c/test_x.pass
+          execution: ran
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0

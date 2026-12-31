@@ -1,0 +1,25 @@
+id: RES-002
+title: A quoted include of a test file reaches the header beside the test before a same-named one on a search path
+modes: [none, mocks, tests, all]
+tree:
+  test/foo.h: |
+    #ifndef TEST_FOO_H
+    #define TEST_FOO_H
+    #define WHICH 1
+    #endif
+  src/foo.h: |
+    #ifndef SRC_FOO_H
+    #define SRC_FOO_H
+    #define WHICH 2
+    #endif
+  test/test_b.c: |
+    #include "unity.h"
+    #include "foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_b(void) { TEST_ASSERT_EQUAL_INT(1, WHICH); }
+project:
+  :paths:
+    :test: [test]
+    :include: [src]
+target: ~

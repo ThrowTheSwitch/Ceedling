@@ -1,0 +1,51 @@
+# Ceedling 1.0 project for the motor controller
+# Migrated by Ceedling 1.2.3 from input.yml on 2026-12-17 (ceedling migrate, beta)
+:project:
+  :build_root: build
+  :use_mocks: TRUE
+  :use_test_preprocessor: :all
+  :ceedling_version: 1.2.3
+
+:mixins:
+  :enabled: []
+  :load_paths: []
+
+:paths:
+  :test:
+    - +:test/**
+  :source:
+    - src/**
+  :include:
+    - inc/**
+
+:plugins:
+  :enabled:
+    - command_hooks
+    - gcov
+    - report_tests_pretty_stdout
+
+:command_hooks:
+  :pre_release_build:
+    :executable: make
+    :arguments:
+      - version_header
+  :post_release_build:      # sign the image
+    :executable: scripts/sign.sh
+
+:gcov:
+  :utilities:
+    - gcovr
+  :reports:
+    - HtmlBasic
+  :untested_sources: :list
+  :gcovr:
+    :fail_under_line: 80
+    :report_root: "#{ENV['PROJECT_ROOT']}"
+
+:tools:
+  :test_shallow_includes_preprocessor:
+    :executable: gcc
+    :arguments:
+      - -E
+      - -MM
+      - "${1}"

@@ -6,8 +6,8 @@
 # =========================================================================
 
 # Integration coverage for Fix 5 (Stage 2 of the concurrency/file-presence work,
-# Finding 4): TestBuildExecutor#apply_sibling_isolation's unguarded writes to
-# testable.search_paths/isolated_headers_path are safe only because
+# Finding 4): TestBuildExecutor#stage_header_copies's unguarded writes to
+# testable.search_paths/header_isolation are safe only because
 # stage_build_objects's two-pass split is a real barrier -- every test's own file
 # compiles in one Batchinator batch, fully drained, before any other object in
 # that same test's build starts in a second batch. This is a canary, not a
@@ -42,7 +42,7 @@ describe 'TestBuildExecutor two-pass compile barrier (integration)' do
     def project_test_threads; @threads; end
   end
 
-  # Stands in for a Testable: the one field apply_sibling_isolation actually
+  # Stands in for a Testable: the one field stage_header_copies actually
   # writes unguarded (search_paths), read many times per test across the second
   # batch.
   Testable = Struct.new(:name, :search_paths, keyword_init: true)

@@ -7,7 +7,9 @@
 
 require 'set'
 require 'ceedling/exceptions'
-require 'ceedling/path_matcher'
+require 'ceedling/filesystem/path_matcher'
+require 'ceedling/filesystem/project_paths'
+require 'ceedling/paths/matchinator'
 
 class Includes
   # Class method to convert mixed list of Include objects into an order-preserving list of hashes
@@ -141,8 +143,6 @@ class Includes
     # same entry and collapsed down to one.
     includes.uniq!( &:filepath )
 
-    self.drop_shadowed!( includes )
-
     # Apply custom rejection with access to full list if block provided
     if block_given?
       includes.reject! { |include| yield(include, includes) }
@@ -155,7 +155,9 @@ class Includes
   end
 
   # Drops any include that carries no path of its own while another entry resolves to a
-  # real file of the same basename.
+  # real file of the same basename. Only a list that mixes unresolved text with resolved
+  # headers needs it, as a Partial's does under fallback. In a bare or scanned list every
+  # entry is an #include as written, and a pathless one can name a different header.
   #
   # An unresolved include holds only the text as written, so its filepath has no
   # directory. Beside a resolved sibling of the same basename it can only reach a file by
@@ -177,7 +179,6 @@ class Includes
 
     return includes
   end
-  private_class_method :drop_shadowed!
 
   # Class method to reconcile bare, user, and system includes returning a list of
   # reconciled user and system includes.
@@ -200,14 +201,13 @@ class Includes
   # entry's literal #include text can carry more path than its candidate (a fallback text
   # scan sees only what's literally written) or less (a candidate directives-only
   # preprocessing resolved to a fuller real location than an unqualified bare #include
-  # ever names). A bare entry matching more than one user/mock candidate (typically a
-  # pathless bare entry corresponding to two same-named project files in different
-  # directories) resolves to the first candidate in `user`'s own order -- itself already
-  # real preprocessor-derived resolution order, so this mirrors the same first-by-known-
-  # priority policy applied everywhere else a query is matched against a collection of real
-  # files. `on_ambiguous`, when given, is called with the bare filepath, the chosen
-  # candidate, and every candidate passed over, so a caller with somewhere to log that
-  # (reconcile itself carries no logger) can surface it.
+  # ever names). Each bare entry pairs with one candidate, the entry with the fewest
+  # candidates first (`pair_candidates`), so a pathless entry never takes the header a
+  # same-named entry with a folder names. An entry takes the candidate its whole path names
+  # if there is one, else the first unclaimed one in `user`'s own order, which is already
+  # real preprocessor-derived resolution order. `on_ambiguous`, when given, is called with
+  # the bare filepath, the chosen candidate, and every candidate no entry took, so a caller
+  # with somewhere to log that (reconcile itself carries no logger) can surface it.
   #
   # System includes are still matched by filename alone: a system header commonly reaches
   # the same basename through more than one real file (a compiler-provided header
@@ -224,17 +224,13 @@ class Includes
   # collapsing to `<stat.h>`.
   #
   # A matched user include renders filename-only whenever its basename is unique
-  # among this reconciliation's own results -- deliberately not the literal,
-  # as-written subdirectory spelling, even when one was available. Ceedling adds
-  # every real source/test/include directory as its OWN individual search path
-  # (nothing project-root-relative), so a header's basename alone already finds the
-  # right file precisely when nothing else in this same file's own includes shares
-  # it; preserving more path than that would achieve nothing (see the class comment
-  # on `best_bare_match` for the analogous reasoning already applied to a resolved
-  # `gcc -M` bare entry) and can actively break the build the moment it reaches
-  # further than a single configured search directory ever will (there is no
-  # project-root search path for a fuller, project-relative spelling to resolve
-  # against once rendered into a generated file living somewhere else entirely).
+  # among this reconciliation's own results, not with the path its candidate resolved
+  # to. That path is project-relative, as `src/Types.h` is. From a generated file living
+  # somewhere else entirely, it reaches the header only when the project root is a search
+  # path. The reconciled list records which headers a file includes. Each file Ceedling
+  # generates from it spells them for itself, as the test's search paths reach each
+  # header (see Include#spelled_by), so a header reached only through a folder below
+  # a search path is written with that folder.
   #
   # When two or more matched user includes DO share a basename -- the genuinely
   # destructive case, since a plain basename-only render for either one would then
@@ -253,7 +249,12 @@ class Includes
   # the test file itself. It's also carried so a caller's own `on_ambiguous` block can
   # name the one test file whose #include statement is worth a closer look, since
   # nothing further up the call stack adds that context on its own.
-  def self.reconcile(bare:, user:, system:, test_filepath: nil, &on_ambiguous)
+  #
+  # `entered` gives the header an #include's line entered, as { text => path }, for each
+  # #include where that is known. Such an entry pairs with that header alone, so no same-named
+  # header can take its place. A nil path marks an entry that pairs by its text on purpose, so
+  # its choice is never called ambiguous.
+  def self.reconcile(bare:, user:, system:, test_filepath: nil, entered: {}, &on_ambiguous)
     # Validate input types
 
     # `bare` can only be base Include objects, no sub-classes.
@@ -275,27 +276,34 @@ class Includes
 
     bare_filenames = Set.new(bare.map(&:filename))
 
+    # One entry per #include line written. A compiler's wrapper header, such as GCC's
+    # <stdint.h> doing #include_next <stdint.h>, is entered at two paths that render alike.
+    # The first is the one the file named.
     system_includes = system.select do |include|
       bare_filenames.include?(include.filename)
     end.map do |include|
       original = best_bare_match(bare, include.filepath)
       SystemInclude.new(include.filepath, include_path: original.filepath)
-    end
+    end.uniq( &:to_s )
 
-    user_filepaths = user.map(&:filepath)
+    # One file a preprocessor names two ways, as `drivers/./foo.h`, is one candidate
+    user_filepaths = user.map(&:filepath).uniq { |filepath| Matchinator.segments(filepath) }
     user_by_filepath = {}
     user.each { |include| user_by_filepath[include.filepath] ||= include }
 
-    user_includes = []
-    seen = Set.new
+    anchor = test_filepath && File.dirname(test_filepath)
 
-    bare.each do |bare_include|
+    # Text and header both by the place they name, as a bare entry and a candidate compare
+    entered = entered.to_h { |text, path| [Matchinator.segments(PathMatcher.resolve_relative(text, anchor: anchor)), path && Matchinator.segments(path)] }
+    by_text = entered.select { |_text, header| header.nil? }
+
+    entries = bare.map do |bare_include|
       # A directory-relative #include's own literal text is anchored to the one file
       # a bare scan could have found it in -- the test file itself, never a header,
       # since bare extraction never recurses into one. Resolving here, once, means
       # every candidate below is compared against an ordinary, ..-free path exactly
       # as if it had been written that way to begin with.
-      bare_filepath = PathMatcher.resolve_relative(bare_include.filepath, anchor: test_filepath && File.dirname(test_filepath))
+      bare_filepath = PathMatcher.resolve_relative(bare_include.filepath, anchor: anchor)
 
       # Matching is deliberately bidirectional: a bare entry can carry either more path
       # than its candidate (literal, unresolved #include text against a bare-scanned
@@ -303,17 +311,27 @@ class Includes
       # candidate directives-only preprocessing resolved to a fuller real location) --
       # either side may be the more specific one, so whichever is shorter sets how many
       # of the longer one's trailing segments must match.
+      # The candidate the entry's whole path names comes first
       matched = user_filepaths.select { |filepath| paths_correspond?(bare_filepath, filepath) }
+      matched = matched.partition { |filepath| Matchinator.segments(filepath) == Matchinator.segments(bare_filepath) }.flatten
 
-      next if matched.empty?
+      header  = entered[Matchinator.segments(bare_filepath)]
+      matched = only_entered(matched, header, user_by_filepath) if header
 
-      filepath = matched.first
-      next if seen.include?(filepath)
-      seen << filepath
+      [bare_include, bare_filepath, matched]
+    end
 
-      on_ambiguous&.call(bare_include.filepath, filepath, matched[1..]) if matched.length > 1
+    chosen = pair_candidates(entries)
 
-      user_includes << user_by_filepath[filepath]
+    user_includes = []
+    entries.each_with_index do |(bare_include, bare_filepath, matched), index|
+      filepath = chosen[index]
+      next if filepath.nil?
+
+      passed_over = matched - chosen.values
+      on_ambiguous&.call(bare_include.filepath, filepath, passed_over) unless passed_over.empty? || by_text.key?(Matchinator.segments(bare_filepath))
+
+      user_includes << as_written(user_by_filepath[filepath], bare_include, bare_filepath)
     end
 
     # Disambiguate same-basename results -- see the class comment above. A group of
@@ -331,6 +349,66 @@ class Includes
     self.sort!(reconciled)
     return reconciled
   end
+
+  # The one candidate that is the `header` an entry's line entered, or every candidate when none
+  # is. A mock's line entered the stand-in for it, so a mock is never settled this way.
+  def self.only_entered(matched, header, user_by_filepath)
+    found = matched.find { |filepath| Matchinator.segments(filepath) == header && !user_by_filepath[filepath].is_a?(MockInclude) }
+    return found ? [found] : matched
+  end
+  private_class_method :only_entered
+
+  # Pairs bare entries with candidates, as { entry index => candidate filepath }. The most
+  # constrained entry claims first, so a pathless #include never takes the header an
+  # #include naming its folder needs. Ties go in bare order, which puts GCC's text ahead of
+  # the text scan's. A computed #include's line-marker path, longer than its candidates,
+  # claims after every written text. A repeat of an earlier entry's path claims nothing, as
+  # GCC's `drivers/foo.h` and the text scan's `./drivers/foo.h` name one #include.
+  def self.pair_candidates(entries)
+    chosen = {}
+    claimants(entries).sort_by { |index| claim_order( entries[index], index ) }.each do |index|
+      filepath = entries[index][2].find { |candidate| !chosen.value?(candidate) }
+      chosen[index] = filepath if filepath
+    end
+
+    return chosen
+  end
+  private_class_method :pair_candidates
+
+  # The entries with a candidate, less any repeat of an earlier entry's path
+  def self.claimants(entries)
+    firsts = {}
+    entries.each_with_index { |(_, bare_filepath, _), index| firsts[Matchinator.segments(bare_filepath)] ||= index }
+
+    return entries.each_index.select do |index|
+      _, bare_filepath, matched = entries[index]
+      !matched.empty? and firsts[Matchinator.segments(bare_filepath)] == index
+    end
+  end
+  private_class_method :claimants
+
+  def self.claim_order(entry, index)
+    _, bare_filepath, matched = entry
+    length   = Matchinator.segments(bare_filepath).length
+    computed = matched.all? { |candidate| length > Matchinator.segments(candidate).length }
+    return [computed ? 1 : 0, matched.length, index]
+  end
+  private_class_method :claim_order
+
+  # A mock's #include names it for CMock and the runner, so a mock keeps its bare entry's
+  # text, anchored as `bare_filepath` is. GCC's entry names it first, with the #include as
+  # written less a leading `./`, or a macro's expansion. Its candidate is the mock's place
+  # below its mirror root, which can carry folders the #include never wrote. A bare entry
+  # carrying more path than its candidate is the line-marker path of a computed #include,
+  # which wrote no text, so the candidate stays. Any other #include keeps its candidate, the
+  # header's real path.
+  def self.as_written(candidate, bare_include, bare_filepath)
+    return candidate unless candidate.is_a?(MockInclude)
+    return candidate if Matchinator.segments(bare_filepath).length > Matchinator.segments(candidate.filepath).length
+
+    return MockInclude.new(bare_filepath, directory_relative: bare_filepath != bare_include.filepath)
+  end
+  private_class_method :as_written
 
   # Two filepaths correspond if the shorter one's path segments equal the longer one's
   # own trailing segments, exactly, in order -- checked without regard for which side is
@@ -359,7 +437,7 @@ class Includes
     candidates = bare.select { |bare_include| bare_include.filename == File.basename(filepath) }
     corresponding = candidates.select { |bare_include| paths_correspond?(bare_include.filepath, filepath) }
     pool = corresponding.empty? ? candidates : corresponding
-    return pool.max_by { |bare_include| bare_include.filepath.split(/[\\\/]/).reject(&:empty?).length }
+    return pool.max_by { |bare_include| Matchinator.segments( bare_include.filepath ).length }
   end
   private_class_method :best_bare_match
 
@@ -374,17 +452,16 @@ class Includes
   # unique among the group, falling back to `filepath` in full only if every
   # shorter suffix remains ambiguous.
   def self.disambiguating_user_include_path(sibling_filepaths, filepath)
-    segments = filepath.split(/[\\\/]/).reject(&:empty?)
-    others = (sibling_filepaths - [filepath]).map { |fp| fp.split(/[\\\/]/).reject(&:empty?) }
+    segments = Matchinator.segments( filepath )
+    others = (sibling_filepaths - [filepath]).map { |sibling| Matchinator.segments( sibling ) }
 
     (2..segments.length).each do |n|
       suffix = segments.last(n)
-      return suffix.join('/') unless others.any? { |seg| seg.last(n) == suffix }
+      return suffix.join('/') unless others.any? { |other| Matchinator.ends_with?(other, suffix, key: Matchinator::EXACT) }
     end
 
     segments.join('/')
   end
-  private_class_method :disambiguating_user_include_path
 
   # Sort list so system includes are at the beginning
   # (Best practice)
@@ -419,6 +496,12 @@ class Include
   attr_reader :path
   attr_reader :include_path
 
+  # Whether a scan rewrote this include's `..` against its file's own directory, so its
+  # path is no longer the one written
+  def directory_relative?
+    return @directory_relative
+  end
+
   # Initialize an Include object from a C include statement or simple filepath.
   #
   # @param statement [String] A C include statement. Examples:
@@ -433,8 +516,9 @@ class Include
   #    resolved location (needed elsewhere for identity -- see `Includes.sanitize!`)
   #    rather than the original, as-written directive text a reconciled render needs.
   # @raise [ArgumentError] If the statement is empty or becomes empty after cleaning
-  def initialize(statement, include_path: nil)
+  def initialize(statement, include_path: nil, directory_relative: false)
     @filepath = clean(statement)
+    @directory_relative = directory_relative
 
     raise ArgumentError, "Empty include statement" if @filepath.empty?
 
@@ -452,7 +536,26 @@ class Include
   def anchored(anchor)
     resolved = PathMatcher.resolve_relative( @filepath, anchor: anchor )
     return self if resolved == @filepath
-    return self.class.new( resolved, include_path: @include_path )
+    return self.class.new( resolved, include_path: @include_path, directory_relative: true )
+  end
+
+  # This #include by a spelling through which `search`, a HeaderSearch, reaches its header
+  # (see HeaderSearch on spellings). Its own text stays wherever it already reaches the header.
+  # Its path becomes the header, so a caller weighing which header it names reads the header
+  # itself.
+  #
+  # A `resolved` #include holds the path the compiler found its header by. One as written names
+  # the header beside its includer, in directory `from`, ahead of any a search path finds, as the
+  # compiler's quote rule does. A header found either way that no search path reaches by any
+  # spelling is written by its absolute path, which reaches it from wherever the generated file
+  # lives. A header in the build root keeps its text, which the compiler's own search paths reach.
+  # The compiler finds a search path's header from there, so an #include as written with no
+  # header beside its includer is spelled by the one the search paths find. One whose header isn't
+  # found comes back as it is.
+  def spelled_by(search, from: nil, resolved: false)
+    header, named = header_in( search, from, resolved )
+    spelling      = header && spelling_of( search, header, resolved || named )
+    return spelling ? self.class.new( header, include_path: spelling, directory_relative: @directory_relative ) : self
   end
 
   # Method specialized by subclasses
@@ -517,6 +620,27 @@ class Include
 
   private
 
+  # The header this #include names in `search` (see spelled_by), and whether it is the one the
+  # #include names where written, rather than one the search paths find. A resolved path with no
+  # header at it, in another letter case or never resolved at all, is searched for as written.
+  def header_in(search, from, resolved)
+    written = resolved ? search.at( @filepath ) : header_beside( search, from )
+    return written ? [written, true] : [search.header_candidates( @filepath ).first, false]
+  end
+
+  # A spelling of `header` for this #include. Where no search path reaches it, one the #include
+  # names where written takes the header's absolute path, and any other stays as it is. So does
+  # one in the build root, which the compiler's own search paths reach.
+  def spelling_of(search, header, absolute)
+    return search.spelling( header, preferring: include ) || (absolute && !search.generated?( header ) ? ProjectPaths.absolute( header ) : nil)
+  end
+
+  # The header an #include as written names beside its includer, or at its anchored path
+  def header_beside(search, from)
+    path = @directory_relative ? @filepath : (from && File.join( from, @filepath ))
+    return path && search.at( path )
+  end
+
   def clean(line)
     # Remove any initial `#include` statement
     _line = line.gsub(/#\s*include/, '')
@@ -546,6 +670,11 @@ class MockInclude < UserInclude
   def to_s()
     "#include \"#{filepath}\""
   end
+
+  # A mock's #include names its generated header, which no header search holds
+  def spelled_by(_search, **)
+    return self
+  end
 end
 
 
@@ -553,5 +682,10 @@ end
 class SystemInclude < Include
   def to_s()
     "#include <#{include}>"
+  end
+
+  # The compiler finds a system header through its own directories, which no header search holds
+  def spelled_by(_search, **)
+    return self
   end
 end

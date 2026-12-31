@@ -7,6 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/paths/matchinator'
 
 # Actionator performs the file operations behind `ceedling new`, `ceedling example`,
 # `ceedling upgrade`, and the vendoring of Ceedling into a project. It replaces the
@@ -35,6 +36,9 @@ class Actionator
   constructor :file_wrapper, :loginator
 
   JUNK_FILE_EXCLUDE_REGEX = /(\.DS_Store)|(thumbs\.db)/
+
+  # A file or directory named with a leading dot stays out of a copy, and is never entered
+  HIDDEN = ->( name ) { name.start_with?( '.' ) }
 
   BOLD  = "\e[1m"
   CLEAR = "\e[0m"
@@ -93,19 +97,15 @@ class Actionator
   def copy_directory(source, destination, force: false, verbose: true,
                      exclude_pattern: JUNK_FILE_EXCLUDE_REGEX)
     # Trailing separators arrive from the vendored component paths in cli_helper.
-    # They would otherwise survive into the glob and into the rebasing below.
+    # They would otherwise survive into the rebasing below.
     src  = resolve_source( source ).sub( /\/+\z/, '' )
     dest = resolve_destination( destination )
 
     # Thor reported the destination directory itself ahead of its contents.
     make_directory( dest, verbose: verbose )
 
-    # FileWrapper#directory_listing does not escape glob metacharacters, and a
-    # Ceedling install path can contain them. See issue #104.
-    listing = @file_wrapper.directory_listing( File.join( escape_globs( src ), '**', '*' ) )
-
-    listing.each do |entry|
-      next if @file_wrapper.directory?( entry )
+    # The listing holds regular files only, in sorted path order
+    @file_wrapper.tree_files( src, skip: HIDDEN ).each do |entry|
       next if entry.match( exclude_pattern )
 
       copy_file( entry, rebase( entry, src, dest ), force: force, verbose: verbose )
@@ -198,11 +198,6 @@ class Actionator
   end
 
 
-  def escape_globs(path)
-    return path.gsub( /[*?{}\[\]]/ ) { |char| '\\' + char }
-  end
-
-
   def status(verb, path, verbose)
     return unless verbose
 
@@ -221,14 +216,7 @@ class Actionator
   # Shortens a path that sits under the destination root, so `ceedling new` reports
   # myproject/src rather than an absolute path the user never typed.
   def relative_destination(path)
-    root = @destination_root
-    return path unless path.start_with?( root )
-
-    remainder = path[root.size..]
-    return '' if remainder.nil? || remainder.empty?
-    return path unless remainder.start_with?( File::SEPARATOR )
-
-    return remainder[1..]
+    return Matchinator.subpath_below( @destination_root, path ) || path
   end
 
 end

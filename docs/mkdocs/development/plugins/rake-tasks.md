@@ -33,8 +33,29 @@ Resulting, example command line:
 A Rake task can trigger a full test build itself by calling
 `@ceedling[:test_invoker].setup_and_invoke`. Pass a context symbol unique to
 your plugin. Ceedling uses this context to distinguish build pipelines. It
-also keeps your build's delta build state separate from ordinary test builds.
+also keeps your build’s delta build state separate from ordinary test builds.
 See [Delta Builds](../../getting-started/builds.md) for how this tracking works.
+
+Define the task within a `namespace`. Ceedling recognizes a task that runs tests by
+its namespace, and then copies Unity and CMock into the build directory ahead of it.
+On a clean build directory, a task outside any namespace stops with ``Found no file
+`unity.c` in search paths``.
+
+```ruby
+namespace :my_plugin do
+  desc 'Run every test through my plugin'
+  task all: [:prepare] do
+    @ceedling[:test_invoker].setup_and_invoke( tests: COLLECTION_ALL_TESTS, context: :my_plugin )
+  end
+end
+```
+
+A plugin whose reports read the original source of a Test Partial adds
+`:partial_originals` to `options:`, as in `setup_and_invoke( tests: tests,
+context: :my_plugin, options: [:partial_originals] )`. The build then compiles
+each original, which a plain test build
+[never does](../../testing-guide/partials/overview.md#what-becomes-of-the-original-source).
+The gcov and Bullseye plugins do this.
 
 ## Example Rake plugin layout
 

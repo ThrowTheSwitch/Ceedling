@@ -112,6 +112,20 @@ describe GeneratorTestRunner do
   end
 
   describe '#initialize / #test_cases' do
+    it "hands Unity's runner generator its configuration and the logging hook" do
+      expect( UnityTestRunnerGenerator ).to receive( :new ).with( { setup_name: 'setUp', logger: FrameworkLogging.hook } ).and_call_original
+
+      described_class.new( config: { setup_name: 'setUp' }, test_file_contents: '', parsing_parcels: @parsing_parcels )
+    end
+
+    it "leaves the caller's configuration without the hook" do
+      config = { setup_name: 'setUp' }
+
+      described_class.new( config: config, test_file_contents: '', parsing_parcels: @parsing_parcels )
+
+      expect( config ).to eq( { setup_name: 'setUp' } )
+    end
+
     it 'extracts test cases directly from source when no preprocessed content is given' do
       source = <<~SOURCE
         void setUp(void) {}
@@ -139,6 +153,43 @@ describe GeneratorTestRunner do
       runner = build_runner( test_file_contents: original, preprocessed_file_contents: preprocessed )
 
       expect( runner.test_cases ).to eq( [ { test: 'test_ShouldDoSomething', symbol: 'test_ShouldDoSomething', line_number: 3 } ] )
+    end
+
+    it 'takes no test name in a string for the test' do
+      original = %(void test_a(void)\n{\n  TEST_MESSAGE("see http://a.b/test_b");\n  f("a", "test_b");\n}\nvoid test_b(void) {}\n)
+      runner   = build_runner( test_file_contents: original, preprocessed_file_contents: "void test_a(void) {}\nvoid test_b(void) {}\n" )
+
+      expect( runner.test_cases.map { |test| test[:line_number] } ).to eq( [1, 6] )
+    end
+
+    # What stands ahead of a test's name on its line, where a quote opens a string or doesn't
+    {
+      'a quotation mark as a character' => %(\n\nTEST_CASE('"') void test_a(char c) {}\n\nvoid test_b(void) {}\n),
+      'a number with a digit separator' => %(\n\nTEST_CASE(1'000) void test_a(int c) {}\n\nvoid test_b(void) {}\n),
+      'a string, with another after it' => %(\n\nTEST_CASE("x") void test_a(char* c) { f("y"); }\n\nvoid test_b(void) {}\n),
+      'a string with an escaped quote'  => %(void f(void) { g("\\" test_a"); }\n\nvoid test_a(void) {}\n\nvoid test_b(void) {}\n),
+      'an escaped apostrophe'           => %(\n\nTEST_CASE('\\'') void test_a(char c) {}\n\nvoid test_b(void) {}\n),
+      'a raw string with a quote'       => %(\n\nTEST_CASE(R"(")") void test_a(char* c) {}\n\nvoid test_b(void) {}\n)
+    }.each do |what, original|
+      it "finds a test's line after #{what}" do
+        runner = build_runner( test_file_contents: original, preprocessed_file_contents: "void test_a(void) {}\nvoid test_b(void) {}\n" )
+
+        expect( runner.test_cases.map { |test| test[:line_number] } ).to eq( [3, 5] )
+      end
+    end
+
+    it 'remaps the line numbers of tests that follow comments and strings' do
+      original = <<~SOURCE
+        /* http://a.b */
+        void test_a(void) { f( "//" ); }
+
+        /* test_b
+           // */ void test_b(void) {} /* "c" */
+      SOURCE
+
+      runner = build_runner( test_file_contents: original, preprocessed_file_contents: "void test_a(void) {}\nvoid test_b(void) {}\n" )
+
+      expect( runner.test_cases.map { |test| [test[:test], test[:line_number]] } ).to eq( [['test_a', 2], ['test_b', 5]] )
     end
 
     it 'expands a parameterized test into one entry per TEST_CASE, carrying the runtime name and wrapper symbol' do
@@ -215,14 +266,18 @@ describe GeneratorTestRunner do
       expect( captured ).to eq( ['<sys/stat.h>'] )
     end
 
-    it 'renders a user include with a directory component down to its bare filename, unchanged from prior behavior' do
-      # Unlike a system header, a project's own directories are exposed to the
-      # compiler as a flat list of -I search paths -- rendering a user include's
-      # own directory component here breaks resolution rather than fixing anything,
-      # so this behavior is intentionally unchanged by the issue #1236 fix.
+    it 'renders a user include with a directory component down to its bare filename when no spelling is given' do
+      # A user include's filepath can be its header's resolved location, which the runner's
+      # -I search paths don't reach, so without a spelling only its filename is rendered
       captured = build_and_capture_includes( includes: [ UserInclude.new('sub/header.h') ] )
 
       expect( captured ).to eq( ['header.h'] )
+    end
+
+    it 'renders a user include by the spelling its caller found its header through' do
+      captured = build_and_capture_includes( includes: [ UserInclude.new('src/sub/header.h', include_path: 'sub/header.h') ] )
+
+      expect( captured ).to eq( ['sub/header.h'] )
     end
 
     it 'renders a mixed list of system and user includes each in their own correct form' do

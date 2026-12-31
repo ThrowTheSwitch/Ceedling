@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'ceedling/c_extractor/c_extractor_constants'
 require 'ceedling/c_extractor/c_extractor_types'
 
 class CExtractorPreprocessing
@@ -14,79 +15,69 @@ class CExtractorPreprocessing
 
   constructor :c_extractor_code_text
 
-  # Compiler-extension attribute forms (CExtractorCodeText#strip_compiler_extensions'
-  # own `__word__(...)`/`__declspec(...)` shapes) are indistinguishable from a bare
-  # invocation by identifier-plus-parens shape alone -- e.g. `__declspec(dllexport)
-  # void foo(int x) {...}` -- but they're a function signature's own leading
-  # decoration, always followed by more of that same signature, never a construct in
-  # their own right. Excluded in try_extract_bare_macro_invocation below so that method
-  # never steals them out from under the signature-scanning extractors it exists to run
-  # ahead of.
+  # A compiler extension's attribute form, as in `__declspec(dllexport) void foo(int x) {...}`
   COMPILER_EXTENSION_IDENTIFIER = /\A(?:__\w+__|__declspec)\z/
 
+  # What can follow IDENTIFIER(balanced-args) in real code but never a bare invocation. A ';'
+  # ends a call statement and a '{' opens a function body. A declarator in parentheses, as in
+  # `int (*hook)(int) = 0;`, goes on with a parameter list, an array suffix, an initializer or
+  # another declarator.
+  NOT_AFTER_INVOCATION = [';', '{', '(', '[', '=', ','].freeze
+
   # A bare, top-level, semicolon-less macro invocation (an x-macro call expanding to a
-  # full function definition once the macro itself is applied) has no leading '#', no
-  # trailing ';', and no trailing '{' -- real compilable C at file/statement scope
-  # never has IDENTIFIER(balanced-args) followed by anything else, so this shape only
-  # exists pre-macro-expansion. A trailing ';' (an ordinary call-as-statement) or '{'
-  # (a real function definition) are both explicitly NOT this shape and are left for
-  # the extractors that already handle those correctly.
+  # full function definition once the macro itself is applied) has no leading '#' and is
+  # followed by nothing NOT_AFTER_INVOCATION names. Compilable C at file scope nearly always
+  # follows IDENTIFIER(balanced-args) with one of those, so this shape mostly exists before
+  # macro expansion. Each of those shapes is left for the extractor that handles it.
   #
-  # One accepted, pre-existing limitation, not introduced here: a K&R-style old-style
-  # function definition (`foo(a,b)\nint a; int b;\n{...}`) also matches this shape and
-  # would be misclassified -- but it already falls through to the same broken
-  # catch-all this method exists to intercept, so this swaps one already-wrong output
-  # for a different one, for a construct essentially extinct in Ceedling's actual
-  # (modern embedded C) audience. Not worth the real declaration-grammar knowledge
-  # this hand-rolled scanner doesn't have.
+  # An old K&R-style function definition (`foo(a,b)\nint a; int b;\n{...}`) fits this shape
+  # and is misread. The extractors after this one misread K&R too, and the style is
+  # essentially extinct in modern embedded C, so it isn't worth real declaration grammar here.
   #
   # @param scanner [StringScanner] positioned at a potential macro invocation
   # @return [Array(Boolean, CExtractorTypes::CStatement|nil)]
   def try_extract_bare_macro_invocation(scanner)
     start_pos = scanner.pos
-
-    return [false, nil] unless scanner.scan(/[A-Za-z_]\w*/)
-    if scanner.matched.match?(COMPILER_EXTENSION_IDENTIFIER)
+    finish    = _invocation_end(scanner)
+    if finish.nil?
       scanner.pos = start_pos
       return [false, nil]
     end
+
+    scanner.pos = finish
+    return [true, CExtractorTypes::CStatement.new(text: scanner.string.byteslice(start_pos, finish - start_pos))]
+  end
+
+  # Where a bare invocation at the scanner ends, or nil when there is none. Only the
+  # invocation belongs to its text, so the scanner peeks past the deadspace after it.
+  #
+  # The end of the buffer right after the invocation is ambiguous. It may mean only that this
+  # chunk ran out, so the method fails and extract_next_feature grows the buffer and retries,
+  # as collect_balanced does. A file that truly ends there is handled like any other trailing
+  # content, by CExtractor#extract_contents' final break.
+  def _invocation_end(scanner)
+    word = scanner.scan(CExtractorConstants::IDENTIFIER)
+    return nil if word.nil? or _leads_declaration?(word)
 
     @c_extractor_code_text.skip_deadspace(scanner)
-    unless scanner.peek(1) == '('
-      scanner.pos = start_pos
-      return [false, nil]
-    end
+    return nil unless scanner.peek(1) == '(' and @c_extractor_code_text.collect_balanced(scanner, '(', ')').first
 
-    success, _args = @c_extractor_code_text.collect_balanced(scanner, '(', ')')
-    unless success
-      scanner.pos = start_pos
-      return [false, nil]
-    end
-
-    # Peek past trailing deadspace without consuming it as part of this element --
-    # only the invocation itself belongs to this element's own text span.
-    after_invocation = scanner.pos
+    finish = scanner.pos
     @c_extractor_code_text.skip_deadspace(scanner)
-    # A mid-buffer eos? here is ambiguous -- it may only mean this chunk ran out, not
-    # that the real file has ended. Fail (not succeed) so extract_next_feature's own
-    # buffer-growth-and-retry sees more input before this method decides, exactly like
-    # collect_balanced/try_extract_static_assert already do at their own boundaries. A
-    # genuine, whole-file EOF right after the invocation is legitimate and handled the
-    # same way every other feature type's own unterminated-trailing-content case is
-    # (see CExtractor#extract_contents' final break) -- no special-casing needed here.
-    if scanner.eos?
-      scanner.pos = start_pos
-      return [false, nil]
-    end
-    next_char = scanner.peek(1)
-    scanner.pos = after_invocation
+    return (_undecided?(scanner) or NOT_AFTER_INVOCATION.include?(scanner.peek(1))) ? nil : finish
+  end
 
-    if next_char == ';' || next_char == '{'
-      scanner.pos = start_pos
-      return [false, nil]
-    end
+  # Whether the buffer ends before what follows an invocation can be read. A lone '/' there may
+  # open a comment the next chunk holds.
+  def _undecided?(scanner)
+    return (scanner.eos? or (scanner.rest_size == 1 and scanner.peek(1) == '/'))
+  end
 
-    [true, CExtractorTypes::CStatement.new(text: scanner.string[start_pos...scanner.pos])]
+  # Whether a word with an invocation's shape leads a declaration instead. An attribute form
+  # leads more of a signature, and a specifier, as in `typeof(int) x;`, leads a declarator. Both
+  # are left for the extractors this one runs ahead of.
+  def _leads_declaration?(word)
+    return (word.match?(COMPILER_EXTENSION_IDENTIFIER) or CExtractorConstants::SPECIFIERS_WITH_ARGUMENTS.include?(word))
   end
 
   # Scan `scanner` for calls to any macro in `macro_names` and return them as a

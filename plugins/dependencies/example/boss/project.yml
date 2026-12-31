@@ -111,7 +111,7 @@
     #- command_hooks                  # write custom actions to be called at different points during the build process
     #- compile_commands_json          # generate a compile_commands.json file
     - dependencies                    # automatically fetch 3rd party libraries, etc.
-    #- fake_function_framework        # use FFF instead of CMock
+    #- fff                            # use FFF instead of CMock
 
     # Report options (You'll want to choose one stdout option, but may choose multiple stored options if desired)
     - report_tests_pretty_stdout

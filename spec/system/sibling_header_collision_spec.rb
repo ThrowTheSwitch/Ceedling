@@ -15,10 +15,10 @@ require 'spec_system_helper'
 ## own quote-include rule checks a file's own directory before ever consulting a
 ## search path -- an unrelated, unmocked header sharing a directory with the real
 ## header a mock/Partial substitutes can reach it directly, silently bypassing the
-## substitution with no error at all. TestBuildExecutor#isolate_sibling_headers
-## closes this by staging any such sibling, alone, into an isolated directory right
-## after a test file's own compile, forcing its own #include of the real header
-## through search paths instead.
+## substitution with no error at all. TestBuildExecutor#header_copies_by_step
+## finds any such sibling right after a test file's own compile. The test then builds
+## with a copy of it in a directory of its own, whose #include of the mocked header
+## goes through search paths instead.
 ##
 ## A Partial's own generated content, unlike a CMock mock, never produces a
 ## same-basename replacement for a search path to fall through to -- isolation
@@ -201,7 +201,32 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to match(/Isolated '.*driverlib\.h'.*shares a directory with '.*gpio\.h'/)
+          expect(output).to match(/builds with a copy of '.*driverlib\.h', so that its #include "gpio\.h" reaches this test's mock of '.*gpio\.h'/)
+        end
+      end
+
+      # The isolation directory takes a new name every build and is removed afterward.
+      # Dependency tracking weighs the isolated originals, so nothing it names ever changes.
+      it "compiles nothing on an unchanged rebuild" do
+        in_project do
+          @c.ceedling_build_exec("test:all")
+          output = @c.ceedling_build_exec("test:all")
+
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to_not match(/^Compiling /)
+          expect(output).to match(/Skipping compilation for \d+ objects/)
+        end
+      end
+
+      # moduleA.c reaches driverlib.h through board.h, by way of the isolated copy
+      it "recompiles an object that reaches the isolated original when the original changes" do
+        in_project do
+          @c.ceedling_build_exec("test:all")
+          File.write('library/driverlib.h', DRIVERLIB_HEADER_C + "// edited\n")
+          output = @c.ceedling_build_exec("test:all")
+
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to match(/^Compiling .*moduleA\.c/)
         end
       end
     end
@@ -266,31 +291,10 @@ ceedling_system_tests do
           # sibling collision -- isolation still only needs a directory match at
           # the actual point of collision, so chain depth on the way there
           # shouldn't matter.
-          File.write('syscfg/wrapper_a.h', <<~C)
-            #ifndef WRAPPER_A_H
-            #define WRAPPER_A_H
-            #include "wrapper_b.h"
-            #endif // WRAPPER_A_H
-          C
-          File.write('syscfg/wrapper_b.h', <<~C)
-            #ifndef WRAPPER_B_H
-            #define WRAPPER_B_H
-            #include "wrapper_c.h"
-            #endif // WRAPPER_B_H
-          C
-          File.write('syscfg/wrapper_c.h', <<~C)
-            #ifndef WRAPPER_C_H
-            #define WRAPPER_C_H
-            #include "driverlib.h"
-            #endif // WRAPPER_C_H
-          C
-          File.write('syscfg/board.h', <<~C)
-            #ifndef BOARD_H
-            #define BOARD_H
-            #include "wrapper_a.h"
-            #define MY_PIN 9
-            #endif // BOARD_H
-          C
+          File.write('syscfg/wrapper_a.h', CFixtures.guarded_header('WRAPPER_A_H', '#include "wrapper_b.h"', endif_comment: true))
+          File.write('syscfg/wrapper_b.h', CFixtures.guarded_header('WRAPPER_B_H', '#include "wrapper_c.h"', endif_comment: true))
+          File.write('syscfg/wrapper_c.h', CFixtures.guarded_header('WRAPPER_C_H', '#include "driverlib.h"', endif_comment: true))
+          File.write('syscfg/board.h', CFixtures.guarded_header('BOARD_H', '#include "wrapper_a.h"', '#define MY_PIN 9', endif_comment: true))
 
           File.write('src/moduleA.h', MODULE_A_HEADER_C)
           File.write('src/moduleA.c', MODULE_A_SOURCE_VIA_BOARD_C)
@@ -309,7 +313,7 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to match(/Isolated '.*driverlib\.h'.*shares a directory with '.*gpio\.h'/)
+          expect(output).to match(/builds with a copy of '.*driverlib\.h', so that its #include "gpio\.h" reaches this test's mock of '.*gpio\.h'/)
         end
       end
     end
@@ -326,12 +330,7 @@ ceedling_system_tests do
           # No driverlib.h at all in this scenario -- board.h defines MY_PIN
           # directly rather than agglomerating another real header, so nothing
           # ever shares gpio.h's own directory in this test's dependency closure.
-          File.write('syscfg/board.h', <<~C)
-            #ifndef BOARD_H
-            #define BOARD_H
-            #define MY_PIN 9
-            #endif // BOARD_H
-          C
+          File.write('syscfg/board.h', CFixtures.guarded_header('BOARD_H', '#define MY_PIN 9', endif_comment: true))
           File.write('src/moduleA.h', MODULE_A_HEADER_C)
           File.write('src/moduleA.c', MODULE_A_SOURCE_VIA_BOARD_C)
           File.write('test/test_moduleA.c', TEST_MODULE_A_MOCKS_GPIO_AND_BOARD_C)
@@ -349,7 +348,7 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to_not match(/Isolated '/)
+          expect(output).to_not match(/builds with a copy/)
           expect(output).to_not match(/NOTICE:.*nesting depth/)
         end
       end
@@ -370,25 +369,9 @@ ceedling_system_tests do
           # Neither of these is mocked or Partialized -- nothing designates which of
           # the two should win, so isolation has nothing safe to act on here, unlike
           # the genuine gpio.h/driverlib.h collision this same build still resolves.
-          File.write('library2/extra_a.h', <<~C)
-            #ifndef EXTRA_A_H
-            #define EXTRA_A_H
-            #endif // EXTRA_A_H
-          C
-          File.write('library2/extra_b.h', <<~C)
-            #ifndef EXTRA_B_H
-            #define EXTRA_B_H
-            #endif // EXTRA_B_H
-          C
-          File.write('syscfg/board.h', <<~C)
-            #ifndef BOARD_H
-            #define BOARD_H
-            #include "driverlib.h"
-            #include "extra_a.h"
-            #include "extra_b.h"
-            #define MY_PIN 9
-            #endif // BOARD_H
-          C
+          File.write('library2/extra_a.h', CFixtures.guarded_header('EXTRA_A_H', endif_comment: true))
+          File.write('library2/extra_b.h', CFixtures.guarded_header('EXTRA_B_H', endif_comment: true))
+          File.write('syscfg/board.h', CFixtures.guarded_header('BOARD_H', '#include "driverlib.h"', '#include "extra_a.h"', '#include "extra_b.h"', '#define MY_PIN 9', endif_comment: true))
 
           File.write('src/moduleA.h', MODULE_A_HEADER_C)
           File.write('src/moduleA.c', MODULE_A_SOURCE_VIA_BOARD_C)
@@ -401,7 +384,7 @@ ceedling_system_tests do
         end
       end
 
-      it "still resolves the genuine collision, but only reports -- never isolates -- the unrelated pair" do
+      it "still resolves the genuine collision, and neither reports nor isolates the unrelated pair" do
         in_project do
           output = @c.ceedling_build_exec("test:all")
 
@@ -410,12 +393,11 @@ ceedling_system_tests do
           expect(output).to match(/PASSED:\s+1/)
           expect(output).to match(/FAILED:\s+0/)
 
-          expect(output).to match(/Isolated '.*driverlib\.h'.*shares a directory with '.*gpio\.h'/)
+          expect(output).to match(/builds with a copy of '.*driverlib\.h', so that its #include "gpio\.h" reaches this test's mock of '.*gpio\.h'/)
 
-          expect(output).to match(/NOTICE:.*extra_a\.h.*extra_b\.h.*nesting depth/).or(
-            match(/NOTICE:.*extra_b\.h.*extra_a\.h.*nesting depth/)
-          )
-          expect(output).to_not match(/Isolated '.*extra_[ab]\.h'/)
+          # A passing build has no failure to explain
+          expect(output).to_not match(/extra_[ab]\.h.*(nesting depth|shares the directory)/)
+          expect(output).to_not match(/a copy of '.*extra_[ab]\.h'/)
         end
       end
     end
@@ -432,9 +414,10 @@ ceedling_system_tests do
         in_project do
           FileUtils.mkdir_p('library')
           FileUtils.mkdir_p('syscfg')
+          # #pragma once holds for one file alone, so the generated types still collide with
+          # these
           File.write('library/gpio.h', <<~C)
-            #ifndef GPIO_H
-            #define GPIO_H
+            #pragma once
 
             #include <stdint.h>
 
@@ -452,17 +435,10 @@ ceedling_system_tests do
                 *gpio = (int)pin; // crash on purpose if the real (unmocked) implementation ever runs
                 return 0;
             }
-
-            #endif // GPIO_H
           C
           File.write('library/driverlib.h', DRIVERLIB_HEADER_C)
           File.write('syscfg/board.h', BOARD_HEADER_VIA_DRIVERLIB_C)
-          File.write('src/moduleA.h', <<~C)
-            #ifndef MODULEA_H
-            #define MODULEA_H
-            int moduleA_function(void);
-            #endif // MODULEA_H
-          C
+          File.write('src/moduleA.h', CFixtures.guarded_header('MODULEA_H', 'int moduleA_function(void);', endif_comment: true))
           File.write('src/moduleA.c', <<~C)
             #include "moduleA.h"
 
@@ -513,8 +489,8 @@ ceedling_system_tests do
           # of") -- either is the real, raw error this guidance explains, not a
           # bare, unexplained failure.
           expect(output).to match(/redeclaration of|redefinition of|conflicting types|previous definition/)
-          expect(output).to match(/mocked or Partialized for this test/)
-          expect(output).to match(/transitive #include chain/)
+          expect(output).to match(/this test's Partial of '.*' may be colliding with its real content/)
+          expect(output).to match(/second #include chain that bypasses the Partial/)
         end
       end
     end

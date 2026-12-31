@@ -1,0 +1,38 @@
+id: PART-019
+title: A bare Partial module name that two header-less modules match, settled by source order
+modes: [all]
+tree:
+  src/drivers/uart/config.c: |
+    static int uart_adjust(int value) { return value + 10; }
+    int uart_config_baud(void) { return uart_adjust(1152); }
+  src/drivers/spi/config.c: |
+    static int spi_adjust(int value) { return value * 2; }
+    int spi_config_clock_div(void) { return spi_adjust(8); }
+  src/drivers/unrelated.h: |
+    #ifndef UNRELATED_H
+    #define UNRELATED_H
+    #define UNRELATED 1
+    #endif
+  test/test_bare_config.c: |
+    #include "ceedling.h"
+    #include "unity.h"
+    #include TEST_PARTIAL_PRIVATE_MODULE(config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_first_source(void) { TEST_ASSERT_EQUAL_INT(10, spi_adjust(5)); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]
+divergences:
+  - at: resolved test/test_bare_config.c TEST_PARTIAL_PRIVATE_MODULE(config)
+    kind: convention
+    note: >-
+      A module with only a source has no header for the directive to name. The compiler finds
+      none, and Ceedling takes the module from its source
+target:
+  all:
+    - placements:
+        objects:
+          test/test_bare_config build/test/partials/test/test_bare_config/_t_/src/drivers/spi/ceedling_partial_config_impl.c: build/test/out/test/test_bare_config/_t_/src/drivers/spi/ceedling_partial_config_impl.o

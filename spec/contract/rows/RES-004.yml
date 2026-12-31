@@ -1,0 +1,33 @@
+id: RES-004
+title: An angle-bracket include in a source file skips the source's directory
+modes: [none, mocks, tests, all]
+tree:
+  src/mod/m.h: |
+    #ifndef M_H
+    #define M_H
+    int m_value(void);
+    #endif
+  src/mod/m.c: |
+    #include "m.h"
+    #include <mcfg.h>
+    int m_value(void) { return MCFG_VALUE; }
+  src/mod/mcfg.h: |
+    #ifndef MOD_MCFG_H
+    #define MOD_MCFG_H
+    #define MCFG_VALUE 1
+    #endif
+  inc/mcfg.h: |
+    #ifndef INC_MCFG_H
+    #define INC_MCFG_H
+    #define MCFG_VALUE 2
+    #endif
+  test/test_m.c: |
+    #include "unity.h"
+    #include "mod/m.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_m(void) { TEST_ASSERT_EQUAL_INT(2, m_value()); }
+project:
+  :paths:
+    :include: [src, inc]
+target: ~

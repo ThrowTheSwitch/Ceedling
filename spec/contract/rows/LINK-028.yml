@@ -1,0 +1,25 @@
+id: LINK-028
+title: A TEST_SOURCE_FILE() path that ends the path of a vendored copy
+modes: [none]
+tree:
+  vendor/acme/src/crc.c: |
+    int crc(void) { return 99; }
+  # Gives the header search path a header, so its order can be checked
+  src/crc.h: |
+    int crc(void);
+  src/crc.c: |
+    int crc(void) { return 1; }
+  test/test_crc.c: |
+    #include "unity.h"
+    TEST_SOURCE_FILE("src/crc.c")
+    int crc(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_crc(void) { TEST_ASSERT_EQUAL(99, crc()); }
+project:
+  :paths:
+    :include: [src]
+    :source: [vendor/**, src/**]
+steps:
+  - build: test:all
+    messages: true

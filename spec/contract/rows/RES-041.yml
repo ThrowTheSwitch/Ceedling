@@ -1,0 +1,45 @@
+id: RES-041
+title: A test file's include that a search path in :flags answers
+modes: [tests, all]
+tree:
+  src/config.h: |
+    #ifndef CONFIG_H
+    #define CONFIG_H
+    int config_get(void);
+    #endif
+  src/sub/config.h: |
+    #ifndef SUB_CONFIG_H
+    #define SUB_CONFIG_H
+    int sub_config_get(void);
+    #endif
+  src/a.h: |
+    #ifndef A_H
+    #define A_H
+    #include "sub/config.h"
+    #endif
+  # On none of the test's own search paths
+  alt/config.h: |
+    #ifndef ALT_CONFIG_H
+    #define ALT_CONFIG_H
+    #define ALT 7
+    #endif
+  test/test_config.c: |
+    #include "unity.h"
+    #include "a.h"
+    #include "config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_config(void) { TEST_ASSERT_EQUAL(7, ALT); }
+project:
+  :paths:
+    :include: [src]
+  :flags:
+    :test:
+      :preprocess: [-Ialt]
+      :compile: [-Ialt]
+divergences:
+  - at: resolved test/test_config.c "config.h"
+    kind: convention
+    note: >-
+      The compiler column does not model :flags. The winning header is on none of the
+      test's search paths, so Ceedling pairs the include by name

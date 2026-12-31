@@ -7,8 +7,12 @@
 
 require 'ceedling/exceptions'
 require 'ceedling/constants'
+require 'ceedling/filename_extension'
+require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/paths/matchinator'
 require 'gcov_types'
 require 'gcov_reportinator'
+require 'gcovr_thresholds'
 
 class GcovrReportinator < GcovReportinator
 
@@ -493,7 +497,86 @@ class GcovrReportinator < GcovReportinator
     _opts[:gcov_reports] = opts[:gcov_reports]
     _opts[:gcov_html_report_type] = opts[:gcov_html_report_type]
 
+    # #1476 -- resolved even with a :config_file in use, since --root is always passed
+    _opts[:report_root] = resolve_report_root( _opts[:report_root], opts[:collection_paths_source] )
+
     return _opts
+  end
+
+
+  # :report_root values that ask Ceedling to find the root itself. nil is read the same way,
+  # so a project that blanks the setting gets the default rather than a bare `--root ""`.
+  REPORT_ROOT_AUTO = [:auto, 'auto', nil].freeze
+
+  # #1476 -- The directory handed to gcovr's --root.
+  #
+  # gcovr reports only files beneath its root. Before 8.9 it silently left out any other
+  # source. From 8.9, a source outside the root stops gcovr altogether with a ValueError.
+  # Every source directory must lie in the root, then.
+  #
+  # :auto finds the nearest directory holding the working directory and every source
+  # directory. A project whose sources all lie within it keeps `.`, and with it every
+  # report's file names. An explicit root is used as written, provided it holds every
+  # source directory. Otherwise the build stops before gcovr runs, naming the directories
+  # left out and a root that would hold them all.
+  #
+  # gcovr reads relative --filter and --exclude patterns against the working directory,
+  # not --root, so a wider root leaves :report_include, :report_exclude and Ceedling's own
+  # exclusions matching what they matched before.
+  def resolve_report_root(configured, source_paths)
+    source_paths = Array( source_paths )
+    ancestor     = FilePathUtils.common_ancestor( ['.'] + source_paths )
+    auto         = REPORT_ROOT_AUTO.include?( configured.is_a?( String ) ? configured.strip.downcase : configured )
+
+    if auto
+      raise CeedlingException.new( report_root_unreachable_message( source_paths ) ) if ancestor.nil?
+
+      root = ProjectPaths.relative( ancestor )
+      if root != '.'
+        @loginator.log(
+          ":gcov ↳ :gcovr ↳ :report_root ⇒ `:auto` chose '#{root}/', since source directories lie outside the " \
+          "project. File names in coverage reports are relative to '#{root}/'.",
+          Verbosity::COMPLAIN, LogLabels::NOTICE
+        )
+      end
+      return root
+    end
+
+    root    = configured.to_s
+    outside = source_paths.reject { |path| Matchinator.contains?( root, path ) }
+    return root if outside.empty?
+
+    raise CeedlingException.new( report_root_excludes_message( root, outside, ancestor ) )
+  end
+
+
+  # An explicit :report_root leaves source directories outside it
+  def report_root_excludes_message(root, outside, ancestor)
+    options = []
+    options << "Set :gcov ↳ :gcovr ↳ :report_root to '#{ProjectPaths.relative( ancestor )}', which holds every source directory." unless ancestor.nil?
+    options << 'Remove :gcov ↳ :gcovr ↳ :report_root so Ceedling chooses a root that holds every source directory.'
+
+    return Reportinator.generate_guidance(
+      lead:     ":gcov ↳ :gcovr ↳ :report_root ⇒ '#{root}' leaves source directories outside it, and gcovr reports only files beneath its root.",
+      causes:   'gcovr 8.9 and later stop on a source outside the root. Earlier versions leave it out of coverage reports.',
+      notes:    outside.map { |path| "'#{path}'" },
+      options:  options,
+      closing:  'See the Gcov plugin docs on :report_root.',
+      headings: { notes: 'SOURCE DIRECTORIES OUTSIDE IT' }
+    )
+  end
+
+
+  # No one directory holds the project and every source directory (another drive, a share)
+  def report_root_unreachable_message(source_paths)
+    return Reportinator.generate_guidance(
+      lead:     ':gcov ↳ :gcovr ↳ :report_root ➡️ No single directory holds the project and every source directory, ' \
+                'and gcovr reports only files beneath its root.',
+      notes:    source_paths.map { |path| "'#{path}'" },
+      options:  'Arrange the source directories beneath one directory, such as on one drive.',
+      closing:  'See the Gcov plugin docs on :report_root.',
+      headings: { notes: 'SOURCE DIRECTORIES' }
+    )
   end
 
 
@@ -507,9 +590,8 @@ class GcovrReportinator < GcovReportinator
     data = build_exclusion_data
     patterns = []
 
-    # A source extension can be configured as more than one string, so its escaped forms
-    # are joined into one alternation rather than assuming there's only ever one to match.
-    src_extension_alternation = data[:src_extension].to_a.map { |ext| Regexp.escape(ext) }.join('|')
+    # A source extension can be configured as more than one string, so any one of them matches
+    src_extension_alternation = FilenameExtension.new( data[:src_extension] ).pattern
     test_prefix = Regexp.escape(data[:test_prefix].to_s)
     build_root = Regexp.escape(strip_leading_dot_slash(data[:build_root].to_s))
 
@@ -576,23 +658,6 @@ class GcovrReportinator < GcovReportinator
   end
 
 
-  # Returns the error message text from gcovr stderr, or nil if none found.
-  # Matches lines beginning with "error" or "(ERROR)" and extracts the trailing message.
-  def extract_gcovr_error_message(shell_result)
-    return nil if shell_result.nil?
-
-    stderr = shell_result[:stderr]
-    return nil if stderr.nil? || stderr.empty?
-
-    stderr.each_line do |line|
-      match = line.match( /^\(?error\S*\s+(.+)/i )
-      return match[1].strip.capitalize if match
-    end
-
-    nil
-  end
-
-
   # Extract the last contiguous block of lines containing '%' from gcovr stdout.
   # gcovr --print-summary emits lines like "lines: 69.6% (80 out of 115)" — this
   # locates that block generically without depending on exact line labels.
@@ -620,33 +685,17 @@ class GcovrReportinator < GcovReportinator
   end
 
 
-  # Output to console a human-friendly message on certain coverage failure exit codes.
-  # Prefers the actual gcovr error text from stderr; falls back to descriptive strings.
-  # gcovr's composite exit code bit-ORs every violated :fail_under_* threshold together --
-  # every violated bit is collected and reported, not just whichever is checked first.
+  # Reports every :fail_under_* threshold a gcovr run violated, raising when boom is set and
+  # logging otherwise. Returns whether the exit code holds a problem no threshold explains.
   def gcovr_exec_exception?(opts, exitcode, boom, shell_result=nil)
-    violations = []
-
-    {
-      2  => [:fail_under_line,     'Line'],
-      4  => [:fail_under_branch,   'Branch'],
-      8  => [:fail_under_decision, 'Decision'],
-      16 => [:fail_under_function, 'Function'],
-    }.each do |bit, (option, label)|
-      next unless ((exitcode & bit) == bit) && !opts[option].nil?
-
-      fallback = "#{label} coverage is less than the configured minimum of #{opts[option]}%"
-      violations << "Gcovr ⏩️ #{extract_gcovr_error_message( shell_result ) || fallback}"
-      exitcode &= ~bit
-    end
+    violations, exitcode = GcovrThresholds.decode( opts: opts, exitcode: exitcode, stderr: shell_result&.dig( :stderr ) )
 
     if boom
-      raise CeedlingException.new( violations.join("\n") ) unless violations.empty?
+      raise GcovrThresholdError.new( violations ) unless violations.empty?
     else
       violations.each { |msg| @loginator.log( msg, Verbosity::COMPLAIN ) }
     end
 
-    # A non-zero exit code is a problem
     return (exitcode != 0)
   end
 

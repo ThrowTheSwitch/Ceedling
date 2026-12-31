@@ -7,7 +7,7 @@
 
 require 'ceedling/constants'
 require 'ceedling/system_wrapper'
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/file_path_utils'
 
 # Assign a default value for system testing where CEEDLING_APPCFG may not be present
 # TODO: Create code config & test structure that does not internalize a test path like this
@@ -58,14 +58,14 @@ DEFAULT_TEST_LINKER_TOOL = {
   }
 
 DEFAULT_TEST_FIXTURE_TOOL = {
-  :executable => '${1}'.freeze, # Unity test runner executable
+  :executable => '"${1}"'.freeze, # Unity test runner executable, quoted as a path
   :name => 'default_test_fixture'.freeze,
   :optional => false.freeze,
   :arguments => [].freeze
   }
 
 DEFAULT_TEST_FIXTURE_SIMPLE_BACKTRACE_TOOL = {
-  :executable => '${1}'.freeze, # Unity test runner executable
+  :executable => '"${1}"'.freeze, # Unity test runner executable, quoted as a path
   :name => 'default_test_fixture_simple_backtrace'.freeze,
   :optional => false.freeze,
   :arguments => [
@@ -204,11 +204,25 @@ DEFAULT_TEST_BACKTRACE_GDB_TOOL = {
     '--eval-command run'.freeze,
     "--command \"${1}\"".freeze, # Debug script file to run
     '--args'.freeze,
-    '${2}'.freeze,               # Test executable
+    '"${2}"'.freeze,             # Test executable, quoted as a path
     # Test case matching flag and (quoted) value, fully composed by the caller as
     # either `-n "<exact name>"` or `-f "<base name>"` -- see
     # GeneratorTestResultsBacktrace#unity_filter_arg.
     '${3}'.freeze
+    ].freeze
+  }
+
+# Reads one registry value, for the Windows long path probe (see WinPathProber). Optional:
+# the probe reads the registry only to explain a failure, so a missing reg.exe must not
+# stop a build.
+DEFAULT_WINDOWS_REGISTRY_QUERY_TOOL = {
+  :executable => FilePathUtils.os_executable_ext('reg').freeze,
+  :name => 'default_windows_registry_query'.freeze,
+  :optional => true.freeze,
+  :arguments => [
+    'query'.freeze,
+    '"${1}"'.freeze, # Registry key, quoted
+    '/v ${2}'.freeze # Value name
     ].freeze
   }
 
@@ -263,6 +277,12 @@ DEFAULT_TOOLS_RELEASE_DEPENDENCIES = {
     }
   }
 
+DEFAULT_TOOLS_WINDOWS_REGISTRY_QUERY = {
+  :tools => {
+    :windows_registry_query => DEFAULT_WINDOWS_REGISTRY_QUERY_TOOL,
+    }
+  }
+
 
 DEFAULT_RELEASE_TARGET_NAME = 'project'
 
@@ -278,7 +298,9 @@ DEFAULT_CEEDLING_PROJECT_CONFIG = {
     :test_threads => 1,
     :test_file_prefix => 'test_',
     :release_build => false,
-    :use_backtrace => :simple
+    :use_backtrace => :simple,
+    # Windows' classic 260-character limit, the long path limit, or a probe for which applies
+    :win_path_limit => :classic
     },
 
   :release_build => {
@@ -301,6 +323,14 @@ DEFAULT_CEEDLING_PROJECT_CONFIG = {
     # outright rather than silently dropping an oversized construct and everything after
     # it in the file. Value is a multiplier of 1000 characters -- 5000 means 5,000,000.
     :max_extraction_length => 5000,
+    # A Partial's implementation source carries prototypes the module's code relies on, and some
+    # repeat a declaration a header already made. GCC diagnostic pragmas around them keep
+    # -Wredundant-decls quiet for those lines, so a build treating warnings as errors still passes.
+    :suppress_redundant_decls => true,
+    # A variable a module declares `extern` but never defines. `:weak` writes a weak definition
+    # that a real one overrides, so the link works whether or not the defining module is linked.
+    # `:test` writes none, leaving the definition to the test or a linked module.
+    :extern_variables => :weak,
   },
 
   # Unlike other top-level entries, :environment is an array (of hashes) to preserve order

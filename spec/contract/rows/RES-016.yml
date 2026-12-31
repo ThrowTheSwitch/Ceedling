@@ -1,0 +1,29 @@
+id: RES-016
+title: An include of a header on a search path above the project root
+modes: [none, mocks, tests, all]
+tree:
+  ../shared/shared.h: |
+    #ifndef SHARED_H
+    #define SHARED_H
+    #define SHARED 3
+    #endif
+  src/value.h: |
+    #ifndef VALUE_H
+    #define VALUE_H
+    int value(void);
+    #endif
+  src/value.c: |
+    #include "value.h"
+    #include "shared.h"
+    int value(void) { return SHARED; }
+  test/test_value.c: |
+    #include "unity.h"
+    #include "value.h"
+    #include "shared.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_value(void) { TEST_ASSERT_EQUAL(3, value()); }
+project:
+  :paths:
+    :include: [src, ../shared]
+target: ~

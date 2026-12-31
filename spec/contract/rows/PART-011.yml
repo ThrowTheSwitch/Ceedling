@@ -1,0 +1,58 @@
+id: PART-011
+title: An application header sharing the basename of a mocked Partial's module stays the application's
+modes: [all]
+tree:
+  src/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define GAIN 3
+    #endif
+  include/drivers/uart/config.h: |
+    #ifndef UART_CONFIG_H
+    #define UART_CONFIG_H
+    int uart_config_baud(void);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "drivers/uart/config.h"
+    int uart_config_baud(void) { return 9600; }
+  src/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "config.h"
+    typedef struct motor { int v[GAIN]; } motor_t;
+    int motor_run(void);
+    #endif
+  src/motor.c: |
+    #include "motor.h"
+    int motor_run(void) { motor_t m = {{0}}; (void)m; return GAIN; }
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE(motor)
+    #include MOCK_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_run(void) { TEST_ASSERT_EQUAL_INT(3, motor_run()); uart_config_baud_ExpectAndReturn(2); TEST_ASSERT_EQUAL_INT(2, uart_config_baud()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**, include/**]
+legs:
+  preprocessed: {}
+  fallback:
+    note: A bare #include under fallback names the header the test's search paths reach first
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+target:
+  all/preprocessed:
+    - placements:
+        objects:
+          test/test_motor build/test/partials/test/test_motor/_t_/src/ceedling_partial_motor_impl.c: build/test/out/test/test_motor/_t_/src/ceedling_partial_motor_impl.o
+          test/test_motor build/test/partials/test/test_motor/_t_/include/drivers/uart/mock_ceedling_partial_drivers_uart_config_interface.c: build/test/out/test/test_motor/_t_/include/drivers/uart/mock_ceedling_partial_drivers_uart_config_interface.o
+  all/fallback:
+    - placements:
+        objects:
+          test/test_motor build/test/partials/test/test_motor/_t_/src/ceedling_partial_motor_impl.c: build/test/out/test/test_motor/_t_/src/ceedling_partial_motor_impl.o
+          test/test_motor build/test/partials/test/test_motor/_t_/include/drivers/uart/mock_ceedling_partial_drivers_uart_config_interface.c: build/test/out/test/test_motor/_t_/include/drivers/uart/mock_ceedling_partial_drivers_uart_config_interface.o

@@ -8,6 +8,8 @@
 
 require 'set'
 require 'spec_helper'
+require 'timeout'
+require 'ceedling/partials/partializer_config'
 require 'ceedling/partials/partializer_helper'
 require 'ceedling/partials/partializer_utils'
 require 'ceedling/partials/partials'
@@ -18,18 +20,14 @@ require 'ostruct'
 describe PartializerHelper do
   before(:each) do
     @partializer_utils        = double("PartializerUtils")
-    @c_extractor              = double("CExtractor")
     @c_extractor_declarations = double("CExtractorDeclarations")
-    @file_path_utils          = double("FilePathUtils")
     @parsing_parcels          = ParsingParcels.new
     @loginator                = double("Loginator").as_null_object
 
     @helper = described_class.new(
       {
         :partializer_utils        => @partializer_utils,
-        :c_extractor              => @c_extractor,
         :c_extractor_declarations => @c_extractor_declarations,
-        :file_path_utils          => @file_path_utils,
         :parsing_parcels          => @parsing_parcels,
         :loginator                => @loginator
       }
@@ -276,130 +274,112 @@ describe PartializerHelper do
 
   context "#associate_function_line_numbers" do
     before(:each) do
-      @name                 = 'TestModule'
-      @filepath             = '/path/to/module.c'
-      @preprocessed_filepath = '/build/preproc/module_TestModule.i'
-
-      allow(@file_path_utils).to receive(:form_preprocessed_file_raw_directives_only_filepath)
-        .with(@filepath, @name)
-        .and_return(@preprocessed_filepath)
+      @filepath     = '/path/to/module.c'
+      @raw_filepath = '/build/preproc/directives_only/raw/module.c'
 
       allow(@partializer_utils).to receive(:stamp_source_filepaths)
       allow(@partializer_utils).to receive(:format_line_number_list).and_return([])
+      allow(@partializer_utils).to receive(:locate_functions_in_source).and_return([])
+      allow(@partializer_utils).to receive(:locate_functions_via_preprocessed).and_return([])
     end
 
-    it "calls stamp_source_filepaths for empty funcs with fallback: false" do
-      expect(@partializer_utils).to receive(:stamp_source_filepaths).with([], @filepath)
-
-      @helper.associate_function_line_numbers(name: @name, funcs: [], filepath: @filepath, fallback: false)
+    def locate(funcs, raw_filepath: @raw_filepath)
+      @helper.associate_function_line_numbers( funcs: funcs, filepath: @filepath, raw_filepath: raw_filepath )
     end
 
-    it "calls stamp_source_filepaths for empty funcs with fallback: true" do
-      expect(@partializer_utils).to receive(:stamp_source_filepaths).with([], @filepath)
+    it "stamps source filepaths with or without a raw copy" do
+      expect(@partializer_utils).to receive(:stamp_source_filepaths).with([], @filepath).twice
 
-      @helper.associate_function_line_numbers(name: @name, funcs: [], filepath: @filepath, fallback: true)
+      locate( [] )
+      locate( [], raw_filepath: nil )
     end
 
-    it "makes no locate calls when funcs is empty" do
-      expect(@partializer_utils).not_to receive(:locate_function_in_source)
-      expect(@partializer_utils).not_to receive(:locate_function_via_preprocessed)
-
-      @helper.associate_function_line_numbers(name: @name, funcs: [], filepath: @filepath, fallback: false)
-    end
-
-    it "constructs preprocessed filepath from name and filepath" do
-      expect(@file_path_utils).to receive(:form_preprocessed_file_raw_directives_only_filepath)
-        .with(@filepath, @name)
-        .and_return(@preprocessed_filepath)
-
-      @helper.associate_function_line_numbers(name: @name, funcs: [], filepath: @filepath, fallback: false)
-    end
-
-    it "uses locate_function_in_source for each func when fallback: true" do
+    # The file is read once for all of its functions
+    it "locates every function in the source with one call when there is no raw copy" do
       func1 = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil)
       func2 = OpenStruct.new(code_block: 'int bar(int x) {}', line_num: nil)
 
-      expect(@partializer_utils).to receive(:locate_function_in_source)
-        .with(code_block: func1.code_block, filepath: @filepath)
-        .and_return(10)
-      expect(@partializer_utils).to receive(:locate_function_in_source)
-        .with(code_block: func2.code_block, filepath: @filepath)
-        .and_return(25)
+      expect(@partializer_utils).to receive(:locate_functions_in_source)
+        .with(code_blocks: [func1.code_block, func2.code_block], filepath: @filepath).once
+        .and_return([10, 25])
+      expect(@partializer_utils).not_to receive(:locate_functions_via_preprocessed)
 
-      @helper.associate_function_line_numbers(name: @name, funcs: [func1, func2], filepath: @filepath, fallback: true)
+      locate( [func1, func2], raw_filepath: nil )
 
       expect(func1.line_num).to eq(10)
       expect(func2.line_num).to eq(25)
     end
 
-    it "uses locate_function_via_preprocessed for each func when fallback: false" do
+    it "locates every function in the raw copy it is given with one call" do
       func1 = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil)
       func2 = OpenStruct.new(code_block: 'int bar(int x) {}', line_num: nil)
 
-      expect(@partializer_utils).to receive(:locate_function_via_preprocessed)
-        .with(code_block: func1.code_block, filepath: @filepath, preprocessed_filepath: @preprocessed_filepath)
-        .and_return(10)
-      expect(@partializer_utils).to receive(:locate_function_via_preprocessed)
-        .with(code_block: func2.code_block, filepath: @filepath, preprocessed_filepath: @preprocessed_filepath)
-        .and_return(25)
+      expect(@partializer_utils).to receive(:locate_functions_via_preprocessed)
+        .with(code_blocks: [func1.code_block, func2.code_block], filepath: @filepath, preprocessed_filepath: @raw_filepath).once
+        .and_return([10, 25])
+      expect(@partializer_utils).not_to receive(:locate_functions_in_source)
 
-      @helper.associate_function_line_numbers(name: @name, funcs: [func1, func2], filepath: @filepath, fallback: false)
+      locate( [func1, func2] )
 
       expect(func1.line_num).to eq(10)
       expect(func2.line_num).to eq(25)
     end
 
-    it "sets line_num to nil when locate_function_via_preprocessed returns nil" do
+    it "sets line_num to nil for a function that isn't found" do
       func = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil)
 
-      allow(@partializer_utils).to receive(:locate_function_via_preprocessed).and_return(nil)
+      allow(@partializer_utils).to receive(:locate_functions_via_preprocessed).and_return([nil])
 
-      @helper.associate_function_line_numbers(name: @name, funcs: [func], filepath: @filepath, fallback: false)
+      locate( [func] )
 
       expect(func.line_num).to be_nil
     end
 
-    it "does not call locate_function_via_preprocessed when fallback: true" do
-      func = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil)
+    it "warns of each function that isn't found, naming it and its file" do
+      funcs = ['foo', 'bar', 'baz'].map { |name| OpenStruct.new(code_block: "void #{name}(void) {}", line_num: nil, name: name) }
+      allow(@partializer_utils).to receive(:locate_functions_via_preprocessed).and_return([nil, 7, nil])
 
-      expect(@partializer_utils).not_to receive(:locate_function_via_preprocessed)
-      allow(@partializer_utils).to receive(:locate_function_in_source).and_return(1)
+      logged = []
+      allow(@loginator).to receive(:log) { |*args| logged << args }
 
-      @helper.associate_function_line_numbers(name: @name, funcs: [func], filepath: @filepath, fallback: true)
+      locate( funcs )
+
+      expect(logged).to eq(
+        ['foo', 'baz'].map do |name|
+          ["Coverage reports for '/path/to/module.c' may be incomplete. Ceedling could not find `#{name}()` in it.", Verbosity::COMPLAIN]
+        end
+      )
     end
 
-    it "does not call locate_function_in_source when fallback: false" do
-      func = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil)
+    it "notes at high verbosity that it searches the source for want of a raw copy" do
+      expect(@loginator).to receive(:log)
+        .with("Using fallback C function location search for '/path/to/module.c'", Verbosity::OBNOXIOUS, LogLabels::WARNING).once
 
-      expect(@partializer_utils).not_to receive(:locate_function_in_source)
-      allow(@partializer_utils).to receive(:locate_function_via_preprocessed).and_return(1)
-
-      @helper.associate_function_line_numbers(name: @name, funcs: [func], filepath: @filepath, fallback: false)
+      locate( [], raw_filepath: nil )
     end
 
     it "calls format_line_number_list with funcs and passes result to loginator" do
       func = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil, name: 'foo')
 
-      allow(@partializer_utils).to receive(:locate_function_via_preprocessed).and_return(5)
+      allow(@partializer_utils).to receive(:locate_functions_via_preprocessed).and_return([5])
 
       expect(@partializer_utils).to receive(:format_line_number_list).with([func]).and_return(["foo(): 5"])
 
-      @helper.associate_function_line_numbers(name: @name, funcs: [func], filepath: @filepath, fallback: false)
+      locate( [func] )
     end
+  end
 
-    it "forwards the constructed preprocessed_filepath to locate_function_via_preprocessed" do
-      func = OpenStruct.new(code_block: 'void foo(void) {}', line_num: nil)
+  # Carrying reads the names kept code uses. GCC and Clang accept '$' in one.
+  context "#_statement_references" do
+    it "reads names holding '$', past members and tags" do
+      expect( @helper._statement_references( "x$1 = h$2( s.m$3, (struct t$4 *)p$5 );" ).to_a ).to contain_exactly( 'x$1', 'h$2', 's', 'p$5' )
+    end
+  end
 
-      custom_preproc = '/custom/preproc/output.i'
-      allow(@file_path_utils).to receive(:form_preprocessed_file_raw_directives_only_filepath)
-        .with(@filepath, @name)
-        .and_return(custom_preproc)
-
-      expect(@partializer_utils).to receive(:locate_function_via_preprocessed)
-        .with(hash_including(preprocessed_filepath: custom_preproc))
-        .and_return(nil)
-
-      @helper.associate_function_line_numbers(name: @name, funcs: [func], filepath: @filepath, fallback: false)
+  # A body's own locals shadow a helper of the same name, so they don't count as uses
+  context "#_locals" do
+    it "reads locals whose names hold '$'" do
+      expect( @helper._locals( "{ int h$ = 1; int *q$; struct s$t v; int k; }" ) ).to include( 'h$', 'q$', 'v', 'k' )
     end
   end
 
@@ -422,11 +402,9 @@ describe PartializerHelper do
         allow(@c_extractor_declarations).to receive(:try_extract_variable)
           .and_return([false, nil])
 
-        expect(@partializer_utils).not_to receive(:replace_declaration_with_noop)
-        expect(@partializer_utils).not_to receive(:rename_c_identifier)
-
         result = @helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
         expect(result).to eq([])
+        expect(func.code_block).to eq('void simple(void) { return; }')
       end
 
       it "returns empty array when variable is found but is non-static" do
@@ -446,86 +424,11 @@ describe PartializerHelper do
         allow(@c_extractor_declarations).to receive(:try_extract_variable)
           .and_return([true, [non_static_var]], [false, nil])
 
-        expect(@partializer_utils).not_to receive(:replace_declaration_with_noop)
-        expect(@partializer_utils).not_to receive(:rename_c_identifier)
-
         result = @helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
         expect(result).to eq([])
+        expect(func.code_block).to eq('void simple(void) { int x; return x; }')
       end
 
-      it "delegates noop and rename calls to utils for a static variable" do
-        func = OpenStruct.new(
-          name: 'process',
-          code_block: 'void process(void) { static int count; count = 0; }',
-          body: '{ static int count; count = 0; }'
-        )
-
-        var = OpenStruct.new(
-          original:    'static int count',
-          name:        'count',
-          decorators:  ['static'],
-          text: 'int count;'
-        )
-
-        allow(@c_extractor_declarations).to receive(:try_extract_variable)
-          .and_return([true, [var]], [false, nil])
-
-        placeholder = '__CEEDLING_NOOP_PROCESS_COUNT__'
-        noop_text   = "(void)0; /* `#{placeholder}` ... */"
-
-        allow(@partializer_utils).to receive(:replace_declaration_with_noop)
-          .and_return(noop_text)
-        allow(@partializer_utils).to receive(:rename_c_identifier)
-          .and_return('')
-
-        result = @helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
-
-        expect(@partializer_utils).to have_received(:replace_declaration_with_noop).exactly(2).times
-        expect(@partializer_utils).to have_received(:rename_c_identifier).exactly(3).times
-        expect(result.first.name).to eq('partial_process_count')
-      end
-
-      it "delegates compound noop and rename calls to utils for a compound static declaration" do
-        func = OpenStruct.new(
-          name: 'calc',
-          code_block: 'void calc(void) { static int a, b; a = 0; b = 1; }',
-          body: '{ static int a, b; a = 0; b = 1; }'
-        )
-
-        shared_original = 'static int a, b;'
-        var_a = OpenStruct.new(
-          original:    shared_original,
-          name:        'a',
-          decorators:  ['static'],
-          text: 'int a;'
-        )
-        var_b = OpenStruct.new(
-          original:    shared_original,
-          name:        'b',
-          decorators:  ['static'],
-          text: 'int b;'
-        )
-
-        # Scanner returns both vars in one call, then fails
-        allow(@c_extractor_declarations).to receive(:try_extract_variable)
-          .and_return([true, [var_a, var_b]], [false, nil])
-
-        placeholder = '__CEEDLING_NOOP_CALC_A__'
-        noops       = "(void)0; (void)0; /* `#{placeholder}` ... */"
-
-        allow(@partializer_utils).to receive(:replace_compound_declaration_with_noops)
-          .and_return(noops)
-        allow(@partializer_utils).to receive(:rename_c_identifier)
-          .and_return('')
-
-        result = @helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
-
-        expect(@partializer_utils).to have_received(:replace_compound_declaration_with_noops)
-          .with(anything, shared_original, placeholder, 2)
-          .exactly(2).times
-        expect(@partializer_utils).to have_received(:rename_c_identifier).exactly(6).times
-        expect(result.map(&:name)).to contain_exactly('partial_calc_a', 'partial_calc_b')
-      end
     end
 
     context "end-to-end happy day tests" do
@@ -542,9 +445,7 @@ describe PartializerHelper do
         PartializerHelper.new(
           {
             :partializer_utils        => real_utils,
-            :c_extractor              => double("CExtractor").as_null_object,
             :c_extractor_declarations => CExtractorDeclarations.new({ c_extractor_code_text: CExtractorCodeText.new() }).tap(&:setup),
-            :file_path_utils          => double("FilePathUtils"),
             :parsing_parcels          => ParsingParcels.new,
             :loginator                => double("Loginator").as_null_object
           }
@@ -572,6 +473,91 @@ describe PartializerHelper do
 
         # Original declaration text preserved inside comment
         expect(func.code_block).to include('static int count')
+      end
+
+      # A mocked Partial keeps a helper's promoted statics with the helper, so each knows its function
+      it "names the function each promoted variable came from" do
+        func = OpenStruct.new(
+          name:       'process',
+          body:       "{\n  static int count, total;\n  return count + total;\n}",
+          code_block: "void process(void) {\n  static int count, total;\n  return count + total;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map(&:promoted_from)).to eq(['process', 'process'])
+      end
+
+      # A function pointer's declarator wraps its name, so the new name has to reach it too
+      it "promotes a function-scope static function pointer under its new name, declarator and all" do
+        func = OpenStruct.new(
+          name:       'fire',
+          body:       "{\n  static int (*cache)(int) = 0;\n  return cache(1);\n}",
+          code_block: "int fire(void) {\n  static int (*cache)(int) = 0;\n  return cache(1);\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.type, v.declarator] }).to eq [['partial_fire_cache', 'int', '(*partial_fire_cache)(int)']]
+        expect(result.first.text).to include('(*partial_fire_cache)(int)')
+        expect(func.code_block).to include('return partial_fire_cache(1);')
+      end
+
+      it "promotes a function-scope static function pointer whose name sits in redundant parentheses" do
+        func = OpenStruct.new(
+          name:       'fire',
+          body:       "{\n  static int (*(cache))(int) = 0;\n  return cache(1);\n}",
+          code_block: "int fire(void) {\n  static int (*(cache))(int) = 0;\n  return cache(1);\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.declarator] }).to eq [['partial_fire_cache', '(*(partial_fire_cache))(int)']]
+      end
+
+      # A macro may declare a static whole, and one the extractor reads no name from stays in place
+      it "leaves a function-scope static it can't name in the body" do
+        func = OpenStruct.new(
+          name:       'tally',
+          body:       "{\n  static ARR_OF(int, hits)[3];\n  static int n;\n  return n;\n}",
+          code_block: "int tally(void) {\n  static ARR_OF(int, hits)[3];\n  static int n;\n  return n;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map(&:name)).to eq ['partial_tally_n']
+        expect(func.code_block).to include('static ARR_OF(int, hits)[3];')
+      end
+
+      # Renaming part of a statement would leave the rest of it unpromoted, so the whole one stays
+      it "leaves a compound static whole when it can't name one of its variables" do
+        func = OpenStruct.new(
+          name:       'tally',
+          body:       "{\n  static ARR_OF(int, hits)[3], n;\n  static int m;\n  return n + m;\n}",
+          code_block: "int tally(void) {\n  static ARR_OF(int, hits)[3], n;\n  static int m;\n  return n + m;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map(&:name)).to eq ['partial_tally_m']
+        expect(func.code_block).to include('static ARR_OF(int, hits)[3], n;', 'return n + partial_tally_m;')
+      end
+
+      it "promotes each function pointer of a compound static and an array of them" do
+        func = OpenStruct.new(
+          name:       'fire',
+          body:       "{\n  static int (*a)(int), (*b)(int);\n  static int (*t[2])(int) = { 0 };\n  return a(1) + b(2) + t[0](3);\n}",
+          code_block: "int fire(void) {\n  static int (*a)(int), (*b)(int);\n  static int (*t[2])(int) = { 0 };\n  return a(1) + b(2) + t[0](3);\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.declarator] }).to eq [
+          ['partial_fire_a', '(*partial_fire_a)(int)'],
+          ['partial_fire_b', '(*partial_fire_b)(int)'],
+          ['partial_fire_t', '(*partial_fire_t[2])(int)']
+        ]
+        expect(func.code_block).to include('return partial_fire_a(1) + partial_fire_b(2) + partial_fire_t[0](3);')
       end
 
       it "does not modify code_block when function body has only non-static variables" do
@@ -623,6 +609,148 @@ describe PartializerHelper do
         # Replacement no-op with (incomplete) comment
         expect(func.code_block).to include('(void)0; (void)0; /* `static int a, b;` replaced with no-op')
       end
+
+      it "promotes each variable of a compound static whose first one has an initializer" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int x = 0, y;\n  y++;\n  return x + y;\n}",
+          code_block: "int calc(void) {\n  static int x = 0, y;\n  y++;\n  return x + y;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.text] }).to eq [['partial_calc_x', 'int partial_calc_x = 0;'], ['partial_calc_y', 'int partial_calc_y;']]
+        expect(func.code_block.scan('(void)0;').length).to eq(2)
+        expect(func.code_block).to include('return partial_calc_x + partial_calc_y;')
+      end
+
+      # One declarator's initializer can name another variable of the same statement
+      it "renames every variable of a compound static in each one's text" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int a = 1, *p = &a;\n  return *p;\n}",
+          code_block: "int calc(void) {\n  static int a = 1, *p = &a;\n  return *p;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.text] }).to eq [['partial_calc_a', 'int partial_calc_a = 1;'], ['partial_calc_p', 'int *partial_calc_p = &partial_calc_a;']]
+      end
+
+      it "renames a promoted static named in another one's array size" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int n = 4, m[sizeof(n)];\n  return m[0];\n}",
+          code_block: "int calc(void) {\n  static int n = 4, m[sizeof(n)];\n  return m[0];\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.array_suffix] }).to eq [['partial_calc_n', ''], ['partial_calc_m', '[sizeof(partial_calc_n)]']]
+      end
+
+      # A static's initializer can name one an earlier statement declares
+      it "renames a promoted static named by a later statement" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int a = 1;\n  static int *p = &a;\n  return *p;\n}",
+          code_block: "int calc(void) {\n  static int a = 1;\n  static int *p = &a;\n  return *p;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.text] }).to eq [['partial_calc_a', 'int partial_calc_a = 1;'], ['partial_calc_p', 'int *partial_calc_p = &partial_calc_a;']]
+        expect(func.code_block.scan('(void)0;').length).to eq(2)
+        expect(func.code_block).to include('return *partial_calc_p;')
+      end
+
+      # Under fallback preprocessing a code block keeps its comments, while the body blanks them
+      it "promotes a static whose statement holds comments" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int x   = 0;\n  static int a,  b;\n  return x + a + b;\n}",
+          code_block: "int calc(void) {\n  static int x /* count */ = 0;\n  static int a, // first\n    b;\n  return x + a + b;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map(&:name)).to eq ['partial_calc_x', 'partial_calc_a', 'partial_calc_b']
+        expect(func.code_block.scan('(void)0;').length).to eq(3)
+        expect(func.code_block).not_to match(/^\s*static int/)
+        expect(func.code_block).to include('return partial_calc_x + partial_calc_a + partial_calc_b;')
+      end
+
+      # Each no-op stands where its statement did, and a statement over several lines keeps them,
+      # comments included, so coverage lines stay aligned. Line endings pass through as written.
+      ["\n", "\r\n"].each do |ending|
+        it "keeps a function to its line count with #{ending.inspect} line endings" do
+          code = ["int f(void) {", "  static struct {", "    int n; /* a", "    b */", "  } st;", "  return st.n;", "}"].join( ending )
+          func = OpenStruct.new( name: 'f', body: '', code_block: code )
+
+          real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+          expect( func.code_block ).to include( 'return partial_f_st.n;' )
+          expect( func.code_block.count( "\n" ) ).to eq( code.count( "\n" ) )
+          expect( func.code_block.scan( ending ).size ).to eq( code.scan( ending ).size )
+        end
+      end
+
+      # The body opens at the first brace outside a literal, and an attribute's string may hold one
+      it "promotes a static in a function whose signature holds a brace in a string" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{ static int n = 0; return n; }",
+          code_block: "__attribute__((section(\"t{x}\"))) int calc(void) { static int n = 0; return n; }"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map(&:name)).to eq ['partial_calc_n']
+        expect(func.code_block).to start_with('__attribute__((section("t{x}"))) int calc(void) { (void)0;')
+        expect(func.code_block).to end_with('return partial_calc_n; }')
+      end
+
+      it "promotes a static whose name holds '$'" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int c$1 = 0;\n  int c = c$1;\n  return c$1 + c;\n}",
+          code_block: "int calc(void) {\n  static int c$1 = 0;\n  int c = c$1;\n  return c$1 + c;\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.text] }).to eq [['partial_calc_c$1', 'int partial_calc_c$1 = 0;']]
+        expect(func.code_block).to include('int c = partial_calc_c$1;', 'return partial_calc_c$1 + c;')
+      end
+
+      # A tag lives apart from variables, so a static's type keeps a tag another static shares
+      it "leaves a struct tag alone when another promoted static shares its name" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static int node = 0;\n  static struct node *head = 0;\n  return node + (head == 0);\n}",
+          code_block: "int calc(void) {\n  static int node = 0;\n  static struct node *head = 0;\n  return node + (head == 0);\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map { |v| [v.name, v.type, v.text] }).to eq [
+          ['partial_calc_node', 'int', 'int partial_calc_node = 0;'],
+          ['partial_calc_head', 'struct node *', 'struct node *partial_calc_head = 0;']
+        ]
+      end
+
+      it "leaves a string literal alone when it renames a promoted static" do
+        func = OpenStruct.new(
+          name:       'calc',
+          body:       "{\n  static const char *a = \"x\", *b = \"a b\";\n  printf(\"a=%s\", a);\n  return b[0];\n}",
+          code_block: "int calc(void) {\n  static const char *a = \"x\", *b = \"a b\";\n  printf(\"a=%s\", a);\n  return b[0];\n}"
+        )
+
+        result = real_helper.extract_function_scope_static_vars([func], name: 'test', module_name: 'mod', file_type: 'source')
+
+        expect(result.map(&:text)).to eq ['char *partial_calc_a = "x";', 'char *partial_calc_b = "a b";']
+        expect(func.code_block).to include('printf("a=%s", partial_calc_a);')
+      end
     end
   end
 
@@ -634,8 +762,8 @@ describe PartializerHelper do
     OpenStruct.new(name: name, decorators: decorators)
   end
 
-  def make_c_module(funcs)
-    OpenStruct.new(function_definitions: funcs)
+  def make_c_module(funcs, declarations: [])
+    OpenStruct.new(function_definitions: funcs, function_declarations: declarations)
   end
 
   def make_pf(type: nil, additions: [], subtractions: [])
@@ -644,6 +772,79 @@ describe PartializerHelper do
 
   def make_config(mod, tests:, mocks:)
     OpenStruct.new(module: mod, tests: tests, mocks: mocks)
+  end
+
+  ###
+  ### validate_function_names_readable()
+  ###
+
+  context "#validate_function_names_readable" do
+    def defined(name, signature)
+      CExtractorTypes::CFunctionDefinition.new( name: name, signature: signature )
+    end
+
+    def ticker_config(test_filepath: 'test/test_ticker.c')
+      PartializerConfig::Config.new( module: 'ticker', test_filepath: test_filepath )
+    end
+
+    it "opens with the function when no test file is known" do
+      c_module = CExtractorTypes::CModule.new( function_definitions: [defined( nil, 'int f(void)' )] )
+
+      expect { @helper.validate_function_names_readable( c_module, ticker_config( test_filepath: nil ) ) }
+        .to raise_error( CeedlingException, /\ACeedling can't read the name of the function that 'ticker' declares as `int f\(void\)`/ )
+    end
+
+    it "does not raise when every definition has a name" do
+      c_module = CExtractorTypes::CModule.new(
+        function_definitions:  [defined( 'ticker_get', 'int (*ticker_get(void))(int)' )],
+        function_declarations: [CExtractorTypes::CFunctionDeclaration.new( name: 'ticker_count', signature: 'int ticker_count(void);' )]
+      )
+
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }.not_to raise_error
+    end
+
+    it "names the test, the module and the signature of a definition without a name" do
+      c_module = CExtractorTypes::CModule.new(
+        function_definitions: [defined( 'ticker_count', 'int ticker_count(void)' ), defined( nil, 'int (*ticker_get(void))(int)' )]
+      )
+
+      message = <<~MESSAGE
+        'test/test_ticker.c' can't be built. Ceedling can't read the name of the function that 'ticker' declares as `int (*ticker_get(void))(int)`, and this test makes a Partial of it.
+
+        OPTIONS:
+        1. If it returns or takes a function pointer, give that type a name with a typedef and use the name in this declaration.
+        2. If a macro generates the declaration, declare the function directly.
+      MESSAGE
+
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }
+        .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+    end
+
+    # A prototype is written word for word and CMock reads its own name, so neither needs one
+    it "leaves a declaration without a name alone" do
+      c_module = CExtractorTypes::CModule.new(
+        function_declarations: [CExtractorTypes::CFunctionDeclaration.new( name: nil, signature: 'int __count__(void);' )]
+      )
+
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }.not_to raise_error
+    end
+
+    it "collapses whitespace in the signature it shows" do
+      c_module = CExtractorTypes::CModule.new( function_definitions: [defined( nil, "int  __count__(\n  void )" )] )
+
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }
+        .to raise_error( CeedlingException, /declares as `int __count__\( void \)`,/ )
+    end
+
+    # Extraction reads raw bytes, which may hold any character
+    it "shows a signature read as raw bytes" do
+      signature = "int caf\xC3\xA9$x(void)".b
+      c_module  = CExtractorTypes::CModule.new( function_definitions: [defined( nil, signature )] )
+
+      expect( signature.encoding ).to eq( Encoding::BINARY )
+      expect { @helper.validate_function_names_readable( c_module, ticker_config ) }
+        .to raise_error( CeedlingException, /declares as `int café\$x\(void\)`,/ )
+    end
   end
 
   ###
@@ -714,6 +915,58 @@ describe PartializerHelper do
       )
       expect { @helper.validate_function_names_exist(c_module, config, name) }
         .to raise_error(CeedlingException, /test_mod.*case/)
+    end
+
+    # A mock of public functions alone reads only the header, which declares functions its
+    # source defines (#1427)
+    it "does not raise when a mocks name is only declared" do
+      name     = "test_mod"
+      c_module = make_c_module([make_func('helper')], declarations: [make_func('port_read'), make_func('port_write')])
+      config   = make_config('mod',
+        tests: make_pf,
+        mocks: make_pf(additions: ['port_read'], subtractions: ['port_write'])
+      )
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.not_to raise_error
+    end
+
+    it "raises when a mocks name differs only by case from a declared one" do
+      name     = "test_mod"
+      c_module = make_c_module([], declarations: [make_func('port_write')])
+      config   = make_config('mod', tests: make_pf, mocks: make_pf(subtractions: ['Port_Write']))
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.to raise_error(CeedlingException, /test_mod.*case/)
+    end
+
+    # A Test Partial carries only the functions its module defines
+    it "raises when a tests name is only declared" do
+      name     = "test_mod"
+      c_module = make_c_module([], declarations: [make_func('port_write')])
+      config   = make_config('mod', tests: make_pf(subtractions: ['port_write']), mocks: make_pf)
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.to raise_error(CeedlingException, /test_mod.*port_write/)
+    end
+
+    it "ignores a declaration with no name" do
+      name     = "test_mod"
+      c_module = make_c_module([], declarations: [make_func(nil), make_func('port_write')])
+      config   = make_config('mod', tests: make_pf, mocks: make_pf(subtractions: ['port_write']))
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.not_to raise_error
+
+      config   = make_config('mod', tests: make_pf, mocks: make_pf(subtractions: ['port_nope']))
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.to raise_error(CeedlingException, /port_nope.*does not exist/)
+    end
+
+    # Its body is in another header, which a mock can never replace, so mock selection leaves it out
+    it "raises when a mocks name is an inline function the module only declares" do
+      name     = "test_mod"
+      c_module = make_c_module([], declarations: [make_func('port_inl', decorators: ['inline'])])
+      config   = make_config('mod', tests: make_pf, mocks: make_pf(additions: ['port_inl']))
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.to raise_error(CeedlingException, /port_inl.*does not exist/)
+    end
+
+    it "raises when a mocks name is a declaration whose inline body is elsewhere" do
+      name     = "test_mod"
+      c_module = make_c_module([], declarations: [OpenStruct.new(name: 'port_inl', decorators: [], inline_elsewhere: true)])
+      config   = make_config('mod', tests: make_pf, mocks: make_pf(additions: ['port_inl']))
+      expect { @helper.validate_function_names_exist(c_module, config, name) }.to raise_error(CeedlingException, /port_inl.*does not exist/)
     end
   end
 
@@ -793,6 +1046,15 @@ describe PartializerHelper do
         .with(func.decorators, Partials::PUBLIC).and_return(true)
       expect { @helper.validate_additions_subtractions_visibility(c_module, config, name) }
         .not_to raise_error
+    end
+
+    it "checks a PUBLIC mocks subtraction of a function the header only declares" do
+      name     = "test_mod"
+      decl     = make_func('port_write')
+      c_module = make_c_module([], declarations: [decl])
+      config   = make_config('mod', tests: make_pf, mocks: make_pf(type: Partials::PUBLIC, subtractions: ['port_write']))
+      allow(@partializer_utils).to receive(:matches_visibility?).with(decl.decorators, Partials::PUBLIC).and_return(true)
+      expect { @helper.validate_additions_subtractions_visibility(c_module, config, name) }.not_to raise_error
     end
 
     it "raises when PUBLIC subtractions include a private function" do
@@ -875,10 +1137,6 @@ describe PartializerHelper do
     end
   end
 
-  ###
-  ### update_signatures_from_full_expansion()
-  ###
-
   context "#validate_fallback_sufficiency" do
     # Fallback never runs a compiler, so two module shapes are knowably beyond it. Refusing here
     # trades a confusing failure several stages later for a specific one now. Text comes in as a
@@ -900,6 +1158,12 @@ describe PartializerHelper do
       expect {
         guard( "#define DEVICE \"dev.h\"\n#include DEVICE\ntypedef int foo_t;\n" )
       }.to raise_error( CeedlingException, /computes an #include target/ )
+    end
+
+    it "reads the lines after a comment that holds a comment marker" do
+      expect {
+        guard( "/* http://a.b */\n#define DEVICE \"//dev.h\"\n#include DEVICE /* \"c\" */\n" )
+      }.to raise_error( CeedlingException, %r{src/Foo\.h:3 computes an #include target} )
     end
 
     it "names the file and the directive's line" do
@@ -983,131 +1247,160 @@ describe PartializerHelper do
     end
   end
 
-  context "#update_signatures_from_full_expansion" do
+  context "#mark_inline_elsewhere" do
     require 'ceedling/c_extractor/c_extractor_types'
 
-    def make_expanded_func(name:, signature:, decorators:, signature_stripped:)
-      CExtractorTypes::CFunctionDefinition.new(
-        name:               name,
-        signature:          signature,
-        decorators:         decorators,
-        signature_stripped: signature_stripped
+    def decl(signature)
+      CExtractorTypes::CFunctionDeclaration.new(
+        name: signature[/(\w+)\s*\(/, 1], signature: signature, decorators: signature.start_with?( 'static' ) ? ['static'] : []
       )
     end
 
-    it "replaces signature fields from expanded function when name matches" do
-      func = double('func',
-        name:               'helper',
-        signature:          'MY_STATIC int helper(void)',
-        decorators:         [],
-        signature_stripped: 'int helper(void)'
-      )
-      allow(func).to receive(:signature=)
-      allow(func).to receive(:decorators=)
-      allow(func).to receive(:signature_stripped=)
+    # Under C99 the declaring file then holds the external definition
+    it "marks a declaration whose function an included header defines inline" do
+      twice = decl( 'int engine_get_twice(void);' )
+      tick  = decl( 'int board_tick(void);' )
+      text  = "# 1 \"src/engine_api.h\" 1\nint engine_get(void);\ninline int engine_get_twice(void)\n{\n  return 2;\n}\n" \
+              "# 2 \"src/engine.c\" 2\nint engine_get_twice(void);\nint board_tick(void);\n"
 
-      expanded_func = make_expanded_func(
-        name:               'helper',
-        signature:          'static int helper(void)',
-        decorators:         ['static'],
-        signature_stripped: 'int helper(void)'
-      )
-      expanded_module = CExtractorTypes::CModule.new(function_definitions: [expanded_func])
+      @helper.mark_inline_elsewhere( decls: [twice, tick], text: text )
 
-      allow(@c_extractor).to receive(:from_file)
-        .with('/build/full_expansion/mod.c')
-        .and_return(expanded_module)
-
-      expect(func).to receive(:signature=).with('static int helper(void)')
-      expect(func).to receive(:decorators=).with(['static'])
-      expect(func).to receive(:signature_stripped=).with('int helper(void)')
-
-      @helper.update_signatures_from_full_expansion(
-        funcs:                   [func],
-        full_expansion_filepath: '/build/full_expansion/mod.c',
-        name:                    'TestMod',
-        module_name:             'mod',
-        file_type:               'source'
-      )
+      expect( twice.inline_elsewhere ).to be(true)
+      expect( tick.inline_elsewhere ).to be(false)
     end
 
-    it "leaves function unchanged when name is not found in expanded module" do
-      func = double('func',
-        name:               'missing',
-        signature:          'MACRO int missing(void)',
-        decorators:         [],
-        signature_stripped: 'int missing(void)'
-      )
+    it "marks no declaration of a function a header defines static inline" do
+      clamp = decl( 'int clamp(int v);' )
 
-      expanded_module = CExtractorTypes::CModule.new(function_definitions: [])
+      @helper.mark_inline_elsewhere( decls: [clamp], text: "static inline int clamp(int v) { return v; }\nint clamp(int v);\n" )
 
-      allow(@c_extractor).to receive(:from_file).and_return(expanded_module)
-
-      expect(func).not_to receive(:signature=)
-      expect(func).not_to receive(:decorators=)
-      expect(func).not_to receive(:signature_stripped=)
-
-      @helper.update_signatures_from_full_expansion(
-        funcs:                   [func],
-        full_expansion_filepath: '/build/full_expansion/mod.c',
-        name:                    'TestMod',
-        module_name:             'mod',
-        file_type:               'source'
-      )
+      expect( clamp.inline_elsewhere ).to be(false)
     end
 
-    it "updates only matched functions and skips unmatched ones" do
-      func_match = double('matched',
-        name:               'private_func',
-        signature:          'MY_STATIC void private_func(void)',
-        decorators:         [],
-        signature_stripped: 'void private_func(void)'
-      )
-      allow(func_match).to receive(:signature=)
-      allow(func_match).to receive(:decorators=)
-      allow(func_match).to receive(:signature_stripped=)
+    it "marks no static declaration" do
+      local = decl( 'static int local(void);' )
 
-      func_no_match = double('unmatched', name: 'orphan')
+      @helper.mark_inline_elsewhere( decls: [local], text: "inline int local(void) { return 1; }\n" )
 
-      expanded_func = make_expanded_func(
-        name:               'private_func',
-        signature:          'static void private_func(void)',
-        decorators:         ['static'],
-        signature_stripped: 'void private_func(void)'
-      )
-      expanded_module = CExtractorTypes::CModule.new(function_definitions: [expanded_func])
-
-      allow(@c_extractor).to receive(:from_file).and_return(expanded_module)
-
-      expect(func_match).to receive(:signature=).with('static void private_func(void)')
-      expect(func_match).to receive(:decorators=).with(['static'])
-      expect(func_match).to receive(:signature_stripped=).with('void private_func(void)')
-      expect(func_no_match).not_to receive(:signature=)
-      expect(func_no_match).not_to receive(:decorators=)
-      expect(func_no_match).not_to receive(:signature_stripped=)
-
-      @helper.update_signatures_from_full_expansion(
-        funcs:                   [func_match, func_no_match],
-        full_expansion_filepath: '/build/full_expansion/mod.c',
-        name:                    'TestMod',
-        module_name:             'mod',
-        file_type:               'source'
-      )
+      expect( local.inline_elsewhere ).to be(false)
     end
 
-    it "handles an empty funcs list without error" do
-      expanded_module = CExtractorTypes::CModule.new(function_definitions: [])
-      allow(@c_extractor).to receive(:from_file).and_return(expanded_module)
+    it "marks no declaration of a function a header defines without inline" do
+      plain = decl( 'int plain(void);' )
 
-      expect {
-        @helper.update_signatures_from_full_expansion(
-          funcs:                   [],
-          full_expansion_filepath: '/build/full_expansion/mod.c',
-          name:                    'TestMod',
-          module_name:             'mod',
-          file_type:               'source'
-        )
-      }.not_to raise_error
+      @helper.mark_inline_elsewhere( decls: [plain], text: "int plain(void) { return 1; }\nint plain(void);\n" )
+
+      expect( plain.inline_elsewhere ).to be(false)
+    end
+
+    # A directive line between definitions holds no specifier of the definition after it
+    it "reads past a directive line naming static" do
+      twice = decl( 'int twice(void);' )
+
+      @helper.mark_inline_elsewhere( decls: [twice], text: "int a;\n#define LOCAL static\ninline int twice(void) { return 2; }\n" )
+
+      expect( twice.inline_elsewhere ).to be(true)
+    end
+
+    # A raw copy holds every header the file includes, so the scan has to stay linear in its size.
+    # A long stretch with no statement break ahead of the definition is the costly shape.
+    it "scans a long stretch with no statement break in linear time" do
+      twice = decl( 'int twice(void);' )
+      text  = ("#define LIMIT 1\n" * 20_000) + ";\ninline int twice(void) { return 2; }\n"
+
+      Timeout.timeout( 5 ) { @helper.mark_inline_elsewhere( decls: [twice], text: text ) }
+
+      expect( twice.inline_elsewhere ).to be(true)
+    end
+
+    it "marks each of several declarations from one call" do
+      twice = decl( 'int twice(void);' )
+      clamp = decl( 'int clamp(int v);' )
+      plain = decl( 'int plain(void);' )
+      tick  = decl( 'int tick(void);' )
+      text  = "inline int twice(void) { return 2; }\nstatic inline int clamp(int v) { return v; }\n" \
+              "int plain(void) { return 1; }\n__inline__ int tick(void)\n{\n  return twice();\n}\n"
+
+      @helper.mark_inline_elsewhere( decls: [twice, clamp, plain, tick], text: text )
+
+      expect( [twice, clamp, plain, tick].map( &:inline_elsewhere ) ).to eq( [true, false, false, true] )
+    end
+
+    # A header-only Partial of a large API header asks about every function it declares
+    it "marks many declarations in time linear in the text, not in the number of declarations" do
+      decls = (1..5_000).map { |n| decl( "int api_#{n}(void);" ) }
+      text  = ("#define API_LIMIT 1\n" * 250_000) + ";\ninline int api_77(void) { return 77; }\n"
+
+      Timeout.timeout( 1 ) { @helper.mark_inline_elsewhere( decls: decls, text: text ) }
+
+      expect( decls.select( &:inline_elsewhere ).map( &:name ) ).to eq( ['api_77'] )
+    end
+
+    # A block of macros holds no `;` or brace, so the whole block and the definition after it are
+    # one stretch of text. Each mention of the name in it is judged by every word ahead of it.
+    it "judges many mentions of a name in one stretch of text in linear time" do
+      twice = decl( 'int twice(void);' )
+      text  = (1..16_000).map { |n| "#define WRAP_#{n}(v) twice(v)\n" }.join + "inline int twice(void) { return 2; }\n"
+
+      Timeout.timeout( 2 ) { @helper.mark_inline_elsewhere( decls: [twice], text: text ) }
+
+      expect( twice.inline_elsewhere ).to be(true)
+    end
+
+    # Text read as characters rather than bytes must mark the same
+    it "marks from text holding a multibyte character ahead of the definition" do
+      twice = decl( 'int twice(void);' )
+
+      @helper.mark_inline_elsewhere( decls: [twice], text: "/* é */ inline int twice(void) { return 2; }\n" )
+
+      expect( twice.inline_elsewhere ).to be(true)
+    end
+
+    it "does not take a longer name's inline definition for the declared function's" do
+      twice = decl( 'int twice(void);' )
+
+      @helper.mark_inline_elsewhere( decls: [twice], text: "inline int get_twice(void) { return 2; }\n" )
+
+      expect( twice.inline_elsewhere ).to be(false)
+    end
+
+    # A raw copy is read as bytes, and a vendor header's comments may hold any byte at all
+    it "marks from a raw copy read as bytes, whatever bytes its comments hold" do
+      twice = decl( 'int twice(void);' )
+      text  = "/* 10 \xB5s tick \xFF */\ninline int twice(void) { return 2; }\n".b
+
+      @helper.mark_inline_elsewhere( decls: [twice], text: text )
+
+      expect( twice.inline_elsewhere ).to be(true)
+    end
+  end
+
+  context "#associate_declaration_line_numbers" do
+    require 'ceedling/c_extractor/c_extractor_types'
+
+    # One call locates every declaration from the file
+    it "records each declaration's file and its line in that file's own text" do
+      tick = CExtractorTypes::CFunctionDeclaration.new(name: 'tick', signature: 'int tick(void);', line_num: 1)
+      tock = CExtractorTypes::CFunctionDeclaration.new(name: 'tock', signature: 'int tock(void);', line_num: 1)
+      text = "#include \"x.h\"\nint tick(void);\nint tock(void);\n"
+      expect(@partializer_utils).to receive(:locate_declarations_in_text)
+        .with(signatures: ['int tick(void);', 'int tock(void);'], text: text).once.and_return([2, 3])
+
+      @helper.associate_declaration_line_numbers(decls: [tick, tock], filepath: 'src/mod.c', text: text)
+
+      expect([tick, tock].map(&:source_filepath)).to eq(['src/mod.c', 'src/mod.c'])
+      expect([tick, tock].map(&:line_num)).to eq([2, 3])
+    end
+
+    # Without a location the declaration is written without a #line, so nothing is reported
+    it "leaves the line unset when the declaration is not found" do
+      decl = CExtractorTypes::CFunctionDeclaration.new(name: 'tick', signature: 'int tick(void);', line_num: 1)
+      allow(@partializer_utils).to receive(:locate_declarations_in_text).and_return([nil])
+
+      @helper.associate_declaration_line_numbers(decls: [decl], filepath: 'src/mod.c', text: '')
+
+      expect(decl.source_filepath).to eq('src/mod.c')
+      expect(decl.line_num).to be_nil
     end
   end
 

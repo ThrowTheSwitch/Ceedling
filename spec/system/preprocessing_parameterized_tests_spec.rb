@@ -40,14 +40,7 @@ require 'spec_system_helper'
 
 ceedling_system_tests do
 
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = unique_proj_name("param_pp") }
 
@@ -164,7 +157,7 @@ ceedling_system_tests do
             @c.ceedling_build_exec
             expect(@c.last_exit_status).to eq(0)
 
-            runner_path = 'build/test/runners/test_ptc_runner.c'
+            runner_path = 'build/test/runners/test/test_ptc_runner.c'
             expect(File.exist?(runner_path)).to eq(true)
             runner_contents = read_spec_file(runner_path)
 

@@ -207,31 +207,59 @@ All of the fake functions and any fff global state are all reset automatically b
 
 ## CMock configuration
 
-We still use some CMock configuration options for setting things like the mock prefix and for including additional header files in the mock files.
+Fakes still use some CMock settings. A fake is
+[named by the mock prefix and suffix](../configuration/reference/cmock.md#mock_prefix),
+as a mock is, and can include the same extra header files.
 
 ```yaml
 :cmock:
-    :mock_prefix: mock_
-        :includes:
-            - ...
-        :includes_h_pre_orig_header:
-            - ...
-        :includes_h_post_orig_header:
-            - ...
-        :includes_c_pre_header:
-            - ...
-        :includes_c_post_header:
+  :mock_prefix: mock_
+  :mock_suffix: ""
+  :includes:
+    - ...
+  :includes_h_pre_orig_header:
+    - ...
+  :includes_h_post_orig_header:
+    - ...
+  :includes_c_pre_header:
+    - ...
+  :includes_c_post_header:
+    - ...
 ```
+
+Each include setting puts its headers in a fake where CMock puts them in a mock.
+
+| Setting | Where the `#include` goes |
+|---|---|
+| `:includes`, `:includes_h_pre_orig_header` | The fake’s header, before the original header |
+| `:includes_h_post_orig_header` | The fake’s header, after the original header |
+| `:includes_c_pre_header` | The fake’s source, before the fake’s header |
+| `:includes_c_post_header` | The fake’s source, after the fake’s header |
+
+A [Unity helper](../configuration/reference/cmock.md#unity_helper_path) is
+included in a fake’s header and source, as it is in a mock’s.
+
+A fake includes its original header by the folder the fake’s own `#include` names.
+A fake included as `drivers/mock_foo.h` includes `drivers/foo.h`. Where no search
+path reaches the header by that text, or with `:cmock` ↳
+`:mock_name_include_folder` disabled, the fake includes the header by a shorter
+one, such as `foo.h`.
+
+A fake keeps its header’s own extension. A fake of `drivers/foox.hpp` is written
+as `drivers/mock_foox.hpp` and `drivers/mock_foox.c`, and a test includes it as
+`drivers/mock_foox.hpp`.
+
+With [`:cmock` ↳ `:treat_inlines: :include`](../configuration/reference/cmock.md#treat_inlines),
+a fake fakes a header’s inline functions too. The fake writes a copy of the header
+without its inline function bodies beside itself, and includes that copy.
 
 ### Fakes of same-named headers
 
-With `:cmock` ↳ `:mock_name_include_folder` enabled, Ceedling’s default, a fake
-included through a folder is named by that folder, as a CMock mock is. A fake
-included as `drivers/uart/mock_config.h` (`#include "drivers/uart/mock_config.h"`) 
-is written to that folder below the test’s mock directory, and its `Init()`, 
-`Verify()`, and `Destroy()` functions become `drivers_uart_mock_config_Init()` 
-and so on. One test file can then fake two headers sharing a filename by 
-including each through its own folder.
+One test file can fake two headers sharing a filename when it includes each fake
+through its own folder, as in `#include "drivers/uart/mock_config.h"`. A fake’s
+`Init()`, `Verify()`, and `Destroy()` functions are then
+[named by that folder](../configuration/reference/cmock.md#mock_name_include_folder),
+as a mock’s are.
 
 The fakes of the functions themselves keep the functions’ own names, so the 
 two headers must not declare the same function.

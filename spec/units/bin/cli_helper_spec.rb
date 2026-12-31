@@ -6,8 +6,8 @@
 # =========================================================================
 
 require 'spec_helper'
-require 'tmpdir'
 require 'rake'
+require 'in_memory_file_wrapper'
 
 # bin/versionator.rb (pulled in transitively by cli_helper.rb) uses bare `require`
 # statements (`require 'exceptions'`, `require 'constants'`, `require 'version'`)
@@ -22,6 +22,7 @@ $: << File.join(here, '../../../lib')
 require 'cli_helper'
 require 'app_cfg'
 require 'ceedling/ruby_expandinator'
+require 'ceedling/config/config_walkinator'
 # CliHelper#test_task? references RakeTaskRegistry::TAG_TEST, but only
 # bin/cli_handler.rb requires this file in the real bootstrap (loaded before
 # cli_helper.rb's methods are ever called) -- required directly here since this
@@ -111,70 +112,169 @@ describe CliHelper do
     end
   end
 
-  describe '#which_ceedling?' do
+  # Whether a command's tasks build a release decides what build/vendor needs (GH #1361)
+  describe '#release_task?' do
+    it 'is true when any task belongs to a release-building namespace' do
+      allow(@rake_task_registry).to receive(:task_is?) { |task, tag| task == 'release' && tag == RakeTaskRegistry::TAG_RELEASE }
+
+      expect( @cli_helper.release_task?( tasks: ['test:all', 'release'] ) ).to be(true)
+      expect( @cli_helper.release_task?( tasks: ['test:all', 'files:test'] ) ).to be(false)
+    end
+  end
+
+  describe '#docs_bundle?' do
+    it 'is true when the installation holds an HTML documentation bundle' do
+      allow(@file_wrapper).to receive(:directory?).with( File.join( '/ceedling', DOCS_SITE_LOCAL_PATH ) ).and_return( true )
+
+      expect(@cli_helper.docs_bundle?( '/ceedling' )).to be( true )
+    end
+
+    it 'is false when it does not, as for any --local copy' do
+      allow(@file_wrapper).to receive(:directory?).with( File.join( '/ceedling', DOCS_SITE_LOCAL_PATH ) ).and_return( false )
+
+      expect(@cli_helper.docs_bundle?( '/ceedling' )).to be( false )
+    end
+  end
+
+  describe '#help_footer' do
+    def footer(offline)
+      lines = []
+      allow(@loginator).to receive(:console) { |message = "\n", label = nil| lines << [message, label] }
+      docs = double( 'docs', label: 'v1.2.x', url: 'https://docs.throwtheswitch.org/Ceedling/1.2.0/', offline: offline )
+
+      @cli_helper.help_footer( docs )
+      return lines
+    end
+
+    it 'links the online manual, then the offline one on the next line' do
+      lines = footer( 'Offline manual: `ceedling docs [DEST]`' )
+
+      expect( lines[1] ).to eq( ['Ceedling Packet (v1.2.x) ➡️ https://docs.throwtheswitch.org/Ceedling/1.2.0/', LogLabels::DOCUMENTATION] )
+      expect( lines[2] ).to eq( ['Offline manual: `ceedling docs [DEST]`', LogLabels::NOTICE] )
+    end
+
+    it 'leaves the offline line out when there is none' do
+      lines = footer( nil )
+
+      expect( lines.map( &:last ) ).to_not include( LogLabels::NOTICE )
+    end
+  end
+
+  describe '#docs_reference' do
     before(:each) do
-      @app_cfg = CeedlingAppConfig.new
-      # Baseline: no :project ↳ :which_ceedling entry found. Tests exercising that
-      # config path override this with a more specific `.with(...)` stub below.
-      allow(@config_walkinator).to receive(:fetch_value).and_return( [nil, nil] )
+      @root = File.expand_path( '/ceedling' )
+      @directories = []
+      allow(Versionator).to receive(:new).with( @root, nil ).and_return( double( 'versionator', ceedling_version: '1.3.0.dev' ) )
     end
 
-    it 'uses the WHICH_CEEDLING environment variable at highest priority' do
-      which, path = @cli_helper.which_ceedling?( env: {'WHICH_CEEDLING' => 'gem'}, app_cfg: @app_cfg )
-
-      expect(which).to eq( :gem )
-      expect(path).to eq( @app_cfg[:ceedling_rakefile_filepath] )
+    def reference
+      allow(@file_wrapper).to receive(:directory?) { |path| @directories.include?( path ) }
+      return @cli_helper.docs_reference( { :ceedling_root_path => @root } )
     end
 
-    it 'falls back to config :project ↳ :which_ceedling when no environment variable is set' do
-      config = {:project => {:which_ceedling => 'gem'}}
-      allow(@config_walkinator).to receive(:fetch_value).with( :project, :which_ceedling, hash: config ).and_return( ['gem', nil] )
+    it 'gives a checkout\'s Markdown source as its offline manual' do
+      @directories << File.join( @root, 'docs', 'mkdocs' )
 
-      which, path = @cli_helper.which_ceedling?( env: {}, config: config, app_cfg: @app_cfg )
-
-      expect(which).to eq( :gem )
-      expect(path).to eq( @app_cfg[:ceedling_rakefile_filepath] )
+      expect( reference.offline ).to eq( "[1.3.0.dev] Offline manual: '#{File.join( File.absolute_path( @root ), 'docs', 'mkdocs', '' )}' (Markdown source)" )
     end
 
-    it 'falls back to a vendor/ceedling directory when neither environment nor config specify anything' do
-      allow(@file_wrapper).to receive(:directory?).with( 'vendor/ceedling' ).and_return( true )
-      allow(@file_wrapper).to receive(:exist?).and_return( true )
+    it 'offers the export command for an installation with a bundle' do
+      @directories << File.join( @root, DOCS_SITE_LOCAL_PATH )
 
-      which, path = @cli_helper.which_ceedling?( env: {}, app_cfg: @app_cfg )
-
-      expect(which).to eq( :path )
-      expect(path).to eq( @app_cfg[:ceedling_rakefile_filepath] )
-      expect(@app_cfg[:ceedling_root_path]).to eq( File.expand_path('vendor/ceedling') )
+      expect( reference.offline ).to eq( '[1.3.0.dev] Offline manual: `ceedling docs [DEST]` (may differ from the online manual)' )
     end
 
-    it 'defaults to :gem when nothing is set and no vendor/ceedling directory exists' do
-      allow(@file_wrapper).to receive(:directory?).with( 'vendor/ceedling' ).and_return( false )
+    it 'offers nothing for an installation with neither, as for a --local copy' do
+      expect( reference.offline ).to be_nil
+      expect( reference.url ).to eq( 'https://docs.throwtheswitch.org/Ceedling/latest/' )
+    end
+  end
 
-      which, path = @cli_helper.which_ceedling?( env: {}, app_cfg: @app_cfg )
+  # GH #1371: `upgrade` detected exported documentation by a file exports stopped writing in
+  # 1.1.0, and refreshed it by deleting all of docs/, the project's own files included
+  describe 'exported documentation' do
+    LEGACY_PAGES = %w[BreakingChanges.md CODE_OF_CONDUCT.md CONTRIBUTING.md CeedlingPacket.md CeedlingUpgrade.md
+                      Changelog.md PluginDevelopmentGuide.md ReleaseNotes.md ThrowTheSwitchCodingStandard.md]
 
-      expect(which).to eq( :gem )
-      expect(path).to eq( @app_cfg[:ceedling_rakefile_filepath] )
+    before(:each) do
+      @docs = File.expand_path( '/project/docs' )
+      @files = InMemoryFileWrapper.new
+      @actions = double('actionator')
+      @removed = []
+      allow(@actions).to receive(:remove_directory) { |path| @removed << path }
+      @helper = described_class.new({
+        :file_wrapper       => @files,
+        :actionator         => @actions,
+        :config_walkinator  => @config_walkinator,
+        :path_validator     => @path_validator,
+        :rake_task_registry => @rake_task_registry,
+        :loginator          => @loginator,
+        :reportinator       => double('reportinator').as_null_object,
+        :system_wrapper     => double('system_wrapper').as_null_object,
+        :ruby_expandinator  => @ruby_expandinator,
+      })
     end
 
-    it 'raises when a configured launch path does not exist as a directory' do
-      config = {:project => {:which_ceedling => 'nonexistent/path'}}
-      allow(@config_walkinator).to receive(:fetch_value).with( :project, :which_ceedling, hash: config ).and_return( ['nonexistent/path', nil] )
-      allow(@file_wrapper).to receive(:directory?).and_return( false )
-
-      expect {
-        @cli_helper.which_ceedling?( env: {}, config: config, app_cfg: @app_cfg )
-      }.to raise_error( /does not exist/ )
+    def make(*entries)
+      entries.each do |entry|
+        path = File.join( @docs, entry )
+        entry.end_with?( '/' ) ? @files.mkdir( path ) : @files.add( path, '' )
+      end
     end
 
-    it 'raises when a configured launch path exists but contains no Ceedling installation' do
-      config = {:project => {:which_ceedling => 'empty/path'}}
-      allow(@config_walkinator).to receive(:fetch_value).with( :project, :which_ceedling, hash: config ).and_return( ['empty/path', nil] )
-      allow(@file_wrapper).to receive(:directory?).and_return( true )
-      allow(@file_wrapper).to receive(:exist?).and_return( false )
+    def removed
+      return @removed.map { |path| path.delete_prefix( File.join( @docs, '' ) ) }.sort
+    end
 
-      expect {
-        @cli_helper.which_ceedling?( env: {}, config: config, app_cfg: @app_cfg )
-      }.to raise_error( /contains no Ceedling installation/ )
+    describe '#exported_docs?' do
+      it 'finds an export of 1.1.0 or later by its framework or bundle directories' do
+        %w[ceedling/ unity/ cmock/ c_exception/].each do |entry|
+          # Each in a docs/ of its own
+          dir = File.expand_path( "/#{entry.chomp( '/' )}_export/docs" )
+          @files.mkdir( File.join( dir, entry ) )
+          expect(@helper.exported_docs?( dir )).to be( true ), entry
+        end
+      end
+
+      it 'finds a 1.0.x export by its CeedlingPacket.md' do
+        make( 'CeedlingPacket.md' )
+
+        expect(@helper.exported_docs?( @docs )).to be( true )
+      end
+
+      it 'finds nothing in a docs/ holding only the project\'s own files, or in no docs/ at all' do
+        make( 'notes.md', 'design/' )
+
+        expect(@helper.exported_docs?( @docs )).to be( false )
+        expect(@helper.exported_docs?( File.join( @docs, 'absent' ) )).to be( false )
+      end
+    end
+
+    describe '#remove_exported_docs' do
+      it 'removes what an export of 1.1.0 or later wrote, and leaves the project\'s own files' do
+        make( 'ceedling/', 'unity/', 'cmock/', 'c_exception/', 'license.txt', 'LICENSE.md', 'notes.md', 'design/' )
+
+        @helper.remove_exported_docs( @docs, keep_bundle: false )
+
+        # The export overwrites its own license, so a license file in docs/ may be the project's
+        expect(removed).to eq( %w[c_exception ceedling cmock unity] )
+      end
+
+      it 'removes what a 1.0.x export wrote, and leaves the project\'s own files' do
+        make( *LEGACY_PAGES, 'plugins/', 'unity/', 'LICENSE.txt', 'notes.md' )
+
+        @helper.remove_exported_docs( @docs, keep_bundle: false )
+
+        expect(removed).to eq( (LEGACY_PAGES + %w[plugins unity]).sort )
+      end
+
+      it 'keeps the HTML bundle when the source has none to replace it with' do
+        make( 'ceedling/', 'unity/' )
+
+        @helper.remove_exported_docs( @docs, keep_bundle: true )
+
+        expect(removed).to eq( %w[unity] )
+      end
     end
   end
 
@@ -222,42 +322,81 @@ describe CliHelper do
     end
   end
 
+  # The path handling audit around GH #1370: every other build path reads the build root
+  # after Ruby expansion
+  describe 'G17: #process_logging_path' do
+    it 'places the log directory below the build root as expanded' do
+      helper = described_class.new({
+        :file_wrapper => @file_wrapper, :actionator => double('actionator').as_null_object, :config_walkinator => ConfigWalkinator.new,
+        :path_validator => @path_validator, :rake_task_registry => @rake_task_registry, :loginator => @loginator,
+        :reportinator => double('reportinator').as_null_object, :system_wrapper => double('system_wrapper').as_null_object,
+        :ruby_expandinator => @ruby_expandinator
+      })
+      helper.set_ruby_replacement( true )
+
+      expect(helper.process_logging_path( { project: { build_root: "\#{'out'}/build" } } )).to eq( 'out/build/logs' )
+    end
+
+    # An unset environment variable expands to nothing, which would place the logs at the
+    # filesystem root before configuration could refuse the build root
+    it 'refuses a build root that expands to nothing, as configuration does' do
+      helper = described_class.new({
+        :file_wrapper => @file_wrapper, :actionator => double('actionator').as_null_object, :config_walkinator => ConfigWalkinator.new,
+        :path_validator => @path_validator, :rake_task_registry => @rake_task_registry, :loginator => @loginator,
+        :reportinator => double('reportinator').as_null_object, :system_wrapper => double('system_wrapper').as_null_object,
+        :ruby_expandinator => @ruby_expandinator
+      })
+      helper.set_ruby_replacement( true )
+
+      expect { helper.process_logging_path( { project: { build_root: "\#{''}" } } ) }
+        .to raise_error( CeedlingException, ":project ↳ :build_root => '' names no directory. Give the build its own directory, such as 'build'." )
+    end
+  end
+
   describe '#process_log_filepath' do
-    around(:each) do |example|
-      Dir.mktmpdir do |dir|
-        @tmpdir = dir
-        example.run
-      end
+    before(:each) do
+      @logs = File.expand_path( '/project/build/logs' )
     end
 
     it 'returns an empty string when logging is explicitly disabled' do
-      result = @cli_helper.process_log_filepath( @tmpdir, false, 'ignored.log' )
+      result = @cli_helper.process_log_filepath( @logs, false, 'ignored.log' )
 
       expect(result).to eq( '' )
     end
 
     it 'returns an empty string when neither --log nor --logfile is set' do
-      result = @cli_helper.process_log_filepath( @tmpdir, nil, '' )
+      result = @cli_helper.process_log_filepath( @logs, nil, '' )
 
       expect(result).to eq( '' )
     end
 
     it 'uses the explicit --logfile path when one is given, creating its directory' do
-      logfile = File.join( @tmpdir, 'nested', 'custom.log' )
-      expect(@file_wrapper).to receive(:mkdir).with( File.join( @tmpdir, 'nested' ) )
+      logfile = File.join( @logs, 'nested', 'custom.log' )
+      allow(@file_wrapper).to receive(:exist?).with( File.join( @logs, 'nested' ) ).and_return( false )
+      expect(@file_wrapper).to receive(:mkdir).with( File.join( @logs, 'nested' ) )
 
-      result = @cli_helper.process_log_filepath( @tmpdir, nil, logfile )
+      result = @cli_helper.process_log_filepath( @logs, nil, logfile )
 
       expect(result).to eq( File.expand_path( logfile ) )
     end
 
     it 'falls back to the default logfile path under logging_path when --log is enabled with no --logfile' do
-      # @tmpdir itself already exists, so no mkdir call is expected here.
+      # The logging path already exists, so no mkdir call is expected here.
+      allow(@file_wrapper).to receive(:exist?).with( @logs ).and_return( true )
       expect(@file_wrapper).to_not receive(:mkdir)
 
-      result = @cli_helper.process_log_filepath( @tmpdir, true, '' )
+      result = @cli_helper.process_log_filepath( @logs, true, '' )
 
-      expect(result).to eq( File.expand_path( File.join( @tmpdir, DEFAULT_CEEDLING_LOGFILE ) ) )
+      expect(result).to eq( File.expand_path( File.join( @logs, DEFAULT_CEEDLING_LOGFILE ) ) )
+    end
+  end
+
+  describe '#lookup_example_projects' do
+    it "names each directory in the examples listing by its last path segment" do
+      allow(@file_wrapper).to receive(:directory_listing).with( 'gem/examples/*' ).and_return( ['gem/examples/temp_sensor', 'gem/examples/README.md', 'gem/examples/forest'] )
+      allow(@file_wrapper).to receive(:directory?) { |path| !path.end_with?( '.md' ) }
+
+      expect(@cli_helper.lookup_example_projects( 'gem/examples' )).to eq( %w[temp_sensor forest] )
     end
   end
 

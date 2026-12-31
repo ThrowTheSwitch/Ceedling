@@ -14,7 +14,7 @@
 #
 # Preprocessing is part of what it runs, and that matters more than it looks. Partials never
 # sees a module's original text. `Partializer#extract_module_contents` calls
-# `CExtractor#from_file` against what `Preprocessinator#preprocess_partial_*_preserve_macros`
+# `CExtractor#from_file` against what `Preprocessinator#preprocess_partial_file`
 # reconstituted, so conditionals are already resolved, comments are gone, every line
 # belonging to an included header has been discarded, and the file has been rebuilt from the
 # survivors plus a reconciled include list. A harness fed original source would report
@@ -48,6 +48,7 @@ require 'ceedling/c_extractor/c_extractor_definitions'
 require 'ceedling/generators/generator_partials'
 require 'ceedling/partials/partializer'
 require 'ceedling/partials/partializer_helper'
+require 'ceedling/partials/partializer_reconciler'
 require 'ceedling/partials/partializer_utils'
 require 'ceedling/partials/partializer_config'
 require 'ceedling/partials/partials'
@@ -55,9 +56,11 @@ require 'ceedling/preprocess/preprocessinator_reconstructor'
 require 'ceedling/preprocess/preprocessinator_comment_stripper'
 require 'ceedling/preprocess/c_comment_scanner'
 require 'ceedling/preprocess/preprocessinator_file_assembler'
+require 'ceedling/preprocess/preprocessinator_code_finder'
 require 'ceedling/parsing_parcels'
-require 'ceedling/file_path_utils'
-require 'ceedling/file_wrapper'
+require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/filesystem/test_build_layout'
+require 'ceedling/filesystem/file_wrapper'
 require 'ceedling/includes/includes'
 
 
@@ -69,10 +72,12 @@ module PartialsGeneration
   # GeneratorPartials#generate_types returning nil for that case. `pp_header` and `pp_source`
   # are the reconstituted files the extractor actually parsed, which is where to look when a
   # generated file is missing something the original module had.
+  # `carry` is the plan the implementation source was written from, or nil when nothing
+  # was selected to test.
   Result = Struct.new(
     :dir, :module_name, :mode,
-    :types_h, :impl_h, :impl_c, :interface_h,
-    :pp_header, :pp_source,
+    :types_h, :impl_h, :impl_c, :interface_h, :extras_h,
+    :pp_header, :pp_source, :carry,
     keyword_init: true
   ) do
     # Generated file contents by role, so the accessors below read one way for any of them.
@@ -84,6 +89,7 @@ module PartialsGeneration
       when :impl_h      then impl_h
       when :impl_c      then impl_c
       when :interface_h then interface_h
+      when :extras_h    then extras_h
       else raise ArgumentError, "unknown generated file '#{file}'"
       end
     end
@@ -192,9 +198,9 @@ module PartialsGeneration
     end
   end
 
-  # Raised when the accurate preprocessing pass fails outright. Production falls back to a
-  # text scan here; a case that cannot preprocess is a broken case, so the harness refuses
-  # rather than silently measuring a different path than the one asked for.
+  # Raised when a preprocessor run fails outright. Production falls back for that file. A
+  # case that cannot preprocess is a broken case, so the harness refuses rather than silently
+  # measuring a different path than the one asked for.
   class PreprocessFailure < StandardError; end
 
 end
@@ -206,6 +212,7 @@ module PartialsGenerationHelpers
   #
   # `header_includes` and `source_includes` are include spellings; `<name>` marks a system
   # header and anything else a user header, matching what reconciliation hands the assembler.
+  # `source: nil` makes a header-only module, which has no source to write or preprocess.
   # `extra` writes additional headers into the working directory, where the preprocessor and
   # the later compile resolve them. `partials` defaults to empty: this module is partialized,
   # which the remap methods handle from `name:` alone. The hash names *other* partialized
@@ -222,51 +229,35 @@ module PartialsGenerationHelpers
       mode: :accurate,
       tests_expose: PartializerConfig::DEDUCT,
       mocks_expose: PartializerConfig::DEDUCT,
+      tests_subtract: [],
+      mocks_add: [],
+      mocks_subtract: [],
+      suppress_redundant_decls: true,
+      extern_variables: :weak,
       dir: nil
     )
     # A caller supplies `dir` to generate two modules into one working directory, which is
     # what a link across two partialized modules needs.
     dir ||= Dir.mktmpdir( 'partials-generation-' )
 
-    File.write( File.join( dir, "#{module_name}.h" ), header )
-    File.write( File.join( dir, "#{module_name}.c" ), source )
-    extra.each { |name, text| File.write( File.join( dir, name ), text ) }
+    # Byte for byte, so a module's line endings are the same on every platform
+    File.binwrite( File.join( dir, "#{module_name}.h" ), header )
+    File.binwrite( File.join( dir, "#{module_name}.c" ), source ) unless source.nil?
+    extra.each { |name, text| File.binwrite( File.join( dir, name ), text ) }
 
-    pp_header = reconstitute_partial_file(
-      dir: dir, filename: "#{module_name}.h", kind: :header,
-      includes: header_includes, defines: defines, mode: mode
+    # Each file is preprocessed as stages 6 and 7 preprocess it, into the record they fill in
+    header_file = preprocess_partial_file(
+      dir: dir, filename: "#{module_name}.h", kind: :header, includes: header_includes, defines: defines, mode: mode
     )
-    pp_source = reconstitute_partial_file(
-      dir: dir, filename: "#{module_name}.c", kind: :source,
-      includes: source_includes, defines: defines, mode: mode
-    )
-
-    c_module = extract_c( pp_header ) + extract_c( pp_source )
-
-    generator   = build_partials_generator
-    partializer = build_partializer
-
-    # Function-scoped statics are promoted to module scope before generation, the way
-    # Partializer#extract_module_contents does it. Promotion is what puts a name that was
-    # private to one function into link-time resolution, so a linkage case cannot see its
-    # own subject without this step. Line-number association is deliberately skipped: it
-    # only sets `#line` attribution, which no assertion here depends on.
-    promoted = partials_helper.extract_function_scope_static_vars(
-      c_module.function_definitions,
-      name: 'PartialsGenerationTest', module_name: module_name, file_type: 'source'
-    )
-    c_module.variable_declarations.concat( promoted )
-    c_module.element_sequence.concat( promoted ) unless promoted.empty?
-
-    # Generated-file boilerplate carried in from the reconstituted files is stripped before
-    # generation, exactly as PartialsManager#stage_generate_partials does. Skipping this
-    # leaves synthetic include guards in the extracted macros and misreports what a real
-    # build would emit.
-    partializer.sanitize( c_module )
-
-    # Header list first, then source list -- the order partials_manager uses when it
-    # concatenates the two before remapping.
-    raw_includes = partial_include_objects( source_includes + header_includes )
+    # A header-only module's source keeps the empty record PartialsManager leaves it
+    source_file =
+      if source.nil?
+        Partials::ConfigFileInfo.new
+      else
+        preprocess_partial_file(
+          dir: dir, filename: "#{module_name}.c", kind: :source, includes: source_includes, defines: defines, mode: mode
+        )
+      end
 
     # DEDUCT with no subtractions is what TEST_PARTIAL_ALL_MODULE resolves to -- every function
     # exposed. The two sides are separate because a module is routinely tested at one visibility
@@ -275,25 +266,43 @@ module PartialsGenerationHelpers
     # than re-proving the filter.
     config = PartializerConfig::Config.new(
       module: module_name,
-      tests: PartializerConfig::PartialFunctions.new( type: tests_expose ),
-      mocks: PartializerConfig::PartialFunctions.new( type: mocks_expose ),
-      header: Partials::ConfigFileInfo.new( filepath: File.join( dir, "#{module_name}.h" ) ),
-      source: Partials::ConfigFileInfo.new( filepath: File.join( dir, "#{module_name}.c" ) )
+      tests: PartializerConfig::PartialFunctions.new( type: tests_expose, subtractions: tests_subtract ),
+      mocks: PartializerConfig::PartialFunctions.new( type: mocks_expose, additions: mocks_add, subtractions: mocks_subtract ),
+      header: header_file,
+      source: source_file
     )
+
+    generator   = build_partials_generator
+    partializer = build_partializer
+
+    # Extraction runs as PartialsManager runs it. Each file is extracted, reconciled with its
+    # expansion, located in its raw copy or in fallback its source, and has its function-scope
+    # statics promoted. The two merge, and declarations an included header defines inline are
+    # marked.
+    c_module = partializer.extract_module_contents( 'PartialsGenerationTest', config )
+
+    # Partials refuses a module whose shape fallback preprocessing cannot resolve, rather than
+    # generating from a guess and leaving a compiler to report something arcane later. The
+    # refusal comes right after extraction, before generation, as in PartialsManager.
+    partializer.validate_config( c_module: c_module, config: config, name: 'PartialsGenerationTest' )
+
+    # Generated-file boilerplate carried in from the reconstituted files is stripped before
+    # generation, exactly as PartialsManager#stage_generate_partials does. Skipping this
+    # leaves synthetic include guards in the extracted macros and misreports what a real
+    # build would emit. The real header's own guard goes too, since every generated file states it.
+    partializer.sanitize( c_module, include_guard: partializer.extract_module_include_guard( config.header.filepath ) )
+
+    # The header remaps take the source's and the header's lists apart, as partials_manager
+    # hands them. The implementation source's remap takes them joined, source first.
+    source_objects = source_file.includes
+    header_objects = header_file.includes
+    raw_includes   = source_objects + header_objects
+    apart          = { source_includes: source_objects, header_includes: header_objects }
 
     # Production hands the remaps the whole test file's partials hash, which includes the module
     # being generated. That entry is what tells the source remap to carry this module's own
     # interface header, so omitting it hides a real behavior.
     all_partials = partials.merge( module_name => config )
-
-    # Partials refuses a module whose shape fallback preprocessing cannot resolve, rather than
-    # generating from a guess and leaving a compiler to report something arcane later. Routed
-    # through validate_config so the refusal happens exactly where production puts it: before
-    # generation, not after.
-    partializer.validate_config(
-      c_module: c_module, config: config, name: 'PartialsGenerationTest',
-      fallback: mode == :fallback
-    )
 
     implementation = partializer.extract_implementation_functions(
       test: 'PartialsGenerationTest', partial: module_name,
@@ -309,17 +318,18 @@ module PartialsGenerationHelpers
     # The types header carries its own dependencies and its own guard-spoof, so both are
     # computed here the way partials_manager does and handed to the generator.
     types_includes = partializer.remap_types_header_includes(
-      name: module_name, includes: raw_includes, partials: all_partials
+      name: module_name, **apart, partials: all_partials
     )
     include_guard = partializer.extract_module_include_guard( config.header.filepath )
 
     types_h_name = generator.generate_types(
       name: module_name, c_module: c_module, output_path: dir,
-      includes: types_includes, include_guard: include_guard
+      includes: types_includes.leading, following_includes: types_includes.following,
+      include_guard: include_guard
     )
 
     header_list = partializer.remap_implementation_header_includes(
-      name: module_name, includes: raw_includes, partials: all_partials,
+      name: module_name, **apart, partials: all_partials,
       types_header: types_h_name
     )
 
@@ -328,32 +338,54 @@ module PartialsGenerationHelpers
     )
 
     interface_list = partializer.remap_interface_header_includes(
-      name: module_name, includes: raw_includes, partials: all_partials,
+      name: module_name, **apart, partials: all_partials,
       types_header: types_h_name
     )
 
+    # What the implementation carries beyond the selection, planned as PartialsManager plans it
+    carry = nil
+    unless implementation.nil?
+      carry = partializer.plan_carry(
+        test: 'PartialsGenerationTest', c_module: c_module, impl: implementation, interface: interface,
+        header_guarded: !include_guard.nil?, config: config
+      )
+    end
+
     generator.generate_implementation(
-      test: 'PartialsGenerationTest',
       name: module_name,
       function_definitions: implementation || [],
       source_includes: source_list,
-      header_includes: header_list,
+      header_includes: header_list.leading,
+      header_following_includes: header_list.following,
       c_module: c_module,
       output_path: dir,
-      include_guard: include_guard
+      include_guard: include_guard,
+      carry: carry || Partials::CarryPlan.new,
+      suppress_redundant_decls: suppress_redundant_decls,
+      extern_variables: extern_variables
     )
+
+    # A mock-only Partial's interface keeps the rest of its real header in an extras header,
+    # planned as PartialsManager plans it
+    extras = nil
+    if implementation.nil? and !interface.nil?
+      extras = partializer.plan_interface_extras(
+        test: 'PartialsGenerationTest', c_module: c_module, interface: interface, header_guarded: !include_guard.nil?, config: config
+      )
+    end
 
     # The mockable interface header is what CMock mocks in place of the real module header,
     # and it carries the same types header the implementation header does. Both land in one
     # translation unit when a module is tested and mocked in the same test file.
     generator.generate_interface(
-      test: 'PartialsGenerationTest',
       name: module_name,
       function_declarations: interface || [],
-      includes: interface_list,
+      includes: interface_list.leading,
+      following_includes: interface_list.following,
       c_module: c_module,
       output_path: dir,
-      include_guard: include_guard
+      include_guard: include_guard,
+      extras: extras
     )
 
     PartialsGeneration::Result.new(
@@ -364,30 +396,79 @@ module PartialsGenerationHelpers
       impl_h: read_generated( dir, "ceedling_partial_#{module_name}_impl.h" ),
       impl_c: read_generated( dir, "ceedling_partial_#{module_name}_impl.c" ),
       interface_h: read_generated( dir, "ceedling_partial_#{module_name}_interface.h" ),
-      pp_header: pp_header,
-      pp_source: pp_source
+      extras_h: read_generated( dir, "ceedling_partial_#{module_name}_extras.h" ),
+      pp_header: File.read( header_file.assembled_filepath, encoding: 'UTF-8' ),
+      pp_source: source_file.assembled_filepath && File.read( source_file.assembled_filepath, encoding: 'UTF-8' ),
+      carry: carry
     )
   end
 
-  # Reproduces what Preprocessinator#preprocess_partial_{header,source}_file_preserve_macros
-  # leaves on disk for the extractor to read, in the same steps and with the same
-  # collaborators.
-  #
-  # The accurate path runs real GCC, which resolves every conditional and follows every
-  # include while leaving macro directives as written. The fallback path never runs a
-  # compiler: it scans the file's own text, tracking conditionals approximately, which is
-  # why it resolves less and why Partials needs to refuse some shapes outright under it.
-  def reconstitute_partial_file(dir:, filename:, kind:, includes:, defines: [], mode: :accurate)
+  # Preprocesses one module file as stages 6 and 7 do, and gives the record they fill in. The
+  # accurate path keeps a raw directives-only copy, which locates functions and marks inline
+  # bodies. Both paths keep a full expansion and its own lines as plain code, which
+  # reconciliation parses.
+  def preprocess_partial_file(dir:, filename:, kind:, includes:, defines:, mode:)
     path = File.join( dir, filename )
 
-    contents, extras =
+    raw =
       case mode
-      when :accurate then reconstitute_accurate( dir: dir, path: path, defines: defines )
-      when :fallback then reconstitute_fallback( path: path, defines: defines )
+      when :accurate then directives_only( dir: dir, path: path, defines: defines )
+      when :fallback then nil
       else raise ArgumentError, "unknown preprocessing mode '#{mode}'"
       end
 
-    assembled = File.join( dir, "preprocessed_#{filename}" )
+    raw_expansion, expansion = expand( dir: dir, path: path, defines: defines )
+
+    return Partials::ConfigFileInfo.new(
+      filepath: path, raw_directives_only_filepath: raw, raw_expansion_filepath: raw_expansion, expansion_filepath: expansion,
+      assembled_filepath: reconstitute_partial_file( dir: dir, filename: filename, kind: kind, includes: includes, raw: raw, defines: defines ),
+      fallback: raw.nil?, includes: partial_include_objects( includes )
+    )
+  end
+
+  # GCC's -fdirectives-only output with its comments stripped, as Preprocessinator#generate_directives_only_output
+  # leaves it. Defines reach every pass, as they do in production. Without them a case pairing
+  # `defines:` with accurate mode would silently measure the undefined configuration instead.
+  def directives_only(dir:, path:, defines:)
+    raw = "#{path}.directives_only"
+    run_partials_preprocessor( dir: dir, path: path, output: raw, defines: defines, flags: '-fdirectives-only' )
+    partials_comment_stripper.strip_file( raw )
+
+    return raw
+  end
+
+  # The full expansion and its own lines, as Preprocessinator#generate_partial_expansion writes them
+  def expand(dir:, path:, defines:)
+    raw  = "#{path}.full_expansion"
+    code = "#{path}.expanded_code"
+    run_partials_preprocessor( dir: dir, path: path, output: raw, defines: defines )
+
+    contents = partials_file_assembler.collect_own_lines( source_filepath: path, preprocessed_filepath: raw )
+    partials_file_assembler.assemble_preprocessed_code_file( preprocessed_filepath: code, contents: contents, extras: [], includes: [] )
+
+    return raw, code
+  end
+
+  def run_partials_preprocessor(dir:, path:, output:, defines:, flags: '')
+    defines = defines.map { |name| "-D#{name}" }.join( ' ' )
+    command = "#{partials_compiler} -E #{flags} #{defines} -I#{dir} -x c #{path} -o #{output}".squeeze( ' ' )
+
+    _out, stderr, status = Open3.capture3( command )
+    raise PartialsGeneration::PreprocessFailure, "#{command}\n#{stderr}" unless status.success?
+  end
+
+  # Reproduces the assembled copy Preprocessinator#preprocess_partial_file leaves for the
+  # extractor, in the same steps and with the same collaborators, and gives its path.
+  #
+  # The accurate path reads GCC's directives-only output, which resolves every conditional and
+  # follows every include while leaving macro directives as written. The fallback path never
+  # runs a compiler: it scans the file's own text, tracking conditionals approximately, which
+  # is why it resolves less and why Partials needs to refuse some shapes outright under it.
+  def reconstitute_partial_file(dir:, filename:, kind:, includes:, raw:, defines:)
+    path = File.join( dir, filename )
+    contents, extras = raw ? reconstitute_accurate( path: path, raw: raw ) : reconstitute_fallback( path: path, defines: defines )
+
+    assembled    = File.join( dir, "preprocessed_#{filename}" )
     include_list = partial_include_objects( includes )
 
     if kind == :header
@@ -397,52 +478,36 @@ module PartialsGenerationHelpers
       )
     else
       partials_file_assembler.assemble_preprocessed_code_file(
-        filename: filename, preprocessed_filepath: assembled,
-        contents: contents, extras: extras, includes: include_list
+        preprocessed_filepath: assembled, contents: contents, extras: extras, includes: include_list
       )
     end
 
-    File.read( assembled, encoding: 'UTF-8' )
+    return assembled
   end
 
-  # Only lines belonging to this file survive the reconstructor; a type arriving from an
-  # included header is discarded here, which is why an extracted type can reference
-  # something no generated file declares.
-  def reconstitute_accurate(dir:, path:, defines: [])
-    raw = "#{path}.directives_only"
-
-    # Defines reach both passes, as they do in production. Without this a case pairing
-    # `defines:` with accurate mode would silently measure the undefined configuration instead.
-    flags = defines.map { |name| "-D#{name}" }.join( ' ' )
-
-    command = "#{partials_compiler} -E -fdirectives-only #{flags} -I#{dir} -x c #{path} -o #{raw}".squeeze( ' ' )
-    _out, stderr, status = Open3.capture3( command )
-    raise PartialsGeneration::PreprocessFailure, "#{command}\n#{stderr}" unless status.success?
-
-    partials_comment_stripper.strip_file( raw )
-
-    contents = File.open( raw, 'rb' ) do |file|
-      partials_reconstructor.extract_file_as_array_from_expansion( file, path )
-    end
-
-    [contents, []]
+  # Only lines belonging to this file survive. A type arriving from an included header is
+  # discarded here, which is why an extracted type can reference something no generated file
+  # declares. On Windows, GCC's directives-only output of a CRLF source ends each line in
+  # "\r\r\n", and the production reader's text mode keeps one line break, not two.
+  def reconstitute_accurate(path:, raw:)
+    return partials_file_assembler.collect_own_lines( source_filepath: path, preprocessed_filepath: raw, rejoin: false ), []
   end
 
   # Fallback strips every directive line out of the content, so the macros and pragmas the
   # extractor still needs are recovered separately and reinserted as assembler extras. That
   # second pass is what keeps a type's array-size macro visible when no compiler ran.
-  def reconstitute_fallback(path:, defines: [])
-    contents = partials_file_assembler.collect_file_contents_fallback(
-      source_filepath: path, defines: defines
-    )
-    extras = partials_file_assembler.collect_macros_and_pragmas_fallback(
-      source_filepath: path, defines: defines
-    )
+  def reconstitute_fallback(path:, defines:)
+    contents = partials_file_assembler.collect_file_contents_fallback( source_filepath: path, defines: defines )
+    extras   = partials_file_assembler.collect_macros_and_pragmas_fallback( source_filepath: path, defines: defines )
 
-    [contents, extras]
+    return contents, extras
   end
 
   # ---- compilation -------------------------------------------------------------
+
+  # GCC before 14 only warns about a call to an undeclared function, as Clang does not. A
+  # missing prototype has to fail on every compiler for a case about carrying one to mean anything.
+  STRICT_DECLARATIONS = '-Werror=implicit-function-declaration' unless const_defined?( :STRICT_DECLARATIONS )
 
   # Compiles a translation unit that includes the generated implementation header, the way a
   # generated test runner would. Syntax-only: this probes declarations and ordering, not code
@@ -468,6 +533,15 @@ module PartialsGenerationHelpers
     syntax_only( result, probe )
   end
 
+  # Compiles a translation unit that includes the generated interface header, the way the mock
+  # CMock generates from it includes it
+  def compile_interface(result)
+    probe = File.join( result.dir, "probe_#{result.module_name}_interface.c" )
+    File.write( probe, "#include \"ceedling_partial_#{result.module_name}_interface.h\"\nint main(void) { return 0; }\n" )
+
+    syntax_only( result, probe )
+  end
+
   # Compiles the types header entirely on its own, which is the question of whether that
   # header is self-contained. Nothing else is included first.
   def compile_types_header_alone(result)
@@ -478,7 +552,7 @@ module PartialsGenerationHelpers
   end
 
   def syntax_only(result, probe)
-    command = "#{partials_compiler} -fsyntax-only -I#{result.dir} #{probe}"
+    command = "#{partials_compiler} #{STRICT_DECLARATIONS} -fsyntax-only -I#{result.dir} #{probe}"
     _out, stderr, status = Open3.capture3( command )
 
     PartialsGeneration::Compilation.new( ok: status.success?, stderr: stderr, command: command )
@@ -493,12 +567,13 @@ module PartialsGenerationHelpers
   # of`, so stripping `static` from a file-scope variable -- which turns a module-private
   # name into one that participates in link-time resolution -- is testable only here.
 
-  # Compiles one result's generated implementation source to a real object file.
-  def compile_objects(result)
+  # Compiles one result's generated implementation source to a real object file. `flags`
+  # reach the compiler as given, so a case can hold the source to a warning set.
+  def compile_objects(result, flags: '')
     object = File.join( result.dir, "ceedling_partial_#{result.module_name}_impl.o" )
     source = File.join( result.dir, "ceedling_partial_#{result.module_name}_impl.c" )
 
-    command = "#{partials_compiler} -c -I#{result.dir} #{source} -o #{object}"
+    command = "#{partials_compiler} #{STRICT_DECLARATIONS} #{flags} -c -I#{result.dir} #{source} -o #{object}".squeeze( ' ' )
     _out, stderr, status = Open3.capture3( command )
 
     PartialsGeneration::Compilation.new( ok: status.success?, stderr: stderr, command: command )
@@ -507,7 +582,10 @@ module PartialsGenerationHelpers
   # Links one or more results' generated implementations against a stand-in test translation
   # unit. The stand-in takes the address of each named symbol so the linker has to resolve
   # it; a symbol that merely compiles is not proof the definition survived.
-  def link_partials(results, references: [])
+  #
+  # `stubs` is C the stand-in test file defines, the way a real test defines a stub for a
+  # function it subtracted. `flags` reach the compiler as given.
+  def link_partials(results, references: [], stubs: '', flags: '')
     results = Array( results )
     dir     = results.first.dir
 
@@ -521,20 +599,20 @@ module PartialsGenerationHelpers
       end
 
     probe = File.join( dir, "probe_link_#{results.map( &:module_name ).join( '_' )}.c" )
-    File.write( probe, "#{headers.join( "\n" )}\nint main(void) {\n#{body}\n}\n" )
+    File.write( probe, "#{headers.join( "\n" )}\n#{stubs}\nint main(void) {\n#{body}\n}\n" )
 
     sources = results.map { |r| File.join( r.dir, "ceedling_partial_#{r.module_name}_impl.c" ) }
     includes = results.map( &:dir ).uniq.map { |d| "-I#{d}" }.join( ' ' )
     output = File.join( dir, "probe_link_#{results.map( &:module_name ).join( '_' )}" )
 
-    command = "#{partials_compiler} #{includes} #{probe} #{sources.join( ' ' )} -o #{output}"
+    command = "#{partials_compiler} #{STRICT_DECLARATIONS} #{flags} #{includes} #{probe} #{sources.join( ' ' )} -o #{output}".squeeze( ' ' )
     _out, stderr, status = Open3.capture3( command )
 
     PartialsGeneration::Compilation.new( ok: status.success?, stderr: stderr, command: command )
   end
 
-  def link_partial(result, references: [])
-    link_partials( [result], references: references )
+  def link_partial(result, references: [], stubs: '', flags: '')
+    link_partials( [result], references: references, stubs: stubs, flags: flags )
   end
 
   # A `partials:` entry for some *other* partialized module in the same test file. The remap
@@ -570,6 +648,12 @@ module PartialsGenerationHelpers
     ENV.fetch( 'PARTIALS_GENERATION_CC', 'gcc' )
   end
 
+  # Clang answers to `gcc` on macOS, and some warnings only GCC reports
+  def partials_compiler_gcc?
+    @partials_compiler_gcc = !`#{partials_compiler} --version 2>&1`.match?( /clang/i ) if @partials_compiler_gcc.nil?
+    return @partials_compiler_gcc
+  end
+
   # ---- construction -------------------------------------------------------------
 
   # `<name>` is a system header, everything else a user header -- the distinction
@@ -585,6 +669,12 @@ module PartialsGenerationHelpers
   end
 
   def extract_c(content)
+    partials_c_extractor.from_string( content: content )
+  end
+
+  # A real extractor that reads files with a real file wrapper, as Partializer reads the
+  # assembled copies and reconciliation reads the expanded code
+  def partials_c_extractor
     code_text     = CExtractorCodeText.new
     declarations  = CExtractorDeclarations.new({ c_extractor_code_text: code_text })
     functions     = CExtractorFunctions.new({ c_extractor_code_text: code_text })
@@ -604,11 +694,11 @@ module PartialsGenerationHelpers
         # length, as c_extractor_composition_spec.rb does.
         configurator:              RSpec::Mocks::Double.new( 'Configurator' ),
         loginator:                 RSpec::Mocks::Double.new( 'Loginator' ).as_null_object,
-        file_wrapper:              RSpec::Mocks::Double.new( 'FileWrapper' ).as_null_object
+        file_wrapper:              partials_file_wrapper
       }
     )
     extractor.setup()
-    extractor.from_string( content: content )
+    extractor
   end
 
   def build_partials_generator
@@ -626,36 +716,36 @@ module PartialsGenerationHelpers
   def build_partializer
     Partializer.new(
       {
-        configurator:       RSpec::Mocks::Double.new( 'Configurator' ).as_null_object,
-        partializer_helper: partials_helper,
-        file_finder:        RSpec::Mocks::Double.new( 'FileFinder' ).as_null_object,
-        c_extractor:        RSpec::Mocks::Double.new( 'CExtractor' ).as_null_object,
-        file_path_utils:    partials_file_path_utils,
+        configurator:                   RSpec::Mocks::Double.new( 'Configurator' ).as_null_object,
+        partializer_helper:             partials_helper,
+        partializer_reconciler:         PartializerReconciler.new( c_extractor: partials_c_extractor, loginator: partials_null_loginator ),
+        file_finder:                    RSpec::Mocks::Double.new( 'FileFinder' ).as_null_object,
+        c_extractor:                    partials_c_extractor,
+        file_path_utils:                partials_file_path_utils,
         preprocessinator_reconstructor: partials_reconstructor,
-        file_wrapper:       partials_file_wrapper,
-        reportinator:       RSpec::Mocks::Double.new( 'Reportinator' ).as_null_object,
-        loginator:          partials_null_loginator
+        file_wrapper:                   partials_file_wrapper,
+        reportinator:                   RSpec::Mocks::Double.new( 'Reportinator' ).as_null_object,
+        loginator:                      partials_null_loginator
       }
     )
   end
 
-  # One instance per case, memoized so the promotion pass and the extraction passes share
-  # state. The code finder stays doubled: it serves only line-number association, which this
-  # harness skips. Wiring mirrors partializer_helper_spec.rb's own end-to-end context.
+  # One instance per case, memoized so extraction and the later passes share state. Every
+  # collaborator is real, so selected bodies and carried items alike carry the #line a build
+  # gives them.
   def partials_helper
     @partials_helper ||= PartializerHelper.new(
       {
+        # A real finder, so a carried prototype's #line names its true line and reaches the compiler
         partializer_utils:        PartializerUtils.new(
                                     {
-                                      preprocessinator_code_finder: RSpec::Mocks::Double.new( 'CodeFinder' ).as_null_object,
+                                      preprocessinator_code_finder: PreprocessinatorCodeFinder.new( { file_wrapper: partials_file_wrapper } ),
                                       loginator: partials_null_loginator
                                     }
                                   ),
-        c_extractor:              RSpec::Mocks::Double.new( 'CExtractor' ).as_null_object,
         c_extractor_declarations: CExtractorDeclarations.new(
                                     { c_extractor_code_text: CExtractorCodeText.new }
                                   ).tap( &:setup ),
-        file_path_utils:          partials_file_path_utils,
         parsing_parcels:          ParsingParcels.new,
         loginator:                partials_null_loginator
       }
@@ -674,7 +764,7 @@ module PartialsGenerationHelpers
     )
   end
 
-  # Of the eight collaborators, the assemble and fallback-collect methods used here consult
+  # Of the nine collaborators, the assemble and fallback-collect methods used here consult
   # only the reconstructor, the file wrapper, and parsing parcels; the rest serve collection
   # methods the harness drives itself.
   def partials_file_assembler
@@ -687,7 +777,8 @@ module PartialsGenerationHelpers
         file_wrapper:                   partials_file_wrapper,
         parsing_parcels:                ParsingParcels.new,
         loginator:                      partials_null_loginator,
-        reportinator:                   RSpec::Mocks::Double.new( 'Reportinator' ).as_null_object
+        reportinator:                   RSpec::Mocks::Double.new( 'Reportinator' ).as_null_object,
+        build_step_doctor:              RSpec::Mocks::Double.new( 'BuildStepDoctor' ).as_null_object
       }
     )
   end
@@ -696,10 +787,15 @@ module PartialsGenerationHelpers
     FileWrapper.new( loginator: partials_null_loginator, verbosinator: partials_null_verbosinator )
   end
 
+  # Partializer names generated files with it. Each record carries its preprocessed paths, so
+  # no build tree is needed.
   def partials_file_path_utils
+    configurator = RSpec::Mocks::Double.new( 'Configurator', project_test_preprocess_files_path: '/no/preprocessed/files' ).as_null_object
+
     FilePathUtils.new(
-      configurator: RSpec::Mocks::Double.new( 'Configurator' ).as_null_object,
-      file_wrapper: partials_file_wrapper
+      configurator:      configurator,
+      file_wrapper:      partials_file_wrapper,
+      test_build_layout: TestBuildLayout.new( configurator: configurator, file_wrapper: partials_file_wrapper )
     )
   end
 

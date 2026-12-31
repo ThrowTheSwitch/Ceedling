@@ -1,0 +1,52 @@
+id: RES-025
+title: "Includes guarded by #ifdef, #ifndef and defined() on test defines"
+modes: [none, mocks, tests, all]
+legs:
+  defined:
+    project:
+      :defines:
+        :test: [HAVE_A, HAVE_B]
+    note: Both guards' macros are defined
+  undefined:
+    note: No guard's macro is defined
+  fallback_defined:
+    project:
+      :defines:
+        :test: [HAVE_A, HAVE_B]
+      :test_build:
+        :preprocess_force_fallback: true
+    note: A plain expansion stands in for the directives-only pass
+tree:
+  src/a.h: |
+    #ifndef A_H
+    #define A_H
+    #define A_MACRO 1
+    #endif
+  src/not_a.h: |
+    #ifndef NOT_A_H
+    #define NOT_A_H
+    #define A_MACRO 0
+    #endif
+  src/b.h: |
+    #ifndef B_H
+    #define B_H
+    #define B_MACRO 2
+    #endif
+  test/test_guards.c: |
+    #include "unity.h"
+    #ifdef HAVE_A
+    #include "a.h"
+    #endif
+    #ifndef HAVE_A
+    #include "not_a.h"
+    #endif
+    #if defined(HAVE_B)
+    #include "b.h"
+    #endif
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_guards(void) { TEST_ASSERT_TRUE( A_MACRO >= 0 ); }
+project:
+  :paths:
+    :include: [src]
+target: ~

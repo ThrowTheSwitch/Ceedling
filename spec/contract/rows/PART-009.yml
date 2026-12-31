@@ -1,0 +1,53 @@
+id: PART-009
+title: A Partial's module header taken from beside its source, not a same-named application header
+modes: [all]
+tree:
+  src/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define GAIN 3
+    #endif
+  src/drivers/uart/config.h: |
+    #ifndef UART_CONFIG_H
+    #define UART_CONFIG_H
+    typedef struct uart_cfg { int baud; } uart_cfg_t;
+    int uart_config_baud(void);
+    #endif
+  src/drivers/uart/uses.h: |
+    #ifndef UART_USES_H
+    #define UART_USES_H
+    int uart_use(uart_cfg_t *c);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "config.h"
+    #include "uses.h"
+    int uart_use(uart_cfg_t *c) { return c->baud; }
+    int uart_config_baud(void) { uart_cfg_t c = { 11 }; return uart_use(&c); }
+  test/test_uart.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include TEST_PARTIAL_PUBLIC_MODULE_AT(drivers/uart, config)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_baud(void) { TEST_ASSERT_EQUAL_INT(11, uart_config_baud()); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]
+legs:
+  preprocessed: {}
+  fallback:
+    note: Fallback reads an #include as written, which the compiler looks for beside the file holding it before any search path
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+target:
+  all/preprocessed:
+    - placements:
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/uart/ceedling_partial_drivers_uart_config_impl.c: build/test/out/test/test_uart/_t_/src/drivers/uart/ceedling_partial_drivers_uart_config_impl.o
+  all/fallback:
+    - placements:
+        objects:
+          test/test_uart build/test/partials/test/test_uart/_t_/src/drivers/uart/ceedling_partial_drivers_uart_config_impl.c: build/test/out/test/test_uart/_t_/src/drivers/uart/ceedling_partial_drivers_uart_config_impl.o

@@ -1,0 +1,56 @@
+id: GEN-024
+title: A Partial and CMock's copy include the header the compiler found, never one a later search path joins its path to
+modes: [all]
+tree:
+  include/config.h: |
+    #ifndef APP_CONFIG_H
+    #define APP_CONFIG_H
+    #define GAIN 3
+    #endif
+  third_party/mylib/include/config.h: |
+    #ifndef MYLIB_CONFIG_H
+    #define MYLIB_CONFIG_H
+    #define GAIN 99
+    #endif
+  include/motor.h: |
+    #ifndef MOTOR_H
+    #define MOTOR_H
+    #include "config.h"
+    int motor_run(void);
+    static inline int motor_peek(void) { return GAIN; }
+    #endif
+  src/motor.c: |
+    #include "motor.h"
+    int motor_run(void) { return GAIN; }
+  test/test_motor.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include TEST_PARTIAL_PUBLIC_MODULE(motor)
+    void test_run(void) { TEST_ASSERT_EQUAL_INT(3, motor_run()); }
+  test/test_cm.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    #include "mock_motor.h"
+    void test_gain(void) { TEST_ASSERT_EQUAL_INT(3, GAIN); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [include/**, third_party/**]
+  :cmock:
+    :treat_inlines: :include
+divergences:
+  - at: resolved test/test_cm.c "mock_motor.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_cm/_t_/include/mock_motor.c
+          - build/test/mocks/test/test_cm/_t_/include/mock_motor.h
+        copies:
+          - build/test/mocks/test/test_cm/_t_/include/motor.h

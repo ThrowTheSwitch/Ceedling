@@ -1,0 +1,91 @@
+# =========================================================================
+#   Ceedling - Test-Centered Build System for C
+#   ThrowTheSwitch.org
+#   Copyright (c) 2010-26 Mike Karlesky, Mark VanderVoord, & Greg Williams
+#   SPDX-License-Identifier: MIT
+# =========================================================================
+
+# -----------------------------------------------------------------------
+# Internal reusable workflow — not intended to be triggered directly.
+# Called by prerelease.yml and release.yml, after the gem is published.
+#
+# Purpose:
+#   Publish the tagged commit's documentation to the documentation site
+#   (the gh-pages branch), so that the link `ceedling help` prints for an
+#   installed gem leads to documentation that exists.
+#
+#   docs_deployment.sh decides whether the tag publishes and where: one
+#   version per minor release, at <major>.<minor>.0. A tag that publishes
+#   nothing ends the job successfully.
+#
+#   The Rake tasks are the ones a maintainer runs by hand, and still serve
+#   for documentation-only updates between releases.
+# -----------------------------------------------------------------------
+
+---
+name: "Deploy Documentation"
+
+on:
+  workflow_call:
+
+permissions:
+  contents: write  # Pushes to the gh-pages branch
+
+# Two tags pushed together would otherwise race to push gh-pages
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-docs:
+    name: "Deploy Documentation to the Documentation Site"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # Every tag, to tell whether this minor is released or a newer one exists
+      - name: Checkout Tagged Commit
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Decide Where to Deploy
+        id: plan
+        env:
+          TAG: ${{ github.ref_name }}
+        # Explicitly bash, which adds pipefail, so that tee cannot hide the script's failure
+        shell: bash
+        run: |
+          bash .github/workflows/docs_deployment.sh "$TAG" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Set Up Ruby
+        if: steps.plan.outputs.deploy == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      # --break-system-packages is required on Ubuntu 24.04+ (PEP 668)
+      - name: Install MkDocs, mkdocs-material and mike
+        if: steps.plan.outputs.deploy == 'true'
+        run: |
+          pip install --break-system-packages mkdocs mkdocs-material mike
+
+      # mike commits to a local gh-pages branch and pushes it. Without the
+      # published branch to start from, it would begin a new history and the
+      # push would fail.
+      - name: Fetch the Published Site
+        if: steps.plan.outputs.deploy == 'true'
+        run: |
+          git fetch --no-tags origin +gh-pages:gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Deploy Documentation
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          TASK: ${{ steps.plan.outputs.task }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          bundle exec rake "${TASK}[${VERSION}]"

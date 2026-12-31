@@ -46,6 +46,20 @@
     Which branch to work from, and how pushing a Git tag publishes a
     release or a pre-release.
 
+-   :material-card-account-details-outline: **[The Build Record][build-record]**
+
+    ---
+
+    How a released gem names the commit it was built from, and how another
+    product that packages Ceedling adds itself to `ceedling version`.
+
+-   :material-message-text-outline: **[Writing Log Messages][log-messages]**
+
+    ---
+
+    How a message tells a C developer what went wrong, names everything
+    involved, and offers a fix, in compact or guidance form.
+
 -   :material-puzzle-edit: **[Plugin Development Guide][plugin-dev]**
 
     ---
@@ -62,6 +76,8 @@
 [contributing]:     https://github.com/ThrowTheSwitch/Ceedling/blob/master/docs/CONTRIBUTING.md
 [dev-workflow]:     workflow.md
 [releases]:         releases.md
+[build-record]:     build-record.md
+[log-messages]:     log-messages.md
 [security]:         https://github.com/ThrowTheSwitch/Ceedling?tab=security-ov-file
 [security-policy]:  https://github.com/ThrowTheSwitch/Ceedling/blob/master/docs/SECURITY.md
 [security-report]:  https://github.com/ThrowTheSwitch/Ceedling/security/advisories/new

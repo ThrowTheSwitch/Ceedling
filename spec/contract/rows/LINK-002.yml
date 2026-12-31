@@ -1,0 +1,36 @@
+id: LINK-002
+title: A source below a source root that mirrors its header's path below an include root, under each spelling of the root
+modes: [none, tests, all]
+legs:
+  plain:
+    note: The include root is written plainly
+  dot:
+    project:
+      :paths:
+        :include: ['./include/**']
+    note: The include root begins with ./
+  absolute:
+    project:
+      :paths:
+        :include: ['%{app}/include/**']
+    note: The include root is an absolute path
+tree:
+  include/drv/x.h: |
+    #ifndef X_H
+    #define X_H
+    int x_value(void);
+    #endif
+  src/drv/x.c: |
+    #include "x.h"
+    int x_value(void) { return 7; }
+  test/test_x.c: |
+    #include "unity.h"
+    #include "x.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_value(void) { TEST_ASSERT_EQUAL_INT(7, x_value()); }
+project:
+  :paths:
+    :include: ['include/**']
+    :source: ['src/**']
+target: ~

@@ -211,6 +211,11 @@ configuration (if available) and lists all build tasks from it.
 `COMMAND` is optional and produces detailed help for a specific 
 application command.
 
+Summary help ends with a link to the online documentation for your 
+installation’s version. When the installation can export its own 
+copy, the next line says so: `ceedling docs [DEST]` writes it to 
+your filesystem, matching your version exactly.
+
 | Flag | Alias | Description | Default |
 |---|---|---|---|
 | `--project` | `-p` | Loads the filepath as your base project configuration | none |
@@ -237,9 +242,18 @@ new project (default is your working directory).
 
 ### `ceedling upgrade PATH`
 
-Upgrade vendored installation of Ceedling for an existing project 
-along with any locally installed documentation bundles. `PATH` is 
-required and should be the root of the project to upgrade.
+Upgrade vendored installation of Ceedling for an existing project. `PATH`
+is required and should be the root of the project to upgrade.
+
+If the project holds documentation that `new --docs` or `example --docs`
+exported, `upgrade` replaces it with the documentation of the Ceedling it
+copies. It replaces only what the export wrote, and leaves your own files in
+`docs/`. If that Ceedling has no HTML documentation bundle (a `--local` copy
+carries none), `upgrade` keeps the project’s existing bundle.
+
+`upgrade` copies the Ceedling you run, or the installation the
+`WHICH_CEEDLING` environment variable names. It never copies from a
+`vendor/ceedling/` it finds in your working directory.
 
 | Flag | Alias | Description | Default |
 |---|---|---|---|
@@ -251,6 +265,11 @@ required and should be the root of the project to upgrade.
 
 Exports the Ceedling documentation bundle to the filesystem. `DEST` is 
 an optional destination path (default is your working directory).
+
+`docs` exports the documentation of the installation [_Which Ceedling_](../configuration/which-ceedling.md)
+selects. A `--local` copy carries no documentation bundle, so for a vendored
+copy `docs` exports the documentation of the `ceedling` command you ran, with a
+notice naming both installations.
 
 _No parameters._
 
@@ -272,11 +291,52 @@ Displays version information for Ceedling and its components. Version output for
        CMock => #.#.#
        Unity => #.#.#
   CException => #.#.#
+
+  Licenses
+  ----------------------
+  Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
 ```
+
+The license section appears only for a released Ceedling. It gives Ceedling’s own license in brief. The [SBOM published with each release](https://github.com/ThrowTheSwitch/Ceedling/releases) covers everything the gem contains and depends on.
 
 If the short SHA information is unavailable such as in local development, the SHA is omitted. The source for this string is generated and captured in the Gem at the time of Ceedling’s automated build in CI.
 
-_No parameters._
+Another product can package Ceedling within its own gem. `version` then welcomes you to that product and lists it ahead of Ceedling, each with its own version, SHA, and license.
+
+`version` reads your project file when one is available. When your project selects another Ceedling installation through [_Which Ceedling_](../configuration/which-ceedling.md), `version` reports the `ceedling` command you ran and the selected installation separately, each with its own version:
+
+```
+🌱 Welcome to Ceedling!
+
+  Ceedling Launcher => #.#.#-<Short SHA>
+  ----------------------
+  <Ceedling launcher install path>
+
+  Ceedling App => #.#.#-<Short SHA>
+  ----------------------
+  <Ceedling application install path>
+
+  Build Frameworks
+  ----------------------
+       CMock => #.#.#
+       Unity => #.#.#
+  CException => #.#.#
+
+  Licenses
+  ----------------------
+  Ceedling => MIT License
+
+  The SBOM for this release is the definitive license record.
+```
+
+The build frameworks and licenses are always those of the Ceedling application.
+
+| Flag | Alias | Description | Default |
+|---|---|---|---|
+| `--project` | `-p` | Project filepath. A project file named this way must load. Without it, a default project file that cannot be loaded is skipped. | `project.yml` or `ceedling.yml` in your working directory |
+| `--mixin` | `-m` | Merge a mixin into the project configuration. Repeatable. | |
 
 ---
 

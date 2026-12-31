@@ -7,9 +7,19 @@
 
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/diagnostics/step_outcome'
+require 'ceedling/reportinator'
 
 
 class GeneratorHelper
+
+  # What a test executable's crash can come from
+  CRASH_CAUSES = [
+    'Bad memory access',
+    'Stack overflow',
+    'Heap error',
+    'Bad branch in source or test code'
+  ].freeze
 
   constructor :loginator
 
@@ -29,52 +39,22 @@ class GeneratorHelper
   end
 
   def log_test_results_crash(executable, shell_result, backtrace, gdb_unavailable: false)
-    runner = File.basename(executable)
-
-    notice  = "Test executable `#{runner}` seems to have crashed -- likely terminating early due to a bad code reference.\n"
-    notice += crash_output_notice( shell_result[:output] )
-    notice += "> Causes can include: bad memory access, stack overflow, heap error, or bad branch in source or test code.\n"
-    notice += backtrace_advice( backtrace, gdb_unavailable )
+    notice = Reportinator.generate_guidance(
+      lead:     crash_lead( executable, shell_result[:output] ),
+      causes:   CRASH_CAUSES,
+      closing:  backtrace_advice( backtrace, gdb_unavailable ),
+      headings: { causes: 'POSSIBLE CAUSES' }
+    )
 
     @loginator.log( notice, Verbosity::ERRORS, LogLabels::CRASH )
   end
 
   # A plugin's explanation names the cause, so no generic guidance follows it
   def log_explained_crash(executable, explanation)
-    notice  = "Test executable `#{File.basename( executable )}` #{explanation[:heading] || 'crashed'}.\n"
+    notice  = "#{what_happened( executable, "#{explanation[:heading] || 'crashed'}." )}\n"
     notice += ([explanation[:cause]] + explanation[:details]).map { |line| "> #{line}\n" }.join
 
     @loginator.log( notice, Verbosity::ERRORS, LogLabels::CRASH )
-  end
-
-  # A "redeclaration"/"redefinition"/"conflicting types"/"previous definition" family
-  # of compiler errors mentioning a header this test also mocks or Partializes is a
-  # strong signal that the real header's own content reached this compile a second,
-  # unmocked way -- substitution only ever replaces what a test's own #include
-  # directives name directly, so a module reaching the same real header through some
-  # other, unrelated #include chain slips past it entirely, and the genuine and
-  # substituted copies of the same declarations collide in the one compiled
-  # translation unit. Different compilers word this differently -- gcc's own
-  # "conflicting types for" and clang's "redefinition of"/"previous definition is
-  # here" are both real, observed wordings for the same underlying constraint
-  # violation, not a hypothetical spread to guard against.
-  #
-  # `mocked_headers` maps a real header's own basename to its real, resolved path --
-  # exactly the substitution knowledge a test's own mocks/Partials configuration
-  # already carries, cross-referenced here against whichever file paths the compiler's
-  # own error text happens to mention.
-  def explain_possible_mock_partial_collision(output:, mocked_headers:)
-    return nil if output.nil?
-    return nil unless output.match?(/redeclaration of|redefinition of|conflicting types|previous definition/i)
-
-    mentioned = output.scan( /([^\s"]+\.h):\d+:\d+/ ).flatten.uniq
-
-    culprit = mocked_headers.find do |basename, real_path|
-      mentioned.any? { |m| File.basename( m ) == basename && File.expand_path( m ) == File.expand_path( real_path ) }
-    end
-    return nil if culprit.nil?
-
-    return collision_notice( *culprit )
   end
 
   ### Private ###
@@ -117,34 +97,31 @@ class GeneratorHelper
     return true
   end
 
-  # Mirrors the style of the generic tool_executor failure output
+  # The sentence naming the executable, or one without its path where that isn't known
+  def what_happened(executable, outcome)
+    return StepOutcome.of( executable, outcome ) || "The test executable #{outcome}"
+  end
+
+  # The crash and what the executable's output shows of it
+  def crash_lead(executable, output)
+    lead = what_happened( executable, 'seems to have crashed, likely terminating early due to a bad code reference.' )
+    return [lead, crash_output_notice( output )].reject( &:empty? ).join( ' ' )
+  end
+
+  # What the crashed executable's output shows, as a sentence, or '' when it holds the counts
   def crash_output_notice(output)
-    return "> Produced no output (including no final test result counts).\n" if output.nil? || output.strip.empty?
-    return "> Produced some output but contains no final test result counts.\n" if (output =~ PATTERNS::TEST_STDOUT_STATISTICS).nil?
+    return 'It produced no output, including no final test result counts.' if output.nil? || output.strip.empty?
+    return 'It produced some output but no final test result counts.' if (output =~ PATTERNS::TEST_STDOUT_STATISTICS).nil?
 
     return ''
   end
 
   # No :gdb advice where :gdb can't be used
   def backtrace_advice(backtrace, gdb_unavailable)
-    return "> Consider configuring :project ↳ :use_backtrace to help find the cause (see documentation).\n" if backtrace == :none
-    return '' unless backtrace == :simple && !gdb_unavailable
+    return 'Consider configuring :project ↳ :use_backtrace to help find the cause (see documentation).' if backtrace == :none
+    return nil unless backtrace == :simple && !gdb_unavailable
 
-    return "> Consider configuring :project ↳ :use_backtrace to use the :gdb option to find the cause (see documentation).\n"
-  end
-
-
-  def collision_notice(basename, real_path)
-    notice  = "This looks like '#{basename}' is mocked or Partialized for this test, but its " \
-              "real content ('#{real_path}') is also reaching compilation through a second " \
-              "unmocked #include chain.\n"
-    notice += "> The cause is most likely a transitive #include chain through an unrelated " \
-              "header brought about by C convention quirks in search paths and #include guards.\n"
-    notice += "> Consider investigating the #include chain and modifying your source or " \
-              "Partializing/mocking the problematic header (without necessarily using it) to " \
-              "break the transitive #include chain.\n"
-
-    return notice
+    return 'Consider configuring :project ↳ :use_backtrace to use the :gdb option to find the cause (see documentation).'
   end
 
 end

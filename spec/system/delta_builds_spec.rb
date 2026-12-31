@@ -29,14 +29,7 @@ require 'spec_system_helper'
 # for header-only scenarios) is used specifically because it reliably shows up in
 # compiled output across toolchains.
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   # Inserts a real statement as the first line of a test file's setUp() body --
   # a functional change guaranteed to alter that test's compiled object, unlike
@@ -68,6 +61,30 @@ ceedling_system_tests do
     replaced = content.sub!(/(#{Regexp.escape(function_name)}\([^)]*\)\s*\{\n)/) { "#{Regexp.last_match(1)}  volatile int __ceedling_delta_probe = 1;\n" }
     raise "probe_source_file!: could not find #{function_name}(...) in #{relative_path}" if replaced.nil?
     File.write(relative_path, content)
+  end
+
+  # Has `source` read a value from a header, then builds without the #include, which fails, and
+  # with it again. Returns the output of the builds after that: one with nothing changed, and
+  # one after a change to the header.
+  def rebuild_after_missing_include(task, source)
+    original = read_spec_file(source)
+    with     = "#include \"delta_value.h\"\nint ceedling_delta_value = DELTA_VALUE;\n#{original}"
+    header   = File.join(File.dirname(source), 'delta_value.h')
+
+    File.write(header, "#define DELTA_VALUE 1\n")
+    File.write(source, with)
+    @c.ceedling_build_exec(task)
+    expect(@c.last_exit_status).to eq(0)
+
+    File.write(source, with.lines.drop(1).join)
+    expect(@c.ceedling_build_exec(task)).to match(/DELTA_VALUE/)
+    expect(@c.last_exit_status).to_not eq(0)
+
+    File.write(source, with)
+    @c.ceedling_build_exec(task)
+    unchanged = @c.ceedling_build_exec(task)
+    File.write(header, "#define DELTA_VALUE 2\n")
+    return unchanged, @c.ceedling_build_exec(task)
   end
 
   describe "Delta builds: incremental rebuild staleness tracking (temp_sensor)" do
@@ -123,9 +140,9 @@ ceedling_system_tests do
           # so none of this test's mocks are considered stale purely from that
           # unrelated cache miss. Only a change to the header a mock actually
           # mocks, or to the mock's own config meta, can make it regenerate.
-          expect(rebuild).to_not match(/Generating mock for TestAdcModel::TaskScheduler\.h/)
-          expect(rebuild).to_not match(/Generating mock for TestAdcModel::TemperatureCalculator\.h/)
-          expect(rebuild).to_not match(/Generating mock for TestAdcModel::TemperatureFilter\.h/)
+          expect(rebuild).to_not match(/Generating mock for test\/adc\/TestAdcModel::TaskScheduler\.h/)
+          expect(rebuild).to_not match(/Generating mock for test\/adc\/TestAdcModel::TemperatureCalculator\.h/)
+          expect(rebuild).to_not match(/Generating mock for test\/adc\/TestAdcModel::TemperatureFilter\.h/)
 
           expect(rebuild).to match(/^Compiling TestAdcModel\.c/)
           expect(rebuild).to match(/^Linking TestAdcModel\.out/)
@@ -147,7 +164,7 @@ ceedling_system_tests do
           expect(rebuild).to_not match(/^Compiling .*TimerModel/)
           expect(rebuild).to_not match(/^Linking .*Usart/)
           expect(rebuild).to_not match(/^Linking .*Timer/)
-          expect(rebuild).to_not match(/Generating mock for TestUsartConductor/)
+          expect(rebuild).to_not match(/Generating mock for test\/TestUsartConductor/)
         end
       end
     end
@@ -173,6 +190,18 @@ ceedling_system_tests do
           expect(rebuild).to_not match(/^Compiling.*UsartModel/)
           expect(rebuild).to_not match(/^Compiling.*TimerModel/)
           expect(rebuild).to_not match(/^Compiling.*TemperatureCalculator/)
+        end
+      end
+    end
+
+    # GCC writes a .d file for a compile that fails, which lacks a header whose #include is gone
+    it "recompiles on a header change after a build that failed without the header's #include" do
+      @c.with_context do
+        Dir.chdir "temp_sensor" do
+          unchanged, changed = rebuild_after_missing_include("test:TestAdcModel", File.join('src', 'AdcModel.c'))
+
+          expect(unchanged).to_not match(/^Compiling /)
+          expect(changed).to match(/^Compiling.*AdcModel\.c/)
         end
       end
     end
@@ -216,6 +245,24 @@ ceedling_system_tests do
 
           expect(rebuild).to match(/TESTED:\s+86/)
           expect(rebuild).to match(/PASSED:\s+86/)
+        end
+      end
+    end
+
+    # Every remaining object is unchanged, so only the list of objects shows the change. A
+    # stale executable would still hold the source's code and report its cached pass.
+    it "relinks a test whose source leaves the build, failing at link without it" do
+      @c.with_context do
+        Dir.chdir "temp_sensor" do
+          @c.ceedling_build_exec("test:all")
+
+          @c.merge_project_yml_for_test({ :files => { :source => ['-:src/TemperatureFilter.c'] } })
+          rebuild = @c.ceedling_build_exec("test:TestTemperatureFilter.c")
+
+          expect(@c.last_exit_status).to_not eq(0)
+          expect(rebuild).to_not match(/^Compiling /)
+          expect(rebuild).to match(/^Linking TestTemperatureFilter\.out/)
+          expect(rebuild).to match(/undefined reference|Undefined symbols/)
         end
       end
     end
@@ -292,6 +339,20 @@ ceedling_system_tests do
       @c.with_context do
         output = @c.ceedling_appcmd_exec("example temp_sensor")
         expect(output).to match(/created/)
+      end
+    end
+
+    # Verbosity changes only what CMock prints, so no mock is stale for it
+    it "regenerates no mock when only the verbosity changes" do
+      @c.with_context do
+        Dir.chdir "temp_sensor" do
+          @c.ceedling_build_exec("test:all")
+
+          rebuild = @c.ceedling_build_exec("test:all", "--verbosity=normal")
+
+          expect(@c.last_exit_status).to eq(0), rebuild
+          expect(rebuild).not_to match(/Generating mock for/)
+        end
       end
     end
 
@@ -429,6 +490,95 @@ ceedling_system_tests do
     end
   end
 
+  # GH #1368: a link tracked its libraries only by their -l and -L arguments, so a library
+  # rebuilt under the same name relinked nothing. A test kept its cached result against the
+  # old library, and a release kept the old library's code. `m` is on no library path the
+  # project configures, so it is never tracked, and never relinks an unchanged build.
+  describe "Delta builds: linked libraries" do
+    before { @proj_name = unique_proj_name("delta_libs") }
+
+    def build_library!(value)
+      FileUtils.mkdir_p( ['vendor/lib', 'vendor/obj'] )
+      File.write( 'vendor/obj/x.c', "int lib_value(void) { return #{value}; }\n" )
+      FileUtils.rm_f( 'vendor/lib/libx.a' )
+      system( 'gcc', '-c', 'vendor/obj/x.c', '-o', 'vendor/obj/x.o' ) or raise 'Could not compile the library'
+      system( 'ar', 'rcs', 'vendor/lib/libx.a', 'vendor/obj/x.o' ) or raise 'Could not archive the library'
+    end
+
+    def deploy_library_project!
+      @c.ceedling_appcmd_exec("new #{@proj_name}")
+
+      Dir.chdir @proj_name do
+        build_library!( 1 )
+        File.write( 'src/x.h', "int lib_value(void);\n" )
+        File.write( 'src/main.c', "#include \"x.h\"\nint main(void) { return lib_value(); }\n" )
+        File.write( 'test/test_lib.c', <<~C )
+          #include "unity.h"
+          #include "x.h"
+          void setUp(void) {}
+          void tearDown(void) {}
+          void test_value(void) { TEST_ASSERT_EQUAL_INT(1, lib_value()); }
+        C
+        @c.merge_project_yml_for_test( {
+          :project   => { :release_build => true },
+          :paths     => { :libraries => ['vendor/lib'] },
+          :libraries => { :test => ['x', 'm'], :release => ['x', 'm'] }
+        } )
+      end
+    end
+
+    it "relinks a test when a library it links is rebuilt under the same name" do
+      @c.with_context do
+        deploy_library_project!
+
+        Dir.chdir @proj_name do
+          baseline = @c.ceedling_build_exec("test:all")
+          expect(baseline).to match(/PASSED:\s+1/)
+
+          build_library!( 2 )
+          rebuild = @c.ceedling_build_exec("test:all")
+
+          expect(rebuild).to_not match(/^Compiling /)
+          expect(rebuild).to match(/^Linking test_lib\.out/)
+          expect(rebuild).to match(/FAILED:\s+1/)
+        end
+      end
+    end
+
+    it "relinks a release when a library it links is rebuilt under the same name" do
+      @c.with_context do
+        deploy_library_project!
+
+        Dir.chdir @proj_name do
+          @c.ceedling_build_exec("release")
+
+          build_library!( 2 )
+          rebuild = @c.ceedling_build_exec("release")
+
+          expect(rebuild).to_not match(/^Compiling /)
+          expect(rebuild).to match(/^Linking /)
+        end
+      end
+    end
+
+    it "relinks nothing when no library changed, whatever libraries it can't find" do
+      @c.with_context do
+        deploy_library_project!
+
+        Dir.chdir @proj_name do
+          @c.ceedling_build_exec("test:all")
+          @c.ceedling_build_exec("release")
+
+          tests = @c.ceedling_build_exec("test:all")
+          release = @c.ceedling_build_exec("release")
+
+          expect(tests).to_not match(/^Linking /)
+          expect(release).to_not match(/^Linking /)
+        end
+      end
+    end
+  end
+
   # :unity ↳ :shuffle_tests decides test-case execution order at runtime, inside
   # the compiled executable's own main() -- not at compile or link time. So an
   # executable delta builds correctly judge unchanged (same source, same flags,
@@ -501,8 +651,8 @@ ceedling_system_tests do
       @c.with_context do
         Dir.chdir "wondrous_forest" do
           baseline = @c.ceedling_build_exec("test:all")
-          expect(baseline).to match(/TESTED:\s+71/)
-          expect(baseline).to match(/PASSED:\s+71/)
+          expect(baseline).to match(/TESTED:\s+80/)
+          expect(baseline).to match(/PASSED:\s+80/)
 
           rebuild = @c.ceedling_build_exec("test:all")
           expect(rebuild).to_not match(/^Compiling /)
@@ -513,8 +663,8 @@ ceedling_system_tests do
           expect(rebuild).to_not match(/Generating Partial implementation for/)
           expect(rebuild).to_not match(/Generating Partial mockable interface for/)
 
-          expect(rebuild).to match(/TESTED:\s+71/)
-          expect(rebuild).to match(/PASSED:\s+71/)
+          expect(rebuild).to match(/TESTED:\s+80/)
+          expect(rebuild).to match(/PASSED:\s+80/)
         end
       end
     end
@@ -528,7 +678,9 @@ ceedling_system_tests do
 
           rebuild = @c.ceedling_build_exec("test:all")
 
-          expect(rebuild).to match(/^Compiling TestSoilMoisture::SoilMoisture\.c/)
+          # The Partial's own source recompiles. The original is never compiled in a test build.
+          expect(rebuild).to match(/^Compiling test\/TestSoilMoisture::ceedling_partial_SoilMoisture_impl\.c/)
+          expect(rebuild).to_not match(/^Compiling test\/TestSoilMoisture::SoilMoisture\.c/)
           expect(rebuild).to match(/^Linking TestSoilMoisture\.out/)
           expect(rebuild).to match(/^Running TestSoilMoisture\.out/)
 
@@ -539,8 +691,8 @@ ceedling_system_tests do
           expect(rebuild).to_not match(/^Linking TestEventQueue/)
           expect(rebuild).to_not match(/^Linking TestForestMonitor/)
 
-          expect(rebuild).to match(/TESTED:\s+71/)
-          expect(rebuild).to match(/PASSED:\s+71/)
+          expect(rebuild).to match(/TESTED:\s+80/)
+          expect(rebuild).to match(/PASSED:\s+80/)
         end
       end
     end
@@ -550,28 +702,23 @@ ceedling_system_tests do
         Dir.chdir "wondrous_forest" do
           @c.ceedling_build_exec("test:all")
 
-          # ForestMonitor.c #includes ForestMonitor.h directly, so this also
-          # exercises the pre-existing shared-header compile staleness path
-          # (proving it's unaffected by Partials' own separate DependencyTracker
-          # targets for the header/source preprocessing passes) alongside the
-          # header partial-preprocessing target itself. As with the equivalent
-          # temp_sensor scenario above, only Compiling is asserted here -- a
-          # bare added prototype with no call site can compile to an object
-          # identical to the prior one, in which case linking is correctly
-          # skipped on its own separate content-hash staleness check.
+          # Only the header's own Partial preprocessing runs. A bare added prototype leaves the
+          # Partial's generated code as it was, so its object is fresh, and the original
+          # ForestMonitor.c, which includes the header, is not compiled in a test build.
           probe_header!(File.join('src', 'ForestMonitor.h'))
 
           rebuild = @c.ceedling_build_exec("test:all")
 
-          expect(rebuild).to match(/^Compiling TestForestMonitor::ForestMonitor\.c/)
+          expect(rebuild).to match(/^Preprocessing partial header for test\/TestForestMonitor::ForestMonitor\.h/)
+          expect(rebuild).to_not match(/^Compiling test\/TestForestMonitor::ForestMonitor\.c/)
 
           expect(rebuild).to_not match(/^Compiling.*SoilMoisture/)
           expect(rebuild).to_not match(/^Compiling.*TemperatureSensor/)
           expect(rebuild).to_not match(/^Linking TestSoilMoisture/)
           expect(rebuild).to_not match(/^Linking TestTemperatureSensor/)
 
-          expect(rebuild).to match(/TESTED:\s+71/)
-          expect(rebuild).to match(/PASSED:\s+71/)
+          expect(rebuild).to match(/TESTED:\s+80/)
+          expect(rebuild).to match(/PASSED:\s+80/)
         end
       end
     end
@@ -611,8 +758,8 @@ ceedling_system_tests do
           expect(rebuild).to_not match(/^Linking /)
           expect(rebuild).to_not match(/^Running /)
 
-          expect(rebuild).to match(/TESTED:\s+71/)
-          expect(rebuild).to match(/PASSED:\s+71/)
+          expect(rebuild).to match(/TESTED:\s+80/)
+          expect(rebuild).to match(/PASSED:\s+80/)
         end
       end
     end
@@ -631,14 +778,14 @@ ceedling_system_tests do
 
           rebuild = @c.ceedling_build_exec("test:all")
 
-          expect(rebuild).to match(/Preprocessing partial (header|source) for TestSoilMoisture/)
-          expect(rebuild).to match(/Preprocessing partial (header|source) for TestForestMonitor/)
-          expect(rebuild).to match(/Generating Partial implementation for TestSoilMoisture/)
-          expect(rebuild).to match(/Generating Partial implementation for TestForestMonitor/)
-          expect(rebuild).to match(/Generating Partial mockable interface for TestForestMonitor/)
+          expect(rebuild).to match(/Preprocessing partial (header|source) for test\/TestSoilMoisture/)
+          expect(rebuild).to match(/Preprocessing partial (header|source) for test\/TestForestMonitor/)
+          expect(rebuild).to match(/Generating Partial implementation for test\/TestSoilMoisture/)
+          expect(rebuild).to match(/Generating Partial implementation for test\/TestForestMonitor/)
+          expect(rebuild).to match(/Generating Partial mockable interface for test\/TestForestMonitor/)
 
-          expect(rebuild).to match(/TESTED:\s+71/)
-          expect(rebuild).to match(/PASSED:\s+71/)
+          expect(rebuild).to match(/TESTED:\s+80/)
+          expect(rebuild).to match(/PASSED:\s+80/)
         end
       end
     end
@@ -704,6 +851,25 @@ ceedling_system_tests do
       end
     end
 
+    # main.c is unchanged, so only the list of objects shows the change. A stale artifact
+    # would still hold the analyzer's code.
+    it "relinks when a source leaves the build, failing at link without it" do
+      @c.with_context do
+        Dir.chdir "cipher_quest" do
+          enable_release_features!
+          @c.ceedling_build_exec("release")
+
+          @c.merge_project_yml_for_test({ :files => { :source => ['-:src/analyzer.c'] } })
+          rebuild = @c.ceedling_build_exec("release")
+
+          expect(@c.last_exit_status).to_not eq(0)
+          expect(rebuild).to_not match(/^Compiling main\.c/)
+          expect(rebuild).to match(/^Linking /)
+          expect(rebuild).to match(/undefined reference|Undefined symbols/)
+        end
+      end
+    end
+
     it "recompiles every object whose source #includes a changed header, via .d-file-derived transitive tracking, leaving unrelated objects untouched" do
       @c.with_context do
         Dir.chdir "cipher_quest" do
@@ -728,6 +894,19 @@ ceedling_system_tests do
 
           expect(rebuild).to_not match(/^Compiling cipher\.c/)
           expect(rebuild).to_not match(/^Compiling text_utils\.c/)
+        end
+      end
+    end
+
+    # GCC writes a .d file for a compile that fails, which lacks a header whose #include is gone
+    it "recompiles on a header change after a build that failed without the header's #include" do
+      @c.with_context do
+        Dir.chdir "cipher_quest" do
+          enable_release_features!
+          unchanged, changed = rebuild_after_missing_include("release", File.join('src', 'cipher.c'))
+
+          expect(unchanged).to_not match(/^Compiling /)
+          expect(changed).to match(/^Compiling cipher\.c/)
         end
       end
     end

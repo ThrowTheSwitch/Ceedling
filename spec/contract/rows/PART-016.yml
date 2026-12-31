@@ -1,0 +1,35 @@
+id: PART-016
+title: A Mock Partial of a module with a source and no header, named bare
+modes: [all]
+tree:
+  src/drivers/unrelated.h: |
+    #ifndef UNRELATED_H
+    #define UNRELATED_H
+    #define UNRELATED 1
+    #endif
+  src/drivers/calc.c: |
+    static int twice(int x) { return 2 * x; }
+    int calc_quad(int x) { return twice(twice(x)); }
+  test/test_calc.c: |
+    #include "unity.h"
+    #include "ceedling.h"
+    #include MOCK_PARTIAL_PUBLIC_MODULE(calc)
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) { calc_quad_ExpectAndReturn(1, 4); TEST_ASSERT_EQUAL_INT(4, calc_quad(1)); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src/**]
+divergences:
+  - at: resolved test/test_calc.c MOCK_PARTIAL_PUBLIC_MODULE(calc)
+    kind: convention
+    note: >-
+      A module with only a source has no header for the directive to name. The compiler finds
+      none, and Ceedling takes the module from its source
+target:
+  all:
+    - placements:
+        objects:
+          test/test_calc build/test/partials/test/test_calc/_t_/src/drivers/mock_ceedling_partial_calc_interface.c: build/test/out/test/test_calc/_t_/src/drivers/mock_ceedling_partial_calc_interface.o

@@ -20,6 +20,10 @@ describe "report_tests_gtestlike_stdout template" do
   # The plugin's default, overridden where a spec exercises the opt-out
   let(:ignored_as_skipped) { true }
 
+  # The plugin's template asset holds only this call, so the plugin object writes the whole
+  # report. The integration spec renders the shipped asset itself.
+  let(:template) { "<%= @ceedling[:report_tests_gtestlike_stdout].gtest_report( hash ) %>\n" }
+
   before(:each) do
     @loginator = double('loginator')
     allow(@loginator).to receive(:decorate) { |str, _label| str }
@@ -35,7 +39,6 @@ describe "report_tests_gtestlike_stdout template" do
     plugin.instance_variable_set( :@ignored_as_skipped, ignored_as_skipped )
     @plugin_reportinator.set_system_objects( { plugin_reportinator: @plugin_reportinator, report_tests_gtestlike_stdout: plugin } )
 
-    template = File.read(File.expand_path('../../../../plugins/report_tests_gtestlike_stdout/assets/test_results.template', __FILE__))
     @plugin_reportinator.register_test_results_template(template)
   end
 

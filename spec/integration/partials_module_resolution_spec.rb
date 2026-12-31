@@ -20,12 +20,12 @@
 # sharing a basename in different directories.
 
 require 'spec_helper'
-require 'ceedling/file_finder'
-require 'ceedling/file_finder_helper'
 require 'ceedling/filename_extension'
-require 'ceedling/path_matcher'
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/path_matcher'
+require 'ceedling/filesystem/file_path_utils'
+require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/constants'
+require 'file_finder_factory'
 
 describe 'Partial module resolution (integration)' do
 
@@ -50,21 +50,37 @@ describe 'Partial module resolution (integration)' do
     allow(@configurator).to receive(:extension_source).and_return( FilenameExtension.new('.c') )
     allow(@configurator).to receive(:collection_all_headers).and_return( RESOLUTION_HEADERS )
     allow(@configurator).to receive(:collection_all_source).and_return( RESOLUTION_SOURCES )
+    allow(@configurator).to receive(:collection_all_tests).and_return( [] )
 
-    @finder = FileFinder.new({
-      :configurator      => @configurator,
-      :file_finder_helper => FileFinderHelper.new({ :loginator => loginator }),
-      :file_path_utils   => FilePathUtils.new({
-        :configurator => @configurator,
-        :file_wrapper => double('file_wrapper')
+    # Each test's generated files sit where TestBuildLayout puts them
+    allow(@configurator).to receive(:project_build_root).and_return('build')
+    allow(@configurator).to receive(:project_use_mocks).and_return( true )
+    allow(@configurator).to receive(:project_use_partials).and_return( true )
+    allow(@configurator).to receive(:cmock_mock_path).and_return('build/test/mocks')
+    allow(@configurator).to receive(:project_test_partials_path).and_return('build/test/partials')
+    allow(@configurator).to receive(:project_test_preprocess_includes_path).and_return('build/test/preprocess/includes')
+    allow(@configurator).to receive(:project_test_preprocess_files_path).and_return('build/test/preprocess/files')
+    allow(@configurator).to receive(:project_test_preprocess_build_directives_path).and_return('build/test/preprocess/build_directives')
+
+    file_wrapper = double('file_wrapper', check_path_length: nil)
+    layout       = TestBuildLayout.new({ :configurator => @configurator, :file_wrapper => file_wrapper })
+
+    @finder = FileFinderFactory.build(
+      configurator:      @configurator,
+      loginator:         loginator,
+      file_path_utils:   FilePathUtils.new({
+        :configurator      => @configurator,
+        :file_wrapper      => file_wrapper,
+        :test_build_layout => layout
       }),
-      :file_wrapper      => double('file_wrapper'),
-      :yaml_wrapper      => double('yaml_wrapper')
-    })
+      file_wrapper:      file_wrapper,
+      yaml_wrapper:      double('yaml_wrapper'),
+      test_build_layout: layout
+    )
   end
 
   def notices
-    @logged.select { |msg| msg.include?('Multiple files matched') }
+    @logged.select { |msg| msg.include?('may use the wrong file') }
   end
 
   context 'a module name carrying a path' do
@@ -104,7 +120,7 @@ describe 'Partial module resolution (integration)' do
 
       expect( notices.length ).to eq(1)
       expect( notices.first ).to include('include/drivers/uart/config.h')
-      expect( notices.first ).to include('Add more path')
+      expect( notices.first ).to include("give more of its path where you name it")
     end
 
     it 'chooses by collection order rather than by any property of the file' do
@@ -134,6 +150,8 @@ describe 'Partial module resolution (integration)' do
     before(:each) do
       allow(@configurator).to receive(:project_build_root).and_return('build')
       allow(@configurator).to receive(:paths_include).and_return( ['include/**'] )
+      allow(@configurator).to receive(:collection_mirror_roots_include).and_return( ['include'] )
+      allow(@configurator).to receive(:collection_mirror_roots_headers).and_return( ['include'] )
       allow(@configurator).to receive(:paths_source).and_return( ['src/**'] )
       allow(@configurator).to receive(:paths_support).and_return( [] )
       allow(@configurator).to receive(:release_build_use_assembly).and_return( false )
@@ -143,6 +161,7 @@ describe 'Partial module resolution (integration)' do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
     end
 
     def correlate(header)
@@ -168,7 +187,7 @@ describe 'Partial module resolution (integration)' do
   # A mock's own generated source is found the same way, and two modules mocked as
   # Partials by directory put two same-named mocks in one test.
   context 'resolving build input for a generated mock' do
-    MOCKS_BUILD_PATH = 'build/test/mocks/test_both_configs'.freeze
+    MOCKS_BUILD_PATH = 'build/test/mocks/test_both_configs/_t_'.freeze
 
     GENERATED_MOCK_SOURCES = [
       "#{MOCKS_BUILD_PATH}/drivers/spi/mock_ceedling_partial_config_interface.c",
@@ -179,10 +198,7 @@ describe 'Partial module resolution (integration)' do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('mock_')
-      allow(@configurator).to receive(:cmock_mock_path).and_return('build/test/mocks')
-      allow(@configurator).to receive(:project_build_root).and_return('build')
-      allow(@finder.instance_variable_get(:@file_path_utils))
-        .to receive(:form_test_build_path).and_return('build/test/out/test_both_configs')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
       allow(@finder.instance_variable_get(:@file_wrapper))
         .to receive(:directory_listing).and_return( GENERATED_MOCK_SOURCES )
     end
@@ -203,7 +219,7 @@ describe 'Partial module resolution (integration)' do
       expect(
         find_mock_input(
           'drivers/spi/mock_ceedling_partial_config_interface.o',
-          root: 'build/test/out/test_both_configs'
+          root: 'build/test/out/test_both_configs/_t_'
         )
       ).to eq(GENERATED_MOCK_SOURCES.first)
     end
@@ -223,7 +239,7 @@ describe 'Partial module resolution (integration)' do
   # generated filenames rather than anything the test author wrote. A message here
   # must translate back to the module name before it can mean anything.
   context 'resolving build input for a generated Partial' do
-    PARTIALS_BUILD_PATH = 'build/test/partials/test_both_configs'.freeze
+    PARTIALS_BUILD_PATH = 'build/test/partials/test_both_configs/_t_'.freeze
 
     GENERATED_PARTIAL_SOURCES = [
       "#{PARTIALS_BUILD_PATH}/drivers/spi/ceedling_partial_config_impl.c",
@@ -234,14 +250,10 @@ describe 'Partial module resolution (integration)' do
       allow(@configurator).to receive(:project_test_file_prefix).and_return('test_')
       allow(@configurator).to receive(:test_runner_file_suffix).and_return('_runner')
       allow(@configurator).to receive(:cmock_mock_prefix).and_return('Mock')
-      allow(@configurator).to receive(:project_test_partials_path).and_return('build/test/partials')
-      allow(@configurator).to receive(:project_build_root).and_return('build')
+      allow(@configurator).to receive(:cmock_mock_suffix).and_return('')
 
-      # The test's own out root. Objects for generated Partials mirror below it, so the
-      # lookup measures against it as well as the Partials root.
-      allow(@finder.instance_variable_get(:@file_path_utils))
-        .to receive(:form_test_build_path).and_return('build/test/out/test_both_configs')
-
+      # Objects for generated Partials mirror below the test's own out root, so the lookup
+      # measures against it as well as the Partials root.
       @listing = GENERATED_PARTIAL_SOURCES
       allow(@finder.instance_variable_get(:@file_wrapper))
         .to receive(:directory_listing) { @listing }
@@ -284,7 +296,7 @@ describe 'Partial module resolution (integration)' do
       expect(
         find_partial_input(
           'drivers/uart/ceedling_partial_config_impl.o',
-          root: 'build/test/out/test_both_configs'
+          root: 'build/test/out/test_both_configs/_t_'
         )
       ).to eq(GENERATED_PARTIAL_SOURCES.last)
     end
@@ -322,24 +334,62 @@ describe 'Partial module resolution (integration)' do
 
     it 'still reports ambiguity for a synthesized name carrying no directory' do
       expect { find_synthesized('ceedling_partial_config_impl.h') }
-        .to raise_error( CeedlingException, /Ambiguous Partial module reference/ )
+        .to raise_error( CeedlingException, /More than one Partial module matches/ )
     end
 
     it 'still reports ambiguity for a query carrying no subdirectory' do
       expect { find_partial_input('ceedling_partial_config_impl.h') }
-        .to raise_error( CeedlingException, /Ambiguous Partial module reference/ )
+        .to raise_error( CeedlingException, /More than one Partial module matches/ )
     end
 
     # The message names what the author typed. Generated filenames and build paths
     # are Ceedling's inventions and offer the author nothing to act on.
     it 'names the module, not the generated file, when two Partials share a basename' do
       expect { find_partial_input('ceedling_partial_config_impl.h') }
-        .to raise_error( CeedlingException, /Ambiguous Partial module reference 'config'/ )
+        .to raise_error( CeedlingException, /More than one Partial module matches 'config'/ )
     end
 
     it 'offers extensionless module paths as candidates' do
       expect { find_partial_input('ceedling_partial_config_impl.h') }
-        .to raise_error( CeedlingException, %r{drivers/spi/config,} )
+        .to raise_error( CeedlingException, %r{^• 'drivers/spi/config'$} )
+    end
+
+    it 'words the ambiguity as the modules that match and what to do' do
+      message = <<~MESSAGE
+        More than one Partial module matches 'config'.
+
+        MODULES THAT MATCH:
+        • 'drivers/spi/config'
+        • 'drivers/uart/config'
+
+        Name the one you mean with more of its path, as in TEST_PARTIAL_ALL_MODULE_AT(drivers/spi, config).
+      MESSAGE
+
+      expect { find_partial_input('ceedling_partial_config_impl.h') }
+        .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+    end
+
+    # A bare candidate cannot serve as the hint, so the one option left stands as a sentence
+    it 'leaves out the macro when no candidate carries a directory' do
+      @listing = ["#{PARTIALS_BUILD_PATH}/ceedling_partial_config_impl.c", "#{PARTIALS_BUILD_PATH}/ceedling_partial_config_impl.c"]
+
+      message = <<~MESSAGE
+        More than one Partial module matches 'config'.
+
+        MODULE THAT MATCHES: 'config'
+
+        Name the one you mean with more of its path.
+      MESSAGE
+
+      expect { find_partial_input('ceedling_partial_config_impl.h') }
+        .to raise_error( CeedlingException ) { |error| expect( error.message ).to eq( message ) }
+    end
+
+    it 'opens with the test file when the test is known' do
+      allow(@configurator).to receive(:collection_all_tests).and_return( ['test_both_configs.c'] )
+
+      expect { find_partial_input('ceedling_partial_config_impl.h') }
+        .to raise_error( CeedlingException, /\A'test_both_configs\.c' can't be built. More than one Partial module matches 'config'\./ )
     end
 
     it 'names no generated filename or build directory' do
@@ -359,7 +409,7 @@ describe 'Partial module resolution (integration)' do
 
       find_partial_input('ceedling_partial_config_impl.o')
     rescue CeedlingException => e
-      expect( e.message ).to include("Ambiguous Partial module reference 'config'")
+      expect( e.message ).to include("More than one Partial module matches 'config'")
       expect( e.message ).to include('TEST_PARTIAL_ALL_MODULE_AT(drivers/uart, config)')
     end
 

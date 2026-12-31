@@ -1,0 +1,31 @@
+id: COL-001
+title: 'A -: exclusion drops its whole subtree and roots no mirror'
+modes: [none]
+tree:
+  src/main.c: |
+    int main(void) { return 0; }
+  src/main.h: |
+    #ifndef MAIN_H
+    #define MAIN_H
+    int main_value(void);
+    #endif
+  src/sub/x.c: |
+    int x1(void) { return 1; }
+  src/exp/sub/x.c: |
+    int x2(void) { return 2; }
+  src/exp/deep/y.c: |
+    int y(void) { return 3; }
+  test/test_m.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: ['+:src/**', '-:src/exp']
+    :include: [src/**]
+steps:
+  - build: test:all
+  - build: release

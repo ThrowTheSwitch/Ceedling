@@ -188,6 +188,26 @@ Linker for release source code
 
 **Default**: `gcc`
 
+## `:windows_registry_query`
+
+Reads one Windows registry value. It is not a build step. Ceedling adds this
+tool only on Windows, and only when [`:project` ↳ `:win_path_limit`][win-path-limit]
+is `:auto` or `:long_paths`. It runs only if Ceedling’s long path check fails,
+to tell whether long paths are disabled on the host or unavailable to Ruby.
+
+The tool is optional. If its executable is missing, Ceedling’s message says the
+registry could not be read, and the build goes on.
+
+- `${1}`: registry key
+- `${2}`: value name
+
+**Default**: `reg` (as `reg query "${1}" /v ${2}`)
+
+A replacement must print its result as `reg query` does. Ceedling looks for a
+line such as `LongPathsEnabled    REG_DWORD    0x1` in its output.
+
+[win-path-limit]: project.md#win_path_limit
+
 ### Tool definition configurable elements
 
 1. `:executable` - Command line executable (required).
@@ -207,6 +227,22 @@ Linker for release source code
 
 1. `:arguments` - List (array of strings) of command line arguments and
     substitutions (required).
+
+    !!! tip "Quote the paths your tools name"
+        Ceedling runs each tool’s command line through your system’s shell, which
+        reads a space, an apostrophe, and other characters in a path as part of
+        the command. Wrap each path argument in escaped quotes, as Ceedling’s
+        own tools do, for example `"-c \"${1}\""`. Quoting protects most
+        characters. On Linux and macOS, a path holding `"`, `$`, a backtick, or
+        `\` can still break a command.
+
+    !!! note "Each argument closes its own quotes"
+        Ceedling checks the quoting in `:executable` and in each argument when it
+        validates a tool. A quote left open fails validation. Every argument must
+        close quotes it opens; a quoted value can’t span two entries in the list.
+        A typographic quote (e.g. `”`) pasted from elsewhere draws a warning. A
+        shell treats it as an ordinary character. On Windows, `'` is an ordinary
+        character too and is not checked.
 
 1. `:name` - Simple name (i.e. "nickname") of tool beyond its executable name.
    This is optional. If not explicitly set then Ceedling will form a name from
@@ -314,7 +350,7 @@ way needed. To use a literal `$`, escape it as `\\$`.
   lists, etc. assembled internally. The meaning of each number is specific to
   each predefined default tool (see documentation above).
 
-* See [search path order][##-search-path-order] to understand how the
+* See [search path order](../../testing-guide/conventions.md#test-build-search-paths) to understand how the
   `-I"${5}"` term is expanded.
 
 * At present, `$stderr` redirection is primarily used to capture errors from

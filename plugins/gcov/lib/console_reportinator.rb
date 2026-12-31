@@ -6,7 +6,8 @@
 # =========================================================================
 
 require 'ceedling/constants'
-require 'ceedling/path_mirror'
+require 'ceedling/filesystem/path_mirror'
+require 'ceedling/paths/matchinator'
 require 'gcov_reportinator'
 
 class ConsoleReportinator < GcovReportinator
@@ -41,11 +42,12 @@ class ConsoleReportinator < GcovReportinator
       # reported under is gcov's own where it could be parsed -- for a Partial that is the
       # original module, which #line directives remap it to -- and the queried source
       # otherwise.
-      reports = remap_partial_sources( sources ).filter_map do |source|
+      replaced = partial_replacements( sources )
+      reports  = remap_partial_sources( sources ).filter_map do |source|
         results = run_gcov_summary( test, source, opts )
         next if results.nil?
 
-        gcov_source = extract_gcov_source_path( results, test, source )
+        gcov_source = extract_gcov_source_path( results, test, source, original: replaced[source]&.first )
 
         { source: source, results: results, gcov_source: gcov_source }
       end
@@ -103,7 +105,7 @@ class ConsoleReportinator < GcovReportinator
   end
 
   def display_segments(path)
-    return path.split( %r{[\\/]} ).reject(&:empty?)
+    return Matchinator.segments( path )
   end
 
   def log_untested_sources_section(untested_sources)
@@ -124,26 +126,27 @@ class ConsoleReportinator < GcovReportinator
   # drop every same-named module, and one nobody Partialized would lose its coverage
   # report entirely.
   def remap_partial_sources(sources)
-    partials = sources.select { |s| File.basename(s).match?(PATTERNS::PARTIAL_IMPL_FILENAME) }
-    return sources if partials.empty?
+    return sources - partial_replacements( sources ).values.flatten
+  end
 
-    originals = sources.reject { |s| File.basename(s).match?(PATTERNS::PARTIAL_IMPL_FILENAME) }
-    replaced  = []
+  # Each Partial among the sources, keyed to the original sources it replaces
+  def partial_replacements(sources)
+    partials, originals = sources.partition { |s| File.basename(s).match?(PATTERNS::PARTIAL_IMPL_FILENAME) }
 
-    partials.each do |partial|
-      query = partial_module_segments( partial )
+    return partials.to_h { |partial| [partial, replaced_sources( partial, originals )] }
+  end
 
-      scored = originals.map { |source| [source, common_suffix_length( query, source_segments( source ) )] }
-                        .reject { |_source, length| length.zero? }
+  def replaced_sources(partial, originals)
+    query = partial_module_segments( partial )
 
-      next if scored.empty?
+    scored = originals.map { |source| [source, common_suffix_length( query, source_segments( source ) )] }
+                      .reject { |_source, length| length.zero? }
 
-      best = scored.map { |_source, length| length }.max
+    return [] if scored.empty?
 
-      replaced += scored.select { |_source, length| length == best }.map(&:first)
-    end
+    best = scored.map { |_source, length| length }.max
 
-    return sources - replaced
+    return scored.select { |_source, length| length == best }.map(&:first)
   end
 
   # The module a generated Partial replaces, as path segments. The reversal itself belongs
@@ -173,22 +176,8 @@ class ConsoleReportinator < GcovReportinator
   def run_gcov_summary(test, source, opts)
     filename = File.basename(source)
 
-    # A module-under-test's object (and its accompanying .gcno/.gcda) mirrors its source's own
-    # subdirectory below whichever configured root it came from -- the same convention its actual
-    # compile step already follows -- so the directory gcov is told to search must include that
-    # mirrored subdirectory too, not just the flat <build>/gcov/out/<test name> root.
-    # A generated Partial sits below its own test's Partials build root rather than a
-    # configured source root, so the source roots mirror nothing for it. Its own root is
-    # what carries the module's subdirectory.
-    roots =
-      if File.basename(source).match?(PATTERNS::PARTIAL_IMPL_FILENAME)
-        [File.join( @configurator.project_test_partials_path, test )]
-      else
-        @configurator.paths_source + @configurator.paths_support
-      end
-
-    subdir  = PathMirror.relative_subdir( source, roots )
-    obj_dir = subdir.empty? ? File.join(GCOV_BUILD_OUTPUT_PATH, test) : File.join(GCOV_BUILD_OUTPUT_PATH, test, subdir)
+    # The coverage data sits beside the object, wherever the test's build placed it
+    obj_dir = File.dirname( @file_path_utils.form_test_object_filepath( source, name: test, context: GCOV_SYM ) )
 
     # Run gcov to extract the coverage summary
     command = @tool_executor.build_command_line(
@@ -197,7 +186,7 @@ class ConsoleReportinator < GcovReportinator
       (opts[:gcov_mcdc] ? ['-g'] : []),
       # Argument replacement
       filename, # .c source file compiled with coverage
-      obj_dir # <build>/gcov/out/<test name>[/mirrored subdir] for coverage data files
+      obj_dir # <build>/gcov/out/<test name>/_t_[/source directory] for coverage data files
     )
 
     # Do not raise an exception if `gcov` terminates with a non-zero exit code, just note it and move on.
@@ -214,7 +203,7 @@ class ConsoleReportinator < GcovReportinator
         "gcov error (#{shell_results[:status]&.exitstatus}) while processing #{filename}... #{results}"
       end
       @loginator.lazy( Verbosity::COMPLAIN ) do
-        "gcov was unable to process coverage for #{filename}"
+        "Found no coverage results for '#{source}' in #{test}. `gcov` could not process it."
       end
       return nil
     end
@@ -223,7 +212,7 @@ class ConsoleReportinator < GcovReportinator
     # In this case, versions of gcov may not produce an error, only blank results.
     if results.empty?
       @loginator.lazy( Verbosity::COMPLAIN, LogLabels::NOTICE ) do
-        "No functions called or code paths exercised by test for #{filename}"
+        "Found no coverage results for '#{source}' in #{test}. The test runs none of its code."
       end
       return nil
     end
@@ -231,13 +220,17 @@ class ConsoleReportinator < GcovReportinator
     results
   end
 
-  def extract_gcov_source_path(results, test, source)
-    filename_no_ext = File.basename(source, '.*')
+  # A Partial's #line directives attribute its coverage to every file its code came from. That
+  # includes the module source it replaces and any header whose helpers or inline function
+  # bodies it carries. The module source is the one to report, so a Partial matches on the
+  # exact filename of the original it replaces.
+  def extract_gcov_source_path(results, test, source, original: nil)
+    matches = results.match(/File\s+'((?:[^']*[\/\\])?#{Regexp.escape(File.basename(original))})'/) if original
 
     # Prefer the File header that specifically matches the queried source filename.
     # gcov may list instrumented system headers (e.g. _stdio.h pulled in via FILE*)
     # before the actual source file, so the first File entry is not always correct.
-    matches = results.match(/File\s+'([^']*#{Regexp.escape(filename_no_ext)}[^']*)'/)
+    matches ||= results.match(/File\s+'([^']*#{Regexp.escape(File.basename(source, '.*'))}[^']*)'/)
 
     # Fall back to the first File header for Partial implementations: their #line
     # directives remap gcov output to the original module name, so the Partial
@@ -294,14 +287,14 @@ class ConsoleReportinator < GcovReportinator
         # output -- without this, a Partial's unparseable coverage silently produces no
         # report and no log at all, unlike the equivalent non-Partial case just below.
         @loginator.lazy( Verbosity::COMPLAIN ) do
-          "Found no coverage results for #{test}::#{File.basename(source)}"
+          "Found no coverage results for '#{source}' in #{test}."
         end
       end
 
     # Otherwise, found no coverage results
     else
       @loginator.lazy( Verbosity::COMPLAIN ) do
-        "Found no coverage results for #{test}::#{File.basename(source)}"
+        "Found no coverage results for '#{source}' in #{test}."
       end
     end
   end

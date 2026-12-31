@@ -27,7 +27,7 @@ namespace GCOV_SYM do
   desc 'Run code coverage for all tests'
   task all: [:prepare] do
     # Run tests with coverage
-    @ceedling[:test_invoker].setup_and_invoke( tests:COLLECTION_ALL_TESTS, context:GCOV_SYM, options:[] )
+    @ceedling[:test_invoker].setup_and_invoke( tests:COLLECTION_ALL_TESTS, context:GCOV_SYM, options:[:partial_originals] )
 
     # Optionally compile untested sources with coverage for complete source coverage results in the final report.
     # This comes after the tests because it depends on the accrued knowledge of which source files have associated tests.
@@ -38,11 +38,12 @@ namespace GCOV_SYM do
     @ceedling[:gcov].process_untested_sources( sources:COLLECTION_ALL_SOURCE )
   end
 
-  desc 'Run single test w/ coverage ([*] test or source file name, no path).'
+  desc 'Run single test w/ coverage ([*] test or source file name, with optional path).'
   task :* do
     message = "Oops! '#{GCOV_ROOT_NAME}:*' isn't a real task. " \
-              "Use a real test or source file name (no path) in place of the wildcard.\n" \
-              "Example: `ceedling #{GCOV_ROOT_NAME}:foo.c`"
+              "Use a real test or source file name in place of the wildcard, " \
+              "adding as much of its path as needed to identify one file among any same-named tests.\n" \
+              "Example: `ceedling #{GCOV_ROOT_NAME}:foo.c` or `ceedling #{GCOV_ROOT_NAME}:unit/foo.c`"
 
     @ceedling[:loginator].log( message, Verbosity::ERRORS )
   end
@@ -59,7 +60,7 @@ namespace GCOV_SYM do
     end
 
     if !matches.empty?
-      @ceedling[:test_invoker].setup_and_invoke( tests:matches, context:GCOV_SYM, options:[] )
+      @ceedling[:test_invoker].setup_and_invoke( tests:matches, context:GCOV_SYM, options:[:partial_originals] )
     else
       @ceedling[:loginator].log("\nFound no tests matching pattern /#{args.regex}/.")
     end
@@ -74,7 +75,7 @@ namespace GCOV_SYM do
     end
 
     if !matches.empty?
-      @ceedling[:test_invoker].setup_and_invoke( tests:matches, context:GCOV_SYM, options:[] )
+      @ceedling[:test_invoker].setup_and_invoke( tests:matches, context:GCOV_SYM, options:[:partial_originals] )
     else
       @ceedling[:loginator].log( 'Found no tests including the given path or path component', Verbosity::ERRORS )
     end
@@ -83,19 +84,15 @@ namespace GCOV_SYM do
   # Use a rule to increase efficiency for large projects
   rule(/^#{GCOV_TASK_ROOT}\S+$/ => [ # gcov test tasks by regex
      proc do |task_name|
-        # Yield clean test name => Strip the task string, remove Rake test task prefix, and remove any code file extension
-        test = task_name.strip().sub(/^#{GCOV_TASK_ROOT}/, '')
-        EXTENSION_SOURCE.each { |ext| test = test.chomp( ext ) }
-
-        # Ensure the test name begins with a test name prefix
-        test = PROJECT_TEST_FILE_PREFIX + test if not (test.start_with?( PROJECT_TEST_FILE_PREFIX ))
+        # Any directory typed ahead of the name is kept. See TestTaskName.
+        test = TestTaskName.test_name( task_name, root: GCOV_TASK_ROOT )
 
         # Provide the filepath for the target test task back to the Rake task
         @ceedling[:file_finder].find_test_file_from_name( test )
      end
    ]) do |test|
     @ceedling[:rake_wrapper][:prepare].invoke
-    @ceedling[:test_invoker].setup_and_invoke( tests:[test.source], context:GCOV_SYM, options:[] )
+    @ceedling[:test_invoker].setup_and_invoke( tests:[test.source], context:GCOV_SYM, options:[:partial_originals] )
   end
 end
 
@@ -124,7 +121,7 @@ namespace GCOV_SYM do
     @ceedling[:test_invoker].setup_and_invoke(
       tests: COLLECTION_ALL_TESTS,
       context: GCOV_SYM,
-      options: [:sources_only]
+      options: [:sources_only, :partial_originals]
     )
     @ceedling[:gcov].process_untested_sources( sources: COLLECTION_ALL_SOURCE, guidance: false )
   end

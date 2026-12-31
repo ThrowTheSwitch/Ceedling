@@ -21,6 +21,7 @@ class TestPipelineManager
     :test_build_setup,
     :test_includes_extractinator,
     :test_build_planner,
+    :partial_files_preprocessinator,
     :partials_manager,
     :test_build_executor,
     :test_file_preprocessinator,
@@ -166,6 +167,13 @@ class TestPipelineManager
             body: ->(s) { @test_build_setup.stage_ingest_configurations(s) }
       ),
 
+      # Transform 1: Set header copies aside while stage 4 preprocesses each test through its
+      # mock root. Transform 4 puts back those a current mock writes.
+      stage(transform: true,
+            condition: ->(s) { use_preprocessing.call(s) && use_mocks.call(s) },
+            body: ->(s) { @test_build_executor.stage_hold_header_copies(s) }
+      ),
+
       # Stage 4
       stage("Collecting More Test Context",
             condition: use_preprocessing,
@@ -178,7 +186,7 @@ class TestPipelineManager
             body: ->(s) { @test_build_planner.stage_determine_files(s) }
       ),
 
-      # Transform 1: Prepare partials parallel processing
+      # Transform 2: Prepare partials parallel processing
       stage(transform: true,
             condition: use_partials,
             body: ->(s) { @test_build_planner.stage_flatten_partials_lists(s) }
@@ -189,7 +197,7 @@ class TestPipelineManager
             condition:       use_partials,
             empty_condition: ->(s) { s.partials_headers.empty? },
             empty_notice:    "no Partials to process",
-            body: ->(s) { @partials_manager.stage_preprocess_partial_headers(s) }
+            body: ->(s) { @partial_files_preprocessinator.preprocess_headers(s) }
       ),
 
       # Stage 7
@@ -197,7 +205,7 @@ class TestPipelineManager
             condition:       use_partials,
             empty_condition: ->(s) { s.partials_sources.empty? },
             empty_notice:    "no Partials to process",
-            body: ->(s) { @partials_manager.stage_preprocess_partial_sources(s) }
+            body: ->(s) { @partial_files_preprocessinator.preprocess_sources(s) }
       ),
 
       # Stage 8
@@ -208,17 +216,26 @@ class TestPipelineManager
             body: ->(s) { @partials_manager.stage_generate_partials(s) }
       ),
 
-      # Transform 2: Prepare mocks for parallel processing
+      # Transform 3: Prepare mocks for parallel processing
       stage(transform: true,
             condition: use_mocks,
             body: ->(s) { @test_build_planner.stage_flatten_mocks_list(s) }
       ),
 
-      # Stage 9
+      # Transform 4: Put back the header copies a current mock writes and prune the rest, before
+      # stage 10 regenerates mocks beside them. The test's own compile searches the mock root, so
+      # a stale copy would shadow its header. Runs when this run has no mocks too, since a test's
+      # mock root stays on its search path.
+      stage(transform: true,
+            condition: use_mocks,
+            body: ->(s) { @test_build_executor.stage_prune_header_copies(s) }
+      ),
+
+      # Stage 9 — a Partial mock needs no preprocessing, so Partial mocks alone leave it empty.
       stage("Preprocessing for Mocks",
             condition:       use_mocks_preproc,
-            empty_condition: ->(s) { s.mocks_list.empty? },
-            empty_notice:    "no mocks to process",
+            empty_condition: ->(s) { s.mocks_list.all? { |mock| mock.details.partial } },
+            empty_notice:    "no mocks need preprocessing",
             body: ->(s) { @test_build_executor.stage_preprocess_mocks(s) }
       ),
 
@@ -256,7 +273,7 @@ class TestPipelineManager
             body: ->(s) { @test_build_planner.stage_determine_artifacts(s) }
       ),
 
-      # Transform 3: Prepare objects for parallel processing — skipped under
+      # Transform 5: Prepare objects for parallel processing — skipped under
       # :mocking or :test_runner.
       stage(transform: true,
             condition: ->(s) { not_mocking.call(s) && not_test_runner.call(s) },

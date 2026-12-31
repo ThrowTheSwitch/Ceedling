@@ -7,6 +7,7 @@
 
 require 'ceedling/c_extractor/c_extractor_constants'
 require 'ceedling/c_extractor/c_extractor_types'
+require 'ceedling/c_extractor/c_extractor_declarator'
 
 class CExtractorFunctions
 
@@ -77,6 +78,73 @@ class CExtractorFunctions
     return [true, func]
   end
 
+  # Each name's pattern, compiled once, since a name is looked up for every function extracted.
+  # The name must be a whole word followed by its parameter list.
+  NAME_PATTERNS = Hash.new { |patterns, name| patterns[name] = /(?<![\w$])#{Regexp.escape( name )}(?=\s*\()/ } unless const_defined?(:NAME_PATTERNS, false)
+
+  # An identifier with a parameter list or a specifier's argument after it
+  CALLED_IDENTIFIER = /(?:^|[\s*])(#{IDENTIFIER.source})\s*\(/ unless const_defined?(:CALLED_IDENTIFIER, false)
+
+  # A specifier up to the '(' of its argument
+  SPECIFIER_CALL = /(?<![\w$])(?:#{SPECIFIERS_WITH_ARGUMENTS.join( '|' )})\s*(?=\()/ unless const_defined?(:SPECIFIER_CALL, false)
+
+  # What follows a parameter list's '('. A list is empty, or opens with a word, an ellipsis or a
+  # C23 attribute. A line splice may come first, and so may a directive that fallback
+  # preprocessing leaves in place.
+  PARAMETERS_AHEAD = /[\s\\]*(?:\)|[A-Za-z_$#]|\.\.\.|\[\[)/ unless const_defined?(:PARAMETERS_AHEAD, false)
+
+  # Where a function's name starts in text that begins with its signature, or nil. The name must
+  # be a whole word followed by its parameter list, so `f` is never found inside `float`.
+  def self.name_position(text, name)
+    return text.index( NAME_PATTERNS[name] )
+  end
+
+  # How each bracket changes the nesting depth. A literal or a comment changes nothing.
+  BRACKET_DEPTH = { '(' => 1, '[' => 1, ')' => -1, ']' => -1 }.freeze unless const_defined?(:BRACKET_DEPTH, false)
+
+  # The byte at which a function's body opens in its code block: the first brace outside a
+  # literal or comment, since an attribute's string in the signature may hold one
+  def self.body_start(code_block)
+    scanner = StringScanner.new( code_block )
+    nil until scanner.skip_until( CExtractorDeclarator::BALANCE_TOKEN ).nil? or scanner.matched == '{'
+    return scanner.pos - 1
+  end
+
+  # The byte just past a function's declarator in its code block. That is the last ')' at the
+  # top level ahead of the body. A GNU attribute after the parameter list ends in that ')'.
+  # A C23 attribute or a comment may follow. Nil when the head has no parameter list.
+  def self.signature_end(code_block)
+    scanner = StringScanner.new( code_block )
+    depth   = 0
+    close   = nil
+
+    while scanner.skip_until( CExtractorDeclarator::BALANCE_TOKEN )
+      break if scanner.matched == '{' and depth.zero?
+
+      depth += BRACKET_DEPTH.fetch( scanner.matched, 0 )
+      close  = scanner.pos if scanner.matched == ')' and depth.zero?
+    end
+
+    return close
+  end
+
+  # Removes each listed token once, matching whole whitespace-separated tokens only, so the
+  # same word inside an attribute string or a longer name stays. Spaces after a removed token
+  # go with it. A newline stays, because a caller may count the lines a decorator occupied.
+  def self.remove_tokens(text, tokens)
+    parts = text.split( /(\s+)/ )
+
+    tokens.each do |token|
+      index = parts.index( token )
+      next if index.nil?
+
+      parts.delete_at( index )
+      parts.delete_at( index ) if parts[index]&.match?( /\A[ \t]+\z/ )
+    end
+
+    return parts.join
+  end
+
   private
 
   # Extract a function signature from the scanner
@@ -101,6 +169,7 @@ class CExtractorFunctions
   #   - Arrays: int arr[10];
   #   - Function pointers: int (*ptr)(int);
   #   - Initialized variables: int x = 42;
+  #   - Variables with an asm label: int x asm("sym");
   #
   # The method handles:
   #   - String literals (both single and double quoted)
@@ -122,36 +191,16 @@ class CExtractorFunctions
     start_pos = scanner.pos
     # Tracks paren depth while accumulating candidate end-positions — not suitable for collect_balanced()
     paren_depth = 0
-    in_string = false
-    string_char = nil
     signature_candidates = []  # Track positions where paren_depth returns to 0
     found_opening_paren = false  # Track if we've seen an opening paren
 
     until scanner.eos?
       char = scanner.peek(1)
 
-      # Handle string literals
-      if in_string
-        if char == '\\'
-          scanner.getch
-          scanner.getch unless scanner.eos?
-          next
-        elsif char == string_char
-          scanner.getch
-          in_string = false
-          string_char = nil
-          next
-        else
-          scanner.getch
-          next
-        end
-      end
-      
       case char
       when '"', "'"
-        in_string = true
-        string_char = char
-        scanner.getch
+        # A literal is passed whole, escapes included, so nothing in it counts
+        @code_text.skip_c_string(scanner, char)
       when '/'
         # Hottest comparison in the extractor -- reached for every '/' in the
         # source. `start_with?` avoids compiling and running a regex here. The
@@ -178,73 +227,13 @@ class CExtractorFunctions
           return nil
         end
       when '{'
-        # Found opening brace
-        if type == :declaration
-          scanner.pos = start_pos
-          return nil
-        else # :definition
-          # Check if any of our candidates is valid
-          if signature_candidates.empty?
-            # No balanced parens found before brace - not a function
-            scanner.pos = start_pos
-            return nil
-          end
-
-          # The last candidate (outermost closing paren) should be the function parameter list
-          signature_end_pos = signature_candidates.last
-          
-          # Extract and clean the signature
-          signature = scanner.string[start_pos...signature_end_pos]
-          return clean_signature(signature)
-        end
+        return _definition_end( scanner, start_pos, type, signature_candidates )
       when ';'
-        # Found semicolon - this is a declaration, not a definition
-
-        if type == :declaration
-          # Before accepting this as a function declaration, verify it has parentheses
-          # and doesn't look like a variable declaration
-          unless found_opening_paren
-            # No parentheses found - this is a variable declaration
-            scanner.pos = start_pos
-            return nil
-          end
-          
-          scanner.getch
-          signature = scanner.string[start_pos...scanner.pos]
-
-          # Validate this looks like a function declaration, not a variable
-          # Function declarations should have: type name(...) ;
-          # NOT: type (*name)(...) ; (function pointer variable)
-          # NOT: type name[...] ; (array variable)
-          # NOT: type name = ... ; (variable with initializer)
-          cleaned = clean_declaration(signature)
-          
-          # Check if this looks like a function declaration
-          # Pattern: ends with identifier followed by (...) and semicolon
-          # NOT: contains (*identifier) pattern (function pointer variable)
-          if cleaned.match?(/\(\s*\*\s*[a-zA-Z_][a-zA-Z0-9_]*\s*\)/)
-            # This is a function pointer variable, not a function declaration
-            scanner.pos = start_pos
-            return nil
-          end
-          
-          # Additional check: ensure the pattern is identifier(...); not identifier[...]; or identifier;
-          # Strip compiler extensions (e.g. trailing __attribute__((...)) or __declspec(...)) before
-          # checking the closing paren — otherwise a trailing attribute's ')' fools the check into
-          # accepting a variable declaration like `int x __attribute__((aligned(16)));` as a function.
-          content_before_semicolon = @code_text.strip_compiler_extensions(cleaned.gsub(/\s*;$/, ''))
-          unless content_before_semicolon.end_with?(')')
-            # Doesn't end with closing paren - likely a variable declaration
-            scanner.pos = start_pos
-            return nil
-          end
-          
-          return cleaned
-        else # :definition
-          scanner.pos = start_pos
-          return nil
-        end
+        return _declaration_end( scanner, start_pos, type, found_opening_paren )
       when '['
+        # A C23 attribute passes whole, so its brackets and literals don't count
+        next @code_text.collect_balanced(scanner, '[', ']') if @code_text.c23_attribute_at?(scanner)
+
         # Found opening bracket - this could be an array declaration
         # If we haven't found any opening parenthesis yet, this is likely a variable
         unless found_opening_paren
@@ -270,6 +259,65 @@ class CExtractorFunctions
     return nil
   end
 
+  # The signature a '{' ends, or nil. Only a definition has one. Its parameter list is the last
+  # group to close ahead of the brace, and with no group there the text is no function's.
+  def _definition_end(scanner, start_pos, type, candidates)
+    return _rewind( scanner, start_pos ) unless type == :definition and candidates.any?
+
+    return clean_signature( scanner.string.byteslice( start_pos, candidates.last - start_pos ) )
+  end
+
+  # The signature a ';' ends, or nil. Only a declaration has one, and only when it declares a
+  # function (see _prototype?). On success the scanner passes the ';'.
+  def _declaration_end(scanner, start_pos, type, found_opening_paren)
+    cleaned = clean_declaration( scanner.string.byteslice( start_pos, scanner.pos + 1 - start_pos ) ) if type == :declaration and found_opening_paren
+    return _rewind( scanner, start_pos ) unless cleaned and _prototype?( cleaned )
+
+    scanner.pos += 1
+    return cleaned
+  end
+
+  # Whether a declaration with a parenthesis declares a function rather than a variable. A name
+  # inside a pointer group declares a function only when a parameter list follows it. Otherwise the
+  # declaration is an object's, such as a pointer to a function or an array. Any other
+  # function's declaration ends with its parameter list. Extensions may follow that list and are
+  # passed over, so `int x __attribute__((aligned(16)));` stays a variable. Attributes may sit
+  # among a group's stars too. An asm label changes the rule (see _labeled_prototype?).
+  def _prototype?(cleaned)
+    unlabeled = CExtractorDeclarator::AsmLabel.without( cleaned )
+    stripped  = @code_text.strip_compiler_extensions( unlabeled ).sub( /\s*;\z/, '' )
+    grouped   = CExtractorDeclarator.parenthesized( stripped )
+    return grouped.follows == '(' if grouped
+
+    return (unlabeled == cleaned) ? stripped.end_with?( ')' ) : _labeled_prototype?( stripped )
+  end
+
+  # Whether a declaration with an asm label, read without it, declares a function. Unexpanded
+  # macros may sit around the label, as in `int f(void) MY_API asm("f");`, so the text need not
+  # end with the list. A function's text holds a group outside brackets that opens like a
+  # parameter list. A macro's argument such as `(4)` or `(".data")` can't, so
+  # `int MY_ALIGN(4) g asm("g");` stays a variable. A specifier's argument may, and is passed
+  # over, as in `typeof(int) g asm("g");`. A macro's word argument reads as a parameter list,
+  # since the two can't be told apart unexpanded.
+  def _labeled_prototype?(text)
+    scanner = StringScanner.new( text )
+    depth   = 0
+    while scanner.skip_until( CExtractorDeclarator::BALANCE_TOKEN )
+      token = scanner.matched
+      return true if token == '(' and depth.zero? and scanner.match?( PARAMETERS_AHEAD ) and !CExtractorDeclarator._specifier_argument?( text, scanner.pos - 1 )
+
+      depth += CExtractorDeclarator::DEPTH_CHANGE.fetch( token, 0 )
+    end
+
+    return false
+  end
+
+  # Returns the scanner to where a signature's scan started, and gives nil
+  def _rewind(scanner, start_pos)
+    scanner.pos = start_pos
+    return nil
+  end
+
   def clean_signature(signature)
     # Remove C-style line comments (in multiline signatures)
     _signature = signature.gsub(/\/\/.*$/, '')
@@ -291,102 +339,83 @@ class CExtractorFunctions
     return _declaration
   end
 
-  # Extracts decorator keywords from a C function signature and returns the shortened signature
-  # Migrated from PartializerParser#parse_signature_decorators
+  # Splits a function signature into its decorators and the signature without them.
+  # Decorators are the storage-class and inline keywords of FUNCTION_DECORATOR_KEYWORDS.
+  # Every other word before the name keeps its place and order. That includes the return type's
+  # qualifiers, type keywords and typedef names, and also `_Noreturn`, attributes, calling
+  # conventions and unexpanded macros. Reconciling with the fully expanded copy resolves a
+  # macro that hides a storage class.
   #
   # Parameters:
   #   signature: Complete function signature string
   #   name:      Function name string (used to split the signature)
   #
   # Returns: [decorators_array, shortened_signature_string]
-  # Example: "static inline int foo(void)" with name "foo"
-  #   => [["static", "inline"], "int foo(void)"]
+  # Example: "static const char *foo(void)" with name "foo"
+  #   => [["static"], "const char *foo(void)"]
   def parse_decorators_and_strip(signature, name)
     return [[], signature] if name.nil?
 
-    # Find the function name in the signature
-    name_index = signature.index(name)
-    return [[], signature] if name_index.nil?
+    cut = self.class.name_position( signature, name )
+    return [[], signature] if cut.nil?
 
-    # Extract everything before the function name
-    prefix = signature[0...name_index]
+    prefix    = signature[0...cut]
+    remainder = signature[cut..]
 
-    # Extract everything from the function name onwards
-    remainder = signature[name_index..-1]
-
-    # Split prefix by whitespace to get tokens
-    tokens = prefix.split(/\s+/).reject(&:empty?)
-
-    return [[], signature] if tokens.empty?
-
-    # Find where decorators end and return type begins
-    decorator_end_index = 0
-    tokens.each_with_index do |token, idx|
-      if TYPE_KEYWORDS.include?(token) ||
-        !PRIVATE_KEYWORDS.any? { |kw| token == kw.downcase } &&
-        !MODIFIER_KEYWORDS.include?(token)
-        decorator_end_index = idx
-        break
-      end
-    end
-
-    # If all tokens are decorators (shouldn't happen in valid C), treat last as return type
-    decorator_end_index = tokens.length - 1 if decorator_end_index == 0 && tokens.length > 1
-
-    decorators = tokens[0...decorator_end_index]
-    return_type_tokens = tokens[decorator_end_index..-1]
-
+    decorators = prefix.split( /\s+/ ).select { |token| FUNCTION_DECORATOR_KEYWORDS.include?( token ) }
     return [[], signature] if decorators.empty?
 
-    # Find where the first return type token appears in the prefix
-    first_return_type_token = return_type_tokens.first
-    return_type_start_index = prefix.index(first_return_type_token)
-
-    # Everything from first return type token onwards is the return type portion
-    return_type_portion = prefix[return_type_start_index..-1]
-
-    # Build shortened signature: return_type_portion + remainder
-    shortened_signature = "#{return_type_portion}#{remainder}"
-
-    return decorators, shortened_signature
+    return decorators, "#{self.class.remove_tokens( prefix, decorators ).lstrip}#{remainder}"
   end
 
   def extract_function_name(signature)
-    # Paren depth for balance validation only, no text collection — not suitable for collect_balanced()
-    paren_depth = 0
-    signature.each_char do |char|
-      case char
-      when '('
-        paren_depth += 1
-      when ')'
-        paren_depth -= 1
-        return nil if paren_depth < 0  # Unbalanced - closing before opening
-      end
-    end
-    
     # If parentheses aren't balanced, return nil
-    return nil unless paren_depth == 0
-    
+    return nil unless parens_balanced?( signature )
+
     # Strategy: Find the main parameter list by looking for the pattern:
     # identifier followed by '(' that represents the function's parameter list
-    
-    # First, handle function pointer return types: int (*name(params))(params)
-    # Pattern: (*identifier(...))
-    if signature =~ /\(\s*\*\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/
-      return $1
-    end
-    
+
     cleaned = @code_text.strip_compiler_extensions(signature.dup)
-    
-    # Now find the function name in the cleaned signature
-    # Look for: identifier followed by '('
-    # The identifier should be preceded by whitespace or * (for pointer returns)
-    if cleaned =~ /(?:^|[\s*])([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/
-      return $1
-    end
-    
-    # Fallback: no valid function name found
-    nil
+
+    # A function returning a function pointer, as in int (*name(params))(params), names itself
+    # inside the declarator's parentheses
+    grouped = CExtractorDeclarator.parenthesized( cleaned )
+    return grouped.name if grouped and grouped.follows == '('
+
+    # The name is the first identifier followed by '(', after whitespace or a '*' for a pointer
+    # return. A specifier, as in `typeof(int) f(void)`, takes parentheses too and names nothing.
+    # Its argument is emptied first, since a call inside one, as in `typeof(g(1))`, names
+    # another function.
+    words = _without_specifier_arguments( cleaned ).scan( CALLED_IDENTIFIER ).flatten
+    return words.find { |word| !SPECIFIERS_WITH_ARGUMENTS.include?( word ) }
   end
-  
+
+  # The text with each specifier's argument emptied, so `typeof(g(1)) f(void)` reads
+  # `typeof() f(void)`
+  def _without_specifier_arguments(text)
+    scanner = StringScanner.new( text )
+    emptied = +''
+    while (before = scanner.scan_until( SPECIFIER_CALL ))
+      emptied << before
+      break unless CExtractorDeclarator._skip_balanced( scanner )
+
+      emptied << '()'
+    end
+
+    return emptied << scanner.rest
+  end
+
+  # True when every ')' closes an earlier '(' and none stays open. It only counts, so it needs
+  # nothing collect_balanced() does.
+  def parens_balanced?(text)
+    depth = 0
+    text.each_char do |char|
+      depth += 1 if char == '('
+      depth -= 1 if char == ')'
+      return false if depth < 0
+    end
+
+    return depth.zero?
+  end
+
 end

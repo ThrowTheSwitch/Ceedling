@@ -1,0 +1,3033 @@
+---
+id: RES-024
+compiler:
+- src/board.c "board.h": src/board.h
+  test/test_board.c "config.h": src/config.h
+current:
+  linux:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/fallback_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/fallback_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  macos:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/fallback_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'Undefined symbols:'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'Undefined symbols:'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'Undefined symbols:'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'Undefined symbols:'
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.out...
+          Executing:
+          - Running test_board.out...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.out: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/fallback_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.out:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+  windows:
+    all/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+          Executing:
+          - Running test_board.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+        mocks_read: {}
+    all/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+          Executing:
+          - Running test_board.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/fallback_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    mocks/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/directives:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    none/fallback:
+    - task: test:all
+      outcome:
+        status: fail
+        stage: Building Test Executables
+        error: 'test/test_board.c:6:(.text+<offset>): undefined reference to `board_id'''
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes...'
+          - Parsing test_board.c for build directive macros...
+          - Parsing test_board.c for test case names...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Determining Files to Be Generated...: []
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+        tests:
+      resolved:
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed: []
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}
+    tests/directives:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+          Executing:
+          - Running test_board.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/raw/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/directives_only/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers:
+          test/test_board:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+        mocks_read: {}
+    tests/fallback:
+    - task: test:all
+      outcome:
+        status: pass
+        stage:
+        error:
+        stages:
+          Preparing Build Paths...: []
+          Collecting Essential Test Context:
+          - 'Parsing test_board.c for user & system #includes (fallback for preprocessing failures)...'
+          - Parsing test_board.c for include path build directive macros...
+          - Parsing test_board.c for Partials directive macros...
+          Ingesting Test Configurations:
+          - Collecting search paths, flags, and defines for test_board.c...
+          Collecting More Test Context:
+          - 'Extracting #includes from test_board.c...'
+          Determining Files to Be Generated...: []
+          Preprocessing Test Files:
+          - Preprocessing test file test_board.c...
+          - Parsing test_board.c for test source directive macros...
+          Collecting Test Runner Details:
+          - Parsing test case names test_board.c...
+          Test Runners:
+          - Generating runner for test_board.c...
+          Determining Artifacts to Be Built...: []
+          Building Objects:
+          - Compiling test_board.c...
+          - Compiling test/test_board::board.c...
+          - Compiling test/test_board::test_board_runner.c...
+          - Compiling test/test_board::unity.c...
+          Building Test Executables:
+          - Linking test_board.exe...
+          Executing:
+          - Running test_board.exe...
+        tests:
+          tested: 1
+          passed: 1
+          failed: 0
+          ignored: 0
+      resolved:
+        test/test_board.c "config.h": src/config.h
+        test/test_board.c "config.h" source: []
+      search_paths:
+        tests:
+          test/test_board:
+            derived: []
+            refusals: {}
+            test:
+            - build/test/mocks/test/test_board/_t_
+            - src
+            - build/vendor/unity/src
+            - build/vendor/cmock/src
+            mocks: []
+        compile:
+          test/test_board test/test_board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board src/board.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - build/test/mocks/test/test_board/_t_
+          - src
+          - build/vendor/unity/src
+          - build/vendor/cmock/src
+          test/test_board build/vendor/unity/src/unity.c:
+          - build/vendor/unity/src
+        link:
+          build/test/out/test/test_board/_t_/test_board.exe: []
+      placements:
+        mocks: []
+        standins: []
+        copies: []
+        partials: []
+        runners:
+        - build/test/runners/test/test_board_runner.c
+        preprocessed:
+        - build/test/preprocess/files/test/test_board/_t_/fallback_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/full_expansion/test/test_board.c
+        - build/test/preprocess/files/test/test_board/_t_/test/test_board.c
+        objects:
+          test/test_board build/test/runners/test/test_board_runner.c: build/test/out/test/test_board/_t_/test_board_runner.o
+          test/test_board build/vendor/unity/src/unity.c: build/test/out/test/test_board/_t_/unity.o
+          test/test_board src/board.c: build/test/out/test/test_board/_t_/src/board.o
+          test/test_board test/test_board.c: build/test/out/test/test_board/_t_/test/test_board.o
+        mock_headers: {}
+        isolation: {}
+        generated:
+          mocks: []
+          runners:
+          - build/test/runners/test/test_board_runner.c
+      link_set:
+        build/test/out/test/test_board/_t_/test_board.exe:
+        - test/test_board.c
+        - src/board.c
+        - build/test/runners/test/test_board_runner.c
+        - build/vendor/unity/src/unity.c
+      entered:
+        dependencies:
+          test/test_board test/test_board.c:
+          - raw: test/test_board.c
+            path: test/test_board.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board src/board.c:
+          - raw: src/board.c
+            path: src/board.c
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/test/runners/test/test_board_runner.c:
+          - raw: build/test/runners/test/test_board_runner.c
+            path: build/test/runners/test/test_board_runner.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+          - raw: src/config.h
+            path: src/config.h
+          - raw: src/board.h
+            path: src/board.h
+          test/test_board build/vendor/unity/src/unity.c:
+          - raw: build/vendor/unity/src/unity.c
+            path: build/vendor/unity/src/unity.c
+          - raw: build/vendor/unity/src/unity.h
+            path: build/vendor/unity/src/unity.h
+          - raw: build/vendor/unity/src/unity_internals.h
+            path: build/vendor/unity/src/unity_internals.h
+        markers: {}
+        mocks_read: {}

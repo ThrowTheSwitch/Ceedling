@@ -1,0 +1,10 @@
+---
+# Migrated by Ceedling 1.2.3 from reports.yml on 2026-12-17 (ceedling migrate, beta)
+:plugins:
+  :enabled:
+    - report_tests_pretty_stdout
+    - report_tests_log_factory
+
+:report_tests_log_factory:
+  :reports:
+    - junit

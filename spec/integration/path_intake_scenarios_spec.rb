@@ -1,0 +1,65 @@
+# =========================================================================
+#   Ceedling - Test-Centered Build System for C
+#   ThrowTheSwitch.org
+#   Copyright (c) 2010-26 Mike Karlesky, Mark VanderVoord, & Greg Williams
+#   SPDX-License-Identifier: MIT
+# =========================================================================
+
+# How configuration takes in the paths a project file names, before any build: where each
+# lands, and which a build can't use safely. Each example names the gap it probes (the path
+# handling audit around GH #1370). Where the right behavior is a policy still to be chosen,
+# the example states the one it assumes.
+
+require 'spec_helper'
+require 'configurator_integration_helper'
+
+describe 'Path intake (integration)' do
+  include ConfiguratorIntegrationHelpers
+
+  def yaml(project: {}, paths: {}, extra: '')
+    project_lines = { build_root: 'build' }.merge( project ).map { |key, value| "  :#{key}: #{value.inspect}" }.join( "\n" )
+    path_lines = { test: ['test/**'], source: ['src/**'], include: ['src/**'] }.merge( paths ).map { |key, value| "  :#{key}: #{value.inspect}" }.join( "\n" )
+    return ":project:\n#{project_lines}\n  :use_test_preprocessor: :none\n:paths:\n#{path_lines}\n#{extra}"
+  end
+
+  # GEN-013 states the refusal of '.' and '..', and a build root beside the project's
+  # directories. GEN-050 states a build root holding the sources, and COL-009 a `-:` entry
+  # that names nothing. An empty build root is left to the unit specs: it names the
+  # filesystem root, where a configuration that got past it would create directories.
+
+  # A `-:` entry names what a build leaves out, and nothing there to leave out is no error.
+  # Below the build root, where nothing exists before a first build, it is not worth a word,
+  # at any verbosity, which a row's default-verbosity messages can't show.
+  it 'G24: accepts a `-:` path below the build root that names nothing, silently' do
+    in_temp_project( minimal_project_files ) do
+      configure( yaml( paths: { include: ['src/**', '-:build/gen'] } ) )
+
+      expect(logged.join( "\n" )).to_not match( %r{build/gen} )
+    end
+  end
+
+  # Assumes an absolute release output names the release itself
+  it 'G19: places a release named by an absolute :output where it names' do
+    in_temp_project( minimal_project_files ) do |dir|
+      output = File.join( File.realpath( dir ), 'out', 'app.elf' )
+      config = configure( yaml( project: { release_build: true }, extra: ":release_build:\n  :output: #{output}\n" ) )[:configurator]
+
+      expect(config.project_release_build_target).to eq( output )
+    end
+  end
+
+  # Assumes `~` means the home directory, as it does in a shell
+  it 'G21: reads a `~` path as below the home directory' do
+    in_temp_project( minimal_project_files.merge( 'home/inc/extra.h' => "\n" ) ) do |dir|
+      home = ENV['HOME']
+      begin
+        ENV['HOME'] = File.join( File.realpath( dir ), 'home' )
+        config = configure( yaml( paths: { include: ['src/**', '~/inc'] } ) )[:configurator]
+
+        expect(config.collection_all_headers.map { |header| File.basename( header ) }).to include( 'extra.h' )
+      ensure
+        ENV['HOME'] = home
+      end
+    end
+  end
+end

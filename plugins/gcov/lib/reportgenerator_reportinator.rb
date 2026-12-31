@@ -8,7 +8,7 @@
 require 'benchmark'
 require 'ceedling/constants'
 require 'ceedling/exceptions'
-require 'ceedling/file_path_utils'
+require 'ceedling/filesystem/file_path_utils'
 require 'gcov_reportinator'
 
 class ReportGeneratorReportinator < GcovReportinator
@@ -276,7 +276,8 @@ class ReportGeneratorReportinator < GcovReportinator
     # filter_map drops empty dirs so Batchinator never queues no-op work items.
     work_items = gcno_dirs.filter_map do |gcno_dir|
       files = @file_wrapper.directory_listing(File.join(gcno_dir, "*#{EXTENSION_GCNO}"))
-        .reject { |f| gcno_exclude_regex && f =~ gcno_exclude_regex }
+        # Patterns are written against build paths as they would read with no root shortened
+        .reject { |f| gcno_exclude_regex && @ceedling[:file_path_utils].expanded_build_path( f ) =~ gcno_exclude_regex }
         # Sort to process non-partial source files before their partial counterparts.
         # Processing the coverage compiled version of the original source creates .gcov
         # files for more than the partial does (primarily header files),
@@ -299,7 +300,7 @@ class ReportGeneratorReportinator < GcovReportinator
   # with a complaint log if no .gcov files were produced by the gcov step.
   def run_reportgenerator(opts, rg_opts)
     unless @file_wrapper.directory_listing(File.join(GCOV_BUILD_OUTPUT_PATH, "**", "*#{EXTENSION_GCOV}")).length > 0
-      @loginator.log( "No matching .gcno coverage files found", Verbosity::COMPLAIN )
+      @loginator.log( "No ReportGenerator reports were written. Found no #{EXTENSION_GCOV} files in '#{GCOV_BUILD_OUTPUT_PATH}/'.", Verbosity::COMPLAIN )
       return nil
     end
 
@@ -351,8 +352,8 @@ class ReportGeneratorReportinator < GcovReportinator
   # via form_test_object_filepath and Ruby's String#ext, which replaces rather than
   # appends the extension. [^\/\\]* exists to tolerate whatever characters follow the
   # prefix within the basename, not to skip an embedded source extension.
-  # test_prefix/mock_prefix are config-driven, so they're Regexp-escaped -- unescaped, a
-  # metacharacter in either (e.g. a literal '.') would silently over- or under-match.
+  # test_prefix/mock_prefix/mock_suffix are config-driven, so they're Regexp-escaped --
+  # unescaped, a metacharacter in any (e.g. a literal '.') would silently over- or under-match.
   def build_gcno_exclusions
     data = build_exclusion_data
     # Use [^\/\\]* (no path separators) rather than .* to match filenames only.
@@ -363,7 +364,7 @@ class ReportGeneratorReportinator < GcovReportinator
         "#{Regexp.escape(data[:test_prefix].to_s)}[^\\/\\\\]*"   # test_foo.gcno
       ],
       build_root_scoped: [
-        "#{Regexp.escape(data[:mock_prefix].to_s)}[^\\/\\\\]*",  # MockBar.gcno
+        "#{Regexp.escape(data[:mock_prefix].to_s)}[^\\/\\\\]*#{Regexp.escape(data[:mock_suffix].to_s)}", # MockBar.gcno
         "[^\\/\\\\]*_runner[^\\/\\\\]*",                          # test_foo_runner.gcno
         Regexp.escape(File.basename(UNITY_C_FILE, '.*')),        # unity.gcno
         Regexp.escape(File.basename(CMOCK_C_FILE, '.*'))         # cmock.gcno
@@ -400,7 +401,7 @@ class ReportGeneratorReportinator < GcovReportinator
 
       if @tool_executor.failed?( shell_result )
         @loginator.log(
-          "gcov could not process #{gcno_filepath} (exit #{shell_result[:status]&.exitstatus})",
+          "Coverage reports may be incomplete. `gcov` could not process '#{gcno_filepath}' (exit #{shell_result[:status]&.exitstatus}).",
           Verbosity::COMPLAIN
         )
       end

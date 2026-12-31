@@ -78,7 +78,7 @@ class MixinStandardizer
 
       # Replace the value of a simple array list with a matcher hash that stores the original list
       mixin_parent[key] = {:* => mixin_value}
-      return true, 'Converted mixin list to matcher hash to facilitate merging with configuration'
+      return true, 'Converted mixin list to matcher hash to facilitate merging with configuration.'
     end
 
     # Promote config value list to all-matches matcher hash
@@ -89,7 +89,7 @@ class MixinStandardizer
 
       # Replace the value of a simple array list with a matcher hash that stores the original list
       config_parent[key] = {:* => config_value}
-      return true, 'Converted configuration list to matcher hash to facilitate merging with mixin'
+      return true, 'Converted configuration list to matcher hash to facilitate merging with mixin.'
     end
     
     return false, nil

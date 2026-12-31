@@ -1,0 +1,5 @@
+---
+:plugins:
+  :enabled:
+    - stdout_pretty_tests_report
+    - junit_tests_report

@@ -22,14 +22,7 @@ ceedling_system_tests do
     # As with Gcov: coverage instrumentation plus exact-figure assertions.
     include_context "cannot be sanitized"
 
-    before :all do
-      @c = SystemContext.new
-      @c.deploy_gem
-    end
-
-    after :all do
-      @c.done!
-    end
+    include_context "a deployed ceedling gem"
 
     before { @proj_name = unique_proj_name("bullseye") }
 
@@ -43,6 +36,16 @@ ceedling_system_tests do
       test_case :bullseye_success
       test_case :bullseye_fail
       test_case :bullseye_license_status_task
+    end
+
+    describe "Coverage with Partials" do
+      before do
+        @c.with_context do
+          @c.ceedling_appcmd_exec("new --local #{@proj_name}")
+        end
+      end
+
+      test_case :bullseye_partials_left_out_function
     end
 
     describe "Branch coverage detail" do
@@ -68,6 +71,8 @@ ceedling_system_tests do
       test_case :bullseye_xml_report_disabled_by_default
       test_case :bullseye_xml_report_cobertura
       test_case :bullseye_xml_report_native
+      test_case :bullseye_report_task_same_command_line
+      test_case :bullseye_report_task_without_coverage
     end
 
     describe "Coverage thresholds" do

@@ -7,17 +7,20 @@
 
 require 'ceedling/constants'
 require 'ceedling/exceptions'
+require 'ceedling/reportinator'
 require 'ceedling/config/line_marker_suppressors'
 
 
 class ConfiguratorSetup
 
-  constructor :configurator_builder, :configurator_validator, :loginator, :reportinator, :file_wrapper,
+  constructor :configurator_builder, :configurator_validator, :configurator_paths_validator, :loginator, :reportinator, :file_wrapper,
               :system_wrapper, :tool_executor
 
   # Path collections, in order, since each builds on those before it
   PATH_COLLECTIONS = [
     :expand_all_path_globs,
+    :collect_mirror_roots,
+    :collect_build_roots,
     :collect_vendor_paths,
     :collect_source_and_include_paths,
     :collect_source_include_vendor_paths,
@@ -72,34 +75,18 @@ class ConfiguratorSetup
     end
   end
 
-  # A vendor destination must be a directory, and the marker file inside it (unity.c,
-  # cmock.c, CException.c) a plain file. An interrupted run, or a second Ceedling run racing
-  # this one, can leave either as the wrong type, and the copy would then fail on every
-  # later build. The whole destination is cleared, so the copy recreates it.
-  def heal_vendor_path(path, marker_file)
-    return unless corrupted_vendor_path?( path, marker_file )
-
-    @loginator.log( "Removing corrupted vendor path (unexpected file/directory type): #{path}", Verbosity::COMPLAIN, LogLabels::NOTICE )
-    @file_wrapper.rm_rf( path )
-  end
-
-  # Copies the frameworks a build uses into build/vendor, and the support files its
-  # features need. Copies always, every run. An errant edit beneath build/vendor/, by hand,
-  # an IDE, or an automated agent, is overwritten from the canonical source by the next build.
-  def vendor_frameworks_and_support_files(ceedling_lib_path, flattened_config)
-    vendored_frameworks( flattened_config ).each do |source, destination, marker_file|
-      heal_vendor_path( destination, marker_file )
-      # '/.' to cause cp_r to copy directory contents
-      @file_wrapper.cp_r_with_retry( File.join( source, '/.' ), destination )
+  # Brings build/vendor up to date with the frameworks and support files a build needs. Only
+  # a build does this, so a command that only reads the project leaves a concurrent build's
+  # files alone. A file that already matches its source is not written, and one that differs,
+  # such as an errant edit by hand, an IDE, or an automated agent, is replaced whole.
+  #
+  # A release build needs only CException, and that only when exceptions are enabled.
+  def vendor_frameworks_and_support_files(ceedling_lib_path, flattened_config, test_build:, release_build:)
+    frameworks_for_build( flattened_config, test_build: test_build, release_build: release_build ).each do |source, destination|
+      @file_wrapper.sync_tree( source, destination )
     end
 
-    copy_backtrace_script( ceedling_lib_path, flattened_config ) if flattened_config[:project_use_backtrace] == :gdb
-
-    # Copy supporting partials code into build/vendor directory structure
-    @file_wrapper.cp_r(
-      File.join( ceedling_lib_path, CEEDLING_HEADER_FILEPATH ),
-      flattened_config[:project_build_vendor_ceedling_path]
-    ) if flattened_config[:project_use_partials]
+    vendor_test_support_files( ceedling_lib_path, flattened_config ) if test_build
   end
 
   # Tests are collected after path collections, both to merge and to filter out of sources
@@ -131,6 +118,11 @@ class ConfiguratorSetup
   def validate_required_section_values(config)
     required = [ [:project, :build_root], [:paths, :test], [:paths, :source] ]
     return required.map { |keys| @configurator_validator.exists?( config, *keys ) }.all?
+  end
+
+
+  def validate_build_root(config)
+    return @configurator_paths_validator.validate_build_root( config )
   end
 
 
@@ -178,7 +170,7 @@ class ConfiguratorSetup
     config[:project][:use_backtrace] = :simple
 
     walk = @reportinator.generate_config_walk( [:project, :use_backtrace] )
-    msg = "#{walk} is ':gdb' but #{gdb_attach_failure( result )}. Falling back to ':simple' for this run."
+    msg = "#{walk} is `:gdb`, but #{gdb_attach_failure( result )}. Ceedling uses `:simple` for this run."
     @loginator.log( msg, Verbosity::ERRORS, LogLabels::WARNING )
   end
 
@@ -279,6 +271,24 @@ class ConfiguratorSetup
     return validate_option( config, :use_backtrace, [:none, :simple, :gdb] )
   end
 
+  # Windows has two path limits, so the setting names one or asks for a probe. Validated on
+  # every OS, so a project file shared across hosts is checked everywhere.
+  def validate_win_path_limit(config)
+    return validate_option( config, :win_path_limit, [:classic, :long_paths, :auto] )
+  end
+
+  # A mock's #include is known by its name alone, and with neither a prefix nor a suffix every
+  # name is a mock's. With mocks off this passes, so release builds and the commands that build
+  # nothing still run.
+  def validate_mock_names(config)
+    names = [:mock_prefix, :mock_suffix]
+    return true unless config[:project][:use_mocks] && config[:cmock].values_at( *names ).all?( &:empty? )
+
+    prefix, suffix = names.map { |name| @reportinator.generate_config_walk( [:cmock, name] ) }
+
+    return log_invalid( mock_names_guidance( prefix, suffix ) )
+  end
+
   def validate_threads(config)
     return [:compile_threads, :test_threads].map { |key| validate_thread_count( config, key ) }.all?
   end
@@ -286,13 +296,24 @@ class ConfiguratorSetup
   # `:max_extraction_length` multiplies 1000 characters, so `5000` reads more clearly than
   # `5000000`. The minimum keeps that ceiling well above any ordinary C declaration or
   # signature, and catches `1000` written to mean 1000 characters.
+  #
+  # `:suppress_redundant_decls` decides whether generated code carries GCC pragmas, so a
+  # misspelled value is caught here rather than read as truthy. `:extern_variables` must name
+  # one of its two behaviors.
   def validate_partials(config)
     max_extraction_length = config[:partials][:max_extraction_length]
     walk = @reportinator.generate_config_walk( [:partials, :max_extraction_length] )
 
     return log_invalid( "#{walk} is not an integer" ) unless max_extraction_length.is_a?( Integer )
     return log_invalid( "#{walk} must be at least 10 (10,000 characters)" ) if max_extraction_length < 10
-    return true
+
+    suppress = config[:partials][:suppress_redundant_decls]
+    unless [true, false].include?( suppress )
+      walk = @reportinator.generate_config_walk( [:partials, :suppress_redundant_decls] )
+      return log_invalid( "#{walk} is '#{suppress}' but must be TRUE or FALSE" )
+    end
+
+    return validate_option( config, :extern_variables, [:weak, :test], section: :partials )
   end
 
   # Discovery records a path beneath :plugins for each enabled plugin it found, whatever
@@ -312,49 +333,68 @@ class ConfiguratorSetup
 
   private
 
-  def corrupted_vendor_path?(path, marker_file)
-    marker = File.join( path, marker_file )
-
-    return ( @file_wrapper.exist?( path ) && !@file_wrapper.directory?( path ) ) ||
-           ( @file_wrapper.exist?( marker ) && @file_wrapper.directory?( marker ) )
+  def mock_names_guidance(prefix, suffix)
+    return Reportinator.generate_guidance(
+      lead:    "#{prefix} and #{suffix} are both empty, so Ceedling can't tell a mock's #include from any other.",
+      options: [
+        "Remove #{prefix} from your project file and any mixins to use its default, `Mock`.",
+        "Set #{prefix}, such as `mock_`, in your project file, or in the mixin that sets it.",
+        "Set #{suffix}, such as `_mock`, in your project file, or in the mixin that sets it."
+      ]
+    )
   end
 
-  # Each framework a build uses, as [vendored source, build destination, marker file]
+  # Each framework a build uses, as [vendored source, build destination]
   def vendored_frameworks(config)
-    frameworks = [ [File.join( config[:unity_vendor_path], UNITY_LIB_PATH ), config[:project_build_vendor_unity_path], UNITY_C_FILE] ]
+    frameworks = [ [File.join( config[:unity_vendor_path], UNITY_LIB_PATH ), config[:project_build_vendor_unity_path]] ]
 
     if config[:project_use_mocks]
-      frameworks << [File.join( config[:cmock_vendor_path], CMOCK_LIB_PATH ), config[:project_build_vendor_cmock_path], CMOCK_C_FILE]
+      frameworks << [File.join( config[:cmock_vendor_path], CMOCK_LIB_PATH ), config[:project_build_vendor_cmock_path]]
     end
 
     if config[:project_use_exceptions]
-      frameworks << [File.join( config[:cexception_vendor_path], CEXCEPTION_LIB_PATH ), config[:project_build_vendor_cexception_path], CEXCEPTION_C_FILE]
+      frameworks << [File.join( config[:cexception_vendor_path], CEXCEPTION_LIB_PATH ), config[:project_build_vendor_cexception_path]]
     end
 
     return frameworks
+  end
+
+  def frameworks_for_build(config, test_build:, release_build:)
+    return vendored_frameworks( config ) if test_build
+    return vendored_frameworks( config ).select { |_, destination| destination == config[:project_build_vendor_cexception_path] } if release_build
+
+    return []
+  end
+
+  def vendor_test_support_files(ceedling_lib_path, config)
+    copy_backtrace_script( ceedling_lib_path, config ) if config[:project_use_backtrace] == :gdb
+
+    return unless config[:project_use_partials]
+
+    @file_wrapper.sync_file( File.join( ceedling_lib_path, CEEDLING_HEADER_FILEPATH ), config[:project_build_vendor_ceedling_path] )
   end
 
   # The destination may not exist yet on a fresh build, since Rake creates directories
   # after configuration
   def copy_backtrace_script(ceedling_lib_path, flattened_config)
     @file_wrapper.mkdir( flattened_config[:project_build_tests_root] )
-    @file_wrapper.cp_r( File.join( ceedling_lib_path, BACKTRACE_GDB_SCRIPT_FILE ), flattened_config[:project_build_tests_root] )
+    @file_wrapper.sync_file( File.join( ceedling_lib_path, BACKTRACE_GDB_SCRIPT_FILE ), flattened_config[:project_build_tests_root] )
   end
 
   def validate_simple_paths(paths, *keys)
-    return paths.map { |path| @configurator_validator.validate_filepath_simple( path, *keys ) }.all?
+    return paths.map { |path| @configurator_paths_validator.validate_filepath_simple( path, *keys ) }.all?
   end
 
   # Each entry of :paths or :files must exist and yield what its section expects
   def validate_path_section(config, section, entries_validation)
     return config[section].keys.sort.map do |key|
-      @configurator_validator.validate_path_list( config, section, key ) & @configurator_validator.public_send( entries_validation, config, key )
+      @configurator_paths_validator.validate_path_list( config, section, key ) & @configurator_paths_validator.public_send( entries_validation, config, key )
     end.all?
   end
 
   def gdb_attach_failure(result)
     reason = "`gdb` could not attach to a probe process"
-    return reason + " -- this is a macOS `gdb` codesigning / trust problem" if result[:output].to_s.match?( /Unable to find Mach task port/ )
+    return reason + " (a macOS `gdb` codesigning or trust problem)" if result[:output].to_s.match?( /Unable to find Mach task port/ )
     return reason
   end
 
@@ -456,15 +496,21 @@ class ConfiguratorSetup
     return unless flags[:release].is_a?( Hash ) and flags[:release][:preprocess]
 
     walk = @reportinator.generate_config_walk( [:flags, :release, :preprocess] )
-    @loginator.log( "Preprocessing configured at #{walk} is only supported in the :test context", Verbosity::ERRORS, LogLabels::WARNING )
+    @loginator.log( "#{walk} has no effect. Ceedling preprocesses files only for test builds.", Verbosity::ERRORS, LogLabels::WARNING )
   end
 
-  def validate_option(config, key, options)
-    value = config[:project][key]
+  def validate_option(config, key, options, section: :project)
+    value = config[section][key]
     return true if options.include?( value )
 
-    walk = @reportinator.generate_config_walk( [:project, key] )
-    return log_invalid( "#{walk} is ':#{value}' but must be one of {#{options.map { |option| ":#{option}" }.join( ', ' )}}" )
+    walk = @reportinator.generate_config_walk( [section, key] )
+    return log_invalid( "#{walk} is #{option_value( value )} but must be one of {#{options.map { |option| ":#{option}" }.join( ', ' )}}" )
+  end
+
+  # A Symbol reads as YAML writes it. Anything else reads as itself, so a string missing its
+  # leading colon can't pass for the symbol it resembles.
+  def option_value(value)
+    return value.is_a?( Symbol ) ? "':#{value}'" : value.inspect
   end
 
   def validate_thread_count(config, key)

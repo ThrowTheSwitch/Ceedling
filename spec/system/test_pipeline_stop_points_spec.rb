@@ -12,14 +12,7 @@ require 'spec_system_helper'
 # task halts the test-build pipeline at its named stage rather than merely
 # succeeding.
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   describe "Pipeline stop points (temp_sensor)" do
     before do
@@ -41,7 +34,7 @@ ceedling_system_tests do
         Dir.chdir "temp_sensor" do
           output = @c.ceedling_build_exec("gen:mocks")
 
-          expect(output).to match(/Generating mock for adc\/TestAdcModel::TaskScheduler\.h/)
+          expect(output).to match(/Generating mock for test\/adc\/TestAdcModel::TaskScheduler\.h/)
           expect(output).to_not match(/Generating runner for/)
           expect(output).to_not match(/^Compiling /)
           expect(output).to_not match(/^Linking /)
@@ -62,7 +55,7 @@ ceedling_system_tests do
         Dir.chdir "temp_sensor" do
           output = @c.ceedling_build_exec("gen:test_runner")
 
-          expect(output).to match(/Generating mock for adc\/TestAdcModel::TaskScheduler\.h/)
+          expect(output).to match(/Generating mock for test\/adc\/TestAdcModel::TaskScheduler\.h/)
           expect(output).to match(/Generating runner for TestAdcModel\.c/)
           expect(output).to_not match(/^Compiling /)
           expect(output).to_not match(/^Linking /)
@@ -80,7 +73,7 @@ ceedling_system_tests do
         Dir.chdir "temp_sensor" do
           output = @c.ceedling_build_exec("gen:mocks:TestAdcModel.c")
 
-          expect(output).to match(/Generating mock for adc\/TestAdcModel::TaskScheduler\.h/)
+          expect(output).to match(/Generating mock for test\/adc\/TestAdcModel::TaskScheduler\.h/)
           # TestAdcModel.c mocks TaskScheduler, TemperatureCalculator, and TemperatureFilter --
           # exactly its own 3 mocks, none belonging to any other test.
           expect(output.to_s.scan(/Generating mock for /).length).to eq(3)
@@ -101,7 +94,7 @@ ceedling_system_tests do
         Dir.chdir "temp_sensor" do
           output = @c.ceedling_build_exec("gen:test_runner:TestAdcModel.c")
 
-          expect(output).to match(/Generating mock for adc\/TestAdcModel::TaskScheduler\.h/)
+          expect(output).to match(/Generating mock for test\/adc\/TestAdcModel::TaskScheduler\.h/)
           # TestAdcModel.c mocks TaskScheduler, TemperatureCalculator, and TemperatureFilter --
           # exactly its own 3 mocks, none belonging to any other test.
           expect(output.to_s.scan(/Generating mock for /).length).to eq(3)

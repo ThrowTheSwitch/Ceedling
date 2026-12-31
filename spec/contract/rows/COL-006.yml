@@ -1,0 +1,26 @@
+id: COL-006
+title: A :files glob that reaches the tests collects no test file into the sources
+modes: [none]
+tree:
+  src/main.c: |
+    int main(void) { return 0; }
+  src/main.h: |
+    #ifndef MAIN_H
+    #define MAIN_H
+    int main_value(void);
+    #endif
+  test/test_m.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_it(void) {}
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :include: [src/**]
+  :files:
+    :source: ['+:**/*.c']
+steps:
+  - build: test:all
+  - build: release

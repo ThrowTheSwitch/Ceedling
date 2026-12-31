@@ -6,8 +6,15 @@
 # =========================================================================
 
 require 'generate_test_runner' # Unity's test runner generator
+require 'ceedling/c_comments'
 require 'ceedling/parsing_parcels'
 require 'ceedling/includes/includes'
+require 'ceedling/framework_logging'
+
+# Unity's runner generator writes the runner through an IO and prints nothing of its own in a
+# build. Any message it prints with its own `puts` reaches Ceedling's logger, until it takes
+# the logging hook.
+FrameworkLogging.route( UnityTestRunnerGenerator )
 
 class GeneratorTestRunner
 
@@ -19,7 +26,7 @@ class GeneratorTestRunner
   #
 
   def initialize(config:, test_file_contents:, preprocessed_file_contents: nil, parsing_parcels:)
-    @unity_runner_generator = UnityTestRunnerGenerator.new( config )
+    @unity_runner_generator = UnityTestRunnerGenerator.new( config.merge( logger: FrameworkLogging.hook ) )
     @parsing_parcels = parsing_parcels
 
     # Reduced information set
@@ -49,18 +56,15 @@ class GeneratorTestRunner
       # filename here drops both the directory component and the '<>' delimiters a
       # system header's own search path depends on (issue #1236).
       #
-      # User includes: bare filename, same as always. Unlike mocks (whose subdirectory
-      # is a real, dedicated build/test/mocks/<test>/ path -- hence their own
-      # directory-preserving filepath usage above) or a system header (whose directory
-      # is meaningful to the system include search path), a project's own directories
-      # are exposed to the compiler as a flat list of -I search paths, not nested to
-      # match whatever directory component a captured UserInclude's filepath happens to
-      # carry -- rendering the full path here breaks resolution instead of fixing it.
+      # User includes: the spelling the caller found the header by through the test's
+      # search paths (include_path), else the bare filename. A captured UserInclude's
+      # filepath can be the header's resolved location, which the runner's -I search
+      # paths don't reach, so it is never rendered.
       includes.map do |include|
         if include.is_a?(SystemInclude)
           "<#{include.include_path || include.filepath}>"
         else
-          include.filename
+          include.include_path || include.filename
         end
       end
     )
@@ -129,11 +133,10 @@ class GeneratorTestRunner
       break if remaining.empty?
 
       next_case = remaining.first
-      # Escaped (a raw test name can contain regex metacharacters) and \b-anchored on both
-      # sides so an unrelated line that merely contains this test's name as a substring --
-      # e.g. a helper function like `reset_test_ab_state()` sitting before `test_ab` itself
-      # -- can't steal its line number and cascade misalignment to every case after it.
-      if (line =~ /\b#{Regexp.escape(next_case[:test])}\b/)
+      # The name must be a whole word of the code. In a string, as in a message, or within a
+      # longer name, as in a helper `reset_test_ab_state()` ahead of `test_ab`, it would take
+      # that line's number and misalign every case after it.
+      if line.include?( next_case[:test] ) && line.gsub( CComments::WORD_OR_LITERAL ).include?( next_case[:test] )
         next_case[:line_number] = line_num
         remaining.shift
       end

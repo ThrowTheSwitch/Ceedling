@@ -11,14 +11,7 @@ require 'spec_system_helper'
 # backwards-compatibility retry, the bare -T/-v/--version ARGV hacks in
 # bin/ceedling, and several commands/flags exercised nowhere else.
 ceedling_system_tests do
-  before :all do
-    @c = SystemContext.new
-    @c.deploy_gem
-  end
-
-  after :all do
-    @c.done!
-  end
+  include_context "a deployed ceedling gem"
 
   before { @proj_name = unique_proj_name("cli_surface") }
 
@@ -95,6 +88,75 @@ ceedling_system_tests do
 
           debug_output = @c.ceedling_appcmd_exec("check --debug")
           expect(debug_output).to match(/Launching Ceedling from/)
+        end
+      end
+    end
+
+    # A configuration can be checked on a machine without its toolchain, e.g. a build
+    # server's cross-compiler. Only the search for each executable is skipped.
+    it "checks a configuration whose tool executable is absent only under hidden --skip-tool-checks" do
+      @c.with_context do
+        Dir.chdir @proj_name do
+          @c.merge_project_yml_for_test({ :tools => { :test_compiler => { :executable => 'no-such-cross-gcc' } } })
+
+          output = @c.ceedling_appcmd_exec("check")
+          expect(@c.last_exit_status).to eq(1)
+          expect(output).to match(/`no-such-cross-gcc` does not exist/)
+
+          output = @c.ceedling_appcmd_exec("check --skip-tool-checks")
+          expect(@c.last_exit_status).to eq(0)
+          expect(output).to match(/Project configuration processed/i)
+          expect(output).to match(/Tool executables were not checked \(--skip-tool-checks\)/)
+          expect(output).to_not match(/does not exist/)
+
+          help = @c.ceedling_appcmd_exec("help check")
+          expect(@c.last_exit_status).to eq(0)
+          expect(help).to_not match(/skip-tool-checks/)
+        end
+      end
+    end
+
+    it "migrates an older configuration under the hidden migrate command" do
+      @c.with_context do
+        Dir.chdir @proj_name do
+          File.write( 'old.yml', <<~YAML )
+            :project:
+              :build_root: build
+              :use_test_preprocessor: TRUE   # keep this comment
+              :use_exceptions: FALSE
+            :paths:
+              :test: [test/**]
+              :source: [src/**]
+              :include: [src/**]
+            :plugins:
+              :enabled:
+                - stdout_pretty_tests_report
+          YAML
+
+          output = @c.ceedling_appcmd_exec("migrate old.yml --yes")
+          expect(@c.last_exit_status).to eq(0)
+          # The harness drops non-ASCII text, such as the key path arrows
+          expect(output).to match(/REWRITTEN\s+:project\W+:use_test_preprocessor/)
+          expect(output).to match(/RENAMED\s+:plugins\W+:enabled\W+\[0\]\W+stdout_pretty_tests_report/)
+          expect(output).to match(/MIGRATION SUMMARY/)
+
+          migrated = Dir['old.*.yml']
+          expect(migrated.length).to eq(1)
+          text = File.read(migrated.first)
+          expect(text).to include(":use_test_preprocessor: :all   # keep this comment")
+          expect(text).to include("- report_tests_pretty_stdout")
+          expect(File.read('old.yml')).to include(":use_test_preprocessor: TRUE")
+
+          # A second run refuses to overwrite without --force
+          @c.ceedling_appcmd_exec("migrate old.yml --yes")
+          expect(@c.last_exit_status).to eq(1)
+
+          help = @c.ceedling_appcmd_exec("help")
+          expect(help).to_not match(/ceedling migrate/)
+
+          help = @c.ceedling_appcmd_exec("help migrate")
+          expect(@c.last_exit_status).to eq(0)
+          expect(help).to match(/older Ceedling/)
         end
       end
     end
@@ -207,8 +269,9 @@ ceedling_system_tests do
       @c.with_context do
         output = @c.ceedling_appcmd_exec("-v")
 
+        # An installed release names itself here, which need not be as `Ceedling`
         expect(@c.last_exit_status).to eq(0)
-        expect(output).to match(/Welcome to Ceedling!/)
+        expect(output).to match(/Welcome to .+!/)
         expect(output).to match(/Ceedling => \d\.\d\.\d/)
       end
     end
@@ -218,7 +281,7 @@ ceedling_system_tests do
         output = @c.ceedling_appcmd_exec("--version")
 
         expect(@c.last_exit_status).to eq(0)
-        expect(output).to match(/Welcome to Ceedling!/)
+        expect(output).to match(/Welcome to .+!/)
       end
     end
 

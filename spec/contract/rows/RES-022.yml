@@ -1,0 +1,143 @@
+id: RES-022
+title: A mock chosen by a macro that another header defines, with and without the header of the mock a branch that is off names
+modes: [none, mocks, tests, all]
+legs:
+  headers:
+    note: Every module's header exists
+  no_part2:
+    steps:
+      - delete: [src/MyModulePart2.h]
+      - build: test:all
+    note: The module a branch that is off names has no header
+  fallback_headers:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    note: Every module's header exists, and a plain expansion stands in for the directives-only pass
+  fallback_no_part2:
+    project:
+      :test_build:
+        :preprocess_force_fallback: true
+    steps:
+      - delete: [src/MyModulePart2.h]
+      - build: test:all
+    note: The module a branch that is off has no header, and a plain expansion stands in for the directives-only pass
+tree:
+  src/MyModuleConfig.h: |
+    #ifndef MY_MODULE_CONFIG_H
+    #define MY_MODULE_CONFIG_H
+    #define MODULE_1_ENABLED
+    //#define MODULE_2_ENABLED
+    int Module0_FunctionToCall(void);
+    #ifdef MODULE_1_ENABLED
+    #include "MyModulePart1.h"
+    #endif
+    #ifdef MODULE_2_ENABLED
+    #include "MyModulePart2.h"
+    #endif
+    #endif
+  src/MyModulePart1.h: |
+    #ifndef MY_MODULE_PART1_H
+    #define MY_MODULE_PART1_H
+    int Module1_FunctionToCall(void);
+    #endif
+  src/MyModulePart2.h: |
+    #ifndef MY_MODULE_PART2_H
+    #define MY_MODULE_PART2_H
+    int Module2_FunctionToCall(void);
+    #endif
+  src/Case_02.h: |
+    #ifndef CASE_02_H
+    #define CASE_02_H
+    int FunctionToTest(int Param);
+    #endif
+  src/Case_02.c: |
+    #include "MyModuleConfig.h"
+    #include "Case_02.h"
+    int FunctionToTest(int Param)
+    {
+      int Result = Module0_FunctionToCall();
+    #ifdef MODULE_1_ENABLED
+      Result += Module1_FunctionToCall();
+    #endif
+    #ifdef MODULE_2_ENABLED
+      Result += Module2_FunctionToCall();
+    #endif
+      return Result;
+    }
+  test/test_Case_02.c: |
+    #include "unity.h"
+    #include "mock_MyModuleConfig.h"
+    #ifdef MODULE_1_ENABLED
+    #include "mock_MyModulePart1.h"
+    #endif
+    #ifdef MODULE_2_ENABLED
+    #include "mock_MyModulePart2.h"
+    #endif
+    #include "Case_02.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_function_sums_the_enabled_modules(void)
+    {
+      int expected = 1;
+      Module0_FunctionToCall_ExpectAndReturn( 1 );
+    #ifdef MODULE_1_ENABLED
+      Module1_FunctionToCall_ExpectAndReturn( 2 );
+      expected += 2;
+    #endif
+    #ifdef MODULE_2_ENABLED
+      Module2_FunctionToCall_ExpectAndReturn( 4 );
+      expected += 4;
+    #endif
+      TEST_ASSERT_EQUAL( expected, FunctionToTest( 0 ) );
+    }
+  test/test_Case_02_real.c: |
+    #include "unity.h"
+    #include "MyModuleConfig.h"
+    #include "mock_MyModuleConfig.h"
+    #ifdef MODULE_1_ENABLED
+    #include "mock_MyModulePart1.h"
+    #endif
+    #ifdef MODULE_2_ENABLED
+    #include "mock_MyModulePart2.h"
+    #endif
+    #include "Case_02.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_function_sums_the_enabled_modules(void)
+    {
+      int expected = 1;
+      Module0_FunctionToCall_ExpectAndReturn( 1 );
+    #ifdef MODULE_1_ENABLED
+      Module1_FunctionToCall_ExpectAndReturn( 2 );
+      expected += 2;
+    #endif
+    #ifdef MODULE_2_ENABLED
+      Module2_FunctionToCall_ExpectAndReturn( 4 );
+      expected += 4;
+    #endif
+      TEST_ASSERT_EQUAL( expected, FunctionToTest( 0 ) );
+    }
+project:
+  :paths:
+    :include: [src]
+divergences:
+  - at: resolved test/test_Case_02.c "mock_MyModuleConfig.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_Case_02.c "mock_MyModulePart1.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_Case_02.c "mock_MyModulePart2.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_Case_02_real.c "mock_MyModuleConfig.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_Case_02_real.c "mock_MyModulePart1.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_Case_02_real.c "mock_MyModulePart2.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target: ~

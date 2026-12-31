@@ -1,0 +1,91 @@
+id: PART-033
+title: A mocked inline function behind another tested module's header
+modes: [all]
+legs:
+  lock_first:
+    note: The Test Partials' includes come before the Mock Partial's
+    steps:
+      - write:
+          test/test_lock.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include TEST_PARTIAL_PUBLIC_MODULE(lock)
+            #include TEST_PARTIAL_PUBLIC_MODULE(log)
+            #include MOCK_PARTIAL_ALL_MODULE(timer)
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_mocked(void) { timer_now_ExpectAndReturn(100); TEST_ASSERT_EQUAL(102, lock_take(2)); }
+      - build: test:all
+      - build: test:all
+      - write:
+          src/lock.h: |
+            #ifndef LOCK_H
+            #define LOCK_H
+            int lock_take(int op);
+            #endif
+          src/lock.c: |
+            #include "lock.h"
+            #include "timer.h"
+            int lock_take(int op) { return op + timer_now(); }
+      - build: test:all
+  mock_first:
+    note: The Mock Partial's include comes before the Test Partials'
+    steps:
+      - write:
+          test/test_lock.c: |
+            #include "unity.h"
+            #include "ceedling.h"
+            #include MOCK_PARTIAL_ALL_MODULE(timer)
+            #include TEST_PARTIAL_PUBLIC_MODULE(lock)
+            #include TEST_PARTIAL_PUBLIC_MODULE(log)
+            void setUp(void) {}
+            void tearDown(void) {}
+            void test_mocked(void) { timer_now_ExpectAndReturn(100); TEST_ASSERT_EQUAL(102, lock_take(2)); }
+      - build: test:all
+      - build: test:all
+      - write:
+          src/lock.h: |
+            #ifndef LOCK_H
+            #define LOCK_H
+            int lock_take(int op);
+            #endif
+          src/lock.c: |
+            #include "lock.h"
+            #include "timer.h"
+            int lock_take(int op) { return op + timer_now(); }
+      - build: test:all
+tree:
+  src/timer.h: |
+    #ifndef TIMER_H
+    #define TIMER_H
+    static inline int timer_now(void) { return 1; }
+    int timer_start(int t);
+    #endif
+  src/timer.c: |
+    #include "timer.h"
+    int timer_start(int t) { return t; }
+  src/log.h: |
+    #ifndef LOG_H
+    #define LOG_H
+    #include "timer.h"
+    typedef int log_op_t;
+    int log_level(void);
+    #endif
+  src/log.c: |
+    #include "log.h"
+    int log_level(void) { return 5; }
+  src/lock.h: |
+    #ifndef LOCK_H
+    #define LOCK_H
+    #include "log.h"
+    int lock_take(log_op_t op);
+    #endif
+  src/lock.c: |
+    #include "lock.h"
+    #include "timer.h"
+    int lock_take(log_op_t op) { return op + timer_now(); }
+project:
+  :project:
+    :use_partials: true
+  :paths:
+    :include: [src]

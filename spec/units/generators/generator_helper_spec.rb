@@ -147,6 +147,50 @@ describe GeneratorHelper do
       return logged
     end
 
+    it 'explains a crash with no output in the guidance layout' do
+      expect(notice( :none )).to eq( <<~NOTICE )
+        'build/test_a.out' seems to have crashed, likely terminating early due to a bad code reference. It produced no output, including no final test result counts.
+
+        POSSIBLE CAUSES:
+        • Bad memory access
+        • Stack overflow
+        • Heap error
+        • Bad branch in source or test code
+
+        Consider configuring :project ↳ :use_backtrace to help find the cause (see documentation).
+      NOTICE
+    end
+
+    it 'says so when the output holds no final test result counts' do
+      shell_result[:output] = "starting\n"
+
+      expect(notice( :gdb )).to start_with(
+        "'build/test_a.out' seems to have crashed, likely terminating early due to a bad code reference. " \
+        "It produced some output but no final test result counts.\n\nPOSSIBLE CAUSES:\n"
+      )
+    end
+
+    it 'adds nothing to the lead when the output holds final test result counts' do
+      shell_result[:output] = VALID_STATS_OUTPUT
+
+      expect(notice( :gdb )).to eq( <<~NOTICE )
+        'build/test_a.out' seems to have crashed, likely terminating early due to a bad code reference.
+
+        POSSIBLE CAUSES:
+        • Bad memory access
+        • Stack overflow
+        • Heap error
+        • Bad branch in source or test code
+      NOTICE
+    end
+
+    it 'closes with the :gdb advice for :simple backtraces' do
+      expect(notice( :simple )).to end_with(
+        "• Bad branch in source or test code\n\n" \
+        "Consider configuring :project ↳ :use_backtrace to use the :gdb option to find the cause (see documentation).\n"
+      )
+    end
+
     it 'suggests backtraces when there are none' do
       expect(notice( :none )).to include( 'Consider configuring :project ↳ :use_backtrace to help find the cause' )
     end
@@ -166,6 +210,20 @@ describe GeneratorHelper do
   end
 
 
+  describe 'a crash whose executable is not known' do
+    it 'reads as a sentence without its path' do
+      logged = []
+      allow(@loginator).to receive(:log) { |message, *_| logged << message }
+
+      @helper.log_test_results_crash( nil, { output: '' }, :gdb )
+      @helper.log_explained_crash( '', { heading: nil, cause: 'Bad thing', details: [] } )
+
+      expect(logged.first).to start_with( 'The test executable seems to have crashed, likely terminating early' )
+      expect(logged.last).to eq( "The test executable crashed.\n> Bad thing\n" )
+    end
+  end
+
+
   describe '#log_explained_crash' do
     def notice(explanation)
       logged = nil
@@ -176,76 +234,16 @@ describe GeneratorHelper do
 
     it 'states the cause and its details on their own lines' do
       explanation = { heading: 'was stopped by a sanitizer finding', cause: 'ASan heap-buffer-overflow at a.c:8', details: ['Boom log: x.log'] }
-      expect(notice( explanation )).to eq( "Test executable `test_a.out` was stopped by a sanitizer finding.\n> ASan heap-buffer-overflow at a.c:8\n> Boom log: x.log\n" )
+      expect(notice( explanation )).to eq( "'build/test_a.out' was stopped by a sanitizer finding.\n> ASan heap-buffer-overflow at a.c:8\n> Boom log: x.log\n" )
     end
 
     it 'says the executable crashed when the plugin gives no heading' do
-      expect(notice( { heading: nil, cause: 'Bad thing', details: [] } )).to eq( "Test executable `test_a.out` crashed.\n> Bad thing\n" )
+      expect(notice( { heading: nil, cause: 'Bad thing', details: [] } )).to eq( "'build/test_a.out' crashed.\n> Bad thing\n" )
     end
 
     it 'logs as a crash error' do
       notice( { heading: nil, cause: 'Bad thing', details: [] } )
       expect(@loginator).to have_received(:log).with( anything, Verbosity::ERRORS, LogLabels::CRASH )
-    end
-  end
-
-  describe '#explain_possible_mock_partial_collision' do
-    let(:mocked_headers) { { 'gpio.h' => '/project/library/gpio.h' } }
-
-    it 'returns nil for output with no redeclaration-family error at all' do
-      output = "/project/library/gpio.h:12:8: error: some unrelated compiler error\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to be_nil
-    end
-
-    it 'returns nil for nil output' do
-      expect( @helper.explain_possible_mock_partial_collision( output: nil, mocked_headers: mocked_headers ) ).to be_nil
-    end
-
-    it 'returns nil when a redeclaration error matches but names no header this test mocks or Partializes' do
-      output = "/project/library/other.h:10:5: error: redeclaration of 'struct other'\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to be_nil
-    end
-
-    it 'returns a notice naming the mocked header and its real path when a redeclaration error mentions it' do
-      output = "/project/library/gpio.h:12:8: error: redeclaration of 'struct gpio'\n"
-      notice = @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers )
-
-      expect( notice ).to_not be_nil
-      expect( notice ).to include( 'gpio.h' )
-      expect( notice ).to include( '/project/library/gpio.h' )
-    end
-
-    it 'matches a "conflicting types for" error the same way' do
-      output = "/project/library/gpio.h:12:8: error: conflicting types for 'gpio_init'\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to_not be_nil
-    end
-
-    it 'matches a "previous definition of" error the same way' do
-      output = "/project/library/gpio.h:12:8: note: previous definition of 'gpio_init' was here\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to_not be_nil
-    end
-
-    # clang's own real, observed wording for this same underlying collision --
-    # "redefinition of"/"previous definition is here", not gcc's "conflicting
-    # types for"/"previous definition of" -- confirmed against a real clang build.
-    it 'matches clang\'s "redefinition of" wording' do
-      output = "/project/library/gpio.h:8:5: error: redefinition of enumerator 'GPIO_DIR_MODE_IN'\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to_not be_nil
-    end
-
-    it 'matches clang\'s "previous definition is here" wording' do
-      output = "/project/library/gpio.h:8:5: note: previous definition is here\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to_not be_nil
-    end
-
-    it 'matches a bare "conflicting types" without a trailing "for"' do
-      output = "/project/library/gpio.h:8:5: error: conflicting types for 'gpio_init', different types\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to_not be_nil
-    end
-
-    it 'does not match a header of the same basename resolving to a different real path' do
-      output = "/some/other/place/gpio.h:12:8: error: redeclaration of 'struct gpio'\n"
-      expect( @helper.explain_possible_mock_partial_collision( output: output, mocked_headers: mocked_headers ) ).to be_nil
     end
   end
 

@@ -16,8 +16,8 @@ module TestInvokerTypes
     :testables,         # Hash<Symbol, Testable> — accumulated across all stages
     :context,
     :options,           # Array<Symbol> — pipeline-control flags (see TestPipelineManager)
-    :partials_headers,  # Array<PartialWork> — produced by T1; consumed by stages 6 & 7
-    :partials_sources,  # Array<PartialWork> — produced by T1; consumed by stages 6 & 7
+    :partials_headers,  # Array<PartialWork> — produced by T1; consumed by stage 6
+    :partials_sources,  # Array<PartialWork> — produced by T1; consumed by stage 7
     :mocks_list,        # Array<MockWork> — produced by T2; consumed by stages 9 & 10
     :objects_list,      # Array<ObjectWork> — produced by T3; consumed by stage 15
     :lock,              # Mutex for thread-safe testable writes
@@ -36,20 +36,21 @@ module TestInvokerTypes
   # depending on whether mock preprocessing is enabled), and whether this
   # mock is Ceedling's own generated Partial content rather than a mock of a
   # real header (`partial`). `include_path` is the #include as the test wrote
-  # it. It names the mock for CMock and the runner alike.
-  MockDetails = Struct.new(:name, :filepath, :path, :source, :input, :partial, :include_path, keyword_init: true) unless const_defined?(:MockDetails, false)
+  # it. It names the mock for CMock and the runner alike. `header_include` is the
+  # respelling of CMock's text for the mock's real header
+  # (MockLocator#header_respelling), or nil where CMock's text stays. An FFF fake
+  # includes the header by it, and CMock does where its format takes it.
+  MockDetails = Struct.new(:name, :filepath, :path, :source, :input, :partial, :include_path, :header_include, keyword_init: true) unless const_defined?(:MockDetails, false)
 
   # A test's generated Unity runner: the C file to be compiled (`output_filepath`)
   # and the (possibly preprocessed) test file it was generated from (`input_filepath`).
-  RunnerInfo = Struct.new(:output_filepath, :input_filepath, keyword_init: true) unless const_defined?(:RunnerInfo, false)
+  # `includes` are the runner's #includes, spelled the first time stage 12 or 13 asks
+  RunnerInfo = Struct.new(:output_filepath, :input_filepath, :includes, keyword_init: true) unless const_defined?(:RunnerInfo, false)
 
-  # One partial header or source file's own preprocessing work, flattened out of its
-  # owning testable for parallel processing (T1). `preprocessed_target` and `stale` are
-  # unset until the corresponding stage settles this target's staleness.
-  PartialWork = Struct.new(
-    :config, :testable, :directives_only_filepath, :preprocessed_target, :stale,
-    keyword_init: true
-  ) unless const_defined?(:PartialWork, false)
+  # One Partial header or source file to preprocess, flattened out of its owning testable
+  # for parallel processing (T1). `config` is the file's Partials::ConfigFileInfo, which
+  # preprocessing fills in for stage 8.
+  PartialWork = Struct.new( :config, :testable, keyword_init: true ) unless const_defined?(:PartialWork, false)
 
   # One mock's own preprocessing/generation work, flattened out of its owning testable
   # for parallel processing (T2). `details` is this mock's own MockDetails; `preprocessed_target`
@@ -74,31 +75,40 @@ module TestInvokerTypes
                                                 # into search_paths so a mock is still findable
                                                 # by however little path its own #include wrote
     :search_paths,
+    :derived_search_paths,                     # Array — directories the #includes of headers no
+                                                # search path lists imply, after every configured path
+    :search_path_refusals,                     # Hash — header query → why its #include gets no
+                                                # derived directory, for the error its failed lookup raises
     :compile_flags, :preprocess_flags, :assembler_flags, :link_flags,
     :compile_defines, :preprocess_defines,
     :runner,                                   # RunnerInfo
     :mocks,                                    # Hash — mock name (Symbol) → MockDetails
     :partials,                                 # TestablePartials — configs map + tests/mocks module name lists
     :sources, :frameworks, :core, :objects, :executable, :results_pass,
+    :original_objects,                         # Array — objects of this test's Partial originals, set
+                                                # by stage 14 from their sources and left out of the link
+                                                # by stage 16
     :executable_rebuilt,                       # Boolean — set by stage 16, read by stage 17 to decide
                                                 # whether to run the fixture. Carried on the struct rather
                                                 # than re-querying the dependency tracker in stage 17: by
                                                 # then the executable has already been marked fresh (if it
                                                 # was rebuilt), so a fresh staleness query would always
                                                 # answer false regardless of what actually happened.
-    :isolated_headers_path,                    # String — set by stage 15's own sibling-header isolation
-                                                # (TestBuildExecutor#isolate_sibling_headers) the first time
-                                                # this test's own file compile finds a real header sharing a
-                                                # directory with a mocked/Partialized header. Scoped to this
-                                                # one test's whole build rather than any single object, so
-                                                # every object compiled afterward sees the same corrected
-                                                # search paths; nil until (if ever) that happens, and read
-                                                # once more at the very end of stage 15 to know what to clean up.
+    :header_isolation,                         # QuoteIncludeIsolator::Isolation — the header copies stage 15
+                                                # gives this test when its own file's compile reads a header that
+                                                # would bypass a mock (TestBuildExecutor#stage_header_copies).
+                                                # Scoped to this one test's whole build rather than any single
+                                                # object, so every object compiled afterward sees the same search
+                                                # paths and maps its copies back to their originals. Nil for no
+                                                # copies, and read once more at the end of stage 15 to know what
+                                                # to clean up.
     keyword_init: true
   ) do
     def initialize(**kwargs)
       kwargs[:partials]           ||= TestablePartials.new(configs: {}, tests: [], mocks: [])
       kwargs[:mock_search_paths]  ||= []
+      kwargs[:derived_search_paths] ||= []
+      kwargs[:search_path_refusals] ||= {}
       super(**kwargs)
     end
   end unless const_defined?(:Testable, false)

@@ -1,0 +1,65 @@
+id: GEN-003
+title: Two same-named headers mocked in one test keep their mocks apart
+modes: [none, tests, all]
+tree:
+  include/drivers/uart/config.h: |
+    #ifndef DRIVERS_UART_CONFIG_H
+    #define DRIVERS_UART_CONFIG_H
+    int uart_config_baud(void);
+    #endif
+  include/drivers/spi/config.h: |
+    #ifndef DRIVERS_SPI_CONFIG_H
+    #define DRIVERS_SPI_CONFIG_H
+    int spi_config_clock_div(void);
+    #endif
+  src/drivers/uart/config.c: |
+    #include "drivers/uart/config.h"
+    int uart_config_baud(void) { return 1163; }
+  src/drivers/spi/config.c: |
+    #include "drivers/spi/config.h"
+    int spi_config_clock_div(void) { return 18; }
+  test/test_both_mocked.c: |
+    #include "unity.h"
+    #include "drivers/uart/mock_config.h"
+    #include "drivers/spi/mock_config.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_each_module_is_mocked_separately(void)
+    {
+      uart_config_baud_ExpectAndReturn(7);
+      spi_config_clock_div_ExpectAndReturn(9);
+      TEST_ASSERT_EQUAL_INT(7, uart_config_baud());
+      TEST_ASSERT_EQUAL_INT(9, spi_config_clock_div());
+    }
+project:
+  :paths:
+    :include: [include/**]
+divergences:
+  - at: resolved test/test_both_mocked.c "drivers/uart/mock_config.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+  - at: resolved test/test_both_mocked.c "drivers/spi/mock_config.h"
+    kind: convention
+    note: A mock include names the mocked header, which the compiler never sees
+target:
+  none:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/spi/mock_config.c
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/spi/mock_config.h
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/uart/mock_config.c
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/uart/mock_config.h
+  tests:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/spi/mock_config.c
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/spi/mock_config.h
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/uart/mock_config.c
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/uart/mock_config.h
+  all:
+    - placements:
+        mocks:
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/spi/mock_config.c
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/spi/mock_config.h
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/uart/mock_config.c
+          - build/test/mocks/test/test_both_mocked/_t_/include/drivers/uart/mock_config.h

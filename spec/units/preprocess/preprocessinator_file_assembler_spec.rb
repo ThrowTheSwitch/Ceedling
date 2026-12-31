@@ -10,8 +10,11 @@ require 'stringio'
 require 'include_guard_helper'
 require 'ceedling/preprocess/preprocessinator_file_assembler'
 require 'ceedling/preprocess/preprocessinator_reconstructor'
+require 'support/fuzz'
 require 'ceedling/parsing_parcels'
 require 'ceedling/encodinator'
+require 'ceedling/exceptions'
+require 'ceedling/diagnostics/build_step_doctor'
 
 RSpec.describe PreprocessinatorFileAssembler do
   include IncludeGuardHelper
@@ -36,6 +39,22 @@ RSpec.describe PreprocessinatorFileAssembler do
 
     allow(@loginator).to receive(:log)
     allow(@reportinator).to receive(:generate_module_progress).and_return('')
+
+    # A real doctor whose one diagnosis records each preprocessing case it examines
+    @examined = []
+    recorder  = BuildStepDoctor::Diagnosis.new(
+      name: :recorder, steps: [:preprocess], symptoms: /nested/, examination: ->(kase) { @examined << kase; 'guidance' }
+    )
+    specialists = %i[header_collision_specialist missing_symbol_specialist duplicate_symbol_specialist partial_name_specialist prerequisite_header_specialist assembly_header_specialist untested_source_specialist]
+                  .to_h { |name| [name, double( name.to_s, diagnoses: [] )] }
+    @build_step_doctor = BuildStepDoctor.new(
+      loginator: @loginator, include_depth_specialist: double( 'specialist', diagnoses: [recorder] ), **specialists
+    ).tap( &:setup )
+  end
+
+  # The failure the full preprocessor raises for a self-including header
+  def nesting_failure()
+    ShellException.new( shell_result: { exit_code: 1, output: "a.h:1:20: error: #include nested too deeply\n" }, name: 'gcc' )
   end
 
   subject do
@@ -48,7 +67,8 @@ RSpec.describe PreprocessinatorFileAssembler do
         file_wrapper:    @file_wrapper,
         parsing_parcels: real_parsing_parcels,
         loginator:       @loginator,
-        reportinator:    @reportinator
+        reportinator:    @reportinator,
+        build_step_doctor: @build_step_doctor
       }
     )
   end
@@ -233,6 +253,103 @@ RSpec.describe PreprocessinatorFileAssembler do
     end
 
 
+    # The text goes to a compiler and to extraction, so what is left of a comment must still be
+    # a whole comment
+    context 'with comments and directives together' do
+
+      def read(content, defines: [])
+        stub_file_open( filepath, content )
+        return subject.collect_file_contents_fallback( source_filepath: filepath, defines: defines )
+      end
+
+      it 'takes no line within a comment block for a directive' do
+        expect( read( "/*\n#if 0\n# note\n*/\nint x;\n" ) ).to eq( ['/*', '#if 0', '# note', '*/', 'int x;'] )
+      end
+
+      it 'finds a directive after a comment on its line' do
+        expect( read( "/* a */ #ifdef NONE\nint x;\n#endif\nint y;\n" ) ).to eq( ['int y;'] )
+      end
+
+      it 'takes no directive from a string' do
+        expect( read( %(char* a = "/*";\n#if 0\nint x;\n#endif // "*/"\nint y;\n) ) ).to eq( ['char* a = "/*";', 'int y;'] )
+      end
+
+      it 'leaves out every line of a directive that a backslash continues' do
+        expect( read( "#define A \\\n  1 + \\\n  2\nint x;\n" ) ).to eq( ['int x;'] )
+      end
+
+      it 'keeps every line of code that a backslash continues' do
+        expect( read( "int \\\n  x; // a\nint y;\n" ) ).to eq( ["int \\", '  x; // a', 'int y;'] )
+      end
+
+      it 'leaves out the rest of a comment that a directive opens, and keeps the code after it' do
+        expect( read( "#define A 1 /* a\n * b\n */ int x; // c\nint y; /* d */\n" ).map( &:strip ).reject( &:empty? ) ).to eq( ['int x;', 'int y; /* d */'] )
+      end
+
+      it 'leaves out a comment that opens after the rest of one a directive opened' do
+        expect( read( "#define A 1 /* a\n */ int x; /* b\n c\n d */ int y;\nint z;\n" ).map( &:strip ).reject( &:empty? ) ).to eq( ['int x;', 'int y;', 'int z;'] )
+      end
+
+      it 'gives each line without its line break' do
+        expect( read( "#define A 1 /* a\n*/ int x;\nint y;\n" ) ).to eq( ['  int x;', 'int y;'] )
+      end
+
+      it 'gives text that is valid whatever bytes a comment holds' do
+        expect( read( "int x; // \xA9\nint y;\n".b ) ).to all( be_valid_encoding.and( have_attributes( encoding: Encoding::UTF_8 ) ) )
+      end
+
+      it 'leaves out the rest of a comment that opens in an inactive block' do
+        expect( read( "#if 0\nint x; /* a\n#endif\nb */\n#endif\nint y;\n" ) ).to eq( ['int y;'] )
+      end
+
+      it 'ends a comment that a directive follows on its last line' do
+        expect( read( "/* a\n b */ #define A 1\nint x;\n" ) ).to eq( ['/* a', '*/', 'int x;'] )
+      end
+
+      it 'reads lines that end as Windows ends them' do
+        expect( read( "/* a\r\n#if 0 */\r\n#define A \\\r\n 1\r\nint x;\r\n" ) ).to eq( ['/* a', '#if 0 */', 'int x;'] )
+      end
+
+    end
+
+
+    # Pieces in a random order, each with the names of the variables a compiler would see
+    context 'with random text' do
+
+      let(:fuzz)   { Fuzz.new( seed_var: 'FALLBACK_CONTENTS_FUZZ_SEED', seed: 20_318, runs_var: 'FALLBACK_CONTENTS_FUZZ_RUNS', runs: 200 ) }
+      let(:random) { fuzz.random }
+
+      let(:pieces) do
+        {
+          "int %s; // it's\n"                       => true,
+          "int %s; /* http://a.b */\n"              => true,
+          "/*\n#if 0\n*/ int %s;\n"                 => true,
+          "/* a\n*/ #define A 1\nint %s;\n"         => true,
+          "#define A 1 /* a\n# b */ int %s; /*c*/\n" => true,
+          "#define A \\\n  1\nint \\\n%s;\n"       => true,
+          "#ifdef ON /* a\n*/\nint %s;\n#endif\n"    => true,
+          "#if 0\nint %s; /*\n#endif\n*/\n#endif\n"  => false,
+          "#ifdef OFF\nint %s;\n#endif /* a */\n"   => false,
+          "//* a\n// int %s; \\\nb\n"              => nil,
+        }
+      end
+
+      it 'keeps the active code and no half of a comment' do
+        fuzz.each_run do
+          drawn = Array.new( random.rand( 1..8 ) ) { |i| [*pieces.to_a.sample( random: random ), "v#{i}"] }
+          stub_file_open( filepath, drawn.map { |text, _, name| text.sub( '%s', name ) }.join )
+
+          text = subject.collect_file_contents_fallback( source_filepath: filepath, defines: ['ON'] ).join( "\n" )
+          code = text.gsub( %r{//(?:\\\n|[^\n])*|/\*.*?\*/}m, ' ' )
+
+          expect( code.scan( /v\d/ ) ).to eq( drawn.select { |_, active, _| active }.map( &:last ) ), text
+          expect( code ).not_to match( %r{/\*|\*/|\#} ), text
+        end
+      end
+
+    end
+
+
     context 'encoding safety' do
 
       it 'does not raise on UTF-8 characters in comments; keeps comment lines in output' do
@@ -304,6 +421,29 @@ RSpec.describe PreprocessinatorFileAssembler do
       )
     end
 
+    context 'when the full preprocessor fails' do
+
+      let(:include_paths) { ['vendor/include'] }
+
+      it 'diagnoses the failure as preprocessing and raises the same exception' do
+        failure = nesting_failure()
+        allow(@tool_executor).to receive(:exec).and_raise(failure)
+
+        expect { call_collect_mockable(fallback: true, extras: false) }.to raise_error( failure )
+        expect(@examined.map( &:step )).to eq( [:preprocess] )
+        expect(@examined.first.inputs).to eq(
+          { tool: :full_preprocessor, source: filepath, search_paths: include_paths, flags: flags, defines: defines, role: :mock }
+        )
+        expect(@loginator).to have_received(:log).with( "'#{filepath}' did not preprocess. guidance", Verbosity::ERRORS, LogLabels::NOTICE )
+      end
+
+    end
+
+    it 'diagnoses nothing when the full preprocessor succeeds' do
+      call_collect_mockable(fallback: true, extras: false)
+      expect(@examined).to be_empty
+    end
+
     context 'when extras are not requested' do
 
       it 'returns an empty extras list and a nil include guard' do
@@ -333,7 +473,7 @@ RSpec.describe PreprocessinatorFileAssembler do
       end
 
       it 'extracts the include guard from the original file in fallback mode' do
-        allow(@file_wrapper).to receive(:read).with(filepath, 2048).and_return(header_with_guard)
+        allow(@file_wrapper).to receive(:read).with(filepath).and_return(header_with_guard)
         stub_file_open(filepath, header_with_guard, 'rb')
 
         _contents, _extras, include_guard = call_collect_mockable(fallback: true, extras: true)
@@ -341,16 +481,47 @@ RSpec.describe PreprocessinatorFileAssembler do
       end
 
       it 'extracts the include guard from the original file in directives-only mode' do
-        allow(@file_wrapper).to receive(:read).with(filepath, 2048).and_return(header_with_guard)
+        allow(@file_wrapper).to receive(:read).with(filepath).and_return(header_with_guard)
         stub_file_open(directives_only_filepath, header_with_guard, 'r')
 
         _contents, _extras, include_guard = call_collect_mockable(fallback: false, extras: true)
         expect(include_guard).to eq('FOO_H')
       end
 
+      it 'extracts the include guard behind a license comment longer than the scan window' do
+        license = "/*\n" + (" * SPDX-License-Identifier: Apache-2.0 -- see the LICENSE file for terms.\n" * 40) + " */\n"
+        header = license + header_with_guard
+        allow(@file_wrapper).to receive(:read).with(filepath).and_return(header)
+        stub_file_open(directives_only_filepath, "# 1 \"#{filepath}\"\n#define FOO_H\n", 'r')
+
+        _contents, extras, include_guard = call_collect_mockable(fallback: false, extras: true)
+        expect(license.bytesize).to be > 2048
+        expect(include_guard).to eq('FOO_H')
+        expect(extras).to eq([])
+      end
+
+      # A marker naming a line already counted would otherwise glue the declaration onto the
+      # empty #define, and CMock would never see the function
+      it 'keeps an empty #define apart from the declaration after it in directives-only mode' do
+        allow(@file_wrapper).to receive(:read).with(filepath).and_return(header_with_guard)
+        directives_only = [
+          "# 1 \"#{filepath}\"",
+          '',
+          '',
+          '    #define CMSIS_DEPRECATED',
+          "# 2 \"#{filepath}\"",
+          '',
+          'void __enable_irq(void);',
+        ].join("\n")
+        stub_file_open(directives_only_filepath, directives_only, 'r')
+
+        _contents, extras, _include_guard = call_collect_mockable(fallback: false, extras: true)
+        expect(extras).to eq(['#define CMSIS_DEPRECATED'])
+      end
+
       it 'returns a nil include guard when the original file has no #ifndef/#define guard pair' do
         header_without_guard = "#pragma once\n\nvoid foo(void);\n"
-        allow(@file_wrapper).to receive(:read).with(filepath, 2048).and_return(header_without_guard)
+        allow(@file_wrapper).to receive(:read).with(filepath).and_return(header_without_guard)
         stub_file_open(filepath, header_without_guard, 'rb')
 
         _contents, _extras, include_guard = call_collect_mockable(fallback: true, extras: true)
@@ -419,7 +590,6 @@ RSpec.describe PreprocessinatorFileAssembler do
       expect(@file_wrapper).to receive(:mkdir).with('/build/files/drivers/spi')
 
       subject.assemble_preprocessed_code_file(
-        filename: 'config.c',
         preprocessed_filepath: '/build/files/drivers/spi/config.c',
         contents: [], extras: [], includes: []
       )
@@ -568,7 +738,6 @@ RSpec.describe PreprocessinatorFileAssembler do
       output = stub_file_write(preprocessed_filepath)
 
       subject.assemble_preprocessed_code_file(
-        filename:              'module.c',
         preprocessed_filepath: preprocessed_filepath,
         contents:              ['void foo(void) {}'],
         extras:                [],
@@ -583,7 +752,6 @@ RSpec.describe PreprocessinatorFileAssembler do
       stub_file_write(preprocessed_filepath)
 
       subject.assemble_preprocessed_code_file(
-        filename:              'module.c',
         preprocessed_filepath: preprocessed_filepath,
         contents:              [],
         extras:                [],
@@ -598,7 +766,6 @@ RSpec.describe PreprocessinatorFileAssembler do
       content_line_with_crlf = "void foo(void) {\r\n  return;\r\n}"
 
       subject.assemble_preprocessed_code_file(
-        filename:              'module.c',
         preprocessed_filepath: preprocessed_filepath,
         contents:              [content_line_with_crlf],
         extras:                [],
@@ -612,7 +779,6 @@ RSpec.describe PreprocessinatorFileAssembler do
       output = stub_file_write(preprocessed_filepath)
 
       subject.assemble_preprocessed_code_file(
-        filename:              'module.c',
         preprocessed_filepath: preprocessed_filepath,
         contents:              [],
         extras:                ['TEST_SOURCE_FILE("other.c")'],
@@ -626,7 +792,6 @@ RSpec.describe PreprocessinatorFileAssembler do
       output = stub_file_write(preprocessed_filepath)
 
       subject.assemble_preprocessed_code_file(
-        filename:              'module.c',
         preprocessed_filepath: preprocessed_filepath,
         contents:              [],
         extras:                [ ['TEST_CASE(1, 2)', 'TEST_CASE(3, 4)'] ],
@@ -641,52 +806,58 @@ RSpec.describe PreprocessinatorFileAssembler do
 
 
   # ===========================================================================
-  describe '#collect_file_contents_from_directives_only_preprocessing' do
+  describe '#collect_own_lines' do
   # ===========================================================================
 
-    it 'extracts file content from the raw directives-only preprocessor output' do
+    it 'keeps only the lines a preprocessor run attributes to the file' do
       source_filepath = 'test/test_widget.c'
-      allow(@file_path_utils).to receive(:form_preprocessed_file_raw_directives_only_filepath)
-        .with(source_filepath, 'test_widget')
-        .and_return('/build/directives_only/raw_test_widget.c')
-
       file_contents = [
         "# 1 \"#{source_filepath}\" 99999",
-        'void test_ShouldDoSomething(void) {}'
+        'void test_ShouldDoSomething(void) {}',
+        "# 1 \"vendor/unity.h\" 1",
+        'void UnityBegin(void);'
       ].join("\n")
-      stub_file_open('/build/directives_only/raw_test_widget.c', file_contents, 'r')
+      stub_file_open('/build/directives_only/raw/test_widget.c', file_contents, 'r')
 
-      result = subject.collect_file_contents_from_directives_only_preprocessing(
-        source_filepath: source_filepath, test: 'test_widget'
+      result = subject.collect_own_lines(
+        source_filepath: source_filepath, preprocessed_filepath: '/build/directives_only/raw/test_widget.c', rejoin: false
       )
 
       expect(result).to eq(['void test_ShouldDoSomething(void) {}'])
     end
 
-  end
-
-
-  # ===========================================================================
-  describe '#collect_file_contents_from_full_expansion' do
-  # ===========================================================================
-
-    it 'extracts file content from the full-expansion preprocessor output' do
-      source_filepath = 'src/module.c'
-      allow(@file_path_utils).to receive(:form_preprocessed_file_full_expansion_filepath)
-        .with(source_filepath, 'test_module')
-        .and_return('/build/full_expansion/module.c')
-
+    # Directives-only output expands no macros, so it never wraps a line to rejoin
+    it 'keeps lines apart that a marker puts at the same count, without rejoining' do
+      source_filepath = 'src/widget.h'
       file_contents = [
-        "# 1 \"#{source_filepath}\" 99999",
-        'void Module_Init(void) {}'
+        "# 1 \"#{source_filepath}\"",
+        'int widget_a(void);',
+        "# 1 \"#{source_filepath}\"",
+        'int widget_b(void);',
+      ].join("\n")
+      stub_file_open('/build/directives_only/raw/widget.h', file_contents, 'r')
+
+      result = subject.collect_own_lines(
+        source_filepath: source_filepath, preprocessed_filepath: '/build/directives_only/raw/widget.h', rejoin: false
+      )
+
+      expect(result).to eq(['int widget_a(void);', 'int widget_b(void);'])
+    end
+
+    # A full expansion re-marks one source line to continue it, so its pieces are joined
+    it 'rejoins a line a full expansion wrapped, by default' do
+      source_filepath = 'src/module.c'
+      file_contents = [
+        "# 1 \"#{source_filepath}\"",
+        'int x',
+        "# 1 \"#{source_filepath}\"",
+        ';'
       ].join("\n")
       stub_file_open('/build/full_expansion/module.c', file_contents, 'r')
 
-      result = subject.collect_file_contents_from_full_expansion(
-        source_filepath: source_filepath, test: 'test_module'
-      )
+      result = subject.collect_own_lines( source_filepath: source_filepath, preprocessed_filepath: '/build/full_expansion/module.c' )
 
-      expect(result).to eq(['void Module_Init(void) {}'])
+      expect(result).to eq(['int x;'])
     end
 
   end
@@ -699,7 +870,7 @@ RSpec.describe PreprocessinatorFileAssembler do
     let(:source_filepath) { '/src/module.h' }
 
     it 'extracts pragmas and macro definitions, excluding the include guard\'s own #define' do
-      allow(@file_wrapper).to receive(:read).with(source_filepath, 2048).and_return(
+      allow(@file_wrapper).to receive(:read).with(source_filepath).and_return(
         "#ifndef MODULE_H\n#define MODULE_H\n"
       )
       content = <<~C
@@ -719,8 +890,17 @@ RSpec.describe PreprocessinatorFileAssembler do
       expect(result).not_to include('#define MODULE_H')
     end
 
+    it 'keeps strings that hold comment markers whole' do
+      allow(@file_wrapper).to receive(:read).with(source_filepath).and_return('')
+      stub_file_open(source_filepath, %(#define URL "http://a.b" // c\n#define FILES "src/*.c"\n/* http://d.e */\n#pragma message("//f")\n), 'rb')
+
+      result = subject.collect_macros_and_pragmas_fallback(source_filepath: source_filepath)
+
+      expect(result).to eq( ['#pragma message("//f")', '#define URL "http://a.b"', '#define FILES "src/*.c"'] )
+    end
+
     it 'filters out macros inside an inactive conditional block' do
-      allow(@file_wrapper).to receive(:read).with(source_filepath, 2048).and_return('')
+      allow(@file_wrapper).to receive(:read).with(source_filepath).and_return('')
       content = <<~C
         #ifdef FEATURE_X
         #define FEATURE_MACRO 1
@@ -755,6 +935,21 @@ RSpec.describe PreprocessinatorFileAssembler do
         'void test_ShouldDoSomething(void) {}'
       ].join("\n")
       stub_file_open('/build/full_expansion/test_widget.c', full_expansion, 'r')
+    end
+
+    it 'diagnoses a full preprocessor failure as preprocessing and raises the same exception' do
+      failure = nesting_failure()
+      allow(@tool_executor).to receive(:exec).and_raise(failure)
+
+      expect {
+        subject.collect_test_file_contents(
+          test: 'test_widget', filepath: filepath, directives_only_filepath: '/build/directives_only/test_widget.c',
+          fallback: true, flags: ['-w'], defines: ['TEST'], include_paths: ['vendor/include']
+        )
+      }.to raise_error( failure )
+      expect(@examined.first.inputs).to eq(
+        { tool: {}, source: filepath, search_paths: ['vendor/include'], flags: ['-w'], defines: ['TEST'], role: :test }
+      )
     end
 
     it 'extracts contents from the full expansion and test directives via the fallback text scan when fallback: true' do

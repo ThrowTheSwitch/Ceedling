@@ -12,12 +12,21 @@ require "io/console"
 
 class CeedlingAppConfig
 
-  def initialize()
+  def initialize(argv: [])
     # Default installation location determined from the location of this file
     ceedling_root_path = File.join( File.dirname( __FILE__ ), '..' )
 
     # Create internal hash of needed values
     @app_cfg = {
+      # The command line as given, before Thor consumes it, for handing off to another installation
+      :argv => argv.dup().freeze(),
+
+      # Markers from a launcher that handed off to this process, or nil
+      :handoff => nil,
+
+      # Base path of the installation running this launcher, unchanged by #set_paths
+      :launcher_root_path => File.expand_path( ceedling_root_path ),
+
       # Base path of any Ceedling installation
       :ceedling_root_path => '',
 
@@ -61,8 +70,16 @@ class CeedlingAppConfig
       # Default to task categry other than build/plugin tasks
       :build_tasks? => false,
 
+      # Whether the tasks build tests (test:, gcov:, ...) or a release, which decides what
+      # build/vendor needs
+      :test_build_tasks? => false,
+      :release_build_tasks? => false,
+
       # Default to `exit(1)` upon failing test cases
       :tests_graceful_fail? => false,
+
+      # Whether `ceedling check` skips looking for tools' executables (no build ever does)
+      :skip_tool_checks => false,
 
       # Set terminal width (in columns) to a default
       :terminal_width => 120,
@@ -77,6 +94,10 @@ class CeedlingAppConfig
       # Do nothing; allow value already set to stand as default
     end
   end 
+
+  def set_handoff(markers)
+    @app_cfg[:handoff] = markers
+  end
 
   def set_project_config(config)
     @app_cfg[:project_config] = config
@@ -106,8 +127,20 @@ class CeedlingAppConfig
     @app_cfg[:build_tasks?] = enable
   end
 
+  def set_test_build_tasks(enable)
+    @app_cfg[:test_build_tasks?] = enable
+  end
+
+  def set_release_build_tasks(enable)
+    @app_cfg[:release_build_tasks?] = enable
+  end
+
   def set_tests_graceful_fail(enable)
     @app_cfg[:tests_graceful_fail?] = enable
+  end
+
+  def set_skip_tool_checks(enable)
+    @app_cfg[:skip_tool_checks] = enable
   end
 
   def set_paths(root_path)
@@ -127,6 +160,14 @@ class CeedlingAppConfig
 
   def build_tasks?()
     return @app_cfg[:build_tasks?]
+  end
+
+  def test_build_tasks?()
+    return @app_cfg[:test_build_tasks?]
+  end
+
+  def release_build_tasks?()
+    return @app_cfg[:release_build_tasks?]
   end
 
   def tests_graceful_fail?()

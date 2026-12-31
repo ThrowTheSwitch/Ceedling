@@ -1,0 +1,33 @@
+id: GEN-004
+title: Two sources with one relative path below two roots compile into one release
+modes: [none]
+tree:
+  src/foo.h: |
+    #ifndef SRC_FOO_H
+    #define SRC_FOO_H
+    int foo_a(void);
+    #endif
+  src/foo.c: |
+    #include "foo.h"
+    int foo_a(void) { return 1; }
+  lib/foo.c: |
+    int foo_b(void) { return 2; }
+  src/main.c: |
+    #include "foo.h"
+    int foo_b(void);
+    int main(void) { return foo_a() + foo_b() - 3; }
+  test/test_f.c: |
+    #include "unity.h"
+    #include "foo.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_foo(void) { TEST_ASSERT_EQUAL(1, foo_a()); }
+project:
+  :project:
+    :release_build: true
+  :paths:
+    :source: [src/**, lib/**]
+    :include: [src/**]
+steps:
+  - build: test:all
+  - build: release

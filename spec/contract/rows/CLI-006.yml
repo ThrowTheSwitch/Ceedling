@@ -1,0 +1,30 @@
+id: CLI-006
+title: Same-named tests run when two test roots hold the same layout
+modes: [none]
+tree:
+  src/calc.h: |
+    #ifndef CALC_H
+    #define CALC_H
+    int calc(void);
+    #endif
+  src/calc.c: |
+    #include "calc.h"
+    int calc(void) { return 1; }
+  test/foo/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+  extra/foo/test_foo.c: |
+    #include "unity.h"
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_case_1(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+    void test_case_2(void) { TEST_ASSERT_EQUAL_INT( 1, 1 ); }
+project:
+  :paths:
+    :include: [src/**]
+    :test: ['test/**', '+:extra/**']
+steps:
+  - build: test:all
+target: ~

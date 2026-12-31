@@ -77,7 +77,7 @@ to another, and with none configured every path is `dependencies/<task name>`.
 | `:source` | Where build commands run from | `:fetch` |
 | `:build` | Where the build places its files | `:source`, then `:fetch` |
 | `:artifact` | Where the outputs listed under `:artifacts` are found | `:build` |
-| `:deploy` | Where `dependencies:deploy` copies dynamic libraries and executables | Your release executable’s folder |
+| `:deploy` | Where `dependencies:deploy` copies dynamic libraries and executables | Your release executable’s folder, in a project with a release build |
 
 Cleaning a dependency never removes its `:deploy` path, which holds copies alongside your
 project’s own files.
@@ -86,8 +86,9 @@ If the dependency is part of your repository (its fetch `:method` is `:none`), `
 is where its code already lives. Paths may lie outside your project, such as
 `../shared/lib`, and headers found there work in test and release builds alike.
 
-Every artifact is relative to the `:artifact` path. With several include directories,
-choose the highest level and list the rest relative to it.
+Every artifact is relative to the `:artifact` path, unless it is an absolute path, which
+names the artifact itself. With several include directories, choose the highest level
+and list the rest relative to it. A path may begin with `~` to name your home directory.
 
 ## Fetching dependencies
 
@@ -204,8 +205,13 @@ paths, so your code can include them and your tests can mock them. An entry may 
 
 ### `source`
 
-Directories of C files a dependency produces, such as generated code. Ceedling adds the
-directories to its search paths and their C files to your release build.
+Directories of C files a dependency provides, such as generated code. A release build
+compiles every C file in them. A test build compiles the ones a test needs, found by the
+same [conventions](../testing-guide/conventions.md) as your own sources. An entry may be a
+directory, such as `src`, or a glob, such as `src/**`.
+
+To leave a file out of your builds, remove it with a `-:` entry in
+[`:files` ↳ `:source`](../configuration/reference/files.md).
 
 ## Tasks
 
@@ -222,7 +228,7 @@ fetched by `:none`, are left alone.
 ### `ceedling dependencies:make`
 
 Fetches each dependency if needed, then builds any whose outputs are missing. This
-happens automatically in a release build, but is handy while you are configuring a
+happens automatically in test and release builds, but is handy while you are configuring a
 dependency.
 
 ### `ceedling dependencies:clean`
@@ -234,8 +240,9 @@ loses only its artifact path. A dependency without fetch settings is left alone.
 ### `ceedling dependencies:deploy`
 
 Copies every dynamic library and executable of each dependency to its
-[`:deploy` path](#working-paths), by default beside your release executable. An artifact
-that has not been built is built first.
+[`:deploy` path](#working-paths), by default beside your release executable. A project
+without a release build has no such folder, so there each dependency with something to
+deploy needs a `:deploy` path. An artifact that has not been built is built first.
 
 ### `files:dependencies`
 
@@ -268,7 +275,9 @@ The compiler, assembler, and archiver are checked just before `:build_lib` uses 
 a project without `:build_lib` needs none of them.
 
 `:build_lib` compiles every C file anywhere under the dependency’s `:source` path, with
-every directory holding a header there as a search path. It then archives the objects
+every directory holding a header there as a search path. Each object, and its list file,
+sits in the `:build` path at its source’s path below the `:source` path, so same-named
+sources in different directories keep apart. It then archives the objects
 into the first library under `:artifacts` ↳ `:static_libraries`, built in the `:build`
 path and copied to the `:artifact` path when the two differ. A dependency’s own
 `:defines` and `:flags` apply to its compilation, and `:libraries` and `:libpaths` to its

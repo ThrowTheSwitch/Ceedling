@@ -1,0 +1,28 @@
+id: LINK-014
+title: A TEST_SOURCE_FILE() entry that climbs with .. to a sibling directory of the test file
+modes: [none, tests, all]
+tree:
+  src/unused.c: |
+    int unused_value(void) { return 0; }
+  test/common.h: |
+    #define COMMON_BASE 100
+  test/alpha/extra.c: |
+    int extra_value(void) { return 222; }
+  test/unit/test_dotdot_source.c: |
+    #include "unity.h"
+    #include "common.h"
+    TEST_SOURCE_FILE("../alpha/extra.c")
+    extern int extra_value(void);
+    void setUp(void) {}
+    void tearDown(void) {}
+    void test_extra_value(void) { TEST_ASSERT_EQUAL_INT(222, extra_value()); }
+target:
+  none:
+    - outcome:
+        status: fail
+  tests:
+    - outcome:
+        status: fail
+  all:
+    - outcome:
+        status: fail

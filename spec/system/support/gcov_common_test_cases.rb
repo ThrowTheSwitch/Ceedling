@@ -448,9 +448,12 @@ module GcovCommonTestCases
         expect(@c.last_exit_status).to eq(1) # Ceedling should exit with error because of failed test due to crash
         expect(output).to match(/crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(File.exist?('./build/gcov/results/test_nosanitize_crash_sigsegv.fail'))
-        output_rd = read_spec_file('./build/gcov/results/test_nosanitize_crash_sigsegv.fail')
-        expect(output_rd =~ /test_add_numbers_will_fail \(\) at test\/test_nosanitize_crash_sigsegv.c\:\d+/ )
+        expect(File.exist?('./build/gcov/results/test/test_nosanitize_crash_sigsegv.fail')).to be(true)
+        # gdb names the crashing case, its signal, and the log of its backtrace
+        results = yaml_wrapper_for_test.load('./build/gcov/results/test/test_nosanitize_crash_sigsegv.fail')
+        expect(results[:failures].map { |failure| failure[:test] }).to eq(['test_add_numbers_will_fail'])
+        expect(results[:failures].first[:message]).to match(/Test case crashed >> \[SIGSEGV\] Segmentation fault/)
+        expect(results[:failures].first[:message]).to include('build/logs/gcov/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log')
         expect(output).to match(/TESTED:\s+2/)
         expect(output).to match(/PASSED:\s+(?:0|1)/)
         expect(output).to match(/FAILED:\s+(?:1|2)/)
@@ -482,9 +485,12 @@ module GcovCommonTestCases
         expect(@c.last_exit_status).to eq(1) # Ceedling should exit with error because of failed test due to crash
         expect(output).to match(/Test Case Crashed/i)
         expect(output).to match(/Unit test failures/)
-        expect(File.exist?('./build/gcov/results/test_nosanitize_crash_sigsegv.fail'))
-        output_rd = read_spec_file('./build/gcov/results/test_nosanitize_crash_sigsegv.fail')
-        expect(output_rd =~ /test_add_numbers_will_fail \(\) at test\/test_nosanitize_crash_sigsegv.c\:\d+/ )
+        expect(File.exist?('./build/gcov/results/test/test_nosanitize_crash_sigsegv.fail')).to be(true)
+        # gdb names the crashing case, its signal, and the log of its backtrace
+        results = yaml_wrapper_for_test.load('./build/gcov/results/test/test_nosanitize_crash_sigsegv.fail')
+        expect(results[:failures].map { |failure| failure[:test] }).to eq(['test_add_numbers_will_fail'])
+        expect(results[:failures].first[:message]).to match(/Test case crashed >> \[SIGSEGV\] Segmentation fault/)
+        expect(results[:failures].first[:message]).to include('build/logs/gcov/test/test_nosanitize_crash_sigsegv/test_add_numbers_will_fail.gdb.log')
         expect(output).to match(/TESTED:\s+1/)
         expect(output).to match(/PASSED:\s+0/)
         expect(output).to match(/FAILED:\s+1/)
@@ -522,7 +528,7 @@ module GcovCommonTestCases
 
         output = @c.ceedling_build_exec("gcov:all --exclude_test_case=test_add_numbers_will_fail")
         expect(@c.last_exit_status).to eq(0)
-        expect(File.exist?('./build/gcov/results/test_nosanitize_crash_sigsegv.pass'))
+        expect(File.exist?('./build/gcov/results/test/test_nosanitize_crash_sigsegv.pass')).to be(true)
         expect(output).to match(/TESTED:\s+2/)
         expect(output).to match(/PASSED:\s+2/)
         expect(output).to match(/FAILED:\s+0/)
@@ -600,11 +606,10 @@ module GcovCommonTestCases
 
         output = @c.ceedling_build_exec("gcov:all")
         expect(@c.last_exit_status).not_to eq(0) # Fail-fast: compile failure fails the build
-        expect(output).to match(/Compiling.+with coverage failed/)
-        expect(output).to match(/:untested_sources.*:compile/)
+        expect(output).to include("'src/broken_uncovered_file.c' did not compile for coverage.")
         # Avoid unicode character matching in log matching, since some shells may not support them.
-        expect(output).to match(/Switch :gcov.+:untested_sources to :list/)
-        expect(output).to match(/Switch :gcov.+:untested_sources to :ignore/)
+        expect(output).to match(/Set :gcov.+:untested_sources to `:list`/)
+        expect(output).to match(/Set :gcov.+:untested_sources to `:ignore`/)
       end
     end
   end
@@ -624,7 +629,7 @@ module GcovCommonTestCases
 
         output = @c.ceedling_build_exec("gcov:untested_sources")
         expect(@c.last_exit_status).to eq(0), output
-        expect(File.exist?('build/gcov/out/needs_define.o')).to eq true
+        expect(File.exist?('build/gcov/out/src/needs_define.o')).to eq true
       end
     end
   end
@@ -645,7 +650,29 @@ module GcovCommonTestCases
         output = @c.ceedling_build_exec("gcov:untested_sources")
         expect(@c.last_exit_status).to eq(0)
         expect(output).not_to match(/TESTED:\s+\d/) # No test build/run occurred
-        expect(File.exist?('build/gcov/out/uncovered_example_file.o')).to eq true
+        expect(File.exist?('build/gcov/out/src/uncovered_example_file.o')).to eq true
+      end
+    end
+  end
+
+  # Untested sources compile outside any test, so only their paths keep same-named ones apart
+  def project_with_gcov_untested_sources_sharing_a_name
+    @c.with_context do
+      Dir.chdir @proj_name do
+        prep_project_yml_for_coverage
+        add_gcov_option("untested_sources", ":compile")
+        FileUtils.cp test_asset_path("example_file.h"), 'src/'
+        FileUtils.cp test_asset_path("example_file.c"), 'src/'
+        FileUtils.cp test_asset_path("test_example_file_success.c"), 'test/'
+        FileUtils.mkdir_p( ['src/a', 'src/b'] )
+        File.write( 'src/a/util.c', "int util_a(void) { return 1; }\n" )
+        File.write( 'src/b/util.c', "int util_b(void) { return 2; }\n" )
+
+        output = @c.ceedling_build_exec("gcov:untested_sources")
+        expect(@c.last_exit_status).to eq(0), output
+        expect(File.exist?('build/gcov/out/src/a/util.o')).to eq true
+        expect(File.exist?('build/gcov/out/src/b/util.o')).to eq true
+        expect(Dir.glob('build/gcov/dependencies/**/util.d').sort).to eq(['build/gcov/dependencies/src/a/util.d', 'build/gcov/dependencies/src/b/util.d'])
       end
     end
   end
