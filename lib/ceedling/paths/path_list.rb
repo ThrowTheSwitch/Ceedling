@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'rake/ext/string'
 require 'ceedling/paths/listed_path'
 
 # An ordered list of files that holds each one once. It reads like an Array of path text.
@@ -60,23 +61,15 @@ class PathList
   end
   alias member? include?
 
-  def size
-    return @paths.size
-  end
+  def size = @paths.size
   alias length size
 
-  def empty?
-    return @paths.empty?
-  end
+  def empty? = @paths.empty?
 
   # As `Array#[]`, so a range gives a plain Array
-  def [](*index)
-    return @paths[*index]
-  end
+  def [](*index) = @paths[*index]
 
-  def last(*count)
-    return @paths.last( *count )
-  end
+  def last(*count) = @paths.last( *count )
 
   # A copy, so no caller can change the list through it. Ruby shares the copy's storage until
   # one of the two changes, so it costs next to nothing.
@@ -85,6 +78,19 @@ class PathList
   end
   # Lets a list join, flatten and splat as an Array does
   alias to_ary to_a
+
+  def join(separator=nil) = @paths.join( separator )
+
+  # The text a list gives the inline Ruby of a tool's arguments, each path an argument
+  def to_s = join( ' ' )
+
+  def inspect = "#<PathList #{@paths.inspect}>"
+
+  # A new list with each path's extension changed as Rake's `String#ext` changes it. Files
+  # that come to one name, as `a.c` and `a.s` do with `.o`, are one entry.
+  def ext(extension='')
+    return PathList.new( @paths.map { |path| path.ext( extension ) } )
+  end
 
   # Each method from here to `-` gives a new PathList, made from the places already worked out
 
