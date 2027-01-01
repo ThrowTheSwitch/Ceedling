@@ -150,7 +150,7 @@ describe IncludePathinator do
   describe '#prioritized_header_files' do
     it 'returns headers at any depth below a search path, not only its immediate contents' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['include/drivers/uart/config.h']))
+        .and_return(PathList.new(['include/drivers/uart/config.h']))
 
       expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/drivers/uart/config.h'])
@@ -158,7 +158,7 @@ describe IncludePathinator do
 
     it 'orders headers by their search path rank, so an earlier path wins' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['vendor/config.h', 'local/config.h']))
+        .and_return(PathList.new(['vendor/config.h', 'local/config.h']))
 
       expect( @pathinator.prioritized_header_files(['local', 'vendor']).all )
         .to eq(['local/config.h', 'vendor/config.h'])
@@ -168,7 +168,7 @@ describe IncludePathinator do
     # distinguishes nothing resolving exactly as it did before.
     it 'preserves collection order within one rank' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['include/b.h', 'include/a.h']))
+        .and_return(PathList.new(['include/b.h', 'include/a.h']))
 
       expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/b.h', 'include/a.h'])
@@ -176,7 +176,7 @@ describe IncludePathinator do
 
     it 'keeps a header below no search path, ranked last' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['elsewhere/z.h', 'include/a.h']))
+        .and_return(PathList.new(['elsewhere/z.h', 'include/a.h']))
 
       expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/a.h', 'elsewhere/z.h'])
@@ -184,7 +184,7 @@ describe IncludePathinator do
 
     it 'strips decorators and globs from search paths before matching' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['elsewhere/z.h', 'include/drivers/a.h']))
+        .and_return(PathList.new(['elsewhere/z.h', 'include/drivers/a.h']))
 
       expect( @pathinator.prioritized_header_files(['include/**']).all )
         .to eq(['include/drivers/a.h', 'elsewhere/z.h'])
@@ -192,14 +192,14 @@ describe IncludePathinator do
 
     it 'returns the collection unchanged when no search paths are given' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['include/a.h', 'include/b.h']))
+        .and_return(PathList.new(['include/a.h', 'include/b.h']))
 
       expect( @pathinator.prioritized_header_files([]).all ).to eq(['include/a.h', 'include/b.h'])
     end
 
     it 'does not match a search path against a merely similarly named directory' do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['include_extra/z.h', 'include/a.h']))
+        .and_return(PathList.new(['include_extra/z.h', 'include/a.h']))
 
       expect( @pathinator.prioritized_header_files(['include']).all )
         .to eq(['include/a.h', 'include_extra/z.h'])
@@ -284,9 +284,9 @@ describe IncludePathinator do
 
   describe '#validate_header_files_collection' do
     it 'returns collection_all_headers unaugmented when there are no directive paths' do
-      allow(@configurator).to receive(:collection_all_headers).and_return(Rake::FileList.new(['inc/foo.h']))
+      allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new(['inc/foo.h']))
       allow(@extractor).to receive(:lookup_all_include_paths).and_return([])
-      allow(@file_wrapper).to receive(:instantiate_file_list).with([]).and_return(Rake::FileList.new)
+      allow(@file_wrapper).to receive(:path_list).with([]).and_return(PathList.new)
       allow(@loginator).to receive(:log)
 
       result = @pathinator.validate_header_files_collection
@@ -294,25 +294,27 @@ describe IncludePathinator do
       expect(result.to_a).to eq(['inc/foo.h'])
     end
 
-    it 'combines collection_all_headers with headers found via directive paths, resolved and de-duplicated' do
-      allow(@configurator).to receive(:collection_all_headers).and_return(Rake::FileList.new(['inc/foo.h']))
+    it 'combines collection_all_headers with headers found via directive paths, and leaves the collection as it was' do
+      collection = PathList.new(['inc/foo.h'])
+      allow(@configurator).to receive(:collection_all_headers).and_return(collection)
       allow(@extractor).to receive(:lookup_all_include_paths).and_return(['extra'])
-      allow(@file_wrapper).to receive(:instantiate_file_list)
+      allow(@file_wrapper).to receive(:path_list)
         .with(EXTENSION_HEADER.glob_patterns('extra'))
-        .and_return(Rake::FileList.new(['extra/bar.h']))
+        .and_return(PathList.new(['extra/bar.h']))
       allow(@loginator).to receive(:log)
 
       result = @pathinator.validate_header_files_collection
 
       expect(result.to_a).to match_array(['inc/foo.h', 'extra/bar.h'])
+      expect(collection.to_a).to eq(['inc/foo.h'])
     end
 
     it 'de-duplicates a header reachable both via collection_all_headers and a directive path' do
-      allow(@configurator).to receive(:collection_all_headers).and_return(Rake::FileList.new(['inc/foo.h']))
+      allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new(['inc/foo.h']))
       allow(@extractor).to receive(:lookup_all_include_paths).and_return(['inc'])
-      allow(@file_wrapper).to receive(:instantiate_file_list)
+      allow(@file_wrapper).to receive(:path_list)
         .with(EXTENSION_HEADER.glob_patterns('inc'))
-        .and_return(Rake::FileList.new(['inc/foo.h']))
+        .and_return(PathList.new(['inc/foo.h']))
       allow(@loginator).to receive(:log)
 
       result = @pathinator.validate_header_files_collection
@@ -321,9 +323,9 @@ describe IncludePathinator do
     end
 
     it 'logs a COMPLAIN-level message naming TEST_INCLUDE_PATH() when no headers are found at all' do
-      allow(@configurator).to receive(:collection_all_headers).and_return(Rake::FileList.new)
+      allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new)
       allow(@extractor).to receive(:lookup_all_include_paths).and_return([])
-      allow(@file_wrapper).to receive(:instantiate_file_list).with([]).and_return(Rake::FileList.new)
+      allow(@file_wrapper).to receive(:path_list).with([]).and_return(PathList.new)
 
       expect(@loginator).to receive(:log)
         .with(a_string_matching(/No header files found/), Verbosity::COMPLAIN)
@@ -332,9 +334,9 @@ describe IncludePathinator do
     end
 
     it 'words its notice as options' do
-      allow(@configurator).to receive(:collection_all_headers).and_return(Rake::FileList.new)
+      allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new)
       allow(@extractor).to receive(:lookup_all_include_paths).and_return([])
-      allow(@file_wrapper).to receive(:instantiate_file_list).with([]).and_return(Rake::FileList.new)
+      allow(@file_wrapper).to receive(:path_list).with([]).and_return(PathList.new)
 
       expect(@loginator).to receive(:log).with( <<~NOTICE, Verbosity::COMPLAIN )
         No header files found in project.
@@ -348,9 +350,9 @@ describe IncludePathinator do
     end
 
     it 'does not log when headers are found' do
-      allow(@configurator).to receive(:collection_all_headers).and_return(Rake::FileList.new(['inc/foo.h']))
+      allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new(['inc/foo.h']))
       allow(@extractor).to receive(:lookup_all_include_paths).and_return([])
-      allow(@file_wrapper).to receive(:instantiate_file_list).with([]).and_return(Rake::FileList.new)
+      allow(@file_wrapper).to receive(:path_list).with([]).and_return(PathList.new)
 
       expect(@loginator).not_to receive(:log)
 
@@ -437,7 +439,7 @@ describe IncludePathinator do
   describe 'G23: #prioritized_header_files with other spellings of a search path' do
     before(:each) do
       allow(@configurator).to receive(:collection_all_headers)
-        .and_return(Rake::FileList.new(['vendor/config.h', 'local/config.h']))
+        .and_return(PathList.new(['vendor/config.h', 'local/config.h']))
     end
 
     it 'ranks a `./`-spelled search path as the plain one' do

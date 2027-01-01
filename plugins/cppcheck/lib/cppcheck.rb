@@ -8,6 +8,7 @@
 require 'ceedling/constants'
 require 'ceedling/plugins/plugin'
 require 'ceedling/exceptions'
+require 'ceedling/filesystem/file_path_utils'
 
 require 'cppcheck_constants'
 require 'cppcheck_reports'
@@ -243,30 +244,9 @@ class Cppcheck < Plugin
   end
   
   def collect_suppressions(in_hash)
-    all_suppressions = @file_wrapper.instantiate_file_list
-    
-    in_hash[:collection_paths_cppcheck].each do |path|
-      if @file_wrapper.exist?(path) && !@file_wrapper.directory?(path)
-        all_suppressions.include(path)
-      else
-        # A path that does not exist globs to nothing. Warn rather than leave a typo
-        # looking identical to a directory holding no suppression files.
-        unless @file_wrapper.exist?(path)
-          @loginator.log(
-            "Cppcheck suppressions path '#{path}' does not exist. No suppressions collected from it.",
-            Verbosity::COMPLAIN,
-            LogLabels::WARNING
-          )
-        end
+    patterns = in_hash[:collection_paths_cppcheck].flat_map { |path| suppression_patterns( path, in_hash[:extension_cppcheck] ) }
 
-        all_suppressions.include(File.join(path, '*.xml'))
-        all_suppressions.include(File.join(
-          path,
-          "*#{in_hash[:extension_cppcheck]}")
-        )
-      end
-    end
-    
+    all_suppressions = @file_wrapper.path_list( patterns )
     @file_path_collection_utils.revise_filelist(
       all_suppressions,
       in_hash[:files_cppcheck]
@@ -275,6 +255,20 @@ class Cppcheck < Plugin
     return {
       :collection_all_cppcheck => all_suppressions
     }
+  end
+
+  # A file stands for itself, and a directory for the suppression files directly in it. A
+  # bracket in `path` is part of its name, so it is escaped.
+  def suppression_patterns(path, extension)
+    return [FilePathUtils.escape_glob_brackets( path )] if @file_wrapper.exist?( path ) && !@file_wrapper.directory?( path )
+
+    # A path that does not exist globs to nothing. Warn rather than leave a typo looking
+    # identical to a directory holding no suppression files.
+    unless @file_wrapper.exist?( path )
+      @loginator.log( "Cppcheck suppressions path '#{path}' does not exist. No suppressions collected from it.", Verbosity::COMPLAIN, LogLabels::WARNING )
+    end
+
+    return ['*.xml', "*#{extension}"].map { |name| FilePathUtils.glob( path, name ) }
   end
   
   def new_report(report_type, *report_args, boom: false)

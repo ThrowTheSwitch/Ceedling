@@ -117,7 +117,6 @@ ceedling_system_tests do
         write( 'test/test_calc.c', CFixtures.test_file( 'calc.h', body: "void test_calc(void) { TEST_ASSERT_EQUAL_INT( 7, calc() ); }\n" ) )
         configure_paths( { :source => ['vendor/CVS/src'], :include => ['inc'] } )
 
-        pending 'a collection must leave out no file for its name'
         build_passing( 1 )
       end
     end

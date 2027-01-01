@@ -103,8 +103,6 @@ describe 'Configurator validation (integration)' do
   it 'warns about a `-:` entry under :files whose plain name is no file' do
     in_temp_project( files ) do
       expect(validator.validate_files_entries( files_config( 'src/a.c', '-:src/gone.c' ), :source )).to be true
-
-      pending 'a plain name must be looked up as a pattern is'
       expect(logged.join).to include( "'-:src/gone.c' leaves out nothing. No file matches it." )
     end
   end

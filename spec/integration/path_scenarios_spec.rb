@@ -146,6 +146,32 @@ describe 'Path scenarios (integration)' do
     end
   end
 
+  # --- Names that tools leave behind ------------------------------------------------------
+
+  # Version control systems name such directories, and editors and crashes such files
+  context 'files whose names tools use for copies and dumps' do
+    it 'are collected as any other, each once' do
+      files = {
+        'app/src/a.c'       => "int a(void) { return 0; }\n",
+        'app/src/CVS/b.c'   => "int b(void) { return 0; }\n",
+        'app/src/core'      => "int core(void) { return 0; }\n",
+        'app/src/c.bak'     => "int c(void) { return 0; }\n",
+        'app/inc/CVS/w.h'   => CFixtures.mockable_header( 'w' ),
+        'app/sup/CVS/s.c'   => "int s(void) { return 0; }\n",
+        'app/test/test_m.c' => CFixtures.test_file( body: "void test_it(void) {}\n" )
+      }
+      in_workspace( files ) do |ws, app|
+        paths        = { test: ['test/**'], source: ['src/**'], include: ['inc/**'], support: ['sup/**'] }
+        scene        = scenario( scenario_yaml( ws: ws, app: app, paths: paths, files: { source: ['+:src/core', '+:src/c.bak', '+:src/CVS/b.c'] } ) )
+        configurator = scene[:configurator]
+
+        expect(configurator.collection_all_source.to_a).to eq( ['src/a.c', 'src/CVS/b.c', 'src/core', 'src/c.bak'] )
+        expect(configurator.collection_all_headers.to_a).to eq( ['inc/CVS/w.h'] )
+        expect(configurator.collection_all_support.to_a).to eq( ['sup/CVS/s.c'] )
+      end
+    end
+  end
+
   # --- Names that read as patterns ------------------------------------------------------
 
   # Sources are gathered again without the tests beside them, and a bracket in a source's

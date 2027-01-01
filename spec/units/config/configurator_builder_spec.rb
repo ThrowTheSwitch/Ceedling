@@ -99,21 +99,19 @@ describe ConfiguratorBuilder do
     end
   end
 
-  # A FileList stand-in that records the glob patterns a collection asks for and the
+  # A PathList stand-in that records the glob patterns a collection asks for and the
   # revisions applied to it, so a unit spec can read which files a collection would gather
   # without a filesystem
-  class RecordingFileList
+  class RecordingPathList
     include Enumerable
 
     attr_reader :patterns, :revisions
 
-    def initialize(found = [])
+    def initialize(found = [], patterns = [])
       @found    = found
-      @patterns = []
+      @patterns = patterns
     end
 
-    def include(*patterns) = @patterns.concat( patterns )
-    def resolve()          = self
     def include?(file)     = @found.include?( file )
     def each(&block)       = @found.each( &block )
     def revise(revisions)  = tap { @revisions = revisions }
@@ -336,10 +334,10 @@ describe ConfiguratorBuilder do
         )
       end
 
-      # What a collection gives, and each FileList it made
+      # What a collection gives, and each list it read
       def collect(found = [])
         lists = []
-        allow(@file_wrapper).to receive(:instantiate_file_list) { (lists << RecordingFileList.new( found )).last }
+        allow(@file_wrapper).to receive(:path_list) { |patterns| (lists << RecordingPathList.new( found, patterns )).last }
         allow(@collection_utils).to receive(:revise_filelist) { |list, revisions| list.revise( revisions ) }
         result = yield
         return result, lists
@@ -356,8 +354,8 @@ describe ConfiguratorBuilder do
       it 'collects no assembly when neither build uses it' do
         result, lists = collect { @builder.collect_assembly( in_hash ) }
 
-        expect(result[:collection_all_assembly]).to equal( lists.first )
-        expect(lists.first.patterns).to eq( [] )
+        expect(result[:collection_all_assembly]).to be_an_instance_of( PathList ).and be_empty
+        expect(lists).to be_empty
       end
 
       it 'collects assembly from source and support paths when a build uses it' do
@@ -378,14 +376,14 @@ describe ConfiguratorBuilder do
       end
 
       # A test reaches the sources through overlapping paths, or a :files revision
-      it 'filters out of the revised sources any test, warning of the overlap' do
-        allow(@file_wrapper).to receive(:instantiate_file_list_literal) { |files| RecordingFileList.new( files ) }
+      it 'filters out of the revised sources any test, warning of the overlap and keeping their order' do
         result, = collect do
-          allow(@collection_utils).to receive(:revise_filelist).and_return( ['src/a.c', 'src/test_a.c'] )
+          allow(@collection_utils).to receive(:revise_filelist).and_return( ['src/b.c', 'src/test_a.c', 'src/a.c'] )
           @builder.collect_source( in_hash, ['src/test_a.c'] )
         end
 
-        expect(result[:collection_all_source].to_a).to eq( ['src/a.c'] )
+        expect(result[:collection_all_source]).to be_an_instance_of( PathList )
+        expect(result[:collection_all_source].to_a).to eq( ['src/b.c', 'src/a.c'] )
         expect(@loginator).to have_received(:log).with(
           "The search for source files also found test files, such as 'src/test_a.c'. Ceedling keeps every test file out of its source files.",
           Verbosity::COMPLAIN
@@ -394,8 +392,6 @@ describe ConfiguratorBuilder do
 
       # Windows names one file in any letter case
       it 'filters out a test the sources spell in another letter case on Windows alone' do
-        allow(@file_wrapper).to receive(:instantiate_file_list_literal) { |files| RecordingFileList.new( files ) }
-
         { true => ['src/a.c'], false => ['src/a.c', 'Src/test_a.c'] }.each do |windows, kept|
           stub_const( 'ProjectPaths::WINDOWS', windows )
           result, = collect do
@@ -408,7 +404,6 @@ describe ConfiguratorBuilder do
       end
 
       it 'filters any test out of the release input, without warning again' do
-        allow(@file_wrapper).to receive(:instantiate_file_list_literal) { |files| RecordingFileList.new( files ) }
         result, = collect do
           allow(@collection_utils).to receive(:revise_filelist).and_return( ['src/a.c', 'test/test_a.c'] )
           @builder.collect_release_build_input( in_hash.merge( collection_all_tests: ['test/test_a.c'] ) )
@@ -449,7 +444,7 @@ describe ConfiguratorBuilder do
       end
 
       it 'links every support source into each test fixture as an object' do
-        allow(@file_wrapper).to receive(:instantiate_file_list).and_return(RecordingFileList.new)
+        allow(@file_wrapper).to receive(:path_list).and_return(RecordingPathList.new)
         allow(@collection_utils).to receive(:revise_filelist).and_return(['support/helper.c', 'support/deep/stub.c'])
 
         expect(@builder.collect_test_fixture_extra_link_objects( in_hash )).to eq(
@@ -459,9 +454,12 @@ describe ConfiguratorBuilder do
       end
 
       it 'names the vendor framework sources without their paths' do
-        allow(@file_wrapper).to receive(:instantiate_file_list).and_return(RecordingFileList.new( ['v/unity/unity.c'] ))
+        allow(@file_wrapper).to receive(:path_list).and_return(RecordingPathList.new( ['v/unity/unity.c'] ))
 
-        expect(@builder.collect_vendor_framework_sources( in_hash )).to eq( collection_vendor_framework_sources: ['unity.c'] )
+        sources = @builder.collect_vendor_framework_sources( in_hash )[:collection_vendor_framework_sources]
+
+        expect(sources).to be_an_instance_of( PathList )
+        expect(sources.to_a).to eq( ['unity.c'] )
       end
     end
   end

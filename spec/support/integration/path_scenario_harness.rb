@@ -132,7 +132,7 @@ module PathScenarioHarness
 
   # Every path lies within the build root, by real containment
   def expect_inside_build(paths, build: File.expand_path( 'build' ))
-    paths.compact.each do |path|
+    paths.to_a.compact.each do |path|
       expanded = File.expand_path( path )
       expect(expanded).to start_with( build + '/' ), "#{path} lies outside #{build}/"
       expect(path.split( %r{[\\/]} )).to_not include( '..' ), "#{path} holds `..`"
@@ -156,7 +156,7 @@ module PathScenarioHarness
   # Build placements relative to the build root, comparable across spellings
   def relative_placements(scene, build: File.expand_path( 'build' ))
     return placements( scene ).transform_values do |paths|
-      paths.compact.map { |path| File.expand_path( path ).delete_prefix( build + '/' ) }.sort
+      paths.to_a.compact.map { |path| File.expand_path( path ).delete_prefix( build + '/' ) }.sort
     end
   end
 end

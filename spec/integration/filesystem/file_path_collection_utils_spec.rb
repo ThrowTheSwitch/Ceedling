@@ -5,7 +5,6 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'rake'  # for FileList
 require 'spec_helper'
 require 'file_tree_helper'
 require 'ceedling/filesystem/file_path_collection_utils'

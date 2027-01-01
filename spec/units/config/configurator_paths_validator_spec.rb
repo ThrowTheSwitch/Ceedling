@@ -213,7 +213,7 @@ describe ConfiguratorPathsValidator do
 
     it 'accepts a glob that yields files' do
       existing; directories
-      allow(@file_wrapper).to receive(:instantiate_file_list).with('src/*.c').and_return(['src/a.c'])
+      allow(@file_wrapper).to receive(:path_list).with('src/*.c').and_return(['src/a.c'])
 
       expect(validate( "    - +:src/*.c\n" )).to be true
     end
@@ -225,25 +225,36 @@ describe ConfiguratorPathsValidator do
       expect(@loginator).to have_received(:log).with(/'src\/' is a directory, so Ceedling ignores it/, Verbosity::COMPLAIN)
     end
 
-    it 'logs a glob that yields no files' do
+    it 'logs a glob of any kind that yields no files' do
       existing; directories
-      allow(@file_wrapper).to receive(:instantiate_file_list).and_return([])
+      allow(@file_wrapper).to receive(:path_list).and_return([])
 
-      expect(validate( "    - src/*.x\n" )).to be false
-      expect(@loginator).to have_received(:log).with(/'src\/\*.x' yielded no files/, Verbosity::ERRORS)
+      ['src/*.x', 'src/?.x', 'src/{a,b}.x'].each do |glob|
+        expect(validate( "    - '#{glob}'\n" )).to be false
+        expect(@loginator).to have_received(:log).with(a_string_including( "'#{glob}' yielded no files" ), Verbosity::ERRORS)
+      end
     end
 
     it 'accepts a `-:` glob that names no files, warning of it' do
       existing; directories
-      allow(@file_wrapper).to receive(:instantiate_file_list).and_return([])
+      allow(@file_wrapper).to receive(:path_list).and_return([])
 
       expect(validate( "    - -:src/*.x\n" )).to be true
       expect(@loginator).to have_received(:log).with(/'-:src\/\*.x' leaves out nothing. No file matches it/, Verbosity::COMPLAIN)
     end
 
+    # #validate_path_list reports it
+    it 'fails a plain name that is no file, and logs nothing of its own' do
+      existing; directories
+      allow(@file_wrapper).to receive(:path_list).and_return([])
+
+      expect(validate( "    - src/gone.c\n" )).to be false
+      expect(@loginator).to_not have_received(:log)
+    end
+
     it 'escapes literal brackets before globbing' do
       existing; directories
-      allow(@file_wrapper).to receive(:instantiate_file_list).with('src/\[legacy\]/*.c').and_return(['src/[legacy]/a.c'])
+      allow(@file_wrapper).to receive(:path_list).with('src/\[legacy\]/*.c').and_return(['src/[legacy]/a.c'])
 
       expect(validate( "    - 'src/[legacy]/*.c'\n" )).to be true
     end

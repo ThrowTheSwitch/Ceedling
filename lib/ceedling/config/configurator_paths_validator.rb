@@ -39,7 +39,7 @@ class ConfiguratorPathsValidator
   end
 
 
-  # Validate :files entries, exercising each entry as FileList glob
+  # Validate :files entries, exercising each entry as a file glob
   def validate_files_entries(config, key)
     return validate_entries( config, :files, key ) { |entry, walk, build_root| valid_files_entry?( entry, walk, build_root ) }
   end
@@ -144,7 +144,7 @@ class ConfiguratorPathsValidator
     return true
   end
 
-  # #104 -- FilePathUtils.subdirectory_glob escapes literal brackets in the path, so they
+  # FilePathUtils.subdirectory_glob escapes literal brackets in the path, so they
   # are matched rather than read as a glob character class
   def globbed_directories?(path)
     return @file_wrapper.directory_listing( FilePathUtils.subdirectory_glob( path ) ).any? { |entry| @file_wrapper.directory?( entry ) }
@@ -160,9 +160,11 @@ class ConfiguratorPathsValidator
       return true
     end
 
-    # #104 -- literal brackets are escaped so they are matched rather than read as a glob
-    return true unless @file_wrapper.instantiate_file_list( FilePathUtils.escape_glob_brackets( path ) ).size.zero?
+    # A bracket in an entry is part of a name, so it is escaped
+    return true unless @file_wrapper.path_list( FilePathUtils.escape_glob_brackets( path ) ).empty?
     return subtracts_nothing( entry, walk, build_root, 'file' ) unless FilePathUtils.add_path?( entry )
+    # The check that each path exists reports a plain name
+    return false unless path.match?( PATTERNS::GLOB )
 
     log_error( "#{walk} => '#{path}' yielded no files -- matching glob is malformed or files do not exist" )
     return false
