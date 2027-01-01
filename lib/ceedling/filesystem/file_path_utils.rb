@@ -89,28 +89,17 @@ class FilePathUtils
     return path[0..(find_index-1)]
   end
 
-  # #104 -- `[`/`]` are legal filename characters (Windows especially) but Ruby's
-  # `Dir.glob`/`File.fnmatch` treat an unescaped `[...]` as character-class glob
-  # syntax, so a literal bracket in a real directory name silently fails to match
-  # its own glob pattern. Ceedling has no glob-escape helper of its own and Ruby
-  # provides none for this (unlike `Regexp.escape` for regexes), so this backslash-
-  # escapes just those two characters. Callers apply this only to the raw,
-  # user-supplied path *segment* of a pattern they're about to build -- never to a
-  # glob suffix Ceedling itself appends (e.g. `'*.rb'`/`'**/*.c'`), which must stay
-  # glob-active.
+  # `path` with each bracket escaped, so that a pattern built on it matches a name that holds
+  # one. A glob otherwise reads `[x]` as a set of characters, and misses a directory of that
+  # name. Only a path is escaped, never the wildcards that Ceedling adds after it.
   def self.escape_glob_brackets(path)
     return path if path.nil?
     return path.gsub(/([\[\]])/) { "\\#{$1}" }
   end
 
-  # #104 -- the single, canonical way to turn a (possibly bracket-containing) base
-  # directory path into a glob pattern safe for anything that (re-)interprets it as
-  # a glob (`FileWrapper#directory_listing`, `Rake::FileList#include`,
-  # `FileWrapper#instantiate_file_list`). `escape_glob_brackets` alone only protects
-  # a call site that remembers to invoke it -- several didn't, because building the
-  # pattern via a bare `File.join(path, suffix)` gives no signal escaping was ever
-  # needed. Routing every base-path-plus-suffix glob pattern through this instead
-  # makes that omission structurally harder to repeat.
+  # A pattern for what `suffix` matches below `base_path`. Brackets in `base_path` are escaped
+  # and its other wildcards are not. File.join escapes nothing, so a path that can hold a
+  # bracket belongs here.
   def self.glob(base_path, *suffix)
     return File.join( escape_glob_brackets( base_path ), *suffix )
   end

@@ -14,11 +14,8 @@ describe CollectionIndexes do
   let(:indexes) { described_class.new }
 
   describe '#of' do
-    it 'indexes an Array or a Rake FileList' do
-      files = Rake::FileList.new
-      files << 'src/a.c' << 'src/b.c'
-
-      expect(indexes.of( files ).files.to_a).to eq( ['src/a.c', 'src/b.c'] )
+    it 'indexes a PathList or an Array' do
+      expect(indexes.of( PathList.new( ['src/a.c', 'src/b.c'] ) ).files.to_a).to eq( ['src/a.c', 'src/b.c'] )
       expect(indexes.of( ['src/c.c'] ).files.to_a).to eq( ['src/c.c'] )
     end
 

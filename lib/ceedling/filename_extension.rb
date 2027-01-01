@@ -65,17 +65,8 @@ class FilenameExtension
     @extensions.map { |ext| basename.ext(ext) }
   end
 
-  # Wildcard glob fragments for every configured extension, for building
-  # a `path/*ext` search pattern per extension when collecting whole file
-  # lists rather than resolving one specific candidate filename.
-  #
-  # #104 -- `path` here is an already-resolved, concrete directory (the output of
-  # FilePathCollectionUtils#collect_paths, not a user-typed glob), but every caller
-  # hands the result straight to Rake::FileList#include, which globs it again --
-  # so a literal `[`/`]` surviving from the real directory name (collect_paths'
-  # own fix escapes brackets only for *its own* glob, not this next one) still
-  # needs escaping here, or the file list silently comes up empty for that path.
-  # FilePathUtils.glob handles the escaping itself.
+  # A pattern for each configured extension, to collect the files of this type directly in the
+  # directory `path`. FilePathUtils.glob escapes any bracket in that directory's own name.
   def glob_patterns(path)
     @extensions.map { |ext| FilePathUtils.glob(path, "*#{ext}") }
   end

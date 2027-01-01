@@ -30,7 +30,7 @@ class CollectionIndexes
     @entries = {}.compare_by_identity.freeze
   end
 
-  # The index of `collection`, an Array or a Rake FileList. A thread that waited for the
+  # The index of `collection`, a PathList or an Array. A thread that waited for the
   # lock looks again, so threads asking at once build one index.
   def of(collection)
     return current( collection ) || @lock.synchronize { current( collection ) || build( collection ) }

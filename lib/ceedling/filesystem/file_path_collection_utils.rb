@@ -56,7 +56,7 @@ class FilePathCollectionUtils
 
   # The places files below `entries` mirror below, each spelled canonically: the base of a
   # `/**` or `/*` entry, every directory a glob within an entry names, or the entry itself.
-  # A `-:` exclusion roots nothing. A `[`/`]` is part of a name (#104), never a glob.
+  # A `-:` exclusion roots nothing. A bracket is part of a name, never a glob.
   def collect_mirror_roots(entries)
     return [] if entries.nil?
 
@@ -131,10 +131,9 @@ class FilePathCollectionUtils
     return PathSpellings.through_real( dirs.map { |dir| ProjectPaths.absolute( dir ) }, ProjectPaths.absolute( FilePathUtils.no_decorators( path ) ) )
   end
 
-  # #104 -- FilePathUtils.subdirectory_glob escapes a literal `[`/`]` in the path itself, so
-  # it's matched literally rather than read as glob syntax. Sorted for Github Issue #860.
+  # A bracket in `path` is part of a name, which FilePathUtils.subdirectory_glob escapes
   def listed_directories(path)
-    entries = @file_wrapper.directory_listing( FilePathUtils.subdirectory_glob( path ) ).sort
+    entries = @file_wrapper.directory_listing( FilePathUtils.subdirectory_glob( path ) )
     return entries.select { |entry| @file_wrapper.directory?( entry ) }
   end
 
@@ -151,14 +150,14 @@ class FilePathCollectionUtils
     return [path] unless path.match?( /[*?{]/ )
 
     listing = @file_wrapper.directory_listing( FilePathUtils.escape_glob_brackets( path ) )
-    return listing.sort.select { |listed| @file_wrapper.directory?( listed ) }
+    return listing.select { |listed| @file_wrapper.directory?( listed ) }
   end
 
   # Every file one :files revision names, absolute and spelled through its base as the base
-  # really is. #104 -- a literal `[`/`]` is escaped as in `listed_directories`.
+  # really is. A bracket is part of a name, as in `listed_directories`.
   def revision_files(revision)
     path  = ProjectPaths.standardize( FilePathUtils.no_aggregation_decorators( revision ) )
-    files = @file_wrapper.directory_listing( FilePathUtils.escape_glob_brackets( path ) ).sort.reject { |entry| @file_wrapper.directory?( entry ) }
+    files = @file_wrapper.directory_listing( FilePathUtils.escape_glob_brackets( path ) ).reject { |entry| @file_wrapper.directory?( entry ) }
 
     return PathSpellings.through_real( files.map { |file| ProjectPaths.absolute( file ) }, ProjectPaths.absolute( FilePathUtils.no_decorators( path ) ) )
   end

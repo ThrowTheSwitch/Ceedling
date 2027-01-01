@@ -474,8 +474,8 @@ class ConfiguratorBuilder
     return paths.flat_map { |path| extensions.flat_map { |extension| extension.glob_patterns( path ) } }
   end
 
-  # #104 -- a vendor path is rooted at the project directory, which may sit beneath a
-  # bracket-named directory. FilePathUtils.glob escapes the brackets.
+  # A vendor path can sit below a directory whose name holds brackets, which
+  # FilePathUtils.glob escapes
   def vendor_patterns(paths)
     return paths.map { |path| FilePathUtils.glob( path, '*' + EXTENSION_CORE_SOURCE ) }
   end

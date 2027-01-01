@@ -566,7 +566,6 @@ class Include
 
   def to_str()
     # Coerce to string for implicit conversions (e.g., string interpolation, concatenation)
-    # For instance, Rake#FileList needs this to treat Include objects as strings when extending with #pathmap
     return @filename
   end
 

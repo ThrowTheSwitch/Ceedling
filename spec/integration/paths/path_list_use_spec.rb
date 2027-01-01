@@ -22,9 +22,15 @@ describe 'File lists in Ceedling\'s own code (integration)' do
     end
   end
 
-  # File.join leaves a bracket in the path active, so `clean` would empty another directory.
-  # FilePathUtils.glob escapes it.
+  # Rake's list leaves out files for their names and reads each path as a pattern. PathList
+  # and CleanList do neither.
+  it 'use no list of Rake\'s' do
+    expect(lines_matching( /\bFileLists?\b/, '{lib,plugins,bin}/**/*.{rb,rake}', 'bin/ceedling' )).to eq( [] )
+  end
+
+  # A bracket left active in a path would have `clean` empty another directory.
+  # FilePathUtils.glob escapes it, and `<<` reads no pattern at all.
   it 'name what `clean` and `clobber` remove with brackets escaped' do
-    expect(lines_matching( /\b(CLEAN|CLOBBER)\.include\b.*\bFile\.join\b/, '{lib,plugins}/**/*.rake' )).to eq( [] )
+    expect(lines_matching( /\b(CLEAN|CLOBBER)\.(include|add)\b(?!\( FilePathUtils\.glob\()/, '{lib,plugins}/**/*.rake' )).to eq( [] )
   end
 end
