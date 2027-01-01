@@ -431,7 +431,6 @@ ceedling_system_tests do
         add_rakefile_plugin( "CLEAN.size\n" )
 
         expect(run_ceedling( 'test:all', 'clean' )).to match(/1 Tests 0 Failures/)
-        pending 'CLEAN must read its patterns each time it is walked'
         expect(files_below( 'build/test/out', 'build/test/results' )).to be_empty
       end
     end
@@ -440,15 +439,15 @@ ceedling_system_tests do
     it "keeps a user's own backup and version control files beside clobbered mocks" do
       in_project do
         write( 'test/test_calc.c', CFixtures.test_file( 'mock_calc.h', body: "void test_calc(void) { calc_ExpectAndReturn( 3 ); TEST_ASSERT_EQUAL_INT( 3, calc() ); }\n" ) )
-        write( 'mocks/hand.c.bak', "kept\n" )
-        write( 'mocks/CVS/Entries', "kept\n" )
+        kept = %w[mocks/hand.c.bak mocks/hand.c~ mocks/core mocks/CVS/Entries]
+        kept.each { |path| write( path, "kept\n" ) }
         @c.merge_project_yml_for_test( { :project => { :use_mocks => true }, :cmock => { :mock_path => 'mocks' } } )
 
         run_ceedling( 'test:all' )
         expect(files_below( 'mocks' )).to include( end_with( 'mock_calc.c' ) )
 
         run_ceedling( 'clobber' )
-        expect(files_below( 'mocks' )).to contain_exactly( 'mocks/hand.c.bak', 'mocks/CVS/Entries' )
+        expect(files_below( 'mocks' )).to match_array( kept )
       end
     end
 
