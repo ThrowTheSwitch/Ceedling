@@ -99,6 +99,7 @@ class TestRunnerGeneratinator
       test_runner:             @configurator.get_runner_config,
       unity:                   @configurator.get_unity_config,
       test_preprocessor_tests: @configurator.project_use_test_preprocessor_tests,
+      mock_generator:          @generator.mock_generator_name,
       mocks:                   @context_extractor.lookup_mock_header_includes_list( testable.filepath ).map( &:filepath ),
       includes:                runner_includes( testable ).map { |include| include.include_path || include.filepath }
     }
