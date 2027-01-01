@@ -400,8 +400,13 @@ describe Cppcheck do
       })
     end
 
-    it 'returns a hash with :collection_all_cppcheck key' do
-      allow(file_wrapper).to receive(:exist?).and_return(false)
+    it 'collects the suppression files as the :files entries revise them' do
+      revisions = ['-:cppcheck/skip.xml', 'more/extra.xml']
+      revised   = double('revised list')
+      allow(file_wrapper).to receive(:exist?).and_return(true)
+      allow(file_wrapper).to receive(:directory?).and_return(true)
+      # A glob that reached the build directory would collect a report of Cppcheck's own
+      expect(file_path_collection_utils).to receive(:revise_filelist).with(file_list, revisions, exclude: ['build'], reserved: a_collection_including('build/artifacts')).and_return(revised)
 
       cppcheck = build_cppcheck(
         config: {},
@@ -409,11 +414,13 @@ describe Cppcheck do
         file_path_collection_utils: file_path_collection_utils
       )
       result = cppcheck.send(:collect_suppressions, {
-        collection_paths_cppcheck: [],
-        files_cppcheck: [],
-        extension_cppcheck: '.xml'
+        collection_paths_cppcheck: ['cppcheck'],
+        files_cppcheck: revisions,
+        extension_cppcheck: '.xml',
+        project_build_root: 'build',
+        project_build_artifacts_root: 'build/artifacts'
       })
-      expect(result).to have_key(:collection_all_cppcheck)
+      expect(result).to eq( { :collection_all_cppcheck => revised } )
     end
   end
 

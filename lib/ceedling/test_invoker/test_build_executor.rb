@@ -627,7 +627,7 @@ class TestBuildExecutor
   end
 
   def clean_test_results(path, test)
-    @file_wrapper.rm_f( Dir.glob( File.join( path, test + '.*' ) ) )
+    @file_wrapper.rm_f( Dir.glob( FilePathUtils.glob( path, test + '.*' ) ) )
   end
 
   def run_fixture(context:, test_name:, test_filepath:, executable:, result:, tool:, skipped: false)

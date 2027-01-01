@@ -424,6 +424,23 @@ ceedling_system_tests do
       end
     end
 
+    # One file stands for what a build leaves in each directory. Nothing is built, so a file
+    # left over is one that no pattern names.
+    it "removes every kind of build file, clean or clobber each its own" do
+      in_project do
+        cleaned   = %w[test/out/a/b.o test/out/core test/results/a/b.pass test/dependencies/a/b.d release/app.out release/out/a/b.o release/dependencies/a/b.d]
+        clobbered = %w[artifacts/release/app.out artifacts/core/a.txt test/runners/a/b.c release/notes/a logs/a.log cache/a/b cache/.test.dep_cache.json]
+        (cleaned + clobbered).each { |path| write( "build/#{path}", "x\n" ) }
+
+        run_ceedling( 'clean' )
+        expect(files_below( 'build' )).to match_array( clobbered.map { |path| "build/#{path}" } )
+
+        run_ceedling( 'clobber' )
+        expect(files_below( 'build' )).to be_empty
+        expect(File).to_not exist( 'build/artifacts/core' )
+      end
+    end
+
     # The patterns are read from the disk when the task runs, so a plugin may ask the list
     # its size long before any build file exists
     it "removes what the same run made, though a plugin has read the list as it loaded" do
@@ -473,7 +490,6 @@ ceedling_system_tests do
         expect(run_ceedling( 'test:all' )).to match(/PASSED:\s+2/)
 
         run_ceedling( 'clean' )
-        pending 'clean must leave out no directory for its name'
         expect(files_below( 'build/test/out', 'build/test/results' )).to be_empty
       end
     end
@@ -486,12 +502,15 @@ ceedling_system_tests do
       it "empties the real build, and leaves the directory its name would match as a pattern" do
         in_project do
           @c.merge_project_yml_for_test( { :project => { :build_root => 'build[x]' }, :plugins => { :enabled => ['gcov'] } } )
+          write( 'test/test_calc.c', CLEANING_TEST_CALC_C )
+          # A build clears a test's old results before it runs, and `clean` removes the rest
+          others = %w[buildx/test/out/mine.txt buildx/gcov/out/mine.txt buildx/test/results/test/test_calc.fail].each { |path| write( path, "kept\n" ) }
           run_ceedling( 'test:all', 'gcov:all' )
-          others = %w[buildx/test/out/mine.txt buildx/gcov/out/mine.txt].each { |path| write( path, "kept\n" ) }
+          expect(files_below( 'buildx' )).to match_array( others )
 
+          %w[build[x]/gcov/dependencies/a/b.d build[x]/artifacts/gcov/a/b.html].each { |path| write( path, "x\n" ) }
           run_ceedling( 'clean' )
-          pending 'clean and clobber must read no bracket in the build root as a pattern'
-          expect(files_below( 'build[x]/test/out', 'build[x]/test/results', 'build[x]/gcov/out', 'build[x]/gcov/results' )).to be_empty
+          expect(files_below( 'build[x]/test/out', 'build[x]/test/results', 'build[x]/gcov/out', 'build[x]/gcov/results', 'build[x]/gcov/dependencies', 'build[x]/artifacts/gcov' )).to be_empty
 
           run_ceedling( 'clobber' )
           expect(files_below( 'build[x]/test/runners', 'build[x]/gcov' )).to be_empty

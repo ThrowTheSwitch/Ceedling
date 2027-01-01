@@ -13,12 +13,12 @@ directory(GCOV_RESULTS_PATH)
 directory(GCOV_ARTIFACTS_PATH)
 directory(GCOV_DEPENDENCIES_PATH)
 
-CLEAN.include(File.join(GCOV_BUILD_OUTPUT_PATH, '*'))
-CLEAN.include(File.join(GCOV_RESULTS_PATH, '*'))
-CLEAN.include(File.join(GCOV_ARTIFACTS_PATH, '**/*'))
-CLEAN.include(File.join(GCOV_DEPENDENCIES_PATH, '*'))
+CLEAN.include( FilePathUtils.glob( GCOV_BUILD_OUTPUT_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( GCOV_RESULTS_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( GCOV_ARTIFACTS_PATH, '**/*' ) )
+CLEAN.include( FilePathUtils.glob( GCOV_DEPENDENCIES_PATH, '*' ) )
 
-CLOBBER.include(File.join(GCOV_BUILD_PATH, '**/*'))
+CLOBBER.include( FilePathUtils.glob( GCOV_BUILD_PATH, '**/*' ) )
 
 task directories: [GCOV_BUILD_OUTPUT_PATH, GCOV_RESULTS_PATH, GCOV_DEPENDENCIES_PATH, GCOV_ARTIFACTS_PATH]
 

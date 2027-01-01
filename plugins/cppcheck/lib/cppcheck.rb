@@ -5,6 +5,7 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
+require 'ceedling/config/build_root_policy'
 require 'ceedling/constants'
 require 'ceedling/plugins/plugin'
 require 'ceedling/exceptions'
@@ -246,14 +247,12 @@ class Cppcheck < Plugin
   def collect_suppressions(in_hash)
     patterns = in_hash[:collection_paths_cppcheck].flat_map { |path| suppression_patterns( path, in_hash[:extension_cppcheck] ) }
 
-    all_suppressions = @file_wrapper.path_list( patterns )
-    @file_path_collection_utils.revise_filelist(
-      all_suppressions,
-      in_hash[:files_cppcheck]
-    )
-    
+    # As for Ceedling's own collections, a wide glob such as `**/*.xml` adds no report from the build
+    created = { exclude: [in_hash[:project_build_root]].compact, reserved: BuildRootPolicy.reserved( in_hash ) }
+    files   = @file_path_collection_utils.revise_filelist( @file_wrapper.path_list( patterns ), in_hash[:files_cppcheck], **created )
+
     return {
-      :collection_all_cppcheck => all_suppressions
+      :collection_all_cppcheck => files
     }
   end
 

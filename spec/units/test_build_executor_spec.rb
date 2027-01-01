@@ -2776,6 +2776,17 @@ describe TestBuildExecutor do
       @executor.stage_execute( @state )
     end
 
+    it "clears stale results in a directory whose name holds brackets, reading none of them as a pattern" do
+      @testable.executable_rebuilt = true
+      @testable.paths[:results] = 'build[x]/test/results'
+      allow(Dir).to receive(:glob).with( 'build\\[x\\]/test/results/a_test.*' ).and_return( ['build[x]/test/results/a_test.fail'] )
+      allow(@generator).to receive(:generate_test_results)
+      allow(@file_wrapper).to receive(:rm_f)
+
+      @executor.stage_execute( @state )
+      expect(@file_wrapper).to have_received(:rm_f).with( ['build[x]/test/results/a_test.fail'] )
+    end
+
     # A skipped run reuses the result file, so the fixture target vouches for it. Damage
     # to that file then reads as stale and the test reruns instead of reusing it.
     it "registers the result files as outputs of the fixture target before marking it fresh after a real run" do

@@ -12,23 +12,20 @@ require 'ceedling/rake_app/clean_list'
 CLEAN   = CleanList.new( @ceedling[:file_wrapper] )
 CLOBBER = CleanList.new( @ceedling[:file_wrapper] )
 
-# Only `clobber` removes a directory named core
-CLEAN.exclude { |fn| File.basename(fn) == 'core' && File.directory?(fn) }
+CLEAN.include( FilePathUtils.glob( PROJECT_TEST_BUILD_OUTPUT_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_TEST_RESULTS_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_TEST_DEPENDENCIES_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_BUILD_RELEASE_ROOT, '*.*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_RELEASE_BUILD_OUTPUT_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_RELEASE_DEPENDENCIES_PATH, '*' ) )
 
-CLEAN.include(File.join(PROJECT_TEST_BUILD_OUTPUT_PATH, '*'))
-CLEAN.include(File.join(PROJECT_TEST_RESULTS_PATH, '*'))
-CLEAN.include(File.join(PROJECT_TEST_DEPENDENCIES_PATH, '*'))
-CLEAN.include(File.join(PROJECT_BUILD_RELEASE_ROOT, '*.*'))
-CLEAN.include(File.join(PROJECT_RELEASE_BUILD_OUTPUT_PATH, '*'))
-CLEAN.include(File.join(PROJECT_RELEASE_DEPENDENCIES_PATH, '*'))
-
-CLOBBER.include(File.join(PROJECT_BUILD_ARTIFACTS_ROOT, '**/*'))
-CLOBBER.include(File.join(PROJECT_BUILD_TESTS_ROOT, '**/*'))
-CLOBBER.include(File.join(PROJECT_BUILD_RELEASE_ROOT, '**/*'))
-CLOBBER.include(File.join(PROJECT_LOG_PATH, '**/*'))
-CLOBBER.include(File.join(PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, '**/*'))
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_ARTIFACTS_ROOT, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_TESTS_ROOT, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_RELEASE_ROOT, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_LOG_PATH, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, '**/*' ) )
 # A `*` never matches a dotfile, and each dependency cache is one
-CLOBBER.include(File.join(PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, ".*.#{Dependinator::CACHE_FILENAME}"))
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, ".*.#{Dependinator::CACHE_FILENAME}" ) )
 
 # just in case they're using git, let's make sure we allow them to preserved the build directory if desired.
 CLOBBER.exclude(File.join(TESTS_BASE_PATH), '**/.gitkeep')
@@ -38,7 +35,7 @@ CLOBBER.exclude(File.join(TESTS_BASE_PATH), '**/.gitkeep')
 CLOBBER.exclude( %r{(?:\A|[/\\])(?:CVS|\.svn)(?:[/\\]|\z)}, /(?:\.bak|~)\z/ ) { |fn| File.basename(fn) == 'core' && !File.directory?(fn) }
 
 # because of cmock config, mock path can optionally exist apart from standard test build paths
-CLOBBER.include(File.join(CMOCK_MOCK_PATH, '*')) if PROJECT_USE_MOCKS
+CLOBBER.include( FilePathUtils.glob( CMOCK_MOCK_PATH, '*' ) ) if PROJECT_USE_MOCKS
 
 REMOVE_FILE_PROC = Proc.new { |fn| rm_r fn rescue nil }
 
