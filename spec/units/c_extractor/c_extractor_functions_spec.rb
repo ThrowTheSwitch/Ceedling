@@ -2326,6 +2326,18 @@ describe CExtractorFunctions do
       expect(result).to eq("void foo(int a)")
     end
 
+    it "keeps the signature after a line-comment marker inside a block comment" do
+      signature = "int f(int a /* see http://x */, int b)"
+      result = functions.send(:clean_signature, signature)
+      expect(result).to eq("int f(int a , int b)")
+    end
+
+    it "keeps comment markers inside a string literal" do
+      signature = 'void f(char *url) __attribute__((annotate("http://example.com/*not a comment*/")))'
+      result = functions.send(:clean_signature, signature)
+      expect(result).to eq(signature)
+    end
+
     it "removes multiple C-style block comments" do
       signature = "void /* comment1 */ foo /* comment2 */ (int a)"
       result = functions.send(:clean_signature, signature)

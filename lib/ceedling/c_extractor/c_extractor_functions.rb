@@ -8,6 +8,7 @@
 require 'ceedling/c_extractor/c_extractor_constants'
 require 'ceedling/c_extractor/c_extractor_types'
 require 'ceedling/c_extractor/c_extractor_declarator'
+require 'ceedling/c_comments'
 
 class CExtractorFunctions
 
@@ -319,12 +320,16 @@ class CExtractorFunctions
   end
 
   def clean_signature(signature)
-    # Remove C-style line comments (in multiline signatures)
-    _signature = signature.gsub(/\/\/.*$/, '')
+    # Use the shared lexical reader so comment markers inside literals or other comments stay inert.
+    _signature = String.new( encoding: signature.encoding )
+    previous = 0
+    CComments.each( signature ) do |from, to, _closed|
+      _signature << signature.byteslice( previous, from - previous ) << ' '
+      previous = to
+    end
+    _signature << signature.byteslice( previous, signature.bytesize - previous )
     # Remove newlines and tabs
-    _signature.gsub!(/\r\n|\r|\n|\t/, ' ')
-    # Remove C-style block comments
-    _signature.gsub!(/\/\*.*?\*\//m, '')
+    _signature.gsub!( /\r\n|\r|\n|\t/, ' ' )
     # Collapse consecutive whitespace
     _signature.gsub!(/\s+/, ' ')
     # Tidy up leadinga and trailing whitespace
