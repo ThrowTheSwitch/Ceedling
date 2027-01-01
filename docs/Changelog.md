@@ -12,6 +12,25 @@ Each release has its own section, listing only what changed in that release.
 
 ---
 
+# [1.3.0] — Prerelease
+
+## 💪 Fixed
+
+- Fixed files missing from every build, with no message, because of their names. These were any file in a directory named `CVS` or `.svn`, a file named `core`, and a name ending `.bak` or `~`. With [`:paths` ↳ `:source`](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/paths/#paths-source) ⇒ `[vendor/CVS/src]`, for example, a test failed with `undefined reference`. Ceedling now collects such files like any other (see [Breaking Changes](BreakingChanges.md)). ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525))
+- Fixed `ceedling clean` and `ceedling clobber`: ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525))
+   - With a [`:build_root`](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/project/#build_root) whose name holds brackets, such as `build[x]`, they left the build alone and deleted files in a sibling directory such as `buildx/`. A test build likewise deleted the sibling’s results for a test of the same name.
+   - `clean` left the objects and results of tests in a directory named `core`.
+   - `ceedling test:all clean` left that build’s files behind if a plugin’s `.rake` file read the `CLEAN` list as it loaded.
+- Fixed [`:files` ↳ `:cppcheck`](https://docs.throwtheswitch.org/Ceedling/1.3.0/plugins/cppcheck/#suppressions) having no effect. Its entries now add and remove suppression files. ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525))
+- Fixed Ceedling saying nothing about a [`-:` entry](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/files/#subtractive-files-entries) under `:files` that names a file that isn’t there, such as `-:src/gone.c`. It now logs the warning that it logs for a pattern that matches nothing. ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525))
+
+## ⚠️ Changed
+
+- An argument of [`:tools` ↳ `:test_linker`](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/tools/#test_linker) that holds `${1}` is now repeated for each object file, with any text beside it. The release linker already worked this way. Ceedling’s own linker settings give the same command line as before (see [Breaking Changes](BreakingChanges.md)). ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525))
+- The [collections](https://docs.throwtheswitch.org/Ceedling/1.3.0/reference/global-collections/) of files that plugins read, such as `COLLECTION_ALL_SOURCE`, are now `PathList`s and not Rake `FileList`s. A `PathList` holds each file once, and never reads a path as a pattern. Most plugins need no change (see [Breaking Changes](BreakingChanges.md)). ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525))
+
+---
+
 # [1.2.4] — Prerelease
 
 ## 💪 Fixed

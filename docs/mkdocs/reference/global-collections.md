@@ -1,7 +1,11 @@
 # Global Collections Reference
 
-Collections are Ruby arrays and Rake FileLists (that act like 
-arrays). Ceedling populates and assembles these by
+Collections are Ruby Arrays and `PathList`s. A `PathList` is an
+ordered list of files that holds each one once. It has the common
+methods that read an Array. For any other, call `to_a` first. That
+gives a copy, so changing it doesn’t change what Ceedling builds.
+
+Ceedling populates and assembles these by
 processing the project configuration, using internal knowledge, 
 expanding path globs, etc. at startup.
 
@@ -20,11 +24,6 @@ functionality.
     is no longer true.
 
 ## File collections
-
-* `COLLECTION_PROJECT_OPTIONS`:
-
-    All project option files with path found in the configured 
-    options paths having the configured YAML file extension.
 
 * `COLLECTION_ALL_TESTS`:
 
