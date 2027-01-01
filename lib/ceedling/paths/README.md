@@ -59,7 +59,8 @@ Every component lives in `lib/ceedling/paths/`, except `CommandLineBuildinator`,
 | `FileLookupinator` | `file_lookupinator.rb` | service | Lookups in collections | [LOOKUP.md](LOOKUP.md) |
 | `CollectionIndex` | `collection_index.rb` | value | One collection's index | [LOOKUP.md](LOOKUP.md#collectionindex) |
 | `ListedPath` | `listed_path.rb` | primitives | What a list keeps of each path: its text, and the place it names. Two paths with one place are one file | [listed_path.rb](listed_path.rb) |
-| `PathList` | `path_list.rb` | value | An ordered list of files that holds each one once, however it is spelled, and never reads one as a pattern | [path_list.rb](path_list.rb) |
+| `PathList` | `path_list.rb` | value | An ordered list of files that holds each one once, however it is spelled, and never reads one as a pattern. `FilePathUtils` gives lists of objects and of results files as `PathList`s. Every `COLLECTION_ALL_*` is one but `COLLECTION_ALL_SUPPORT`, an Array | [path_list.rb](path_list.rb) |
+| `CleanList` | `lib/ceedling/rake_app/clean_list.rb` | list | What `clean` and `clobber` remove, held as patterns and read from the disk at each use | [clean_list.rb](../rake_app/clean_list.rb) |
 | `CollectionIndexes` | `collection_indexes.rb` | value | The index of each collection its owner looks files up in, built again once the collection changes | [collection_indexes.rb](collection_indexes.rb) |
 | `ArtifactIdentity` | `artifact_identity.rb` | value | An artifact's kind, origin, fingerprint and owner | [PLACEMENT.md](PLACEMENT.md#artifact-identity) |
 | `Placeinator` | `placeinator.rb` | service | Every placement below the build root, and every generated name but mock names | [PLACEMENT.md](PLACEMENT.md#placeinator) |
