@@ -32,6 +32,7 @@ describe TestRunnerGeneratinator do
     allow(@dependinator).to receive(:stale?).and_return( true )
     allow(@dependinator).to receive(:mark_fresh)
     @generator = double( "Generator" )
+    allow(@generator).to receive(:mock_generator_name).and_return( 'CMock' )
     @mock_locator = double( "MockLocator" )
     allow(@mock_locator).to receive(:header_search).and_return( HeaderSearch.new( [], ->(_dir) { [] } ) )
 
@@ -99,7 +100,7 @@ describe TestRunnerGeneratinator do
       expect(@dependinator).to receive(:register).with(
         'build/test/runners/TestFoo_runner.c',
         files: ['test/TestFoo.c', 'build/preprocess/files/TestFoo.c'],
-        meta:  { test_runner: {}, unity: {}, test_preprocessor_tests: true, mocks: [], includes: [] }
+        meta:  { test_runner: {}, unity: {}, test_preprocessor_tests: true, mock_generator: 'CMock', mocks: [], includes: [] }
       )
 
       @runners.collect_details( @state )
@@ -204,6 +205,20 @@ describe TestRunnerGeneratinator do
       )
 
       @runners.generate( @state )
+    end
+
+    it "tracks the mock generator so switching between CMock and FFF invalidates the runner" do
+      generator_names = ['CMock', 'FffCMockWrapper']
+      registered_generators = []
+      allow(@generator).to receive(:generate_test_runner)
+      allow(@generator).to receive(:mock_generator_name) { generator_names.shift }
+      expect(@dependinator).to receive(:register).twice do |_target, **options|
+        registered_generators << options.fetch(:meta).fetch(:mock_generator)
+      end
+
+      2.times { @runners.generate( @state ) }
+
+      expect(registered_generators).to eq(['CMock', 'FffCMockWrapper'])
     end
 
     it "depends on the test file once when the test file is its own input" do
