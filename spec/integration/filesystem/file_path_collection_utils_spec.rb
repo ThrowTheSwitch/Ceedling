@@ -119,6 +119,14 @@ describe 'FilePathCollectionUtils on disk (integration)' do
     expect(@fpcu.revise_filelist( ['src/a/b[1].c'], ['+:src/a/bar.c'] ).to_a).to eq( ['src/a/b[1].c', 'src/a/bar.c'] )
   end
 
+  # Read as a pattern, `b[1].c` would name `b1.c`
+  it 'adds and leaves out a file by an entry that holds brackets' do
+    ['src/a/b[1].c', 'src/a/b1.c'].each { |path| File.write( path, '' ) }
+
+    expect(@fpcu.revise_filelist( [], ['+:src/a/b[1].c'] ).to_a).to eq( ['src/a/b[1].c'] )
+    expect(@fpcu.revise_filelist( ['src/a/b[1].c', 'src/a/b1.c'], ['-:src/a/b[1].c'] ).to_a).to eq( ['src/a/b1.c'] )
+  end
+
   # Only the entries that name a directory decide whether it is kept
   it 'judges each directory by the entries that name it, not every entry\'s base' do
     FileUtils.mkdir_p( ['src/legacy/x/inc', 'src/legacy/keep/sub'] )

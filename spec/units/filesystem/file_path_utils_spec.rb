@@ -604,17 +604,17 @@ describe FilePathUtils do
 
     it 'places each object by its source\'s path from the project root, distinguishing same-named sources' do
       objects = @fpu.form_release_build_objects_filelist( ['drivers/foo/bar.c', 'drivers/baz/bar.c', 'lib/bar.c'] )
-      expect( objects ).to eq(['build/release/out/drivers/foo/bar.o', 'build/release/out/drivers/baz/bar.o', 'build/release/out/lib/bar.o'])
+      expect( objects.to_a ).to eq(['build/release/out/drivers/foo/bar.o', 'build/release/out/drivers/baz/bar.o', 'build/release/out/lib/bar.o'])
     end
 
     it 'places a source above the project root below the output root' do
       objects = @fpu.form_release_build_objects_filelist( ['../shared/src/crc.c'] )
-      expect( objects ).to eq(['build/release/out/_up_/shared/src/crc.o'])
+      expect( objects.to_a ).to eq(['build/release/out/_up_/shared/src/crc.o'])
     end
 
     it 'leaves a source below the build root flat' do
       objects = @fpu.form_release_build_objects_filelist( ['build/vendor/c_exception/lib/CException.c'] )
-      expect( objects ).to eq(['build/release/out/CException.o'])
+      expect( objects.to_a ).to eq(['build/release/out/CException.o'])
     end
 
     it 'refuses two sources that would build to one object, naming both' do
@@ -625,7 +625,7 @@ describe FilePathUtils do
     # A release build has no per-test directories, so nothing in its paths is reserved for them
     it 'places a source in a directory named `_t_` at its own path' do
       objects = @fpu.form_release_build_objects_filelist( ['src/_t_/foo.c', 'src/__t_/bar.c'] )
-      expect( objects ).to eq(['build/release/out/src/_t_/foo.o', 'build/release/out/src/__t_/bar.o'])
+      expect( objects.to_a ).to eq(['build/release/out/src/_t_/foo.o', 'build/release/out/src/__t_/bar.o'])
     end
   end
 
@@ -646,11 +646,11 @@ describe FilePathUtils do
 
     it 'places each dependency file the same way as its corresponding object' do
       deps = @fpu.form_release_dependencies_filelist( ['drivers/foo/bar.c', 'drivers/baz/bar.c'] )
-      expect( deps ).to eq(['build/release/dependencies/drivers/foo/bar.d', 'build/release/dependencies/drivers/baz/bar.d'])
+      expect( deps.to_a ).to eq(['build/release/dependencies/drivers/foo/bar.d', 'build/release/dependencies/drivers/baz/bar.d'])
     end
 
     it 'places the dependency file of a source in a directory named `_t_` at its own path' do
-      expect( @fpu.form_release_dependencies_filelist( ['src/_t_/foo.c'] ) ).to eq(['build/release/dependencies/src/_t_/foo.d'])
+      expect( @fpu.form_release_dependencies_filelist( ['src/_t_/foo.c'] ).to_a ).to eq(['build/release/dependencies/src/_t_/foo.d'])
     end
   end
 
@@ -818,7 +818,7 @@ describe FilePathUtils do
         'build/test/out/TestFoo', ["#{external_root}/os/x.c", "#{deep_root}/y.c", 'src/drv/z.c']
       )
 
-      expect( objects ).to eq([
+      expect( objects.to_a ).to eq([
         "build/test/out/TestFoo/#{table.marker_for( external_root )}/os/x.o",
         "build/test/out/TestFoo/#{table.marker_for( deep_root )}/y.o",
         'build/test/out/TestFoo/src/drv/z.o'
@@ -890,7 +890,7 @@ describe FilePathUtils do
       objects = @fpu.form_test_build_objects_filelist(
         'build/test/out/TestFoo', ['test/TestFoo.c', 'drivers/foo/bar.c', 'drivers/baz/bar.c', 'support/qux.c']
       )
-      expect( objects ).to eq([
+      expect( objects.to_a ).to eq([
         'build/test/out/TestFoo/test/TestFoo.o',
         'build/test/out/TestFoo/drivers/foo/bar.o',
         'build/test/out/TestFoo/drivers/baz/bar.o',
@@ -904,7 +904,7 @@ describe FilePathUtils do
         'build/test/out/TestFoo', ['test/support/helper.c', './test/support/helper.c', 'build/vendor/c_exception/lib/CException.c', './build/vendor/c_exception/lib/CException.c']
       )
       expect( objects ).to be_a( PathList )
-      expect( objects ).to eq(['build/test/out/TestFoo/test/support/helper.o', 'build/test/out/TestFoo/CException.o'])
+      expect( objects.to_a ).to eq(['build/test/out/TestFoo/test/support/helper.o', 'build/test/out/TestFoo/CException.o'])
     end
 
     # A source far from the project gains a directory for each level its path climbs, which
@@ -920,7 +920,7 @@ describe FilePathUtils do
       objects = @fpu.form_test_build_objects_filelist(
         'build/test/out/TestFoo', ['build/test/runners/TestFoo_runner.c', 'build/vendor/unity/src/unity.c']
       )
-      expect( objects ).to eq(['build/test/out/TestFoo/TestFoo_runner.o', 'build/test/out/TestFoo/unity.o'])
+      expect( objects.to_a ).to eq(['build/test/out/TestFoo/TestFoo_runner.o', 'build/test/out/TestFoo/unity.o'])
     end
 
     # Generated Partial sources sit below their own build root, not a configured source
@@ -936,7 +936,7 @@ describe FilePathUtils do
         extra_roots: ['build/test/partials/TestFoo']
       )
 
-      expect( objects ).to eq([
+      expect( objects.to_a ).to eq([
         'build/test/out/TestFoo/drivers/uart/ceedling_partial_config_impl.o',
         'build/test/out/TestFoo/drivers/spi/ceedling_partial_config_impl.o'
       ])
@@ -948,7 +948,7 @@ describe FilePathUtils do
         ['build/test/partials/TestFoo/drivers/uart/ceedling_partial_config_impl.c']
       )
 
-      expect( objects ).to eq(['build/test/out/TestFoo/ceedling_partial_config_impl.o'])
+      expect( objects.to_a ).to eq(['build/test/out/TestFoo/ceedling_partial_config_impl.o'])
     end
   end
 
@@ -970,13 +970,12 @@ describe FilePathUtils do
       results = @fpu.form_pass_results_filelist(
         'build/test/results', ['test/unit/test_foo.c', 'test/integration/test_foo.c']
       )
-      expect( results ).to include('build/test/results/test/unit/test_foo.pass')
-      expect( results ).to include('build/test/results/test/integration/test_foo.pass')
+      expect( results.to_a ).to eq( ['build/test/results/test/unit/test_foo.pass', 'build/test/results/test/integration/test_foo.pass'] )
     end
 
     it 'places a test at its root beneath that root, as its name does' do
       results = @fpu.form_pass_results_filelist('build/test/results', ['test/test_bar.c'])
-      expect( results ).to eq(['build/test/results/test/test_bar.pass'])
+      expect( results.to_a ).to eq(['build/test/results/test/test_bar.pass'])
     end
 
     # Same-named tests at a root and below it, and under two roots
@@ -996,7 +995,7 @@ describe FilePathUtils do
       ['test/test_calc.c', 'test/unit/test_calc.c', '../shared/test/test_s.c'].each do |test|
         name = @fpu.form_test_name( test )
         expected = @fpu.form_pass_results_filepath( @fpu.form_test_results_path( name, context: 'test' ), test )
-        expect( @fpu.form_pass_results_filelist( 'build/test/results', [test] ) ).to eq([expected])
+        expect( @fpu.form_pass_results_filelist( 'build/test/results', [test] ).to_a ).to eq([expected])
       end
     end
   end

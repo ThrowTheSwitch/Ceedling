@@ -186,6 +186,15 @@ describe Generator do
 
       expect(@tool_executor).to have_received(:build_command_line).with( :linker, [], ['"a.o"', '"extra.o"'], 'a_test.out', '', [], [] )
     end
+
+    it 'links the list a `pre_link_execute` hook puts in place of the objects' do
+      allow(@plugin_manager).to receive(:pre_link_execute) { |arg_hash| arg_hash[:objects] = ['"other.o"'] }
+      allow(@plugin_manager).to receive(:post_link_execute)
+
+      @generator.generate_executable_file( :linker, :test, ['"a.o"'], [], 'a_test.out' )
+
+      expect(@tool_executor).to have_received(:build_command_line).with( :linker, [], ['"other.o"'], 'a_test.out', '', [], [] )
+    end
   end
 
   describe '#generate_partial_implementation' do

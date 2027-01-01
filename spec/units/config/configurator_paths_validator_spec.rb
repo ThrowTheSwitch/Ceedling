@@ -243,12 +243,12 @@ describe ConfiguratorPathsValidator do
       expect(@loginator).to have_received(:log).with(/'-:src\/\*.x' leaves out nothing. No file matches it/, Verbosity::COMPLAIN)
     end
 
-    # #validate_path_list reports it
+    # #validate_path_list reports it. A bracket is part of a name, and makes no glob.
     it 'fails a plain name that is no file, and logs nothing of its own' do
       existing; directories
       allow(@file_wrapper).to receive(:path_list).and_return([])
 
-      expect(validate( "    - src/gone.c\n" )).to be false
+      ['src/gone.c', 'src/gone[1].c'].each { |name| expect(validate( "    - '#{name}'\n" )).to be false }
       expect(@loginator).to_not have_received(:log)
     end
 

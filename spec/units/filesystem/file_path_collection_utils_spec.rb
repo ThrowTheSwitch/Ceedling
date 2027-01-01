@@ -179,7 +179,7 @@ describe FilePathCollectionUtils do
       result = @fpcu.revise_filelist( [abs_file], nil )
 
       expect( result ).to be_a( PathList )
-      expect( result ).to include( 'src/foo.c' )
+      expect( result.to_a ).to eq( ['src/foo.c'] )
     end
 
     # Both inputs empty: nothing to add or subtract; result is empty
@@ -197,7 +197,7 @@ describe FilePathCollectionUtils do
 
       result = @fpcu.revise_filelist( [abs_file], [] )
 
-      expect( result ).to include( 'src/foo.c' )
+      expect( result.to_a ).to eq( ['src/foo.c'] )
     end
 
     # A +:  revision expands via directory_listing; matching non-directory entries are added.
@@ -209,7 +209,7 @@ describe FilePathCollectionUtils do
 
       result = @fpcu.revise_filelist( [], ['+:src/bar.c'] )
 
-      expect( result ).to include( 'src/bar.c' )
+      expect( result.to_a ).to eq( ['src/bar.c'] )
     end
 
     # A -:  revision removes matching entries from the base list via set subtraction.

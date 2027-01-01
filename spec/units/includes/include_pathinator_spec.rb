@@ -294,7 +294,8 @@ describe IncludePathinator do
       expect(result.to_a).to eq(['inc/foo.h'])
     end
 
-    it 'combines collection_all_headers with headers found via directive paths, and leaves the collection as it was' do
+    # A lookup by order takes the collected header first
+    it 'adds the headers of directive paths after the collected ones, and leaves the collection as it was' do
       collection = PathList.new(['inc/foo.h'])
       allow(@configurator).to receive(:collection_all_headers).and_return(collection)
       allow(@extractor).to receive(:lookup_all_include_paths).and_return(['extra'])
@@ -305,7 +306,7 @@ describe IncludePathinator do
 
       result = @pathinator.validate_header_files_collection
 
-      expect(result.to_a).to match_array(['inc/foo.h', 'extra/bar.h'])
+      expect(result.to_a).to eq(['inc/foo.h', 'extra/bar.h'])
       expect(collection.to_a).to eq(['inc/foo.h'])
     end
 
