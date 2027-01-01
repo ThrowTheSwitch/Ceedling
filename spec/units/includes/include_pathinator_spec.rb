@@ -309,6 +309,17 @@ describe IncludePathinator do
       expect(collection.to_a).to eq(['inc/foo.h'])
     end
 
+    it 'looks for each extension a header can have, in a directory whose name holds brackets' do
+      stub_const( 'EXTENSION_HEADER', FilenameExtension.new( ['.h', '.hpp'] ) )
+      allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new)
+      allow(@extractor).to receive(:lookup_all_include_paths).and_return(['inc[1]', 'extra'])
+      expect(@file_wrapper).to receive(:path_list)
+        .with(['inc\\[1\\]/*.h', 'inc\\[1\\]/*.hpp', 'extra/*.h', 'extra/*.hpp'])
+        .and_return(PathList.new(['inc[1]/a.hpp']))
+
+      expect(@pathinator.validate_header_files_collection.to_a).to eq(['inc[1]/a.hpp'])
+    end
+
     it 'de-duplicates a header reachable both via collection_all_headers and a directive path' do
       allow(@configurator).to receive(:collection_all_headers).and_return(PathList.new(['inc/foo.h']))
       allow(@extractor).to receive(:lookup_all_include_paths).and_return(['inc'])

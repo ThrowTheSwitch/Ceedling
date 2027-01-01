@@ -2638,7 +2638,7 @@ describe TestBuildExecutor do
     # excluded, or moved out of the configured paths).
     it "registers the objects it links as meta, as a plain list" do
       allow(@dependinator).to receive(:stale?).and_return( false )
-      @testable.objects = FileList.new.tap { |list| list << 'build/foo.o' }
+      @testable.objects = PathList.new( ['build/foo.o'] )
 
       expect(@dependinator).to receive(:register).with( 'build/a_test.out', files: ['build/foo.o'], meta: hash_including( objects: ['build/foo.o'] ) ) do |_, meta:, **|
         expect(meta[:objects]).to be_an_instance_of( Array )
@@ -2718,6 +2718,16 @@ describe TestBuildExecutor do
 
       copy, source = @executor.send( :generated_for_headers, @testable ).fetch( 'src/gpio.h' )
       expect( [File.basename( copy ), source] ).to eq( ['gpio.h', File.join( File.dirname( copy ), 'mock_gpio.c' )] )
+    end
+
+    # An argument that holds `${1}` is repeated for each item only of an Array
+    it "hands the linker an Array of its objects, each in quotes" do
+      expect(@generator).to receive(:generate_executable_file) do |_tool, _context, objects, *_rest|
+        expect(objects).to be_an_instance_of( Array )
+        expect(objects).to eq( ['"build/foo.o"', '"build/b[1].o"'] )
+      end
+
+      @executor.generate_executable( **build_args, objects: PathList.new( ['build/foo.o', 'build/b[1].o'] ) )
     end
 
     it "links once when the linker succeeds" do

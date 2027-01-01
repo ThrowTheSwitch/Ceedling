@@ -152,7 +152,6 @@ ceedling_system_tests do
         line = link_line( ['-DONE ${1}', '-o ${2}'] )
 
         expect(objects_in( line )).to include( 'test_calc.o', 'calc.o', 'scale.o', 'unity.o' )
-        pending 'the objects must reach the test linker as a list'
         expect(line.scan( '-DONE' ).size).to eq( objects_in( line ).size )
       end
     end

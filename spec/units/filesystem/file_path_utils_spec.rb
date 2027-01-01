@@ -903,6 +903,7 @@ describe FilePathUtils do
       objects = @fpu.form_test_build_objects_filelist(
         'build/test/out/TestFoo', ['test/support/helper.c', './test/support/helper.c', 'build/vendor/c_exception/lib/CException.c', './build/vendor/c_exception/lib/CException.c']
       )
+      expect( objects ).to be_a( PathList )
       expect( objects ).to eq(['build/test/out/TestFoo/test/support/helper.o', 'build/test/out/TestFoo/CException.o'])
     end
 
@@ -978,11 +979,17 @@ describe FilePathUtils do
       expect( results ).to eq(['build/test/results/test/test_bar.pass'])
     end
 
-    # GH #1364: same-named tests at a root and below it, and under two roots
+    # Same-named tests at a root and below it, and under two roots
     it 'gives same-named tests distinct results files' do
       tests = ['test/test_calc.c', 'test/unit/test_calc.c', 'extra/unit/test_calc.c']
       results = @fpu.form_pass_results_filelist( 'build/test/results', tests )
       expect( results.uniq.size ).to eq(3)
+    end
+
+    it 'gives a PathList, and names the results of a test that no run has made yet' do
+      results = @fpu.form_pass_results_filelist( 'build/test/results', PathList.new( ['test/test_b[1].c'] ) )
+      expect( results ).to be_a( PathList )
+      expect( results.to_a ).to eq( ['build/test/results/test/test_b[1].pass'] )
     end
 
     it 'agrees with the results path each test is given' do

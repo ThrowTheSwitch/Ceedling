@@ -436,7 +436,7 @@ describe Dependencies do
       plugin_for( lib ).make_if_required( 'dep' )
 
       expect(generator).to have_received(:generate_executable_file)
-        .with( anything, anything, ['cc/build/a.o', 'cc/build/src/b.o'], [], 'cc/build/libcc.a', 'map', [], [] )
+        .with( anything, anything, an_instance_of( Array ).and( eq( ['cc/build/a.o', 'cc/build/src/b.o'] ) ), [], 'cc/build/libcc.a', 'map', [], [] )
       expect(file_wrapper).to have_received(:cp).with( 'cc/build/libcc.a', 'cc/out/libcc.a' )
     end
 

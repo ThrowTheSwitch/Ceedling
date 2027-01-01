@@ -22,6 +22,7 @@ require 'ceedling/filesystem/destination_collision'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/paths/matchinator'
 require 'ceedling/paths/mock_naminator'
+require 'ceedling/paths/path_list'
 
 # global utility methods (for plugins, project files, etc.)
 def ceedling_form_filepath(destination_path, original_filepath, new_extension=nil)
@@ -590,11 +591,11 @@ class FilePathUtils
 
   # Each test's results file sits where `form_test_results_path` puts it, beneath its name
   def form_pass_results_filelist(path, files)
-    results = @file_wrapper.instantiate_file_list_literal( files ).map do |file|
+    results = files.map do |file|
       subdir = mirrored_test_subdir( form_test_name( file ) )
       form_pass_results_filepath( subdir.empty? ? path : File.join( path, subdir ), file )
     end
-    return @file_wrapper.instantiate_file_list_literal( results )
+    return PathList.new( results )
   end
 
   ### Private ###
@@ -620,28 +621,14 @@ class FilePathUtils
     return dir
   end
 
-  # Maps each file to root/[mirrored subdir/]basename.ext, mirroring whichever configured
-  # root in `roots` the file lives under -- e.g. a source file in a second configured
-  # source directory lands in its own mirrored subdirectory rather than colliding with a
-  # same-named object from the first. A file matching none of `roots` (a mock's own bare
-  # basename, a vendor framework file, the test file itself under its own build path) is
-  # left flat under `root`.
-  # #104 -- `files` (and, below, the `objects` this method itself computes) are already
-  # fully concrete filepaths -- nothing to glob-expand, no search to perform -- but
-  # `objects`' own entries in particular don't exist on disk yet at all (they're this
-  # very build's *about-to-be-compiled* output). FileWrapper#instantiate_file_list
-  # (Rake::FileList.new/#include) treats every entry as a glob pattern to resolve via
-  # Dir.glob regardless, which can only ever match files that already exist -- so a
-  # not-yet-existing object path is silently dropped outright, independent of whether
-  # it contains a literal `[`/`]`. FileWrapper#instantiate_file_list_literal (`<<`, not
-  # `.new`/`.include`) adds every entry as-is, with no glob interpretation at all -- the
-  # correct construction for a list that's already the real, final answer.
+  # Maps each file to root/[subdir/]basename.ext, with `subdir` from `form_build_subpath`, so
+  # same-named files in two directories get an object each. A file given twice gets one.
   def mirror_build_objects(files, root:, ext:, generated_roots: [], release: false)
-    sources = @file_wrapper.instantiate_file_list_literal( files ).to_a.uniq { |file| ProjectPaths.absolute( file ) }
+    sources = PathList.new( files ).to_a
     objects = sources.map { |file| build_filepath( file, root: root, ext: ext, generated_roots: generated_roots, release: release ) }
 
     validate_distinct_build_files!( sources, objects )
-    return @file_wrapper.instantiate_file_list_literal( objects )
+    return PathList.new( objects )
   end
 
   def build_filepath(file, root:, ext:, generated_roots:, release: false)
