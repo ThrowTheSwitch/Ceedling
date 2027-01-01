@@ -102,4 +102,47 @@ ceedling_system_tests do
       end
     end
   end
+
+  # A directory's or a file's name alone never leaves it out of the build
+  context "sources in directories that version control systems name" do
+    def configure_paths(lists)
+      lists.each_key { |list| @c.remove_project_yml_option_for_test( :paths, list ) }
+      @c.merge_project_yml_for_test( { :paths => lists } )
+    end
+
+    it "builds a source below a directory named CVS" do
+      in_project do
+        write( 'vendor/CVS/src/calc.c', CFixtures.module_source( 'calc.h', 'int calc(void) { return 7; }' ) )
+        write( 'inc/calc.h', CFixtures.mockable_header( 'calc' ) )
+        write( 'test/test_calc.c', CFixtures.test_file( 'calc.h', body: "void test_calc(void) { TEST_ASSERT_EQUAL_INT( 7, calc() ); }\n" ) )
+        configure_paths( { :source => ['vendor/CVS/src'], :include => ['inc'] } )
+
+        pending 'a collection must leave out no file for its name'
+        build_passing( 1 )
+      end
+    end
+
+    # `cvs edit` keeps a copy of each file it opens in CVS/Base/, here with stale text that
+    # would fail a test or repeat a definition
+    it "leaves out the copies below CVS/ that a `-:` entry in each list names" do
+      in_project do
+        write( 'src/main.c', "#include \"calc.h\"\nint main(void) { return calc(); }\n" )
+        write( 'src/calc.c', CFixtures.module_source( 'calc.h', 'int calc(void) { return 0; }' ) )
+        write( 'src/calc.h', CFixtures.mockable_header( 'calc' ) )
+        write( 'sup/help.c', "int help(void) { return 0; }\n" )
+        write( 'test/test_calc.c', CFixtures.test_file( 'calc.h', body: "int help(void);\nvoid test_calc(void) { TEST_ASSERT_EQUAL_INT( 0, calc() + help() ); }\n" ) )
+        write( 'src/CVS/Base/calc.c', "int calc(void) { return 1; }\n" )
+        write( 'sup/CVS/Base/help.c', "int help(void) { return 1; }\n" )
+        write( 'test/CVS/Base/test_calc.c', CFixtures.test_file( body: "void test_calc(void) { TEST_FAIL(); }\n" ) )
+        configure_paths( { :test => ['test/**', '-:**/CVS'], :source => ['src/**', '-:**/CVS'], :support => ['sup/**', '-:**/CVS'], :include => ['src'] } )
+        @c.merge_project_yml_for_test( { :project => { :release_build => true } } )
+
+        expect(build_passing( 1 )).to_not match( %r{CVS/Base} )
+
+        output = @c.ceedling_build_exec( 'release' )
+        expect(@c.last_exit_status).to eq(0), output.to_s
+        expect(output).to_not match( %r{CVS/Base} )
+      end
+    end
+  end
 end

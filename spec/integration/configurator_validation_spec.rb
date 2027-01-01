@@ -89,6 +89,26 @@ describe 'Configurator validation (integration)' do
     end
   end
 
+  # Both checks see the entry, and the first has already said all there is to say
+  it 'reports a plain :files entry that names no file once' do
+    in_temp_project( files ) do
+      config = files_config( 'src/missing.c' )
+      results = [validator.validate_path_list( config, :files, :source ), validator.validate_files_entries( config, :source )]
+
+      expect(results).to include( false )
+      expect(logged.grep( /missing\.c/ )).to contain_exactly( include( "'src/missing.c' does not exist in the filesystem" ) )
+    end
+  end
+
+  it 'warns about a `-:` entry under :files whose plain name is no file' do
+    in_temp_project( files ) do
+      expect(validator.validate_files_entries( files_config( 'src/a.c', '-:src/gone.c' ), :source )).to be true
+
+      pending 'a plain name must be looked up as a pattern is'
+      expect(logged.join).to include( "'-:src/gone.c' leaves out nothing. No file matches it." )
+    end
+  end
+
   it 'checks a simple path such as a Unity helper' do
     in_temp_project( files ) do
       expect(validator.validate_filepath_simple( 'test/support/helper.h', :cmock, :unity_helper_path )).to be true

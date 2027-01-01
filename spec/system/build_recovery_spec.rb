@@ -379,4 +379,127 @@ ceedling_system_tests do
     end
 
   end
+
+  # What `clean` and `clobber` remove, and what each leaves for the user
+  describe "clean and clobber" do
+
+    CLEANING_TEST_CALC_C = CFixtures.test_file( 'calc.h', body: "void test_calc(void) { TEST_ASSERT_EQUAL_INT( 0, calc() ); }\n" )
+
+    before do
+      in_project do
+        CFixtures.c_module( 'src/calc', 'calc' ).each { |path, text| write( path, text ) }
+        write( 'test/test_calc.c', CLEANING_TEST_CALC_C )
+      end
+    end
+
+    # Every file below the directories, as they are spelled. `base:` reads no name as a pattern.
+    def files_below(*directories)
+      return directories.flat_map do |directory|
+        Dir.glob( '**/*', File::FNM_DOTMATCH, base: directory ).map { |path| File.join( directory, path ) }.select { |path| File.file?( path ) }
+      end
+    end
+
+    def run_ceedling(*tasks)
+      output = @c.ceedling_build_exec( *tasks )
+      expect(@c.last_exit_status).to eq(0), output.to_s
+      return output
+    end
+
+    # A project plugin that is only a Rakefile, which Ceedling loads after its own
+    def add_rakefile_plugin(text)
+      write( 'tools/plug/plug.rake', text )
+      @c.merge_project_yml_for_test( { :plugins => { :load_paths => ['tools'], :enabled => ['plug'] } } )
+    end
+
+    it "removes what a build in the same run made, and clobber the rest" do
+      in_project do
+        # The closing summary reads the results, which are gone by then
+        expect(run_ceedling( 'test:all', 'clean' )).to match(/1 Tests 0 Failures/)
+        expect(files_below( 'build/test/out', 'build/test/results' )).to be_empty
+        expect(files_below( 'build/test/runners' )).to_not be_empty
+        expect(files_below( 'build/cache' )).to_not be_empty
+
+        run_ceedling( 'clobber' )
+        expect(files_below( 'build/test/runners', 'build/cache' )).to be_empty
+      end
+    end
+
+    # The patterns are read from the disk when the task runs, so a plugin may ask the list
+    # its size long before any build file exists
+    it "removes what the same run made, though a plugin has read the list as it loaded" do
+      in_project do
+        add_rakefile_plugin( "CLEAN.size\n" )
+
+        expect(run_ceedling( 'test:all', 'clean' )).to match(/1 Tests 0 Failures/)
+        pending 'CLEAN must read its patterns each time it is walked'
+        expect(files_below( 'build/test/out', 'build/test/results' )).to be_empty
+      end
+    end
+
+    # :mock_path can name a directory of the user's own, outside the build root
+    it "keeps a user's own backup and version control files beside clobbered mocks" do
+      in_project do
+        write( 'test/test_calc.c', CFixtures.test_file( 'mock_calc.h', body: "void test_calc(void) { calc_ExpectAndReturn( 3 ); TEST_ASSERT_EQUAL_INT( 3, calc() ); }\n" ) )
+        write( 'mocks/hand.c.bak', "kept\n" )
+        write( 'mocks/CVS/Entries', "kept\n" )
+        @c.merge_project_yml_for_test( { :project => { :use_mocks => true }, :cmock => { :mock_path => 'mocks' } } )
+
+        run_ceedling( 'test:all' )
+        expect(files_below( 'mocks' )).to include( end_with( 'mock_calc.c' ) )
+
+        run_ceedling( 'clobber' )
+        expect(files_below( 'mocks' )).to contain_exactly( 'mocks/hand.c.bak', 'mocks/CVS/Entries' )
+      end
+    end
+
+    it "removes what a plugin adds to the list, less what the plugin excludes" do
+      in_project do
+        %w[a.tmp keep.tmp hold.tmp].each { |name| write( "extra/#{name}", "x\n" ) }
+        add_rakefile_plugin( <<~RUBY )
+          CLEAN.include( 'extra/*.tmp' )
+          CLEAN.exclude( 'extra/keep*' )
+          CLEAN.exclude { |path| path.end_with?( 'hold.tmp' ) }
+        RUBY
+
+        run_ceedling( 'clean' )
+        expect(files_below( 'extra' )).to contain_exactly( 'extra/keep.tmp', 'extra/hold.tmp' )
+      end
+    end
+
+    # Its build files mirror it, so they sit in directories named core too
+    it "removes the objects and results of a test in a directory named core" do
+      in_project do
+        write( 'core/test_core.c', CLEANING_TEST_CALC_C )
+        @c.merge_project_yml_for_test( { :paths => { :test => ['core'] } } )
+        expect(run_ceedling( 'test:all' )).to match(/PASSED:\s+2/)
+
+        run_ceedling( 'clean' )
+        pending 'clean must leave out no directory for its name'
+        expect(files_below( 'build/test/out', 'build/test/results' )).to be_empty
+      end
+    end
+
+    # A plugin adds build directories of its own, below the same build root
+    describe "with brackets in the build root" do
+      include_context "requires gcov"
+      include_context "cannot be sanitized"
+
+      it "empties the real build, and leaves the directory its name would match as a pattern" do
+        in_project do
+          @c.merge_project_yml_for_test( { :project => { :build_root => 'build[x]' }, :plugins => { :enabled => ['gcov'] } } )
+          run_ceedling( 'test:all', 'gcov:all' )
+          others = %w[buildx/test/out/mine.txt buildx/gcov/out/mine.txt].each { |path| write( path, "kept\n" ) }
+
+          run_ceedling( 'clean' )
+          pending 'clean and clobber must read no bracket in the build root as a pattern'
+          expect(files_below( 'build[x]/test/out', 'build[x]/test/results', 'build[x]/gcov/out', 'build[x]/gcov/results' )).to be_empty
+
+          run_ceedling( 'clobber' )
+          expect(files_below( 'build[x]/test/runners', 'build[x]/gcov' )).to be_empty
+          expect(files_below( 'buildx' )).to match_array( others )
+        end
+      end
+    end
+
+  end
 end

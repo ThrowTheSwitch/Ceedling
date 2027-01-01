@@ -114,6 +114,12 @@ describe 'FilePathCollectionUtils on disk (integration)' do
     expect(@fpcu.collect_paths( ['+:./**'], exclude: ['build'], reserved: ['build/test'] )).to_not include( 'build/gen' )
   end
 
+  it 'keeps a file whose name holds brackets' do
+    File.write( 'src/a/b[1].c', '' )
+
+    expect(@fpcu.revise_filelist( ['src/a/b[1].c'], ['+:src/a/bar.c'] ).to_a).to eq( ['src/a/b[1].c', 'src/a/bar.c'] )
+  end
+
   # Only the entries that name a directory decide whether it is kept
   it 'judges each directory by the entries that name it, not every entry\'s base' do
     FileUtils.mkdir_p( ['src/legacy/x/inc', 'src/legacy/keep/sub'] )

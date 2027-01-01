@@ -21,6 +21,8 @@ require 'ceedling/constants'
 require 'ceedling/exceptions'
 require 'ceedling/plugins/plugin'
 require 'ceedling/rake_app/rake_wrapper'
+require 'ceedling/filename_extension'
+require 'ceedling/generators/generator'
 require_relative '../support/integration/configurator_integration_helper'
 
 DEPENDENCIES_PLUGIN_ROOT = File.expand_path( '../../plugins/dependencies', __dir__ )
@@ -63,11 +65,13 @@ describe 'Dependencies plugin (integration)' do
     @project_config ||= Hash.new { |hash, key| hash[key] = (key == :files ? {} : []) }
   end
 
-  # Invokes the plugin's rake tasks, in order, in a fresh Rake application
-  def run_tasks(deps, *tasks, release: true)
+  # Invokes the plugin's rake tasks, in order, in a fresh Rake application. `more` makes
+  # the objects that only some steps need, from the rest.
+  def run_tasks(deps, *tasks, release: true, more: nil)
     define_constants( deps, release: release )
     objects = configurator_objects( quiet_loginator )
     objects[:configurator] = double( 'configurator', project_config_hash: project_config )
+    objects.merge!( more.call( objects ) ) if more
     objects[:dependencies] = Dependencies.new( objects, 'dependencies', DEPENDENCIES_PLUGIN_ROOT )
 
     previous = Rake.application
@@ -246,6 +250,35 @@ describe 'Dependencies plugin (integration)' do
         end
 
         expect(File.exist?( 'deps/local/build/liblocal.a' )).to be true
+      end
+    end
+  end
+
+  # The plugin's own compile and archive step, through Ceedling's generator and tool executor
+  describe ':build_lib' do
+    # Scripts stand in for the compiler and archiver, and record the arguments they receive
+    def recording_tool(name, *arguments)
+      File.write( "#{name}.rb", "File.write( ARGV.first, ARGV.drop( 1 ).join( \"\\n\" ) )\n" )
+      return { name: name, executable: 'ruby', arguments: [File.expand_path( "#{name}.rb" ), *arguments] }
+    end
+
+    def build_lib_objects(objects)
+      paths     = double( 'file_path_utils', form_release_build_list_filepath: '', form_test_build_map_filepath: '' )
+      generator = Generator.new( Generator.constructor_keys.to_h { |key| [key, objects[key] || double( key.to_s ).as_null_object] } )
+      return { file_path_utils: paths, generator: generator }
+    end
+
+    it 'gives the archiver each object as an argument of its own' do
+      in_project do
+        { SOURCE: '.c', HEADER: '.h', OBJECT: '.o', ASSEMBLY: [] }.each { |kind, ext| stub_const( "EXTENSION_#{kind}", FilenameExtension.new( ext ) ) }
+        default_tools[:deps_compiler] = recording_tool( 'compile', '"${2}"', '"${1}"' )
+        default_tools[:deps_linker]   = recording_tool( 'archive', '"${2}"', '"${1}"' )
+        FileUtils.mkdir_p( 'deps/lib' )
+        %w[one.c two.c].each { |name| File.write( File.join( 'deps/lib', name ), '' ) }
+
+        run_tasks( [dependency( 'lib', build: [:build_lib] )], 'dependencies:make', more: method( :build_lib_objects ) )
+
+        expect(File.readlines( 'deps/lib/build/liblib.a', chomp: true )).to eq( ['deps/lib/build/one.o', 'deps/lib/build/two.o'] )
       end
     end
   end

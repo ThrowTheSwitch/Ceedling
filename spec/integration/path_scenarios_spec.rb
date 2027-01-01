@@ -145,4 +145,22 @@ describe 'Path scenarios (integration)' do
       end
     end
   end
+
+  # --- Names that read as patterns ------------------------------------------------------
+
+  # Sources are gathered again without the tests beside them, and a bracket in a source's
+  # own name must survive that
+  context 'tests and sources in one directory' do
+    it 'keeps a source whose name holds brackets' do
+      files = {
+        'app/src/b[1].c'   => "int b(void) { return 0; }\n",
+        'app/src/test_b.c' => CFixtures.test_file( body: "void test_it(void) {}\n" )
+      }
+      in_workspace( files ) do |ws, app|
+        scene = scenario( scenario_yaml( ws: ws, app: app, paths: { test: ['src/**'], source: ['src/**'], include: ['src/**'] } ) )
+
+        expect(scene[:configurator].collection_all_source.to_a).to eq( ['src/b[1].c'] )
+      end
+    end
+  end
 end
