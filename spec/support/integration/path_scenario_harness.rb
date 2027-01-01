@@ -107,15 +107,16 @@ module PathScenarioHarness
     return { configurator: configurator, state: state, paths: file_path_utils, finder: finder }
   end
 
-  # Every build file a scenario's sources and headers map to, by kind
+  # Every build file a scenario's sources and headers map to, by kind. Each is an Array, so
+  # an example compares how a path is spelled. A PathList compares only which file it names.
   def placements(scene)
     configurator, state, paths = scene.values_at( :configurator, :state, :paths )
     testable = state.testables.values.first
     sources  = configurator.collection_all_source
 
     return {
-      test_objects:    paths.form_test_build_objects_filelist( testable.paths[:build], sources ),
-      release_objects: paths.form_release_build_objects_filelist( sources ),
+      test_objects:    paths.form_test_build_objects_filelist( testable.paths[:build], sources ).to_a,
+      release_objects: paths.form_release_build_objects_filelist( sources ).to_a,
       preprocessed:    configurator.collection_all_headers.map { |header| paths.form_preprocessed_file_filepath( header, testable.name ) },
       mocks:           configurator.collection_all_headers.map { |header| mock_output_path( scene, testable, header ) }
     }
@@ -132,7 +133,7 @@ module PathScenarioHarness
 
   # Every path lies within the build root, by real containment
   def expect_inside_build(paths, build: File.expand_path( 'build' ))
-    paths.compact.each do |path|
+    paths.to_a.compact.each do |path|
       expanded = File.expand_path( path )
       expect(expanded).to start_with( build + '/' ), "#{path} lies outside #{build}/"
       expect(path.split( %r{[\\/]} )).to_not include( '..' ), "#{path} holds `..`"
@@ -156,7 +157,7 @@ module PathScenarioHarness
   # Build placements relative to the build root, comparable across spellings
   def relative_placements(scene, build: File.expand_path( 'build' ))
     return placements( scene ).transform_values do |paths|
-      paths.compact.map { |path| File.expand_path( path ).delete_prefix( build + '/' ) }.sort
+      paths.to_a.compact.map { |path| File.expand_path( path ).delete_prefix( build + '/' ) }.sort
     end
   end
 end

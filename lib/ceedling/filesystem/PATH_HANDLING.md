@@ -41,7 +41,7 @@ The path modules sit in `lib/ceedling/filesystem/`, whose [README](README.md) li
 | `project_paths.rb` | `ProjectPaths` | Spelling, absolute and relative forms |
 | `../paths/matchinator.rb` | `Matchinator` | A path's segments, trailing matches, and containment |
 | `../paths/listed_path.rb` | `ListedPath` | Which paths are one file: `ProjectPaths.absolute` without its trimming, since a space can begin a filename |
-| `../paths/path_list.rb` | `PathList` | An ordered list that holds each file once, by place |
+| `../paths/path_list.rb` | `PathList` | An ordered list that holds each file once, by place. Collections of files are of this class, as `../paths/README.md` says |
 | `../paths/collection_index.rb` | `CollectionIndex` | The files of one collection, found by name or by place |
 | `../paths/collection_indexes.rb` | `CollectionIndexes` | The index of each collection a finder uses, rebuilt when the collection changes |
 | `working_dir.rb` | `WorkingDir` | The working directory, read once, and the one way to change it |
@@ -312,7 +312,7 @@ The `minus` rule lets `+:src/legacy/keep` survive beside `-:src/legacy`, because
 
 ### Files from `:files`
 
-`revise_filelist(list, revisions, exclude:, reserved:)` adds and removes files. `revision_files` globs each revision and respells it through its real base. `added_files` keeps an additive revision's file only if `PathExclusions#keeps?` passes. The distance is measured from the revision's own base, so `+:**/*.c` adds nothing from `build/`, and `+:build/gen/*.c` adds what it names. `kept_files` then drops duplicates and subtracted files by `real_key`, which compares a file through its directory's real path. The result is a literal FileList, so no entry is read as a glob again.
+`revise_filelist(list, revisions, exclude:, reserved:)` adds and removes files. `revision_files` globs each revision and respells it through its real base. `added_files` keeps an additive revision's file only if `PathExclusions#keeps?` passes. The distance is measured from the revision's own base, so `+:**/*.c` adds nothing from `build/`, and `+:build/gen/*.c` adds what it names. `kept_files` then drops duplicates and subtracted files by `real_key`, which compares a file through its directory's real path. The result is a `PathList`, so no entry is read as a glob again.
 
 ### Mirror roots
 

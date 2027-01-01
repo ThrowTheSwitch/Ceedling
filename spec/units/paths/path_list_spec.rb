@@ -449,6 +449,49 @@ describe PathList do
     end
   end
 
+  # What a list writes into a command line, a log or an error
+  describe 'as text' do
+    let(:paths) { list( 'src/a.c', './my src/b.c' ) }
+
+    it 'joins as an Array does, with the separator or none' do
+      expect(paths.join( ':' )).to eq( 'src/a.c:./my src/b.c' )
+      expect(paths.join).to eq( 'src/a.c./my src/b.c' )
+      expect(list.join( ':' )).to eq( '' )
+    end
+
+    # A space within a path is written as it is, so a reader can't tell it from a separator
+    it 'is its paths with a space between them, interpolated or not' do
+      expect(paths.to_s).to eq( 'src/a.c ./my src/b.c' )
+      expect("-DALL='#{paths}'").to eq( "-DALL='src/a.c ./my src/b.c'" )
+      expect(list.to_s).to eq( '' )
+    end
+
+    it 'names its class and holds each path in quotes when inspected' do
+      expect(paths.inspect).to eq( '#<PathList ["src/a.c", "./my src/b.c"]>' )
+      expect(list.inspect).to eq( '#<PathList []>' )
+    end
+  end
+
+  describe '#ext' do
+    it 'gives a PathList of the paths with another extension, named with or without its dot' do
+      paths = list( './src/a.c', 'src.d/b', 'c.tar.gz' )
+
+      ['.o', 'o'].each do |extension|
+        expect(paths.ext( extension )).to be_an_instance_of( described_class )
+        expect(paths.ext( extension ).to_a).to eq( ['./src/a.o', 'src.d/b.o', 'c.tar.o'] )
+      end
+      expect(paths.to_a).to eq( ['./src/a.c', 'src.d/b', 'c.tar.gz'] )
+    end
+
+    it 'takes the extension away when given none' do
+      expect(list( 'src/a.c', 'b' ).ext.to_a).to eq( ['src/a', 'b'] )
+    end
+
+    it 'holds one entry for two files that come to one name' do
+      expect(list( 'a.c', 'b.c', './a.s' ).ext( '.o' ).to_a).to eq( ['a.o', 'b.o'] )
+    end
+  end
+
   # A relative path names another file once the working directory changes
   it 'holds a path at the place it named when it was added' do
     paths = list( 'a.c' )
@@ -508,10 +551,10 @@ describe PathList do
     end
   end
 
-  it 'answers to none of the methods of Array it does not define' do
+  it 'answers to none of the methods of an Array or a Rake list it does not define' do
     paths = list( 'b.c', 'a.c' )
 
-    [:push, :clear, :delete, :map!, :sort!, :sample, :shift, :[]=, :include, :pack].each { |method| expect(paths.respond_to?( method )).to be( false ), method.to_s }
+    [:push, :clear, :delete, :map!, :sort!, :sample, :shift, :[]=, :include, :pack, :exclude, :resolve, :pathmap].each { |method| expect(paths.respond_to?( method )).to be( false ), method.to_s }
     expect(['b.c', 'a.c']).to include( paths.to_a.sample( random: Random.new( 1 ) ) )
   end
 
@@ -585,11 +628,11 @@ describe PathList do
     let(:random) { fuzz.random }
     # The segments of a few files, from the parent of the working directory `app`. On Windows,
     # Ruby gives a path's last segment the letter case it has on the disk, so these are names
-    # no drive is likely to hold. Two differ in letter case alone, two in a leading space, and
-    # two in how they write the same letter.
+    # no drive is likely to hold. Two differ in letter case alone, two in a leading space, two
+    # in how they write the same letter, and two in their extension.
     let(:files) do
       [%w[app qa.c], ['app', ' qa.c'], %w[app qsrc qa.c], ['app', ' qsrc', 'qa.c'], %w[app qsrc qA.c], %w[app qsrc q[1].c], %w[app QSRC qb.c],
-       %w[qlib qa.c], %w[app CVS qa.c], ['app', "q\u00E9.c"], ['app', "qe\u0301.c"]]
+       %w[qlib qa.c], %w[qlib qa.s], %w[app CVS qa.c], ['app', "q\u00E9.c"], ['app', "qe\u0301.c"]]
     end
 
     # A file's place, and one of the many texts that name it
@@ -651,6 +694,16 @@ describe PathList do
       expect(paths.eql?( described_class.new( other.map( &:last ) ) )).to eq( places == other.map( &:first ) ), "#{texts} eql #{other}"
       expect(paths.hash).to eq( described_class.new( places ).hash )
       expect(paths == places).to be true
+      check_text( paths, pairs )
+    end
+
+    # Every file here has an extension. Its place changes as its text does.
+    def check_text(paths, pairs)
+      texts   = pairs.map( &:last )
+      objects = pairs.map { |pair| pair.map { |path| path.sub( /\.[^.]*\z/, '.o' ) } }.uniq( &:first )
+
+      expect([paths.join( ':' ), paths.join, paths.to_s]).to eq( [texts.join( ':' ), texts.join, texts.join( ' ' )] )
+      expect(paths.ext( '.o' ).to_a).to eq( objects.map( &:last ) )
     end
 
     [false, true].each do |windows|

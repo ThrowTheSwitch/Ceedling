@@ -5,7 +5,6 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'rake'  # for FileList
 require 'spec_helper'
 require 'ceedling/filesystem/file_path_collection_utils'
 
@@ -18,15 +17,6 @@ describe FilePathCollectionUtils do
   # converts them back to the expected relative form without any filesystem access.
   before(:each) do
     @file_wrapper = double('file_wrapper')
-    # #104 -- real (not stubbed-away) behavior: builds a FileList via `<<`, never
-    # `.new`/`.include`, so a literal `[`/`]` survivor in an already-concrete path
-    # is never mistaken for glob syntax and silently dropped. revise_filelist's own
-    # final FileList construction goes through this.
-    allow(@file_wrapper).to receive(:instantiate_file_list_literal) do |files|
-      list = Rake::FileList.new
-      files.each { |file| list << file }
-      list
-    end
     # No symlinks here, so a path's real spelling is its absolute one, read without the disk.
     # Real symlinked spellings are in spec/integration/filesystem/file_path_collection_utils_spec.rb.
     allow(ProjectPaths).to receive(:real_absolute) { |path| ProjectPaths.absolute( path ) }
@@ -174,11 +164,11 @@ describe FilePathCollectionUtils do
 
   describe '#revise_filelist' do
 
-    # Nil list must not crash; return an empty FileList
-    it 'returns an empty FileList for a nil list' do
+    # Nil list must not crash; return an empty PathList
+    it 'returns an empty PathList for a nil list' do
       result = @fpcu.revise_filelist( nil, [] )
 
-      expect( result ).to be_a( FileList )
+      expect( result ).to be_a( PathList )
       expect( result ).to be_empty
     end
 
@@ -188,43 +178,43 @@ describe FilePathCollectionUtils do
 
       result = @fpcu.revise_filelist( [abs_file], nil )
 
-      expect( result ).to be_a( FileList )
-      expect( result ).to include( 'src/foo.c' )
+      expect( result ).to be_a( PathList )
+      expect( result.to_a ).to eq( ['src/foo.c'] )
     end
 
     # Both inputs empty: nothing to add or subtract; result is empty
-    it 'returns an empty FileList for empty list and revisions' do
+    it 'returns an empty PathList for empty list and revisions' do
       result = @fpcu.revise_filelist( [], [] )
 
-      expect( result ).to be_a( FileList )
+      expect( result ).to be_a( PathList )
       expect( result ).to be_empty
     end
 
     # Base list entries (plain file paths, no decorators) flow through expand_path
     # and shortest_path_from_working; they must appear as relative paths in the result.
-    it 'includes base list entries in the result FileList' do
+    it 'includes base list entries in the result PathList' do
       abs_file = File.expand_path( 'src/foo.c' )
 
       result = @fpcu.revise_filelist( [abs_file], [] )
 
-      expect( result ).to include( 'src/foo.c' )
+      expect( result.to_a ).to eq( ['src/foo.c'] )
     end
 
     # A +:  revision expands via directory_listing; matching non-directory entries are added.
-    # The new file must appear in the returned FileList.
-    it 'adds files from a +: revision to the FileList' do
+    # The new file must appear in the returned PathList.
+    it 'adds files from a +: revision to the PathList' do
       abs_bar = File.expand_path( 'src/bar.c' )
       allow( @file_wrapper ).to receive( :directory_listing ).with( 'src/bar.c' ).and_return( [abs_bar] )
       allow( @file_wrapper ).to receive( :directory? ).with( abs_bar ).and_return( false )
 
       result = @fpcu.revise_filelist( [], ['+:src/bar.c'] )
 
-      expect( result ).to include( 'src/bar.c' )
+      expect( result.to_a ).to eq( ['src/bar.c'] )
     end
 
     # A -:  revision removes matching entries from the base list via set subtraction.
-    # After removal the entry must not appear in the returned FileList.
-    it 'removes files matching a -: revision from the FileList' do
+    # After removal the entry must not appear in the returned PathList.
+    it 'removes files matching a -: revision from the PathList' do
       abs_foo = File.expand_path( 'src/foo.c' )
       allow( @file_wrapper ).to receive( :directory_listing ).with( 'src/foo.c' ).and_return( [abs_foo] )
       allow( @file_wrapper ).to receive( :directory? ).with( abs_foo ).and_return( false )
@@ -235,7 +225,7 @@ describe FilePathCollectionUtils do
     end
 
     # directory_listing returns a directory entry for a revision; directory? is true.
-    # Directories must be excluded — only files flow into the revised FileList.
+    # Directories must be excluded — only files flow into the revised PathList.
     it 'excludes directories from revision entries' do
       abs_dir = File.expand_path( 'src/subdir' )
       allow( @file_wrapper ).to receive( :directory_listing ).with( 'src/subdir' ).and_return( [abs_dir] )
@@ -246,10 +236,9 @@ describe FilePathCollectionUtils do
       expect( result ).to be_empty
     end
 
-    # Return type contract: revise_filelist always returns a FileList, never a plain array
-    it 'always returns a FileList instance' do
+    it 'always returns a PathList instance' do
       result = @fpcu.revise_filelist( [], [] )
-      expect( result ).to be_a( FileList )
+      expect( result ).to be_a( PathList )
     end
 
   end

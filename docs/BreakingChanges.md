@@ -10,6 +10,106 @@ A release has a section only if it breaks something. Each section lists what cha
 
 ---
 
+# [1.3.0] — Prerelease
+
+Most projects need no change. The first entry concerns a project with C files in directories such as `CVS`. The second concerns a custom test linker, and the third concerns custom plugins.
+
+## Files once left out for their names are now collected
+
+Ceedling silently left out any file in a directory named `CVS` or `.svn`, a file named `core`, and a name ending `.bak` or `~`. It now collects them like any other ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525)).
+
+CVS can keep a copy of a C file in `CVS/Base/`. A build can now see that copy as a second file:
+
+1. A copied test runs as a second test. `ceedling test:test_a` stops with `Ambiguous file reference`.
+1. A copied support file or release source stops the link with `multiple definition`.
+1. A copied source appears in a gcov report as an untested file.
+
+Leave the copies out with one entry in each list under [`:paths`](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/paths/) that holds one:
+
+```yaml
+:paths:
+  :source:
+    - src/**
+    - -:**/CVS
+  :test:
+    - test/**
+    - -:**/CVS
+  :include:
+    - inc/**
+    - -:**/CVS
+  :support:
+    - test/support/**
+    - -:**/CVS
+```
+
+Add the entry only where there is a copy. In any other list, Ceedling logs a warning that the entry leaves out nothing. Under [`:files`](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/files/), `-:**/CVS` has no effect, since `:files` entries name files and not directories.
+
+## Text beside `${1}` in a test linker repeats for each object file
+
+An argument of [`:test_linker`](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/tools/#test_linker) that holds `${1}` is now written once for each object file, as `:release_linker` already did. The same goes for `:gcov_linker` and `:bullseye_linker` ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525)).
+
+This matters only if you wrote one of these linkers yourself, with text beside `${1}` in the same argument. If your linker needs that text with every object file, keep it there. If the text belongs on the link line once, move it. Here is a linker that needs the edit:
+
+```yaml
+:tools:
+  :test_linker:
+    :executable: gcc
+    :arguments:
+      - -Wl,--start-group ${1} -Wl,--end-group
+      - -o ${2}
+```
+
+The link line was `-Wl,--start-group "test_a.o" "a.o" -Wl,--end-group`. It is now `-Wl,--start-group "test_a.o" -Wl,--end-group -Wl,--start-group "a.o" -Wl,--end-group`. Here each flag belongs there once, so give each an argument of its own. The flags then surround all the object files again:
+
+```yaml
+:tools:
+  :test_linker:
+    :executable: gcc
+    :arguments:
+      - -Wl,--start-group
+      - ${1}
+      - -Wl,--end-group
+      - -o ${2}
+```
+
+The tools reference has [examples of both](https://docs.throwtheswitch.org/Ceedling/1.3.0/configuration/reference/tools/#tool-element-runtime-substitution-arguments-that-repeat).
+
+## Custom plugins read `PathList`s
+
+The [collections](https://docs.throwtheswitch.org/Ceedling/1.3.0/reference/global-collections/) of files, and the lists of object files that a plugin’s hooks receive, are no longer Rake `FileList`s. Collections are `PathList`s, which have the common methods that read an Array. The object files of a test’s link are an Array. `CLEAN` and `CLOBBER` still take patterns, but they have fewer methods ([PR #1525](https://github.com/ThrowTheSwitch/Ceedling/pull/1525)).
+
+Most plugins need no change. Find what yours does in the first column. Each replacement also works with Ceedling 1.2.x, except those that name `path_list()` or `PathList`, which need 1.3.0.
+
+| In a plugin | Write |
+| --- | --- |
+| `COLLECTION_ALL_SOURCE.pathmap( '%n' )`, `.sub`, and `.gsub` | `COLLECTION_ALL_SOURCE.map { \|path\| path.pathmap( '%n' ) }`, and so on |
+| `COLLECTION_ALL_SOURCE.existing` or `.resolve` | `COLLECTION_ALL_SOURCE.select { \|path\| File.exist?( path ) }`, or nothing for `resolve` |
+| `COLLECTION_ALL_SOURCE.index( … )`, `.reverse`, `&`, and other Array methods that `PathList` lacks | `COLLECTION_ALL_SOURCE.to_a.index( … )`, and so on |
+| `COLLECTION_ALL_TESTS.exclude( /x/ )`, `.delete_if { … }`, `.to_a.delete_if { … }`, and other edits in place, to change what the build uses | In `setup`: `@ceedling[:configurator].redefine_element( :collection_all_tests, COLLECTION_ALL_TESTS.reject { \|path\| path.match?( /x/ ) } )` |
+| The same, for a list of your own | `COLLECTION_ALL_TESTS.reject { \|path\| path.match?( /x/ ) }` |
+| `COLLECTION_ALL_SOURCE.each { \|path\| path.sub!( … ) }` | In `setup`: `@ceedling[:configurator].redefine_element( :collection_all_source, PathList.new( COLLECTION_ALL_SOURCE.map { \|path\| path.sub( … ) } ) )`. Use `sub` and not `sub!`, which gives `nil` where nothing matches |
+| `COLLECTION_ALL_SOURCE.is_a?( Array )` | `COLLECTION_ALL_SOURCE.respond_to?( :to_ary )` |
+| `"#{COLLECTION_ALL_SOURCE.map { … }}"`, or the result of `map` as a tool’s `${1}` | `COLLECTION_ALL_SOURCE.map { … }.join( ' ' )`. The same goes for `grep`, `find_all`, `compact`, and each list that `partition` gives. Ruby 3.0 needs `.to_a` before `compact` |
+| `COLLECTION_ALL_SOURCE + more`, or `.ext( '.o' )` | No edit, unless you count on repeats. The result holds each file once |
+| `COLLECTION_ALL_SOURCE - [nil]`, or `+` with a `nil` in the other list | `COLLECTION_ALL_SOURCE - list.compact`, and so on. A `PathList` refuses what isn’t a path |
+| `COLLECTION_ALL_SOURCE.include?( path )`, or `-` | No edit. Both now match a file by any spelling of its path |
+| `"#{arg_hash[:objects]}"` in a `pre_link_execute` hook of a test build, the text of its `map`, or the list as the `${1}` of a tool of your own | `arg_hash[:objects].join( ' ' )`, or `.map { … }.join( ' ' )` |
+| `arg_hash[:objects] = [arg_hash[:objects], 'x.o']` in the same hook | `arg_hash[:objects] = [*arg_hash[:objects], 'x.o']`. Without the `*`, the linker stops, since it can’t find a file named `["…",` |
+| `arg_hash[:objects].include( 'x.o' )` in the same hook | `arg_hash[:objects] << 'x.o'` |
+| `arg_hash[:objects].exclude( /x/ )`, `.pathmap( … )`, and other Rake methods in the same hook | `arg_hash[:objects] = arg_hash[:objects].reject { \|object\| object.match?( /x/ ) }`, or `.map { … }` |
+| `test.sub!( … )` in `pre_test`, `arg_hash[:test_file].sub!( … )` in `pre_runner_generate`, and any other edit in place of a path that a hook receives | `arg_hash[:test_file] = arg_hash[:test_file].sub( … )`, and `test = test.sub( … )` for your own use. The paths are frozen |
+| `arg_hash[:object].sub!( … )` in `pre_compile_execute`, to rename an object file | `arg_hash[:object] = arg_hash[:object].sub( … )` there, and `arg_hash[:objects] = arg_hash[:objects].map { \|object\| object.sub( … ) }` in `pre_link_execute`. In a test build each object file there is in quotes, so a pattern ending in `$` must allow for one |
+| `instantiate_file_list( 'gen/*.c' )` on `@ceedling[:file_wrapper]`, then `.include( 'more/*.c' )` | `path_list( 'gen/*.c', 'more/*.c' )`, inside the task, since it reads the disk at once |
+| `instantiate_file_list_literal( paths )` on `@ceedling[:file_wrapper]` | `PathList.new( paths )` |
+| `CLEAN.delete_if { … }` or `CLEAN.to_a.delete_if { … }`, and the same on `CLOBBER`, to keep files | `CLEAN.exclude { \|path\| … }` |
+| `CLEAN.clear` or `CLEAN.replace( … )`, to keep what was listed | `CLEAN.exclude { true }` keeps every file. Remove your own in a task of yours |
+| `CLEAN << 'a.tmp'` after a `CLEAN.exclude` that matches it, or `CLOBBER << 'a.bak'`, to remove the file | `task( :clean ) { rm_f 'a.tmp' }`, or the same for `:clobber`. An exclusion now holds whenever a path is added. `CLOBBER` keeps files in `CVS` and `.svn`, files named `core`, and names ending `.bak` or `~` |
+| `CLEAN == []` | `CLEAN.empty?` |
+| `CLEAN.include( ENV['OUT'] )` where the variable may not be set, and the same with `exclude` or on `CLOBBER` | `CLEAN.include( ENV['OUT'] ) if ENV['OUT']`. Both lists refuse what isn’t a path or a pattern |
+| `CLEAN.existing`, `.join`, `.last`, `+`, and others that only read | `CLEAN.to_a`, then Ruby’s own methods |
+
+---
+
 # [1.2.4] — Prerelease
 
 These are rare cases, and most projects will experience none of these impacts. Each is the result of a fixed bug or of a change to something never promised as stable. [Changelog](Changelog.md) lists the fixes themselves.

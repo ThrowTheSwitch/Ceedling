@@ -79,6 +79,11 @@ describe FilenameExtension do
       extension = FilenameExtension.new(['.s', '.S'])
       expect(extension.glob_patterns('src')).to eq([File.join('src', '*.s'), File.join('src', '*.S')])
     end
+
+    # The directory is real, so a bracket in its name is no part of the pattern
+    it 'escapes a bracket in the directory' do
+      expect(FilenameExtension.new( '.c' ).glob_patterns( 'src/[legacy]' )).to eq( ['src/\\[legacy\\]/*.c'] )
+    end
   end
 
   describe '#to_s' do

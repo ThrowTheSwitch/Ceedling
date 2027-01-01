@@ -107,10 +107,8 @@ class FileFinder
     mocks_root    = release ? nil : @test_build_layout.root( :mocks, test_context )
     partials_root = release ? nil : @test_build_layout.root( :partials, test_context )
 
-    # We only collect files that already exist when we start up.
-    # FileLists can produce undesired results for dynamically generated files depending on when they're accessed.
-    # So collect mocks and runners separately and right now.
-    # Assume that project configuration options will have already filtered out any files that should not be searched for.
+    # The collections hold the files that exist as Ceedling starts, less any the project file
+    # leaves out. Mocks and runners are made later, so they are looked for on the disk here.
 
     # Note: We carefully add file extensions below with string addition instead of using .ext()
     #       Some legacy files can include naming conventions like <name>.##.<ext> for versioning.
@@ -125,10 +123,7 @@ class FileFinder
     # so two same-named tests' runners are never mistaken for each other
     if (!release) and runner_name?( source_file, test_context )
       _source_file = source_file + EXTENSION_CORE_SOURCE
-      # #104 -- runner_scope_dir mirrors the test's own subdirectory, which may itself
-      # contain a literal `[`/`]` (e.g. a test living directly under a bracket-named
-      # directory); FilePathUtils.glob escapes it before Dir.glob (via directory_listing)
-      # re-interprets it.
+      # runner_scope_dir mirrors the test's own directory, whose name can hold a bracket
       found_file =
         @file_finder_helper.find_file_in_collection(
           _source_file,

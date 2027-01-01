@@ -16,6 +16,7 @@ require 'ceedling/rake_app/rakefile_component_resolver'
 require 'ceedling/config/build_root_policy'
 require 'ceedling/filesystem/build_roots'
 require 'ceedling/paths/matchinator'
+require 'ceedling/paths/path_list'
 require 'ceedling/exceptions'
 
 class ConfiguratorBuilder
@@ -271,7 +272,7 @@ class ConfiguratorBuilder
   # Assembly files in source and support paths, if either build assembles
   def collect_assembly(in_hash)
     if (not in_hash[:release_build_use_assembly]) && (not in_hash[:test_build_use_assembly])
-      return { :collection_all_assembly => @file_wrapper.instantiate_file_list }
+      return { :collection_all_assembly => PathList.new }
     end
 
     paths = in_hash[:collection_paths_source] + in_hash[:collection_paths_support]
@@ -347,9 +348,9 @@ class ConfiguratorBuilder
 
   # .c files without path
   def collect_vendor_framework_sources(in_hash)
-    sources = file_list( vendor_patterns( get_vendor_paths( in_hash ) ) ).map { |filepath| File.basename( filepath ) }
+    sources = @file_wrapper.path_list( vendor_patterns( get_vendor_paths( in_hash ) ) ).map { |filepath| File.basename( filepath ) }
 
-    return { :collection_vendor_framework_sources => sources }
+    return { :collection_vendor_framework_sources => PathList.new( sources ) }
   end
 
 
@@ -473,15 +474,15 @@ class ConfiguratorBuilder
     return paths.flat_map { |path| extensions.flat_map { |extension| extension.glob_patterns( path ) } }
   end
 
-  # #104 -- a vendor path is rooted at the project directory, which may sit beneath a
-  # bracket-named directory. FilePathUtils.glob escapes the brackets.
+  # A vendor path can sit below a directory whose name holds brackets, which
+  # FilePathUtils.glob escapes
   def vendor_patterns(paths)
     return paths.map { |path| FilePathUtils.glob( path, '*' + EXTENSION_CORE_SOURCE ) }
   end
 
   # Files matching `patterns`, revised by a :files list of additions and removals
   def file_collection(in_hash, patterns, revisions)
-    return revised( in_hash, file_list( patterns ), revisions )
+    return revised( in_hash, @file_wrapper.path_list( patterns ), revisions )
   end
 
   # A :files glob adds nothing from the build root it is based above, and no :files entry
@@ -496,13 +497,6 @@ class ConfiguratorBuilder
     return { exclude: [in_hash[:project_build_root]].compact, reserved: BuildRootPolicy.reserved( in_hash ) }
   end
 
-  # FileList expands its patterns lazily, so they are expanded here
-  def file_list(patterns)
-    list = @file_wrapper.instantiate_file_list
-    list.include( *patterns )
-    return list.resolve()
-  end
-
   # `files` less any of `tests`, warning of any. Windows compares without regard to case.
   def without_tests(files, tests, warn: true)
     test_keys = tests.to_a.map( &Matchinator::KEY ).to_set
@@ -510,7 +504,7 @@ class ConfiguratorBuilder
     return files if kept.length == files.to_a.length
 
     warn_of_overlap( files.to_a - kept ) if warn
-    return @file_wrapper.instantiate_file_list_literal( kept ).resolve()
+    return PathList.new( kept )
   end
 
   # One test file stands for all of them, since an overlap can hold a whole test directory

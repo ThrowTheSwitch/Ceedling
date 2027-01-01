@@ -5,32 +5,37 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-# rather than require 'rake/clean' & try to override, we replicate for finer control
-CLEAN   = Rake::FileList.new
-CLOBBER = Rake::FileList.new
+require 'ceedling/rake_app/clean_list'
 
-CLEAN.clear_exclude.exclude { |fn| fn.pathmap("%f") == 'core' && File.directory?(fn) }
+# These stand in for the lists and tasks of 'rake/clean'. Each list reads the disk when its
+# task runs, so `ceedling test:all clean` removes what that build made.
+CLEAN   = CleanList.new( @ceedling[:file_wrapper] )
+CLOBBER = CleanList.new( @ceedling[:file_wrapper] )
 
-CLEAN.include(File.join(PROJECT_TEST_BUILD_OUTPUT_PATH, '*'))
-CLEAN.include(File.join(PROJECT_TEST_RESULTS_PATH, '*'))
-CLEAN.include(File.join(PROJECT_TEST_DEPENDENCIES_PATH, '*'))
-CLEAN.include(File.join(PROJECT_BUILD_RELEASE_ROOT, '*.*'))
-CLEAN.include(File.join(PROJECT_RELEASE_BUILD_OUTPUT_PATH, '*'))
-CLEAN.include(File.join(PROJECT_RELEASE_DEPENDENCIES_PATH, '*'))
+CLEAN.include( FilePathUtils.glob( PROJECT_TEST_BUILD_OUTPUT_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_TEST_RESULTS_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_TEST_DEPENDENCIES_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_BUILD_RELEASE_ROOT, '*.*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_RELEASE_BUILD_OUTPUT_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( PROJECT_RELEASE_DEPENDENCIES_PATH, '*' ) )
 
-CLOBBER.include(File.join(PROJECT_BUILD_ARTIFACTS_ROOT, '**/*'))
-CLOBBER.include(File.join(PROJECT_BUILD_TESTS_ROOT, '**/*'))
-CLOBBER.include(File.join(PROJECT_BUILD_RELEASE_ROOT, '**/*'))
-CLOBBER.include(File.join(PROJECT_LOG_PATH, '**/*'))
-CLOBBER.include(File.join(PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, '**/*'))
-# Rake's globs never match dotfiles, and each dependency cache is one
-CLOBBER.include(File.join(PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, ".*.#{Dependinator::CACHE_FILENAME}"))
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_ARTIFACTS_ROOT, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_TESTS_ROOT, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_RELEASE_ROOT, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_LOG_PATH, '**/*' ) )
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, '**/*' ) )
+# A `*` never matches a dotfile, and each dependency cache is one
+CLOBBER.include( FilePathUtils.glob( PROJECT_BUILD_DEPENDENCIES_CACHE_PATH, ".*.#{Dependinator::CACHE_FILENAME}" ) )
 
 # just in case they're using git, let's make sure we allow them to preserved the build directory if desired.
 CLOBBER.exclude(File.join(TESTS_BASE_PATH), '**/.gitkeep')
 
+# A path outside the build root, as the mock path can be, may hold files of the user's own. These
+# are version control records, editor backups, and a file (never a directory) named core.
+CLOBBER.exclude( %r{(?:\A|[/\\])(?:CVS|\.svn)(?:[/\\]|\z)}, /(?:\.bak|~)\z/ ) { |fn| File.basename(fn) == 'core' && !File.directory?(fn) }
+
 # because of cmock config, mock path can optionally exist apart from standard test build paths
-CLOBBER.include(File.join(CMOCK_MOCK_PATH, '*')) if PROJECT_USE_MOCKS
+CLOBBER.include( FilePathUtils.glob( CMOCK_MOCK_PATH, '*' ) ) if PROJECT_USE_MOCKS
 
 REMOVE_FILE_PROC = Proc.new { |fn| rm_r fn rescue nil }
 

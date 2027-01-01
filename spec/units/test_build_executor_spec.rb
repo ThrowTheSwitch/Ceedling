@@ -2638,7 +2638,7 @@ describe TestBuildExecutor do
     # excluded, or moved out of the configured paths).
     it "registers the objects it links as meta, as a plain list" do
       allow(@dependinator).to receive(:stale?).and_return( false )
-      @testable.objects = FileList.new.tap { |list| list << 'build/foo.o' }
+      @testable.objects = PathList.new( ['build/foo.o'] )
 
       expect(@dependinator).to receive(:register).with( 'build/a_test.out', files: ['build/foo.o'], meta: hash_including( objects: ['build/foo.o'] ) ) do |_, meta:, **|
         expect(meta[:objects]).to be_an_instance_of( Array )
@@ -2720,6 +2720,16 @@ describe TestBuildExecutor do
       expect( [File.basename( copy ), source] ).to eq( ['gpio.h', File.join( File.dirname( copy ), 'mock_gpio.c' )] )
     end
 
+    # An argument that holds `${1}` is repeated for each item only of an Array
+    it "hands the linker an Array of its objects, each in quotes" do
+      expect(@generator).to receive(:generate_executable_file) do |_tool, _context, objects, *_rest|
+        expect(objects).to be_an_instance_of( Array )
+        expect(objects).to eq( ['"build/foo.o"', '"build/b[1].o"'] )
+      end
+
+      @executor.generate_executable( **build_args, objects: PathList.new( ['build/foo.o', 'build/b[1].o'] ) )
+    end
+
     it "links once when the linker succeeds" do
       expect(@generator).to receive(:generate_executable_file).once
 
@@ -2764,6 +2774,17 @@ describe TestBuildExecutor do
       expect(@generator).to receive(:generate_test_results).with( hash_including( skipped: false ) )
 
       @executor.stage_execute( @state )
+    end
+
+    it "clears stale results in a directory whose name holds brackets, reading none of them as a pattern" do
+      @testable.executable_rebuilt = true
+      @testable.paths[:results] = 'build[x]/test/results'
+      allow(Dir).to receive(:glob).with( 'build\\[x\\]/test/results/a_test.*' ).and_return( ['build[x]/test/results/a_test.fail'] )
+      allow(@generator).to receive(:generate_test_results)
+      allow(@file_wrapper).to receive(:rm_f)
+
+      @executor.stage_execute( @state )
+      expect(@file_wrapper).to have_received(:rm_f).with( ['build[x]/test/results/a_test.fail'] )
     end
 
     # A skipped run reuses the result file, so the fixture target vouches for it. Damage

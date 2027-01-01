@@ -5,7 +5,6 @@
 #   SPDX-License-Identifier: MIT
 # =========================================================================
 
-require 'rake'  # for FileList
 require 'spec_helper'
 require 'file_tree_helper'
 require 'ceedling/filesystem/file_path_collection_utils'
@@ -112,6 +111,20 @@ describe 'FilePathCollectionUtils on disk (integration)' do
     expect(@fpcu.collect_paths( ['+:build/**'], exclude: ['build'], reserved: ['build/test'] )).to contain_exactly( 'build', 'build/gen', 'build/gen/sub' )
     expect(@fpcu.collect_paths( ['+:build/test/mocks'], exclude: ['build'], reserved: ['build/test'] )).to be_empty
     expect(@fpcu.collect_paths( ['+:./**'], exclude: ['build'], reserved: ['build/test'] )).to_not include( 'build/gen' )
+  end
+
+  it 'keeps a file whose name holds brackets' do
+    File.write( 'src/a/b[1].c', '' )
+
+    expect(@fpcu.revise_filelist( ['src/a/b[1].c'], ['+:src/a/bar.c'] ).to_a).to eq( ['src/a/b[1].c', 'src/a/bar.c'] )
+  end
+
+  # Read as a pattern, `b[1].c` would name `b1.c`
+  it 'adds and leaves out a file by an entry that holds brackets' do
+    ['src/a/b[1].c', 'src/a/b1.c'].each { |path| File.write( path, '' ) }
+
+    expect(@fpcu.revise_filelist( [], ['+:src/a/b[1].c'] ).to_a).to eq( ['src/a/b[1].c'] )
+    expect(@fpcu.revise_filelist( ['src/a/b[1].c', 'src/a/b1.c'], ['-:src/a/b[1].c'] ).to_a).to eq( ['src/a/b1.c'] )
   end
 
   # Only the entries that name a directory decide whether it is kept

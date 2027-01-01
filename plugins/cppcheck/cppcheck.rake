@@ -8,10 +8,10 @@
 directory(CPPCHECK_BUILD_PATH)
 directory(CPPCHECK_ARTIFACTS_PATH)
 
-CLEAN.include(File.join(CPPCHECK_BUILD_PATH, '*'))
-CLEAN.include(File.join(CPPCHECK_ARTIFACTS_PATH, '*'))
+CLEAN.include( FilePathUtils.glob( CPPCHECK_BUILD_PATH, '*' ) )
+CLEAN.include( FilePathUtils.glob( CPPCHECK_ARTIFACTS_PATH, '*' ) )
 
-CLOBBER.include(File.join(CPPCHECK_BUILD_PATH, '**/*'))
+CLOBBER.include( FilePathUtils.glob( CPPCHECK_BUILD_PATH, '**/*' ) )
 
 # Every cppcheck: task depends on this. It is the one place the Cppcheck executable
 # is checked, so a build that never runs a cppcheck: task never requires Cppcheck to

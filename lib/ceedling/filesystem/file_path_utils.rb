@@ -22,6 +22,7 @@ require 'ceedling/filesystem/destination_collision'
 require 'ceedling/filesystem/test_build_layout'
 require 'ceedling/paths/matchinator'
 require 'ceedling/paths/mock_naminator'
+require 'ceedling/paths/path_list'
 
 # global utility methods (for plugins, project files, etc.)
 def ceedling_form_filepath(destination_path, original_filepath, new_extension=nil)
@@ -88,28 +89,17 @@ class FilePathUtils
     return path[0..(find_index-1)]
   end
 
-  # #104 -- `[`/`]` are legal filename characters (Windows especially) but Ruby's
-  # `Dir.glob`/`File.fnmatch` treat an unescaped `[...]` as character-class glob
-  # syntax, so a literal bracket in a real directory name silently fails to match
-  # its own glob pattern. Ceedling has no glob-escape helper of its own and Ruby
-  # provides none for this (unlike `Regexp.escape` for regexes), so this backslash-
-  # escapes just those two characters. Callers apply this only to the raw,
-  # user-supplied path *segment* of a pattern they're about to build -- never to a
-  # glob suffix Ceedling itself appends (e.g. `'*.rb'`/`'**/*.c'`), which must stay
-  # glob-active.
+  # `path` with each bracket escaped, so that a pattern built on it matches a name that holds
+  # one. A glob otherwise reads `[x]` as a set of characters, and misses a directory of that
+  # name. Only a path is escaped, never the wildcards that Ceedling adds after it.
   def self.escape_glob_brackets(path)
     return path if path.nil?
     return path.gsub(/([\[\]])/) { "\\#{$1}" }
   end
 
-  # #104 -- the single, canonical way to turn a (possibly bracket-containing) base
-  # directory path into a glob pattern safe for anything that (re-)interprets it as
-  # a glob (`FileWrapper#directory_listing`, `Rake::FileList#include`,
-  # `FileWrapper#instantiate_file_list`). `escape_glob_brackets` alone only protects
-  # a call site that remembers to invoke it -- several didn't, because building the
-  # pattern via a bare `File.join(path, suffix)` gives no signal escaping was ever
-  # needed. Routing every base-path-plus-suffix glob pattern through this instead
-  # makes that omission structurally harder to repeat.
+  # A pattern for what `suffix` matches below `base_path`. Brackets in `base_path` are escaped
+  # and its other wildcards are not. File.join escapes nothing, so a path that can hold a
+  # bracket belongs here.
   def self.glob(base_path, *suffix)
     return File.join( escape_glob_brackets( base_path ), *suffix )
   end
@@ -590,11 +580,11 @@ class FilePathUtils
 
   # Each test's results file sits where `form_test_results_path` puts it, beneath its name
   def form_pass_results_filelist(path, files)
-    results = @file_wrapper.instantiate_file_list_literal( files ).map do |file|
+    results = files.map do |file|
       subdir = mirrored_test_subdir( form_test_name( file ) )
       form_pass_results_filepath( subdir.empty? ? path : File.join( path, subdir ), file )
     end
-    return @file_wrapper.instantiate_file_list_literal( results )
+    return PathList.new( results )
   end
 
   ### Private ###
@@ -620,28 +610,14 @@ class FilePathUtils
     return dir
   end
 
-  # Maps each file to root/[mirrored subdir/]basename.ext, mirroring whichever configured
-  # root in `roots` the file lives under -- e.g. a source file in a second configured
-  # source directory lands in its own mirrored subdirectory rather than colliding with a
-  # same-named object from the first. A file matching none of `roots` (a mock's own bare
-  # basename, a vendor framework file, the test file itself under its own build path) is
-  # left flat under `root`.
-  # #104 -- `files` (and, below, the `objects` this method itself computes) are already
-  # fully concrete filepaths -- nothing to glob-expand, no search to perform -- but
-  # `objects`' own entries in particular don't exist on disk yet at all (they're this
-  # very build's *about-to-be-compiled* output). FileWrapper#instantiate_file_list
-  # (Rake::FileList.new/#include) treats every entry as a glob pattern to resolve via
-  # Dir.glob regardless, which can only ever match files that already exist -- so a
-  # not-yet-existing object path is silently dropped outright, independent of whether
-  # it contains a literal `[`/`]`. FileWrapper#instantiate_file_list_literal (`<<`, not
-  # `.new`/`.include`) adds every entry as-is, with no glob interpretation at all -- the
-  # correct construction for a list that's already the real, final answer.
+  # Maps each file to root/[subdir/]basename.ext, with `subdir` from `form_build_subpath`, so
+  # same-named files in two directories get an object each. A file given twice gets one.
   def mirror_build_objects(files, root:, ext:, generated_roots: [], release: false)
-    sources = @file_wrapper.instantiate_file_list_literal( files ).to_a.uniq { |file| ProjectPaths.absolute( file ) }
+    sources = PathList.new( files ).to_a
     objects = sources.map { |file| build_filepath( file, root: root, ext: ext, generated_roots: generated_roots, release: release ) }
 
     validate_distinct_build_files!( sources, objects )
-    return @file_wrapper.instantiate_file_list_literal( objects )
+    return PathList.new( objects )
   end
 
   def build_filepath(file, root:, ext:, generated_roots:, release: false)

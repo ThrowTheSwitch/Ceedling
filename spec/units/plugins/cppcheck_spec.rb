@@ -324,14 +324,14 @@ describe Cppcheck do
     let(:file_list) { double('file_list') }
 
     before(:each) do
-      allow(file_wrapper).to receive(:instantiate_file_list).and_return(file_list)
+      allow(file_wrapper).to receive(:path_list).and_return(file_list)
       allow(file_path_collection_utils).to receive(:revise_filelist).and_return(file_list)
     end
 
     it 'includes a file path directly when it is not a directory' do
       allow(file_wrapper).to receive(:exist?).with('suppress/rules.xml').and_return(true)
       allow(file_wrapper).to receive(:directory?).with('suppress/rules.xml').and_return(false)
-      expect(file_list).to receive(:include).with('suppress/rules.xml')
+      expect(file_wrapper).to receive(:path_list).with(['suppress/rules.xml']).and_return(file_list)
 
       cppcheck = build_cppcheck(
         config: {},
@@ -348,8 +348,7 @@ describe Cppcheck do
     it 'adds xml and extension glob patterns when path is a directory' do
       allow(file_wrapper).to receive(:exist?).with('suppress/').and_return(true)
       allow(file_wrapper).to receive(:directory?).with('suppress/').and_return(true)
-      expect(file_list).to receive(:include).with('suppress/*.xml')
-      expect(file_list).to receive(:include).with('suppress/*.txt')
+      expect(file_wrapper).to receive(:path_list).with(['suppress/*.xml', 'suppress/*.txt']).and_return(file_list)
 
       cppcheck = build_cppcheck(
         config: {},
@@ -365,8 +364,7 @@ describe Cppcheck do
 
     it 'adds xml and extension glob patterns when path does not exist, and warns' do
       allow(file_wrapper).to receive(:exist?).with('missing/').and_return(false)
-      expect(file_list).to receive(:include).with('missing/*.xml')
-      expect(file_list).to receive(:include).with('missing/*.cfg')
+      expect(file_wrapper).to receive(:path_list).with(['missing/*.xml', 'missing/*.cfg']).and_return(file_list)
       # A nonexistent path globs to nothing. Without the warning a typo looks exactly
       # like a directory holding no suppression files.
       expect(loginator).to receive(:log).with(/'missing\/' does not exist/, anything, anything)
@@ -384,9 +382,31 @@ describe Cppcheck do
       })
     end
 
-    it 'returns a hash with :collection_all_cppcheck key' do
-      allow(file_wrapper).to receive(:exist?).and_return(false)
-      allow(file_list).to receive(:include)
+    # A bracket in a configured path is part of a directory's or a file's own name
+    it 'escapes the brackets of each path, and none of a pattern' do
+      allow(file_wrapper).to receive(:exist?).and_return(true)
+      allow(file_wrapper).to receive(:directory?) { |path| path == 'sup[x]' }
+      expect(file_wrapper).to receive(:path_list).with(['sup\[x\]/*.xml', 'sup\[x\]/*.cfg', 'one\[1\].xml']).and_return(file_list)
+
+      cppcheck = build_cppcheck(
+        config: {},
+        file_wrapper: file_wrapper,
+        file_path_collection_utils: file_path_collection_utils
+      )
+      cppcheck.send(:collect_suppressions, {
+        collection_paths_cppcheck: ['sup[x]', 'one[1].xml'],
+        files_cppcheck: [],
+        extension_cppcheck: '.cfg'
+      })
+    end
+
+    it 'collects the suppression files as the :files entries revise them' do
+      revisions = ['-:cppcheck/skip.xml', 'more/extra.xml']
+      revised   = double('revised list')
+      allow(file_wrapper).to receive(:exist?).and_return(true)
+      allow(file_wrapper).to receive(:directory?).and_return(true)
+      # A glob that reached the build directory would collect a report of Cppcheck's own
+      expect(file_path_collection_utils).to receive(:revise_filelist).with(file_list, revisions, exclude: ['build'], reserved: a_collection_including('build/artifacts')).and_return(revised)
 
       cppcheck = build_cppcheck(
         config: {},
@@ -394,11 +414,13 @@ describe Cppcheck do
         file_path_collection_utils: file_path_collection_utils
       )
       result = cppcheck.send(:collect_suppressions, {
-        collection_paths_cppcheck: [],
-        files_cppcheck: [],
-        extension_cppcheck: '.xml'
+        collection_paths_cppcheck: ['cppcheck'],
+        files_cppcheck: revisions,
+        extension_cppcheck: '.xml',
+        project_build_root: 'build',
+        project_build_artifacts_root: 'build/artifacts'
       })
-      expect(result).to have_key(:collection_all_cppcheck)
+      expect(result).to eq( { :collection_all_cppcheck => revised } )
     end
   end
 

@@ -322,6 +322,19 @@ describe ReleaseBuildExecutor do
       @executor.link( @state )
     end
 
+    # An argument that holds `${1}` is repeated for each item only of an Array
+    it "hands the linker an Array of its objects" do
+      stub_const( "EXTENSION_LIBRARIES", FilenameExtension.new('.a') )
+      @state.objects = PathList.new( ['build/release/out/foo.o', 'build/release/out/b[1].o', 'vendor/libbar.a'] )
+
+      expect(@generator).to receive(:generate_executable_file) do |_tool, _sym, objects, *_rest|
+        expect(objects).to be_an_instance_of( Array )
+        expect(objects).to eq( ['build/release/out/foo.o', 'build/release/out/b[1].o'] )
+      end
+
+      @executor.link( @state )
+    end
+
     it "formats a separated library as a linker argument via the configured flag template" do
       stub_const( "EXTENSION_LIBRARIES", FilenameExtension.new('.a') )
       stub_const( "LIBRARIES_FLAG", '-l${1}' )

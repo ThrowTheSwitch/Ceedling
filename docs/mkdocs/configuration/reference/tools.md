@@ -303,11 +303,52 @@ way needed. To use a literal `$`, escape it as `\\$`.
      will be the file path of the resulting object file.
 
     * For a linker `${1}` will be an array of object files to link, and `${2}`
-     will be the resulting binary executable.
+     will be the resulting binary executable. An argument that holds an array
+     repeats, as [the next section](#tool-element-runtime-substitution-arguments-that-repeat)
+     shows.
 
     * For an executable test fixture `${1}` is either the binary executable
      itself (when using a local toolchain such as GCC) or a binary input file
      given to a simulator in its arguments.
+
+#### Tool element runtime substitution: Arguments that repeat
+
+Each entry in `:arguments` adds its own piece to the command line, in order. If
+a substitution holds an array, Ceedling writes that entry once for each value,
+along with any other text in the entry. An empty array adds nothing. A linker’s
+`${1}` (object files) and a compiler’s `${5}` (search paths) are both arrays.
+
+So decide whether the text around an array belongs with each value or appears
+only once. The answer depends on your toolchain. The examples below use two
+object files, `a.o` and `b.o`, or two search paths, `src` and `inc`.
+
+**Text that belongs with each value** goes in the same entry. A search path flag
+is the usual case, and some linkers want an option before every object file:
+
+```yaml
+:arguments:
+  - -I"${5}"             # -I"src" -I"inc"
+```
+
+```yaml
+:arguments:
+  - --object "${1}"      # --object "a.o" --object "b.o"
+```
+
+**Text that appears once, before or after all the values,** goes in entries of
+its own:
+
+```yaml
+:arguments:
+  - -Wl,--start-group    # -Wl,--start-group
+  - '"${1}"'             # "a.o" "b.o"
+  - -Wl,--end-group      # -Wl,--end-group
+```
+
+If that text shared an entry with `${1}`, each object file would get a group of
+its own.
+
+The same applies to every tool, whether your project or a plugin defines it.
 
 ## Example `:tools` YAML
 

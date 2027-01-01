@@ -70,13 +70,9 @@ class IncludePathinator
     # Get all paths specified by TEST_INCLUDE_PATH() directive in test files
     directive_paths = @extractor.lookup_all_include_paths
 
-    # Add to collection of headers (Rake FileList) with directive paths and shallow wildcard
-    # matching on header file extension -- a project may configure more than one header
-    # extension, so each directive path contributes one glob pattern per configured extension
-    headers += @file_wrapper.instantiate_file_list( directive_paths.flat_map { |path| EXTENSION_HEADER.glob_patterns(path) } )
-    headers.resolve()
-
-    headers.uniq!
+    # Add the headers directly in each of those paths, by one pattern for each extension a
+    # header can have
+    headers += @file_wrapper.path_list( directive_paths.flat_map { |path| EXTENSION_HEADER.glob_patterns(path) } )
 
     @loginator.log( NO_HEADERS_MESSAGE, Verbosity::COMPLAIN ) if headers.empty?
 
